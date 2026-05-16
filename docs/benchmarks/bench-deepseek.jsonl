@@ -1,0 +1,92 @@
+{"round": 1, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 3213.4445070005313, "total_ms": 3720.4969769991294}
+{"round": 2, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 1012.6946269992914, "total_ms": 1736.9128939990333}
+{"round": 3, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 1102.3994490005862, "total_ms": 1509.2029229999753}
+{"round": 4, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 1262.3652490001405, "total_ms": 1752.9165870000725}
+{"round": 5, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 991.8154650003999, "total_ms": 1272.7523749999818}
+{"round": 6, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 1110.3290419996483, "total_ms": 1418.5699760000716}
+{"round": 7, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 800.904089001051, "total_ms": 1145.574578000378}
+{"round": 8, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 961.1199060000217, "total_ms": 1336.7534970002453}
+{"round": 9, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 1033.5464790005062, "total_ms": 1516.8825149994518}
+{"round": 10, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 882.0345679996535, "total_ms": 1212.350461000824}
+{
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "rounds": 10,
+  "prompt": "用一句话总结快速排序的核心思想。",
+  "p50_first_token_ms": 1023.1205529998988,
+  "p95_first_token_ms": 2335.4588409003536,
+  "p50_total_ms": 1463.8864495000234,
+  "p95_total_ms": 2835.085801499552,
+  "rows": [
+    {
+      "round": 1,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 3213.4445070005313,
+      "total_ms": 3720.4969769991294
+    },
+    {
+      "round": 2,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 1012.6946269992914,
+      "total_ms": 1736.9128939990333
+    },
+    {
+      "round": 3,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 1102.3994490005862,
+      "total_ms": 1509.2029229999753
+    },
+    {
+      "round": 4,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 1262.3652490001405,
+      "total_ms": 1752.9165870000725
+    },
+    {
+      "round": 5,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 991.8154650003999,
+      "total_ms": 1272.7523749999818
+    },
+    {
+      "round": 6,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 1110.3290419996483,
+      "total_ms": 1418.5699760000716
+    },
+    {
+      "round": 7,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 800.904089001051,
+      "total_ms": 1145.574578000378
+    },
+    {
+      "round": 8,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 961.1199060000217,
+      "total_ms": 1336.7534970002453
+    },
+    {
+      "round": 9,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 1033.5464790005062,
+      "total_ms": 1516.8825149994518
+    },
+    {
+      "round": 10,
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "first_token_ms": 882.0345679996535,
+      "total_ms": 1212.350461000824
+    }
+  ]
+}

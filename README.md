@@ -1,3 +1,5 @@
+> **zhenguo - fork of [hermes-agent](https://github.com/NousResearch/hermes-agent)** (baseline commit is recorded in [UPSTREAM.md](./UPSTREAM.md)). 中文长期主大纲: [`docs/development/zhenguo-立项大纲.md`](./docs/development/zhenguo-立项大纲.md).
+
 <p align="center">
   <img src="assets/banner.png" alt="Hermes Agent" width="100%">
 </p>
