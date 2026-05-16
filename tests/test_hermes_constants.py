@@ -19,11 +19,22 @@ class TestGetDefaultHermesRoot:
     """Tests for get_default_hermes_root() — Docker/custom deployment awareness."""
 
     def test_no_hermes_home_returns_native(self, tmp_path, monkeypatch):
-        """When HERMES_HOME is not set, returns ~/.hermes."""
+        """When no home env/path exists, returns the new ~/.zhenguo root."""
         monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("ZHENGUO_HOME", raising=False)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-        assert get_default_hermes_root() == tmp_path / ".hermes"
+        assert get_default_hermes_root() == tmp_path / ".zhenguo"
+
+    def test_existing_legacy_home_returns_legacy_native(self, tmp_path, monkeypatch):
+        """Existing ~/.hermes remains readable until first-launch migration runs."""
+        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+        native = tmp_path / ".hermes"
+        native.mkdir()
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+
+        assert get_default_hermes_root() == native
 
     def test_hermes_home_is_native(self, tmp_path, monkeypatch):
         """When HERMES_HOME = ~/.hermes, returns ~/.hermes."""

@@ -1,4 +1,4 @@
-"""Shared constants for Hermes Agent.
+"""Shared constants for ZhenGuo.
 
 Import-safe module with no dependencies — can be imported from anywhere
 without risk of circular imports.
@@ -11,35 +11,58 @@ from pathlib import Path
 _profile_fallback_warned: bool = False
 
 
-def get_hermes_home() -> Path:
-    """Return the Hermes home directory (default: ~/.hermes).
+def _zhenguo_env(suffix: str, default: str = "") -> str:
+    """Read ZHENGUO_<suffix>, falling back to legacy HERMES_<suffix>."""
+    return os.environ.get(f"ZHENGUO_{suffix}", os.environ.get(f"HERMES_{suffix}", default))
 
-    Reads HERMES_HOME env var, falls back to ~/.hermes.
+
+def sync_zhenguo_env_aliases() -> None:
+    """Mirror ZHENGUO_* env vars into legacy HERMES_* names.
+
+    ZHENGUO_* is the canonical namespace. Many legacy call sites still read
+    HERMES_* directly, so keep those paths consistent with the new value.
+    """
+    for key, value in list(os.environ.items()):
+        if not key.startswith("ZHENGUO_"):
+            continue
+        legacy_key = "HERMES_" + key[len("ZHENGUO_"):]
+        os.environ[legacy_key] = value
+
+
+sync_zhenguo_env_aliases()
+
+
+def get_zhenguo_home() -> Path:
+    """Return the ZhenGuo home directory.
+
+    Reads ZHENGUO_HOME first, then legacy HERMES_HOME. When neither is set,
+    prefers an existing ~/.zhenguo, falls back to an existing ~/.hermes for
+    legacy users, and otherwise returns ~/.zhenguo for new installs.
     This is the single source of truth — all other copies should import this.
 
-    When ``HERMES_HOME`` is unset but an ``active_profile`` file indicates
+    When neither home env var is set but an ``active_profile`` file indicates
     a non-default profile is active, logs a loud one-shot warning to
     ``errors.log`` so cross-profile data corruption is diagnosable instead
-    of silent.  Behavior is unchanged otherwise — we still return
-    ``~/.hermes`` — because raising here would brick 30+ module-level
-    callers that import this at load time.  Subprocess spawners are
-    expected to propagate ``HERMES_HOME`` explicitly (see the systemd
-    template in ``hermes_cli/gateway.py`` and the kanban dispatcher in
-    ``hermes_cli/kanban_db.py``).  See https://github.com/NousResearch/hermes-agent/issues/18594.
+    of silent.  Behavior is unchanged otherwise because raising here would
+    brick 30+ module-level callers that import this at load time.
     """
-    val = os.environ.get("HERMES_HOME", "").strip()
+    val = _zhenguo_env("HOME", "").strip()
     if val:
         return Path(val)
+
+    new_home = Path.home() / ".zhenguo"
+    old_home = Path.home() / ".hermes"
 
     # Guard: if a non-default profile is sticky-active, warn once that
     # the fallback to the default profile is almost certainly wrong.
     global _profile_fallback_warned
     if not _profile_fallback_warned:
         try:
-            # Inline the default-root resolution from get_default_hermes_root()
+            # Inline the default-root resolution from get_default_zhenguo_root()
             # to stay import-safe (this function is called from module scope
             # in 30+ files; we cannot afford to trigger logging setup here).
-            active_path = (Path.home() / ".hermes" / "active_profile")
+            root = new_home if new_home.exists() or not old_home.exists() else old_home
+            active_path = root / "active_profile"
             active = active_path.read_text().strip() if active_path.exists() else ""
         except (UnicodeDecodeError, OSError):
             active = ""
@@ -52,12 +75,11 @@ def get_hermes_home() -> Path:
             # on consoles where a StreamHandler is already attached.
             import sys
             msg = (
-                f"[HERMES_HOME fallback] HERMES_HOME is unset but active "
-                f"profile is {active!r}. Falling back to ~/.hermes, which "
+                f"[ZHENGUO_HOME fallback] ZHENGUO_HOME/HERMES_HOME are unset but active "
+                f"profile is {active!r}. Falling back to the default home, which "
                 f"is the DEFAULT profile — not {active!r}. Any data this "
                 f"process writes will land in the wrong profile. The "
-                f"subprocess spawner should pass HERMES_HOME explicitly "
-                f"(see issue #18594)."
+                f"subprocess spawner should pass ZHENGUO_HOME explicitly."
             )
             try:
                 sys.stderr.write(msg + "\n")
@@ -65,112 +87,152 @@ def get_hermes_home() -> Path:
             except Exception:
                 pass
 
-    return Path.home() / ".hermes"
+    def _safe_exists(p: Path) -> bool:
+        try:
+            return p.exists()
+        except OSError:
+            # PermissionError when running as one user but probing another
+            # user's home (e.g. installing a system unit for a different
+            # target user).  Treat as "not present" rather than crashing.
+            return False
+
+    if _safe_exists(new_home):
+        return new_home
+    if _safe_exists(old_home):
+        return old_home
+    return new_home
 
 
-def get_default_hermes_root() -> Path:
-    """Return the root Hermes directory for profile-level operations.
+def get_hermes_home() -> Path:
+    """Backward-compatible alias for :func:`get_zhenguo_home`."""
+    return get_zhenguo_home()
 
-    In standard deployments this is ``~/.hermes``.
 
-    In Docker or custom deployments where ``HERMES_HOME`` points outside
-    ``~/.hermes`` (e.g. ``/opt/data``), returns ``HERMES_HOME`` directly
+def get_default_zhenguo_root() -> Path:
+    """Return the root ZhenGuo directory for profile-level operations.
+
+    In standard deployments this is ``~/.zhenguo``.
+
+    In custom deployments where ``ZHENGUO_HOME`` points outside
+    ``~/.zhenguo``, returns ``ZHENGUO_HOME`` directly
     — that IS the root.
 
-    In profile mode where ``HERMES_HOME`` is ``<root>/profiles/<name>``,
+    In profile mode where ``ZHENGUO_HOME`` is ``<root>/profiles/<name>``,
     returns ``<root>`` so that ``profile list`` can see all profiles.
-    Works both for standard (``~/.hermes/profiles/coder``) and Docker
-    (``/opt/data/profiles/coder``) layouts.
+    Works for both standard and custom layouts.
 
     Import-safe — no dependencies beyond stdlib.
     """
-    native_home = Path.home() / ".hermes"
-    env_home = os.environ.get("HERMES_HOME", "")
-    if not env_home:
-        return native_home
-    env_path = Path(env_home)
-    try:
-        env_path.resolve().relative_to(native_home.resolve())
-        # HERMES_HOME is under ~/.hermes (normal or profile mode)
-        return native_home
-    except ValueError:
-        pass
+    new_native_home = Path.home() / ".zhenguo"
+    old_native_home = Path.home() / ".hermes"
+    env_home = _zhenguo_env("HOME", "")
 
-    # Docker / custom deployment.
+    def _safe_exists(p: Path) -> bool:
+        try:
+            return p.exists()
+        except OSError:
+            return False
+
+    if not env_home:
+        if _safe_exists(new_native_home):
+            return new_native_home
+        if _safe_exists(old_native_home):
+            return old_native_home
+        return new_native_home
+    env_path = Path(env_home)
+    for native_home in (new_native_home, old_native_home):
+        try:
+            env_path.resolve().relative_to(native_home.resolve())
+            return native_home
+        except ValueError:
+            pass
+
     # Check if this is a profile path: <root>/profiles/<name>
-    # If the immediate parent dir is named "profiles", the root is
-    # the grandparent — this covers Docker profiles correctly.
     if env_path.parent.name == "profiles":
         return env_path.parent.parent
 
-    # Not a profile path — HERMES_HOME itself is the root
+    # Not a profile path — ZHENGUO_HOME itself is the root
     return env_path
+
+
+def get_default_hermes_root() -> Path:
+    """Backward-compatible alias for :func:`get_default_zhenguo_root`."""
+    return get_default_zhenguo_root()
 
 
 def get_optional_skills_dir(default: Path | None = None) -> Path:
     """Return the optional-skills directory, honoring package-manager wrappers.
 
     Packaged installs may ship ``optional-skills`` outside the Python package
-    tree and expose it via ``HERMES_OPTIONAL_SKILLS``.
+    tree and expose it via ``ZHENGUO_OPTIONAL_SKILLS``.
     """
-    override = os.getenv("HERMES_OPTIONAL_SKILLS", "").strip()
+    override = _zhenguo_env("OPTIONAL_SKILLS", "").strip()
     if override:
         return Path(override)
     if default is not None:
         return default
-    return get_hermes_home() / "optional-skills"
+    return get_zhenguo_home() / "optional-skills"
 
 
-def get_hermes_dir(new_subpath: str, old_name: str) -> Path:
-    """Resolve a Hermes subdirectory with backward compatibility.
+def get_zhenguo_dir(new_subpath: str, old_name: str) -> Path:
+    """Resolve a ZhenGuo subdirectory with backward compatibility.
 
     New installs get the consolidated layout (e.g. ``cache/images``).
     Existing installs that already have the old path (e.g. ``image_cache``)
     keep using it — no migration required.
 
     Args:
-        new_subpath: Preferred path relative to HERMES_HOME (e.g. ``"cache/images"``).
-        old_name: Legacy path relative to HERMES_HOME (e.g. ``"image_cache"``).
+        new_subpath: Preferred path relative to ZHENGUO_HOME (e.g. ``"cache/images"``).
+        old_name: Legacy path relative to ZHENGUO_HOME (e.g. ``"image_cache"``).
 
     Returns:
         Absolute ``Path`` — old location if it exists on disk, otherwise the new one.
     """
-    home = get_hermes_home()
+    home = get_zhenguo_home()
     old_path = home / old_name
     if old_path.exists():
         return old_path
     return home / new_subpath
 
 
-def display_hermes_home() -> str:
-    """Return a user-friendly display string for the current HERMES_HOME.
+def get_hermes_dir(new_subpath: str, old_name: str) -> Path:
+    """Backward-compatible alias for :func:`get_zhenguo_dir`."""
+    return get_zhenguo_dir(new_subpath, old_name)
+
+
+def display_zhenguo_home() -> str:
+    """Return a user-friendly display string for the current ZHENGUO_HOME.
 
     Uses ``~/`` shorthand for readability::
 
-        default:  ``~/.hermes``
-        profile:  ``~/.hermes/profiles/coder``
-        custom:   ``/opt/hermes-custom``
+        default:  ``~/.zhenguo``
+        profile:  ``~/.zhenguo/profiles/coder``
+        custom:   ``/opt/zhenguo-custom``
 
     Use this in **user-facing** print/log messages instead of hardcoding
-    ``~/.hermes``.  For code that needs a real ``Path``, use
-    :func:`get_hermes_home` instead.
+    ``~/.zhenguo``.  For code that needs a real ``Path``, use
+    :func:`get_zhenguo_home` instead.
     """
-    home = get_hermes_home()
+    home = get_zhenguo_home()
     try:
         return "~/" + str(home.relative_to(Path.home()))
     except ValueError:
         return str(home)
 
 
+def display_hermes_home() -> str:
+    """Backward-compatible alias for :func:`display_zhenguo_home`."""
+    return display_zhenguo_home()
+
+
 def get_subprocess_home() -> str | None:
     """Return a per-profile HOME directory for subprocesses, or None.
 
-    When ``{HERMES_HOME}/home/`` exists on disk, subprocesses should use it
+    When ``{ZHENGUO_HOME}/home/`` exists on disk, subprocesses should use it
     as ``HOME`` so system tools (git, ssh, gh, npm …) write their configs
-    inside the Hermes data directory instead of the OS-level ``/root`` or
+    inside the ZhenGuo data directory instead of the OS-level ``/root`` or
     ``~/``.  This provides:
 
-    * **Docker persistence** — tool configs land inside the persistent volume.
     * **Profile isolation** — each profile gets its own git identity, SSH
       keys, gh tokens, etc.
 
@@ -179,10 +241,10 @@ def get_subprocess_home() -> str | None:
     Activation is directory-based: if the ``home/`` subdirectory doesn't
     exist, returns ``None`` and behavior is unchanged.
     """
-    hermes_home = os.getenv("HERMES_HOME")
-    if not hermes_home:
+    zhenguo_home = _zhenguo_env("HOME")
+    if not zhenguo_home:
         return None
-    profile_home = os.path.join(hermes_home, "home")
+    profile_home = os.path.join(zhenguo_home, "home")
     if os.path.isdir(profile_home):
         return profile_home
     return None

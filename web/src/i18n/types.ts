@@ -137,8 +137,8 @@ export interface Translations {
     starting: string;
     startedInBackground: string;
     stopped: string;
-    updateHermes: string;
-    updatingHermes: string;
+    updateZhenguo: string;
+    updatingZhenguo: string;
     waitingForOutput: string;
   };
 
@@ -450,7 +450,7 @@ export interface Translations {
     switchTheme: string;
   };
 
-  // ── Achievements plugin (plugins/hermes-achievements) ──
+  // ── Achievements plugin (plugins/zhenguo-achievements) ──
   achievements: {
     hero: {
       kicker: string;

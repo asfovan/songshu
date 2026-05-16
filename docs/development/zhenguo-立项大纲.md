@@ -84,6 +84,7 @@ hermes (upstream)
    └── fork → zhenguo (单仓库:后端 + web/ 前端)
           ├── Z0 Fork & 基线               (3-5 天)
           ├── Z1 全局改名 hermes → zhenguo  (3-5 天)  ★必须一次性做完
+          ├── Z1.5 Docker 代码侧拆除        (2 天)
           ├── Z2 IM Adapter 减法 (28 → 7)   (3 天)
           ├── Z3 LLM Provider 减法 (29 → ~7) (2-3 天)
           ├── Z4 Skills 减法 + 默认禁用     (2 天)
@@ -179,6 +180,25 @@ hermes (upstream)
 - `zhenguo dashboard` 启动,浏览器访问 9119,UI 显示 "ZhenGuo" 而非 "Hermes"
 - 旧 `~/.hermes/` 自动迁移到 `~/.zhenguo/` 成功(用真实环境的旧 hermes 配置验证)
 - `hermes` 命令仍可用(symlink),会输出"建议使用 zhenguo"的提示
+
+### 5.5 Z1 实际范围扩张
+
+Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复冲突:
+
+- 删除上游历史 release notes:`RELEASE_v0.2.0.md` ~ `RELEASE_v0.13.0.md`
+- 删除 Docker 安装产物:`Dockerfile`、`docker-compose.yml`、`.dockerignore`、`docker/`
+- 删除对外开源文档与 GitHub 模板:`CONTRIBUTING.md`、`SECURITY.md`、`website/`、`.github/`
+- 代码侧 Docker 检测逻辑不在 Z1 拆除,移入 Phase Z1.5
+
+## 6.5 Phase Z1.5 — Docker 代码侧拆除 (2 天)
+
+**目标**:删除 Z1 保留下来的 Docker runtime 兼容逻辑,让 zhenguo 明确以 Linux 裸机 / WSL / VPS 为部署形态。
+
+**范围**:
+- 拆除 Python 代码中的 `is_in_docker()`、`/.dockerenv`、`/opt/data` 等容器路径处理
+- 清理 Playwright / browser / terminal backend 中的 Docker 适配分支
+- 删除测试里仅验证 Docker 容器运行的用例或改为裸机语义
+- 详细计划已落地:`docs/development/phase-z1.5-plan.md`(2026-05-16,Claude 编写,待 Codex 执行)
 
 ---
 
@@ -372,9 +392,7 @@ hermes (upstream)
 
 **交付物**:
 - `zhenguo.service` — systemd unit
-- `Dockerfile` 单容器镜像(gateway daemon + dashboard + api_server 在同 Python 进程)
-- `docker-compose.yml` 示例
-- `deploy/install.sh` — 远程安装脚本(`curl ... | bash`):拉镜像 / 拉 release tarball,初始化 config + 生成 token
+- `deploy/install.sh` — 远程安装脚本(`curl ... | bash`):拉 release tarball 或 git checkout,初始化 config + 生成 token
 - `deploy/nginx.conf.example` — HTTPS 反代示例(可换 caddy)
 - `docs/deploy.md` — 部署文档
 

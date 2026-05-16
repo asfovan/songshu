@@ -1,16 +1,16 @@
 {
-  "id": "hermes-agent",
-  "name": "Hermes Agent",
+  "id": "zhenguo",
+  "name": "ZhenGuo",
   "version": "0.13.0",
   "description": "Self-improving open-source AI agent by Nous Research with ACP editor integration, persistent memory, skills, and rich tool support.",
-  "repository": "https://github.com/NousResearch/hermes-agent",
-  "website": "https://hermes-agent.nousresearch.com/docs/user-guide/features/acp",
+  "repository": "https://github.com/<your-org>/zhenguo",
+  "website": "https://github.com/<your-org>/zhenguo",
   "authors": ["Nous Research"],
   "license": "MIT",
   "distribution": {
     "uvx": {
-      "package": "hermes-agent[acp]==0.13.0",
-      "args": ["hermes-acp"]
+      "package": "zhenguo[acp]==0.13.0",
+      "args": ["zhenguo-acp"]
     }
   }
 }

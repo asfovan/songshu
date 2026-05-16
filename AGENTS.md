@@ -93,4 +93,4 @@ pytest                          # 跑测试
 - zhenguo 项目位于 WSL `/home/asfos/zhenguo/`，所有开发、构建、测试、部署均在 Linux 环境
 - Windows 仅作 IDE 编辑入口（VS Code Remote-WSL 推荐）
 - Python 依赖统一用 `uv`，前端用 `npm`（`web/` 目录）
-- 部署目标 = Linux VPS / Docker；本地 WSL 与 prod 环境等价
+- 部署目标 = Linux VPS / 裸机；本地 WSL 与 prod 环境等价

@@ -101,11 +101,11 @@ run_datagen_sonnet.sh
 # CLI config (may contain sensitive SSH paths)
 cli-config.yaml
 
-# Skills Hub state (lives in ~/.hermes/skills/.hub/ at runtime, but just in case)
+# Skills Hub state (lives in ~/.zhenguo/skills/.hub/ at runtime, but just in case)
 skills/.hub/
 
 # Web UI build output
-hermes_cli/web_dist/
+zhenguo_cli/web_dist/
 
 # Web UI assets synced from @nous-research/ui at build time.
 web/public/fonts/
@@ -123,6 +123,6 @@ result
 # Generated website / model artifacts
 website/static/api/skills-index.json
 models-dev-upstream/
-hermes_cli/tui_dist/*
-hermes_cli/scripts/
+zhenguo_cli/tui_dist/*
+zhenguo_cli/scripts/
 docs/superpowers/*

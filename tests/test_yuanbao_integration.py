@@ -113,8 +113,8 @@ class TestGatewayRunnerRegistration:
         # Stub out heavy dependencies if not already present
         stubs = [
             "dotenv",
-            "hermes_cli.env_loader",
-            "hermes_cli.config",
+            "zhenguo_cli.env_loader",
+            "zhenguo_cli.config",
             "hermes_constants",
         ]
         _orig = {}

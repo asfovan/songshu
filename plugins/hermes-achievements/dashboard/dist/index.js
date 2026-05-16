@@ -50,9 +50,9 @@
 
   async function api(path, options) {
     const url = "/api/plugins/hermes-achievements" + path;
-    const token = window.__HERMES_SESSION_TOKEN__ || "";
+    const token = window.__ZHENGUO_SESSION_TOKEN__ || "";
     const headers = { ...((options && options.headers) || {}) };
-    if (token) headers["X-Hermes-Session-Token"] = token;
+    if (token) headers["X-Zhenguo-Session-Token"] = token;
     const res = await fetch(url, { ...(options || {}), headers });
     if (!res.ok) {
       const text = await res.text().catch(function () { return res.statusText; });

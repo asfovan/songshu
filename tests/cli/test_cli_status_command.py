@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from cli import HermesCLI
-from hermes_cli.commands import resolve_command
+from zhenguo_cli.commands import resolve_command
 
 
 def _make_cli():
@@ -74,7 +74,7 @@ def test_show_session_status_prints_gateway_style_summary():
         cli_obj._show_session_status()
 
     printed = "\n".join(str(call.args[0]) for call in cli_obj.console.print.call_args_list)
-    assert "Hermes CLI Status" in printed
+    assert "ZhenGuo CLI Status" in printed
     assert "Session ID: session-123" in printed
     assert "Path: ~/.hermes" in printed
     assert "Title: My titled session" in printed

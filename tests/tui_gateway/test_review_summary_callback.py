@@ -25,8 +25,8 @@ def server():
             "hermes_constants": MagicMock(
                 get_hermes_home=MagicMock(return_value="/tmp/hermes_test_review_summary")
             ),
-            "hermes_cli.env_loader": MagicMock(),
-            "hermes_cli.banner": MagicMock(),
+            "zhenguo_cli.env_loader": MagicMock(),
+            "zhenguo_cli.banner": MagicMock(),
             "hermes_state": MagicMock(),
         },
     ):
