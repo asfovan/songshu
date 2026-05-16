@@ -23,19 +23,52 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.*.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.development
+.env.test
+export*
 
 # Logs / coverage
 *.log
 coverage/
 *.lcov
+logs/
+testlogs
+.pytest_cache/
+
+# Python
+/venv/
+venv/
+.venv/
+/_pycache/
+*.pyc*
+__pycache__/
+__pycache__/model_tools.cpython-310.pyc
+__pycache__/web_tools.cpython-310.pyc
+hermes_agent.egg-info/
 
 # Repository-local exclusions
 /source/
-/docs/
-/rules/
-/skills/
+
+# Generated caches
+**/.cache/
+**/.turbo/
+**/.parcel-cache/
+**/.zhenguo/
+tmp/
+temp_vision_images/
+data/
+data/*
+source-data/*
+ignored/
+.worktrees/
+environments/benchmarks/evals/
 
 # Node / frontend build artifacts
+node_modules/
 app/node_modules/
 app/dist/
 app/.vite/
@@ -47,8 +80,49 @@ app/*.tsbuildinfo
 app/src-tauri/target/
 app/src-tauri/.cargo/
 
-# Generated caches
-**/.cache/
-**/.turbo/
-**/.parcel-cache/
-**/.zhenguo/
+# Private keys
+*.ppk
+*.pem
+privvy*
+
+# Local generated / large assets
+images/
+wandb/
+hermes-*/*
+examples/
+browser-use/
+agent-browser/
+tests/quick_test_dataset.jsonl
+tests/sample_dataset.jsonl
+run_datagen_kimik2-thinking.sh
+run_datagen_megascience_glm4-6.sh
+run_datagen_sonnet.sh
+
+# CLI config (may contain sensitive SSH paths)
+cli-config.yaml
+
+# Skills Hub state (lives in ~/.hermes/skills/.hub/ at runtime, but just in case)
+skills/.hub/
+
+# Web UI build output
+hermes_cli/web_dist/
+
+# Web UI assets synced from @nous-research/ui at build time.
+web/public/fonts/
+web/public/ds-assets/
+
+# Release script temp files
+.release_notes.md
+mini-swe-agent/
+
+# Nix
+.direnv/
+.nix-stamps/
+result
+
+# Generated website / model artifacts
+website/static/api/skills-index.json
+models-dev-upstream/
+hermes_cli/tui_dist/*
+hermes_cli/scripts/
+docs/superpowers/*
