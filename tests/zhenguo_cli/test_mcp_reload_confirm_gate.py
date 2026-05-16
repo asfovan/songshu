@@ -12,7 +12,14 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+import pytest
+
 from zhenguo_cli.config import DEFAULT_CONFIG
+
+
+@pytest.fixture(autouse=True)
+def _isolate_zhenguo_home_env(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
 
 
 class TestMcpReloadConfirmDefault:

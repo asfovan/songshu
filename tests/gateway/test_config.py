@@ -17,11 +17,11 @@ from gateway.config import (
 
 class TestHomeChannelRoundtrip:
     def test_to_dict_from_dict(self):
-        hc = HomeChannel(platform=Platform.DISCORD, chat_id="999", name="general")
+        hc = HomeChannel(platform=Platform.TELEGRAM, chat_id="999", name="general")
         d = hc.to_dict()
         restored = HomeChannel.from_dict(d)
 
-        assert restored.platform == Platform.DISCORD
+        assert restored.platform == Platform.TELEGRAM
         assert restored.chat_id == "999"
         assert restored.name == "general"
 
@@ -76,63 +76,51 @@ class TestGetConnectedPlatforms:
         config = GatewayConfig(
             platforms={
                 Platform.TELEGRAM: PlatformConfig(enabled=True, token="t"),
-                Platform.DISCORD: PlatformConfig(enabled=False, token="d"),
-                Platform.SLACK: PlatformConfig(enabled=True),  # no token
+                Platform.EMAIL: PlatformConfig(
+                    enabled=True,
+                    extra={"address": "ops@example.com"},
+                ),
+                Platform.FEISHU: PlatformConfig(enabled=True),  # no app_id
             },
         )
         connected = config.get_connected_platforms()
         assert Platform.TELEGRAM in connected
-        assert Platform.DISCORD not in connected
-        assert Platform.SLACK not in connected
+        assert Platform.EMAIL in connected
+        assert Platform.FEISHU not in connected
 
     def test_empty_platforms(self):
         config = GatewayConfig()
         assert config.get_connected_platforms() == []
 
-    def test_dingtalk_recognised_via_extras(self):
+    def test_feishu_recognised_via_extras(self):
         config = GatewayConfig(
             platforms={
-                Platform.DINGTALK: PlatformConfig(
+                Platform.FEISHU: PlatformConfig(
                     enabled=True,
-                    extra={"client_id": "cid", "client_secret": "sec"},
+                    extra={"app_id": "cli_123", "app_secret": "sec"},
                 ),
             },
         )
-        assert Platform.DINGTALK in config.get_connected_platforms()
+        assert Platform.FEISHU in config.get_connected_platforms()
 
-    def test_dingtalk_recognised_via_env_vars(self, monkeypatch):
-        """DingTalk configured via env vars (no extras) should still be
-        recognised as connected — covers the case where _apply_env_overrides
-        hasn't populated extras yet."""
-        monkeypatch.setenv("DINGTALK_CLIENT_ID", "env_cid")
-        monkeypatch.setenv("DINGTALK_CLIENT_SECRET", "env_sec")
+    def test_feishu_missing_app_id_not_connected(self):
         config = GatewayConfig(
             platforms={
-                Platform.DINGTALK: PlatformConfig(enabled=True, extra={}),
+                Platform.FEISHU: PlatformConfig(enabled=True, extra={}),
             },
         )
-        assert Platform.DINGTALK in config.get_connected_platforms()
+        assert Platform.FEISHU not in config.get_connected_platforms()
 
-    def test_dingtalk_missing_creds_not_connected(self, monkeypatch):
-        monkeypatch.delenv("DINGTALK_CLIENT_ID", raising=False)
-        monkeypatch.delenv("DINGTALK_CLIENT_SECRET", raising=False)
+    def test_feishu_disabled_not_connected(self):
         config = GatewayConfig(
             platforms={
-                Platform.DINGTALK: PlatformConfig(enabled=True, extra={}),
-            },
-        )
-        assert Platform.DINGTALK not in config.get_connected_platforms()
-
-    def test_dingtalk_disabled_not_connected(self):
-        config = GatewayConfig(
-            platforms={
-                Platform.DINGTALK: PlatformConfig(
+                Platform.FEISHU: PlatformConfig(
                     enabled=False,
-                    extra={"client_id": "cid", "client_secret": "sec"},
+                    extra={"app_id": "cli_123", "app_secret": "sec"},
                 ),
             },
         )
-        assert Platform.DINGTALK not in config.get_connected_platforms()
+        assert Platform.FEISHU not in config.get_connected_platforms()
 
 
 class TestSessionResetPolicy:
@@ -210,7 +198,7 @@ class TestGatewayConfigRoundtrip:
         config = GatewayConfig(
             unauthorized_dm_behavior="ignore",
             platforms={
-                Platform.WHATSAPP: PlatformConfig(
+                Platform.TELEGRAM: PlatformConfig(
                     enabled=True,
                     extra={"unauthorized_dm_behavior": "pair"},
                 ),
@@ -220,7 +208,7 @@ class TestGatewayConfigRoundtrip:
         restored = GatewayConfig.from_dict(config.to_dict())
 
         assert restored.unauthorized_dm_behavior == "ignore"
-        assert restored.platforms[Platform.WHATSAPP].extra["unauthorized_dm_behavior"] == "pair"
+        assert restored.platforms[Platform.TELEGRAM].extra["unauthorized_dm_behavior"] == "pair"
 
     def test_from_dict_coerces_quoted_false_always_log_local(self):
         restored = GatewayConfig.from_dict({"always_log_local": "false"})
@@ -228,15 +216,15 @@ class TestGatewayConfigRoundtrip:
 
     def test_get_notice_delivery_defaults_to_public(self):
         config = GatewayConfig(
-            platforms={Platform.SLACK: PlatformConfig(enabled=True, token="***")}
+            platforms={Platform.TELEGRAM: PlatformConfig(enabled=True, token="***")}
         )
 
-        assert config.get_notice_delivery(Platform.SLACK) == "public"
+        assert config.get_notice_delivery(Platform.TELEGRAM) == "public"
 
     def test_get_notice_delivery_honors_platform_override(self):
         config = GatewayConfig(
             platforms={
-                Platform.SLACK: PlatformConfig(
+                Platform.TELEGRAM: PlatformConfig(
                     enabled=True,
                     token="***",
                     extra={"notice_delivery": "private"},
@@ -244,7 +232,7 @@ class TestGatewayConfigRoundtrip:
             }
         )
 
-        assert config.get_notice_delivery(Platform.SLACK) == "private"
+        assert config.get_notice_delivery(Platform.TELEGRAM) == "private"
 
 
 class TestLoadGatewayConfig:
@@ -261,6 +249,10 @@ class TestLoadGatewayConfig:
         )
 
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.delenv("API_SERVER_ENABLED", raising=False)
+        monkeypatch.delenv("API_SERVER_KEY", raising=False)
+        monkeypatch.delenv("API_SERVER_PORT", raising=False)
+        monkeypatch.delenv("API_SERVER_HOST", raising=False)
 
         config = load_gateway_config()
 
@@ -302,43 +294,6 @@ class TestLoadGatewayConfig:
 
         assert config.thread_sessions_per_user is False
 
-    def test_bridges_discord_thread_require_mention_from_config_yaml(self, tmp_path, monkeypatch):
-        """discord.thread_require_mention in config.yaml should reach the runtime env var."""
-        hermes_home = tmp_path / ".hermes"
-        hermes_home.mkdir()
-        config_path = hermes_home / "config.yaml"
-        config_path.write_text(
-            "discord:\n"
-            "  thread_require_mention: true\n",
-            encoding="utf-8",
-        )
-
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.delenv("DISCORD_THREAD_REQUIRE_MENTION", raising=False)
-
-        load_gateway_config()
-
-        assert os.environ.get("DISCORD_THREAD_REQUIRE_MENTION") == "true"
-
-    def test_thread_require_mention_yaml_does_not_overwrite_env(self, tmp_path, monkeypatch):
-        """Explicit env var should win over config.yaml (env > yaml precedence)."""
-        hermes_home = tmp_path / ".hermes"
-        hermes_home.mkdir()
-        config_path = hermes_home / "config.yaml"
-        config_path.write_text(
-            "discord:\n"
-            "  thread_require_mention: false\n",
-            encoding="utf-8",
-        )
-
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.setenv("DISCORD_THREAD_REQUIRE_MENTION", "true")  # user override
-
-        load_gateway_config()
-
-        # Env value preserved, not clobbered by yaml.
-        assert os.environ.get("DISCORD_THREAD_REQUIRE_MENTION") == "true"
-
     def test_bridges_quoted_false_platform_enabled_from_config_yaml(self, tmp_path, monkeypatch):
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
@@ -351,6 +306,10 @@ class TestLoadGatewayConfig:
         )
 
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.delenv("API_SERVER_ENABLED", raising=False)
+        monkeypatch.delenv("API_SERVER_KEY", raising=False)
+        monkeypatch.delenv("API_SERVER_PORT", raising=False)
+        monkeypatch.delenv("API_SERVER_HOST", raising=False)
 
         config = load_gateway_config()
 
@@ -388,47 +347,6 @@ class TestLoadGatewayConfig:
 
         assert config.always_log_local is False
 
-    def test_bridges_discord_channel_prompts_from_config_yaml(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / ".hermes"
-        hermes_home.mkdir()
-        config_path = hermes_home / "config.yaml"
-        config_path.write_text(
-            "discord:\n"
-            "  channel_prompts:\n"
-            "    \"123\": Research mode\n"
-            "    456: Therapist mode\n",
-            encoding="utf-8",
-        )
-
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-
-        config = load_gateway_config()
-
-        assert config.platforms[Platform.DISCORD].extra["channel_prompts"] == {
-            "123": "Research mode",
-            "456": "Therapist mode",
-        }
-
-    def test_bridges_discord_history_backfill_settings_from_config_yaml(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / ".hermes"
-        hermes_home.mkdir()
-        config_path = hermes_home / "config.yaml"
-        config_path.write_text(
-            "discord:\n"
-            "  history_backfill: true\n"
-            "  history_backfill_limit: 17\n",
-            encoding="utf-8",
-        )
-
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.delenv("DISCORD_HISTORY_BACKFILL", raising=False)
-        monkeypatch.delenv("DISCORD_HISTORY_BACKFILL_LIMIT", raising=False)
-
-        load_gateway_config()
-
-        assert os.getenv("DISCORD_HISTORY_BACKFILL") == "true"
-        assert os.getenv("DISCORD_HISTORY_BACKFILL_LIMIT") == "17"
-
     def test_bridges_telegram_channel_prompts_from_config_yaml(self, tmp_path, monkeypatch):
         hermes_home = tmp_path / ".hermes"
         hermes_home.mkdir()
@@ -448,25 +366,6 @@ class TestLoadGatewayConfig:
         assert config.platforms[Platform.TELEGRAM].extra["channel_prompts"] == {
             "-1001234567": "Research assistant",
             "789": "Creative writing",
-        }
-
-    def test_bridges_slack_channel_prompts_from_config_yaml(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / ".hermes"
-        hermes_home.mkdir()
-        config_path = hermes_home / "config.yaml"
-        config_path.write_text(
-            "slack:\n"
-            "  channel_prompts:\n"
-            '    "C01ABC": Code review mode\n',
-            encoding="utf-8",
-        )
-
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-
-        config = load_gateway_config()
-
-        assert config.platforms[Platform.SLACK].extra["channel_prompts"] == {
-            "C01ABC": "Code review mode",
         }
 
     def test_bridges_feishu_allow_bots_from_config_yaml_to_env(self, tmp_path, monkeypatch):
@@ -519,7 +418,7 @@ class TestLoadGatewayConfig:
         config_path = hermes_home / "config.yaml"
         config_path.write_text(
             "unauthorized_dm_behavior: ignore\n"
-            "whatsapp:\n"
+            "telegram:\n"
             "  unauthorized_dm_behavior: pair\n",
             encoding="utf-8",
         )
@@ -529,7 +428,7 @@ class TestLoadGatewayConfig:
         config = load_gateway_config()
 
         assert config.unauthorized_dm_behavior == "ignore"
-        assert config.platforms[Platform.WHATSAPP].extra["unauthorized_dm_behavior"] == "pair"
+        assert config.platforms[Platform.TELEGRAM].extra["unauthorized_dm_behavior"] == "pair"
 
     def test_bridges_telegram_disable_link_previews_from_config_yaml(self, tmp_path, monkeypatch):
         hermes_home = tmp_path / ".hermes"
@@ -552,7 +451,7 @@ class TestLoadGatewayConfig:
         hermes_home.mkdir()
         config_path = hermes_home / "config.yaml"
         config_path.write_text(
-            "slack:\n"
+            "telegram:\n"
             "  notice_delivery: private\n",
             encoding="utf-8",
         )
@@ -561,7 +460,34 @@ class TestLoadGatewayConfig:
 
         config = load_gateway_config()
 
-        assert config.get_notice_delivery(Platform.SLACK) == "private"
+        assert config.get_notice_delivery(Platform.TELEGRAM) == "private"
+
+    def test_deleted_platform_yaml_sections_are_ignored(self, tmp_path, monkeypatch):
+        hermes_home = tmp_path / ".hermes"
+        hermes_home.mkdir()
+        config_path = hermes_home / "config.yaml"
+        config_path.write_text(
+            "discord:\n"
+            "  channel_prompts:\n"
+            "    \"123\": Research mode\n"
+            "slack:\n"
+            "  notice_delivery: private\n"
+            "whatsapp:\n"
+            "  unauthorized_dm_behavior: pair\n",
+            encoding="utf-8",
+        )
+
+        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.delenv("DISCORD_THREAD_REQUIRE_MENTION", raising=False)
+        monkeypatch.delenv("DISCORD_HISTORY_BACKFILL", raising=False)
+
+        config = load_gateway_config()
+
+        deleted_platforms = {"discord", "slack", "whatsapp"}
+        assert all(platform.value not in deleted_platforms for platform in config.platforms)
+        assert Platform.TELEGRAM not in config.platforms
+        assert os.environ.get("DISCORD_THREAD_REQUIRE_MENTION") is None
+        assert os.environ.get("DISCORD_HISTORY_BACKFILL") is None
 
     def test_bridges_telegram_proxy_url_from_config_yaml(self, tmp_path, monkeypatch):
         hermes_home = tmp_path / ".hermes"
@@ -607,48 +533,38 @@ class TestHomeChannelEnvOverrides:
     def test_existing_platform_configs_accept_home_channel_env_overrides(self):
         cases = [
             (
-                Platform.SLACK,
-                PlatformConfig(enabled=True, token="xoxb-from-config"),
-                {"SLACK_HOME_CHANNEL": "C123", "SLACK_HOME_CHANNEL_NAME": "Ops"},
+                Platform.TELEGRAM,
+                PlatformConfig(enabled=True, token="telegram-from-config"),
+                {"TELEGRAM_HOME_CHANNEL": "C123", "TELEGRAM_HOME_CHANNEL_NAME": "Ops"},
                 ("C123", "Ops"),
             ),
             (
-                Platform.WHATSAPP,
-                PlatformConfig(enabled=True),
+                Platform.FEISHU,
+                PlatformConfig(
+                    enabled=True,
+                    extra={"app_id": "cli_from_config", "app_secret": "sec_from_config"},
+                ),
                 {
-                    "WHATSAPP_HOME_CHANNEL": "1234567890@lid",
-                    "WHATSAPP_HOME_CHANNEL_NAME": "Owner DM",
+                    "FEISHU_APP_ID": "cli_env",
+                    "FEISHU_APP_SECRET": "sec_env",
+                    "FEISHU_HOME_CHANNEL": "oc_123",
+                    "FEISHU_HOME_CHANNEL_NAME": "Feishu Home",
                 },
-                ("1234567890@lid", "Owner DM"),
+                ("oc_123", "Feishu Home"),
             ),
             (
-                Platform.SIGNAL,
+                Platform.WECOM,
                 PlatformConfig(
                     enabled=True,
-                    extra={"http_url": "http://localhost:9090", "account": "+15551234567"},
+                    extra={"bot_id": "bot_from_config", "secret": "sec_from_config"},
                 ),
-                {"SIGNAL_HOME_CHANNEL": "+1555000", "SIGNAL_HOME_CHANNEL_NAME": "Phone"},
-                ("+1555000", "Phone"),
-            ),
-            (
-                Platform.MATTERMOST,
-                PlatformConfig(
-                    enabled=True,
-                    token="mm-token",
-                    extra={"url": "https://mm.example.com"},
-                ),
-                {"MATTERMOST_HOME_CHANNEL": "ch_abc123", "MATTERMOST_HOME_CHANNEL_NAME": "General"},
-                ("ch_abc123", "General"),
-            ),
-            (
-                Platform.MATRIX,
-                PlatformConfig(
-                    enabled=True,
-                    token="syt_abc123",
-                    extra={"homeserver": "https://matrix.example.org"},
-                ),
-                {"MATRIX_HOME_ROOM": "!room123:example.org", "MATRIX_HOME_ROOM_NAME": "Bot Room"},
-                ("!room123:example.org", "Bot Room"),
+                {
+                    "WECOM_BOT_ID": "bot_env",
+                    "WECOM_SECRET": "sec_env",
+                    "WECOM_HOME_CHANNEL": "wr_123",
+                    "WECOM_HOME_CHANNEL_NAME": "WeCom Home",
+                },
+                ("wr_123", "WeCom Home"),
             ),
             (
                 Platform.EMAIL,
@@ -662,12 +578,6 @@ class TestHomeChannelEnvOverrides:
                 ),
                 {"EMAIL_HOME_ADDRESS": "user@test.com", "EMAIL_HOME_ADDRESS_NAME": "Inbox"},
                 ("user@test.com", "Inbox"),
-            ),
-            (
-                Platform.SMS,
-                PlatformConfig(enabled=True, api_key="token_abc"),
-                {"SMS_HOME_CHANNEL": "+15559876543", "SMS_HOME_CHANNEL_NAME": "My Phone"},
-                ("+15559876543", "My Phone"),
             ),
         ]
 

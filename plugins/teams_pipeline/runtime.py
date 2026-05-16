@@ -96,40 +96,9 @@ def build_pipeline_runtime(gateway: Any) -> TeamsMeetingPipeline:
 
 
 def bind_gateway_runtime(gateway: Any) -> bool:
-    """Attach the Teams pipeline runtime to the msgraph webhook adapter."""
+    """Return False because Graph webhook gateway ingress was removed in Z2."""
 
-    adapter = gateway.adapters.get(Platform.MSGRAPH_WEBHOOK)
-    if adapter is None:
-        return False
-
-    if getattr(gateway, "_teams_pipeline_runtime", None) is not None:
-        return True
-
-    try:
-        runtime = build_pipeline_runtime(gateway)
-    except Exception as exc:
-        error_message = str(exc)
-        gateway._teams_pipeline_runtime_error = error_message
-        logger.warning(
-            "Teams pipeline runtime unavailable: %s. Installing a drop-scheduler "
-            "so Graph notifications ack cleanly without piling up unbound.",
-            error_message,
-        )
-
-        async def _drop(notification: dict[str, Any], event: Any) -> None:
-            logger.debug(
-                "Dropping Graph notification because runtime is unavailable: id=%s resource=%s",
-                notification.get("id"),
-                notification.get("resource"),
-            )
-
-        adapter.set_notification_scheduler(_drop)
-        return False
-
-    async def _schedule(notification: dict[str, Any], event: Any) -> None:
-        await runtime.run_notification(notification)
-
-    adapter.set_notification_scheduler(_schedule)
-    gateway._teams_pipeline_runtime = runtime
-    gateway._teams_pipeline_runtime_error = None
-    return True
+    logger.debug(
+        "Teams pipeline gateway runtime binding skipped: msgraph_webhook platform was removed."
+    )
+    return False

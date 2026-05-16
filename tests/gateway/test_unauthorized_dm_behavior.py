@@ -12,30 +12,15 @@ def _clear_auth_env(monkeypatch) -> None:
     for key in (
         "TELEGRAM_ALLOWED_USERS",
         "TELEGRAM_GROUP_ALLOWED_USERS",
-        "DISCORD_ALLOWED_USERS",
-        "WHATSAPP_ALLOWED_USERS",
-        "SLACK_ALLOWED_USERS",
-        "SIGNAL_ALLOWED_USERS",
-        "SIGNAL_GROUP_ALLOWED_USERS",
         "TELEGRAM_GROUP_ALLOWED_CHATS",
         "EMAIL_ALLOWED_USERS",
-        "SMS_ALLOWED_USERS",
-        "MATTERMOST_ALLOWED_USERS",
-        "MATRIX_ALLOWED_USERS",
-        "DINGTALK_ALLOWED_USERS", "FEISHU_ALLOWED_USERS", "WECOM_ALLOWED_USERS",
-        "QQ_ALLOWED_USERS", "QQ_GROUP_ALLOWED_USERS",
+        "FEISHU_ALLOWED_USERS",
+        "WECOM_ALLOWED_USERS",
         "GATEWAY_ALLOWED_USERS",
         "TELEGRAM_ALLOW_ALL_USERS",
-        "DISCORD_ALLOW_ALL_USERS",
-        "WHATSAPP_ALLOW_ALL_USERS",
-        "SLACK_ALLOW_ALL_USERS",
-        "SIGNAL_ALLOW_ALL_USERS",
         "EMAIL_ALLOW_ALL_USERS",
-        "SMS_ALLOW_ALL_USERS",
-        "MATTERMOST_ALLOW_ALL_USERS",
-        "MATRIX_ALLOW_ALL_USERS",
-        "DINGTALK_ALLOW_ALL_USERS", "FEISHU_ALLOW_ALL_USERS", "WECOM_ALLOW_ALL_USERS",
-        "QQ_ALLOW_ALL_USERS",
+        "FEISHU_ALLOW_ALL_USERS",
+        "WECOM_ALLOW_ALL_USERS",
         "GATEWAY_ALLOW_ALL_USERS",
     ):
         monkeypatch.delenv(key, raising=False)
@@ -74,52 +59,6 @@ def _make_runner(platform: Platform, config: GatewayConfig):
     return runner, adapter
 
 
-def test_whatsapp_lid_user_matches_phone_allowlist_via_session_mapping(monkeypatch, tmp_path):
-    _clear_auth_env(monkeypatch)
-    monkeypatch.setenv("WHATSAPP_ALLOWED_USERS", "15550000001")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-
-    session_dir = tmp_path / "whatsapp" / "session"
-    session_dir.mkdir(parents=True)
-    (session_dir / "lid-mapping-15550000001.json").write_text('"900000000000001"', encoding="utf-8")
-    (session_dir / "lid-mapping-900000000000001_reverse.json").write_text('"15550000001"', encoding="utf-8")
-
-    runner, _adapter = _make_runner(
-        Platform.WHATSAPP,
-        GatewayConfig(platforms={Platform.WHATSAPP: PlatformConfig(enabled=True)}),
-    )
-
-    source = SessionSource(
-        platform=Platform.WHATSAPP,
-        user_id="900000000000001@lid",
-        chat_id="900000000000001@lid",
-        user_name="tester",
-        chat_type="dm",
-    )
-
-    assert runner._is_user_authorized(source) is True
-
-
-def test_star_wildcard_in_allowlist_authorizes_any_user(monkeypatch):
-    """WHATSAPP_ALLOWED_USERS=* should act as allow-all wildcard."""
-    _clear_auth_env(monkeypatch)
-    monkeypatch.setenv("WHATSAPP_ALLOWED_USERS", "*")
-
-    runner, _adapter = _make_runner(
-        Platform.WHATSAPP,
-        GatewayConfig(platforms={Platform.WHATSAPP: PlatformConfig(enabled=True)}),
-    )
-
-    source = SessionSource(
-        platform=Platform.WHATSAPP,
-        user_id="99998887776@s.whatsapp.net",
-        chat_id="99998887776@s.whatsapp.net",
-        user_name="stranger",
-        chat_type="dm",
-    )
-    assert runner._is_user_authorized(source) is True
-
-
 def test_star_wildcard_works_for_any_platform(monkeypatch):
     """The * wildcard should work generically, not just for WhatsApp."""
     _clear_auth_env(monkeypatch)
@@ -138,46 +77,6 @@ def test_star_wildcard_works_for_any_platform(monkeypatch):
         chat_type="dm",
     )
     assert runner._is_user_authorized(source) is True
-
-
-def test_qq_group_allowlist_authorizes_group_chat_without_user_allowlist(monkeypatch):
-    _clear_auth_env(monkeypatch)
-    monkeypatch.setenv("QQ_GROUP_ALLOWED_USERS", "group-openid-1")
-
-    runner, _adapter = _make_runner(
-        Platform.QQBOT,
-        GatewayConfig(platforms={Platform.QQBOT: PlatformConfig(enabled=True)}),
-    )
-
-    source = SessionSource(
-        platform=Platform.QQBOT,
-        user_id="member-openid-999",
-        chat_id="group-openid-1",
-        user_name="tester",
-        chat_type="group",
-    )
-
-    assert runner._is_user_authorized(source) is True
-
-
-def test_qq_group_allowlist_does_not_authorize_other_groups(monkeypatch):
-    _clear_auth_env(monkeypatch)
-    monkeypatch.setenv("QQ_GROUP_ALLOWED_USERS", "group-openid-1")
-
-    runner, _adapter = _make_runner(
-        Platform.QQBOT,
-        GatewayConfig(platforms={Platform.QQBOT: PlatformConfig(enabled=True)}),
-    )
-
-    source = SessionSource(
-        platform=Platform.QQBOT,
-        user_id="member-openid-999",
-        chat_id="group-openid-2",
-        user_name="tester",
-        chat_type="group",
-    )
-
-    assert runner._is_user_authorized(source) is False
 
 
 def test_telegram_group_user_allowlist_authorizes_forum_sender_without_dm_allowlist(monkeypatch):
@@ -358,23 +257,23 @@ def test_telegram_group_users_mixed_sender_and_legacy_chat(monkeypatch):
 async def test_unauthorized_dm_pairs_by_default(monkeypatch):
     _clear_auth_env(monkeypatch)
     config = GatewayConfig(
-        platforms={Platform.WHATSAPP: PlatformConfig(enabled=True)},
+        platforms={Platform.TELEGRAM: PlatformConfig(enabled=True)},
     )
-    runner, adapter = _make_runner(Platform.WHATSAPP, config)
+    runner, adapter = _make_runner(Platform.TELEGRAM, config)
     runner.pairing_store.generate_code.return_value = "ABC12DEF"
 
     result = await runner._handle_message(
         _make_event(
-            Platform.WHATSAPP,
-            "15551234567@s.whatsapp.net",
-            "15551234567@s.whatsapp.net",
+            Platform.TELEGRAM,
+            "telegram-user-1",
+            "telegram-user-1",
         )
     )
 
     assert result is None
     runner.pairing_store.generate_code.assert_called_once_with(
-        "whatsapp",
-        "15551234567@s.whatsapp.net",
+        "telegram",
+        "telegram-user-1",
         "tester",
     )
     adapter.send.assert_awaited_once()
@@ -382,23 +281,23 @@ async def test_unauthorized_dm_pairs_by_default(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_unauthorized_whatsapp_dm_can_be_ignored(monkeypatch):
+async def test_unauthorized_dm_can_be_ignored(monkeypatch):
     _clear_auth_env(monkeypatch)
     config = GatewayConfig(
         platforms={
-            Platform.WHATSAPP: PlatformConfig(
+            Platform.TELEGRAM: PlatformConfig(
                 enabled=True,
                 extra={"unauthorized_dm_behavior": "ignore"},
             ),
         },
     )
-    runner, adapter = _make_runner(Platform.WHATSAPP, config)
+    runner, adapter = _make_runner(Platform.TELEGRAM, config)
 
     result = await runner._handle_message(
         _make_event(
-            Platform.WHATSAPP,
-            "15551234567@s.whatsapp.net",
-            "15551234567@s.whatsapp.net",
+            Platform.TELEGRAM,
+            "telegram-user-1",
+            "telegram-user-1",
         )
     )
 
@@ -412,16 +311,16 @@ async def test_rate_limited_user_gets_no_response(monkeypatch):
     """When a user is already rate-limited, pairing messages are silently ignored."""
     _clear_auth_env(monkeypatch)
     config = GatewayConfig(
-        platforms={Platform.WHATSAPP: PlatformConfig(enabled=True)},
+        platforms={Platform.TELEGRAM: PlatformConfig(enabled=True)},
     )
-    runner, adapter = _make_runner(Platform.WHATSAPP, config)
+    runner, adapter = _make_runner(Platform.TELEGRAM, config)
     runner.pairing_store._is_rate_limited.return_value = True
 
     result = await runner._handle_message(
         _make_event(
-            Platform.WHATSAPP,
-            "15551234567@s.whatsapp.net",
-            "15551234567@s.whatsapp.net",
+            Platform.TELEGRAM,
+            "telegram-user-1",
+            "telegram-user-1",
         )
     )
 
@@ -436,16 +335,16 @@ async def test_rejection_message_records_rate_limit(monkeypatch):
     so subsequent messages are silently ignored."""
     _clear_auth_env(monkeypatch)
     config = GatewayConfig(
-        platforms={Platform.WHATSAPP: PlatformConfig(enabled=True)},
+        platforms={Platform.TELEGRAM: PlatformConfig(enabled=True)},
     )
-    runner, adapter = _make_runner(Platform.WHATSAPP, config)
+    runner, adapter = _make_runner(Platform.TELEGRAM, config)
     runner.pairing_store.generate_code.return_value = None  # triggers rejection
 
     result = await runner._handle_message(
         _make_event(
-            Platform.WHATSAPP,
-            "15551234567@s.whatsapp.net",
-            "15551234567@s.whatsapp.net",
+            Platform.TELEGRAM,
+            "telegram-user-1",
+            "telegram-user-1",
         )
     )
 
@@ -453,7 +352,7 @@ async def test_rejection_message_records_rate_limit(monkeypatch):
     adapter.send.assert_awaited_once()
     assert "Too many" in adapter.send.await_args.args[1]
     runner.pairing_store._record_rate_limit.assert_called_once_with(
-        "whatsapp", "15551234567@s.whatsapp.net"
+        "telegram", "telegram-user-1"
     )
 
 
@@ -481,27 +380,21 @@ async def test_global_ignore_suppresses_pairing_reply(monkeypatch):
 
 # ---------------------------------------------------------------------------
 # Allowlist-configured platforms default to "ignore" for unauthorized users
-# (#9337: Signal gateway sends pairing spam when allowlist is configured)
 # ---------------------------------------------------------------------------
 
 @pytest.mark.asyncio
-async def test_signal_with_allowlist_ignores_unauthorized_dm(monkeypatch):
-    """When SIGNAL_ALLOWED_USERS is set, unauthorized DMs are silently dropped.
-
-    This is the primary regression test for #9337: before the fix, Signal
-    would send pairing codes to ANY sender even when a strict allowlist was
-    configured, spamming personal contacts with cryptic bot messages.
-    """
+async def test_platform_allowlist_ignores_unauthorized_dm(monkeypatch):
+    """When TELEGRAM_ALLOWED_USERS is set, unauthorized DMs are silently dropped."""
     _clear_auth_env(monkeypatch)
-    monkeypatch.setenv("SIGNAL_ALLOWED_USERS", "+15550000001")  # allowlist set
+    monkeypatch.setenv("TELEGRAM_ALLOWED_USERS", "111111111")
 
     config = GatewayConfig(
-        platforms={Platform.SIGNAL: PlatformConfig(enabled=True)},
+        platforms={Platform.TELEGRAM: PlatformConfig(enabled=True)},
     )
-    runner, adapter = _make_runner(Platform.SIGNAL, config)
+    runner, adapter = _make_runner(Platform.TELEGRAM, config)
 
     result = await runner._handle_message(
-        _make_event(Platform.SIGNAL, "+15559999999", "+15559999999")  # not in allowlist
+        _make_event(Platform.TELEGRAM, "999999999", "999999999")
     )
 
     assert result is None
@@ -536,12 +429,12 @@ async def test_global_allowlist_ignores_unauthorized_dm(monkeypatch):
     monkeypatch.setenv("GATEWAY_ALLOWED_USERS", "111111111")
 
     config = GatewayConfig(
-        platforms={Platform.SIGNAL: PlatformConfig(enabled=True)},
+        platforms={Platform.TELEGRAM: PlatformConfig(enabled=True)},
     )
-    runner, adapter = _make_runner(Platform.SIGNAL, config)
+    runner, adapter = _make_runner(Platform.TELEGRAM, config)
 
     result = await runner._handle_message(
-        _make_event(Platform.SIGNAL, "+15559999999", "+15559999999")
+        _make_event(Platform.TELEGRAM, "+15559999999", "+15559999999")
     )
 
     assert result is None
@@ -556,13 +449,13 @@ async def test_no_allowlist_still_pairs_by_default(monkeypatch):
     # No SIGNAL_ALLOWED_USERS, no GATEWAY_ALLOWED_USERS
 
     config = GatewayConfig(
-        platforms={Platform.SIGNAL: PlatformConfig(enabled=True)},
+        platforms={Platform.TELEGRAM: PlatformConfig(enabled=True)},
     )
-    runner, adapter = _make_runner(Platform.SIGNAL, config)
+    runner, adapter = _make_runner(Platform.TELEGRAM, config)
     runner.pairing_store.generate_code.return_value = "PAIR1234"
 
     result = await runner._handle_message(
-        _make_event(Platform.SIGNAL, "+15559999999", "+15559999999")
+        _make_event(Platform.TELEGRAM, "+15559999999", "+15559999999")
     )
 
     assert result is None
@@ -580,20 +473,20 @@ def test_explicit_pair_config_overrides_allowlist_default(monkeypatch):
     _handle_message pipeline which requires extensive runner state.
     """
     _clear_auth_env(monkeypatch)
-    monkeypatch.setenv("SIGNAL_ALLOWED_USERS", "+15550000001")
+    monkeypatch.setenv("TELEGRAM_ALLOWED_USERS", "111111111")
 
     config = GatewayConfig(
         platforms={
-            Platform.SIGNAL: PlatformConfig(
+            Platform.TELEGRAM: PlatformConfig(
                 enabled=True,
                 extra={"unauthorized_dm_behavior": "pair"},  # explicit override
             ),
         },
     )
-    runner, _adapter = _make_runner(Platform.SIGNAL, config)
+    runner, _adapter = _make_runner(Platform.TELEGRAM, config)
 
     # The per-platform explicit config should beat the allowlist-derived default
-    behavior = runner._get_unauthorized_dm_behavior(Platform.SIGNAL)
+    behavior = runner._get_unauthorized_dm_behavior(Platform.TELEGRAM)
     assert behavior == "pair"
 
 
@@ -604,14 +497,14 @@ def test_allowlist_authorized_user_returns_ignore_for_unauthorized(monkeypatch):
     authorized users is covered by the integration tests in this module.
     """
     _clear_auth_env(monkeypatch)
-    monkeypatch.setenv("SIGNAL_ALLOWED_USERS", "+15550000001")
+    monkeypatch.setenv("TELEGRAM_ALLOWED_USERS", "111111111")
 
     config = GatewayConfig(
-        platforms={Platform.SIGNAL: PlatformConfig(enabled=True)},
+        platforms={Platform.TELEGRAM: PlatformConfig(enabled=True)},
     )
-    runner, _adapter = _make_runner(Platform.SIGNAL, config)
+    runner, _adapter = _make_runner(Platform.TELEGRAM, config)
 
-    behavior = runner._get_unauthorized_dm_behavior(Platform.SIGNAL)
+    behavior = runner._get_unauthorized_dm_behavior(Platform.TELEGRAM)
     assert behavior == "ignore"
 
 
@@ -620,29 +513,23 @@ def test_get_unauthorized_dm_behavior_no_allowlist_returns_pair(monkeypatch):
     _clear_auth_env(monkeypatch)
 
     config = GatewayConfig(
-        platforms={Platform.SIGNAL: PlatformConfig(enabled=True)},
+        platforms={Platform.TELEGRAM: PlatformConfig(enabled=True)},
     )
-    runner, _adapter = _make_runner(Platform.SIGNAL, config)
+    runner, _adapter = _make_runner(Platform.TELEGRAM, config)
 
-    behavior = runner._get_unauthorized_dm_behavior(Platform.SIGNAL)
+    behavior = runner._get_unauthorized_dm_behavior(Platform.TELEGRAM)
     assert behavior == "pair"
 
 
-def test_qqbot_with_allowlist_ignores_unauthorized_dm(monkeypatch):
-    """QQBOT is included in the allowlist-aware default (QQ_ALLOWED_USERS).
-
-    Regression guard: the initial #9337 fix omitted QQBOT from the env map
-    inside _get_unauthorized_dm_behavior, even though _is_user_authorized
-    mapped it to QQ_ALLOWED_USERS.  Without QQBOT here, a QQ operator with a
-    strict user allowlist would still get pairing codes sent to strangers.
-    """
+def test_feishu_with_allowlist_ignores_unauthorized_dm(monkeypatch):
+    """Feishu is included in the allowlist-aware default."""
     _clear_auth_env(monkeypatch)
-    monkeypatch.setenv("QQ_ALLOWED_USERS", "allowed-openid-1")
+    monkeypatch.setenv("FEISHU_ALLOWED_USERS", "allowed-openid-1")
 
     config = GatewayConfig(
-        platforms={Platform.QQBOT: PlatformConfig(enabled=True)},
+        platforms={Platform.FEISHU: PlatformConfig(enabled=True)},
     )
-    runner, _adapter = _make_runner(Platform.QQBOT, config)
+    runner, _adapter = _make_runner(Platform.FEISHU, config)
 
-    behavior = runner._get_unauthorized_dm_behavior(Platform.QQBOT)
+    behavior = runner._get_unauthorized_dm_behavior(Platform.FEISHU)
     assert behavior == "ignore"

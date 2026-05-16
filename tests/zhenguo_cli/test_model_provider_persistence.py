@@ -22,10 +22,13 @@ def config_home(tmp_path, monkeypatch):
     config_yaml.write_text("model: some-old-model\n")
     env_file = home / ".env"
     env_file.write_text("")
+    monkeypatch.setenv("ZHENGUO_HOME", str(home))
     monkeypatch.setenv("HERMES_HOME", str(home))
     # Clear env vars that could interfere
+    monkeypatch.delenv("ZHENGUO_MODEL", raising=False)
     monkeypatch.delenv("HERMES_MODEL", raising=False)
     monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("ZHENGUO_INFERENCE_PROVIDER", raising=False)
     monkeypatch.delenv("HERMES_INFERENCE_PROVIDER", raising=False)
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("GH_TOKEN", raising=False)
@@ -393,4 +396,3 @@ class TestBaseUrlValidation:
 
         saved = get_env_value("GLM_BASE_URL") or ""
         assert saved == "", "Empty input should not save a base URL"
-

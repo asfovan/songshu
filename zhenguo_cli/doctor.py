@@ -94,7 +94,7 @@ def _termux_browser_setup_steps(node_installed: bool) -> list[str]:
 def _termux_install_all_fallback_notes() -> list[str]:
     return [
         "Termux install profile: use .[termux-all] for broad compatibility (installer default on Termux).",
-        "Matrix E2EE extra is excluded on Termux (python-olm currently fails to build).",
+        "Some optional native extras are excluded on Termux when their build path is unavailable.",
         "Local faster-whisper extra is excluded on Termux (ctranslate2/av build path unavailable).",
         "STT fallback: use Groq Whisper (set GROQ_API_KEY) or OpenAI Whisper (set VOICE_TOOLS_OPENAI_KEY).",
     ]
@@ -435,7 +435,6 @@ def run_doctor(args):
     optional_packages = [
         ("croniter", "Croniter (cron expressions)"),
         ("telegram", "python-telegram-bot"),
-        ("discord", "discord.py"),
     ]
     
     for module, name in required_packages:
@@ -1189,7 +1188,6 @@ def run_doctor(args):
     if _npm_bin:
         npm_dirs = [
             (PROJECT_ROOT, "Browser tools (agent-browser)"),
-            (PROJECT_ROOT / "scripts" / "whatsapp-bridge", "WhatsApp bridge"),
         ]
         for npm_dir, label in npm_dirs:
             if not (npm_dir / "node_modules").exists():

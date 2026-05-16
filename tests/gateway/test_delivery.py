@@ -13,8 +13,8 @@ class TestParseTargetPlatformChat:
         assert target.is_explicit is True
 
     def test_platform_only_no_chat_id(self):
-        target = DeliveryTarget.parse("discord")
-        assert target.platform == Platform.DISCORD
+        target = DeliveryTarget.parse("telegram")
+        assert target.platform == Platform.TELEGRAM
         assert target.chat_id is None
         assert target.is_explicit is False
 
@@ -52,8 +52,8 @@ class TestTargetToStringRoundtrip:
         assert target.to_string() == "local"
 
     def test_platform_only_roundtrip(self):
-        target = DeliveryTarget.parse("discord")
-        assert target.to_string() == "discord"
+        target = DeliveryTarget.parse("telegram")
+        assert target.to_string() == "telegram"
 
     def test_explicit_chat_roundtrip(self):
         target = DeliveryTarget.parse("telegram:999")
@@ -68,33 +68,24 @@ class TestTargetToStringRoundtrip:
 class TestCaseSensitiveChatIdParsing:
     """Test that chat IDs preserve their original case (issue #11768)."""
     
-    def test_slack_uppercase_chat_id_preserved(self):
-        """Slack channel IDs like C123ABC should preserve case."""
-        target = DeliveryTarget.parse("slack:C123ABC")
-        assert target.platform == Platform.SLACK
+    def test_uppercase_chat_id_preserved(self):
+        """Channel IDs like C123ABC should preserve case."""
+        target = DeliveryTarget.parse("telegram:C123ABC")
+        assert target.platform == Platform.TELEGRAM
         assert target.chat_id == "C123ABC"  # Should NOT be lowercased to c123abc
         assert target.is_explicit is True
     
-    def test_slack_chat_id_with_thread_preserved(self):
-        """Slack channel:thread IDs should preserve case."""
-        target = DeliveryTarget.parse("slack:C123ABC:thread123")
-        assert target.platform == Platform.SLACK
+    def test_chat_id_with_thread_preserved(self):
+        """channel:thread IDs should preserve case."""
+        target = DeliveryTarget.parse("telegram:C123ABC:thread123")
+        assert target.platform == Platform.TELEGRAM
         assert target.chat_id == "C123ABC"
         assert target.thread_id == "thread123"
     
-    def test_matrix_room_id_preserved(self):
-        """Matrix room IDs like !RoomABC:example.org should preserve case.
-        
-        Note: Matrix room IDs contain colons (e.g., !RoomABC:example.org).
-        Due to the platform:chat_id:thread_id format, these are parsed as
-        chat_id=!RoomABC and thread_id=example.org. This is a known limitation
-        of the current format. The fix preserves case but doesn't change the
-        parsing structure.
-        """
-        target = DeliveryTarget.parse("matrix:!RoomABC:example.org")
-        assert target.platform == Platform.MATRIX
-        # The room ID is split at the first colon after the platform prefix
-        # This is a format limitation - the case is preserved but the structure is split
+    def test_colon_separated_chat_id_preserves_case_in_parts(self):
+        """Colons after the platform prefix split chat_id and thread_id."""
+        target = DeliveryTarget.parse("feishu:!RoomABC:example.org")
+        assert target.platform == Platform.FEISHU
         assert target.chat_id == "!RoomABC"
         assert target.thread_id == "example.org"
     
@@ -121,6 +112,5 @@ class TestPlatformNameCaseInsensitivity:
         target = DeliveryTarget.parse("TeleGram:12345")
         assert target.platform == Platform.TELEGRAM
         assert target.chat_id == "12345"
-
 
 

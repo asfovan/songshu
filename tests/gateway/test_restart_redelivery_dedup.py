@@ -227,17 +227,17 @@ async def test_different_platform_bypasses_dedup(tmp_path, monkeypatch):
     runner, _adapter = make_restart_runner()
     runner.request_restart = MagicMock(return_value=True)
 
-    # /restart from Discord — not a redelivery candidate
-    discord_source = SessionSource(
-        platform=Platform.DISCORD,
-        chat_id="discord-chan",
+    # /restart from another retained platform — not a redelivery candidate
+    other_source = SessionSource(
+        platform=Platform.FEISHU,
+        chat_id="feishu-chat",
         chat_type="dm",
         user_id="u1",
     )
     event = MessageEvent(
         text="/restart",
         message_type=MessageType.TEXT,
-        source=discord_source,
+        source=other_source,
         message_id="m1",
         platform_update_id=12345,
     )

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
+import pytest
 import yaml
 
 from zhenguo_cli.config import (
@@ -21,6 +22,12 @@ from zhenguo_cli.config import (
     sanitize_env_file,
     _sanitize_env_lines,
 )
+
+
+@pytest.fixture(autouse=True)
+def _isolate_zhenguo_home_env(monkeypatch):
+    """Keep legacy HERMES_HOME-only tests from inheriting the developer profile."""
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
 
 
 class TestGetHermesHome:
@@ -717,27 +724,6 @@ class TestInterimAssistantMessageConfig:
         assert raw["_config_version"] == DEFAULT_CONFIG["_config_version"]
         assert raw["display"]["tool_progress"] == "off"
         assert raw["display"]["interim_assistant_messages"] is True
-
-
-class TestDiscordChannelPromptsConfig:
-    def test_default_config_includes_discord_channel_prompts(self):
-        assert DEFAULT_CONFIG["discord"]["channel_prompts"] == {}
-
-    def test_migrate_adds_discord_channel_prompts_default(self, tmp_path):
-        config_path = tmp_path / "config.yaml"
-        config_path.write_text(
-            yaml.safe_dump({"_config_version": 17, "discord": {"auto_thread": True}}),
-            encoding="utf-8",
-        )
-
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            migrate_config(interactive=False, quiet=True)
-            raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-
-        from zhenguo_cli.config import DEFAULT_CONFIG
-        assert raw["_config_version"] == DEFAULT_CONFIG["_config_version"]
-        assert raw["discord"]["auto_thread"] is True
-        assert raw["discord"]["channel_prompts"] == {}
 
 
 class TestUserMessagePreviewConfig:

@@ -90,37 +90,20 @@ class TestResolveDeliveryTarget:
     @pytest.mark.parametrize(
         ("platform", "env_var", "chat_id"),
         [
-            ("matrix", "MATRIX_HOME_ROOM", "!bot-room:example.org"),
-            ("signal", "SIGNAL_HOME_CHANNEL", "+15551234567"),
-            ("mattermost", "MATTERMOST_HOME_CHANNEL", "team-town-square"),
-            ("sms", "SMS_HOME_CHANNEL", "+15557654321"),
+            ("telegram", "TELEGRAM_HOME_CHANNEL", "-1001"),
             ("email", "EMAIL_HOME_ADDRESS", "home@example.com"),
-            ("dingtalk", "DINGTALK_HOME_CHANNEL", "cidNNN"),
             ("feishu", "FEISHU_HOME_CHANNEL", "oc_home"),
             ("wecom", "WECOM_HOME_CHANNEL", "wecom-home"),
-            ("weixin", "WEIXIN_HOME_CHANNEL", "wxid_home"),
-            ("qqbot", "QQ_HOME_CHANNEL", "group-openid-home"),
         ],
     )
     def test_origin_delivery_without_origin_falls_back_to_supported_home_channels(
         self, monkeypatch, platform, env_var, chat_id
     ):
         for fallback_env in (
-            "MATRIX_HOME_ROOM",
-            "MATRIX_HOME_CHANNEL",
             "TELEGRAM_HOME_CHANNEL",
-            "DISCORD_HOME_CHANNEL",
-            "SLACK_HOME_CHANNEL",
-            "SIGNAL_HOME_CHANNEL",
-            "MATTERMOST_HOME_CHANNEL",
-            "SMS_HOME_CHANNEL",
             "EMAIL_HOME_ADDRESS",
-            "DINGTALK_HOME_CHANNEL",
-            "BLUEBUBBLES_HOME_CHANNEL",
             "FEISHU_HOME_CHANNEL",
             "WECOM_HOME_CHANNEL",
-            "WEIXIN_HOME_CHANNEL",
-            "QQ_HOME_CHANNEL",
         ):
             monkeypatch.delenv(fallback_env, raising=False)
         monkeypatch.setenv(env_var, chat_id)
@@ -131,22 +114,21 @@ class TestResolveDeliveryTarget:
             "thread_id": None,
         }
 
-    def test_bare_matrix_delivery_uses_matrix_home_room(self, monkeypatch):
-        monkeypatch.delenv("MATRIX_HOME_CHANNEL", raising=False)
-        monkeypatch.setenv("MATRIX_HOME_ROOM", "!room123:example.org")
+    def test_bare_email_delivery_uses_email_home_address(self, monkeypatch):
+        monkeypatch.setenv("EMAIL_HOME_ADDRESS", "ops@example.com")
 
-        assert _resolve_delivery_target({"deliver": "matrix"}) == {
-            "platform": "matrix",
-            "chat_id": "!room123:example.org",
+        assert _resolve_delivery_target({"deliver": "email"}) == {
+            "platform": "email",
+            "chat_id": "ops@example.com",
             "thread_id": None,
         }
 
     def test_bare_platform_delivery_preserves_home_thread_id(self, monkeypatch):
-        monkeypatch.setenv("DISCORD_HOME_CHANNEL", "parent-42")
-        monkeypatch.setenv("DISCORD_HOME_CHANNEL_THREAD_ID", "topic-7")
+        monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "parent-42")
+        monkeypatch.setenv("TELEGRAM_HOME_CHANNEL_THREAD_ID", "topic-7")
 
-        assert _resolve_delivery_target({"deliver": "discord"}) == {
-            "platform": "discord",
+        assert _resolve_delivery_target({"deliver": "telegram"}) == {
+            "platform": "telegram",
             "chat_id": "parent-42",
             "thread_id": "topic-7",
         }
@@ -190,17 +172,17 @@ class TestResolveDeliveryTarget:
         }
 
     def test_human_friendly_label_resolved_via_channel_directory(self):
-        """deliver: 'whatsapp:Alice (dm)' resolves to the real JID."""
-        job = {"deliver": "whatsapp:Alice (dm)"}
+        """deliver: 'feishu:Ops Group' resolves to the real chat id."""
+        job = {"deliver": "feishu:Ops Group"}
         with patch(
             "gateway.channel_directory.resolve_channel_name",
-            return_value="12345678901234@lid",
+            return_value="chat_ops",
         ) as resolve_mock:
             result = _resolve_delivery_target(job)
-        resolve_mock.assert_called_once_with("whatsapp", "Alice (dm)")
+        resolve_mock.assert_called_once_with("feishu", "Ops Group")
         assert result == {
-            "platform": "whatsapp",
-            "chat_id": "12345678901234@lid",
+            "platform": "feishu",
+            "chat_id": "chat_ops",
             "thread_id": None,
         }
 
@@ -233,16 +215,16 @@ class TestResolveDeliveryTarget:
         }
 
     def test_raw_id_not_mangled_when_directory_returns_none(self):
-        """deliver: 'whatsapp:12345@lid' passes through when directory has no match."""
-        job = {"deliver": "whatsapp:12345@lid"}
+        """deliver: 'feishu:chat_xxx' passes through when directory has no match."""
+        job = {"deliver": "feishu:chat_ops"}
         with patch(
             "gateway.channel_directory.resolve_channel_name",
             return_value=None,
         ):
             result = _resolve_delivery_target(job)
         assert result == {
-            "platform": "whatsapp",
-            "chat_id": "12345@lid",
+            "platform": "feishu",
+            "chat_id": "chat_ops",
             "thread_id": None,
         }
 
@@ -267,7 +249,7 @@ class TestResolveDeliveryTarget:
         job = {
             "deliver": "telegram",
             "origin": {
-                "platform": "discord",
+                "platform": "feishu",
                 "chat_id": "abc",
             },
         }
@@ -278,37 +260,37 @@ class TestResolveDeliveryTarget:
             "thread_id": None,
         }
 
-    def test_explicit_discord_topic_target_with_thread_id(self):
-        """deliver: 'discord:chat_id:thread_id' parses correctly."""
+    def test_explicit_feishu_target_with_thread_id(self):
+        """deliver: 'feishu:chat_id:thread_id' parses correctly."""
         job = {
-            "deliver": "discord:-1001234567890:17585",
+            "deliver": "feishu:chat_ops:thread_17585",
         }
         assert _resolve_delivery_target(job) == {
-            "platform": "discord",
-            "chat_id": "-1001234567890",
-            "thread_id": "17585",
+            "platform": "feishu",
+            "chat_id": "chat_ops",
+            "thread_id": "thread_17585",
         }
 
-    def test_explicit_discord_chat_id_without_thread_id(self):
-        """deliver: 'discord:chat_id' sets thread_id to None."""
+    def test_explicit_feishu_chat_id_without_thread_id(self):
+        """deliver: 'feishu:chat_id' sets thread_id to None."""
         job = {
-            "deliver": "discord:9876543210",
+            "deliver": "feishu:chat_ops",
         }
         assert _resolve_delivery_target(job) == {
-            "platform": "discord",
-            "chat_id": "9876543210",
+            "platform": "feishu",
+            "chat_id": "chat_ops",
             "thread_id": None,
         }
 
-    def test_explicit_discord_channel_without_thread(self):
-        """deliver: 'discord:1001234567890' resolves via explicit platform:chat_id path."""
+    def test_explicit_email_target_without_thread(self):
+        """deliver: 'email:ops@example.com' resolves via explicit platform:chat_id path."""
         job = {
-            "deliver": "discord:1001234567890",
+            "deliver": "email:ops@example.com",
         }
         result = _resolve_delivery_target(job)
         assert result == {
-            "platform": "discord",
-            "chat_id": "1001234567890",
+            "platform": "email",
+            "chat_id": "ops@example.com",
             "thread_id": None,
         }
 
@@ -333,16 +315,16 @@ class TestResolveDeliveryTarget:
         }
 
     def test_list_form_multiple_platforms_normalized(self, monkeypatch):
-        """deliver=['telegram', 'discord'] resolves to multiple targets."""
+        """deliver=['telegram', 'email'] resolves to multiple targets."""
         from cron.scheduler import _resolve_delivery_targets
 
         monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "-111")
-        monkeypatch.setenv("DISCORD_HOME_CHANNEL", "-222")
-        job = {"deliver": ["telegram", "discord"], "origin": None}
+        monkeypatch.setenv("EMAIL_HOME_ADDRESS", "ops@example.com")
+        job = {"deliver": ["telegram", "email"], "origin": None}
 
         targets = _resolve_delivery_targets(job)
         platforms = sorted(t["platform"] for t in targets)
-        assert platforms == ["discord", "telegram"]
+        assert platforms == ["email", "telegram"]
 
     def test_empty_list_form_deliver_resolves_to_local(self):
         """deliver=[] is treated as local (no delivery)."""
@@ -359,36 +341,34 @@ class TestRoutingIntents:
         from cron.scheduler import _resolve_delivery_targets
 
         monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "-111")
-        monkeypatch.setenv("DISCORD_HOME_CHANNEL", "-222")
-        monkeypatch.setenv("SLACK_HOME_CHANNEL", "C333")
+        monkeypatch.setenv("EMAIL_HOME_ADDRESS", "ops@example.com")
+        monkeypatch.setenv("FEISHU_HOME_CHANNEL", "chat_ops")
         # Sanity: platforms without the env var must NOT appear in the expansion.
-        monkeypatch.delenv("SIGNAL_HOME_CHANNEL", raising=False)
-        monkeypatch.delenv("MATRIX_HOME_ROOM", raising=False)
+        monkeypatch.delenv("WECOM_HOME_CHANNEL", raising=False)
 
         targets = _resolve_delivery_targets({"deliver": "all", "origin": None})
         platforms = sorted(t["platform"] for t in targets)
 
         assert "telegram" in platforms
-        assert "discord" in platforms
-        assert "slack" in platforms
-        assert "signal" not in platforms
-        assert "matrix" not in platforms
+        assert "email" in platforms
+        assert "feishu" in platforms
+        assert "wecom" not in platforms
 
     def test_all_combines_with_explicit_target_and_dedups(self, monkeypatch):
         """'telegram:-999,all' yields every home channel + the explicit target without dupes."""
         from cron.scheduler import _resolve_delivery_targets
 
         monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "-111")
-        monkeypatch.setenv("DISCORD_HOME_CHANNEL", "-222")
+        monkeypatch.setenv("EMAIL_HOME_ADDRESS", "ops@example.com")
 
-        # Explicit telegram target precedes 'all'. Expansion adds discord;
+        # Explicit telegram target precedes 'all'. Expansion adds email;
         # the dedup pass collapses any (platform, chat_id, thread_id) repeats.
         job = {"deliver": "telegram:-999,all", "origin": None}
         targets = _resolve_delivery_targets(job)
 
         platforms = sorted(t["platform"].lower() for t in targets)
         assert "telegram" in platforms
-        assert "discord" in platforms
+        assert "email" in platforms
         # Every target is unique on (platform, chat_id, thread_id).
         keys = [(t["platform"].lower(), str(t["chat_id"]), t.get("thread_id")) for t in targets]
         assert len(keys) == len(set(keys))
@@ -397,11 +377,12 @@ class TestRoutingIntents:
         """deliver='all' with nothing connected returns [] — delivery is recorded as failed upstream."""
         from cron.scheduler import _resolve_delivery_targets
 
-        for var in ("TELEGRAM_HOME_CHANNEL", "DISCORD_HOME_CHANNEL", "SLACK_HOME_CHANNEL",
-                    "SIGNAL_HOME_CHANNEL", "MATRIX_HOME_ROOM", "MATTERMOST_HOME_CHANNEL",
-                    "SMS_HOME_CHANNEL", "EMAIL_HOME_ADDRESS", "DINGTALK_HOME_CHANNEL",
-                    "FEISHU_HOME_CHANNEL", "WECOM_HOME_CHANNEL", "WEIXIN_HOME_CHANNEL",
-                    "BLUEBUBBLES_HOME_CHANNEL", "QQBOT_HOME_CHANNEL", "QQ_HOME_CHANNEL"):
+        for var in (
+            "TELEGRAM_HOME_CHANNEL",
+            "EMAIL_HOME_ADDRESS",
+            "FEISHU_HOME_CHANNEL",
+            "WECOM_HOME_CHANNEL",
+        ):
             monkeypatch.delenv(var, raising=False)
 
         assert _resolve_delivery_targets({"deliver": "all", "origin": None}) == []
@@ -411,33 +392,33 @@ class TestRoutingIntents:
         from cron.scheduler import _resolve_delivery_targets
 
         monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "-111")
-        monkeypatch.setenv("DISCORD_HOME_CHANNEL", "-222")
+        monkeypatch.setenv("FEISHU_HOME_CHANNEL", "chat_home")
 
         job = {
             "deliver": "origin,all",
-            "origin": {"platform": "discord", "chat_id": "888"},
+            "origin": {"platform": "feishu", "chat_id": "888"},
         }
         targets = _resolve_delivery_targets(job)
         platforms = sorted(t["platform"].lower() for t in targets)
         assert "telegram" in platforms
-        assert "discord" in platforms
+        assert "feishu" in platforms
 
         # The origin's explicit chat_id (888) wins the dedup race over the
-        # discord home channel (-222) because origin is resolved first.
-        discord = next(t for t in targets if t["platform"].lower() == "discord")
-        assert discord["chat_id"] == "888"
+        # feishu home channel because origin is resolved first.
+        feishu = next(t for t in targets if t["platform"].lower() == "feishu")
+        assert feishu["chat_id"] == "888"
 
     def test_all_token_case_insensitive(self, monkeypatch):
         """'ALL' / 'All' / 'all' are all recognized."""
         from cron.scheduler import _resolve_delivery_targets
 
         monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "-111")
-        monkeypatch.setenv("DISCORD_HOME_CHANNEL", "-222")
+        monkeypatch.setenv("EMAIL_HOME_ADDRESS", "ops@example.com")
 
         for token in ("ALL", "All", "all"):
             targets = _resolve_delivery_targets({"deliver": token, "origin": None})
             platforms = sorted(t["platform"].lower() for t in targets)
-            assert platforms == ["discord", "telegram"], f"token={token!r} -> {platforms}"
+            assert platforms == ["email", "telegram"], f"token={token!r} -> {platforms}"
 
 
 class TestDeliverResultWrapping:
@@ -558,7 +539,7 @@ class TestDeliverResultWrapping:
         pconfig = MagicMock()
         pconfig.enabled = True
         mock_cfg = MagicMock()
-        mock_cfg.platforms = {Platform.DISCORD: pconfig}
+        mock_cfg.platforms = {Platform.TELEGRAM: pconfig}
 
         loop = MagicMock()
         loop.is_running.return_value = True
@@ -573,7 +554,7 @@ class TestDeliverResultWrapping:
         job = {
             "id": "tts-job",
             "deliver": "origin",
-            "origin": {"platform": "discord", "chat_id": "9876"},
+            "origin": {"platform": "telegram", "chat_id": "9876"},
         }
 
         with patch("gateway.config.load_gateway_config", return_value=mock_cfg), \
@@ -582,7 +563,7 @@ class TestDeliverResultWrapping:
             _deliver_result(
                 job,
                 "Here is TTS\nMEDIA:/tmp/cron-voice.mp3",
-                adapters={Platform.DISCORD: adapter},
+                adapters={Platform.TELEGRAM: adapter},
                 loop=loop,
             )
 
@@ -609,7 +590,7 @@ class TestDeliverResultWrapping:
         pconfig = MagicMock()
         pconfig.enabled = True
         mock_cfg = MagicMock()
-        mock_cfg.platforms = {Platform.DISCORD: pconfig}
+        mock_cfg.platforms = {Platform.TELEGRAM: pconfig}
 
         loop = MagicMock()
         loop.is_running.return_value = True
@@ -623,7 +604,7 @@ class TestDeliverResultWrapping:
         job = {
             "id": "img-job",
             "deliver": "origin",
-            "origin": {"platform": "discord", "chat_id": "1234"},
+            "origin": {"platform": "telegram", "chat_id": "1234"},
         }
 
         with patch("gateway.config.load_gateway_config", return_value=mock_cfg), \
@@ -632,7 +613,7 @@ class TestDeliverResultWrapping:
             _deliver_result(
                 job,
                 "Chart attached\nMEDIA:/tmp/chart.png",
-                adapters={Platform.DISCORD: adapter},
+                adapters={Platform.TELEGRAM: adapter},
                 loop=loop,
             )
 
@@ -2214,8 +2195,8 @@ class TestParallelTick:
         jobs = [
             {"id": "tg-job", "name": "tg", "deliver": "local",
              "origin": {"platform": "telegram", "chat_id": "111"}},
-            {"id": "dc-job", "name": "dc", "deliver": "local",
-             "origin": {"platform": "discord", "chat_id": "222"}},
+            {"id": "fs-job", "name": "fs", "deliver": "local",
+             "origin": {"platform": "feishu", "chat_id": "222"}},
         ]
 
         with patch("cron.scheduler.get_due_jobs", return_value=jobs), \
@@ -2228,7 +2209,7 @@ class TestParallelTick:
             tick(verbose=False)
 
         assert seen["tg-job"] == {"platform": "telegram", "chat_id": "111"}
-        assert seen["dc-job"] == {"platform": "discord", "chat_id": "222"}
+        assert seen["fs-job"] == {"platform": "feishu", "chat_id": "222"}
 
     def test_max_parallel_env_var(self, monkeypatch):
         """HERMES_CRON_MAX_PARALLEL=1 should restore serial behaviour."""

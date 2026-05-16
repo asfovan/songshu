@@ -196,7 +196,6 @@ def _validate_configuration_snapshot(store: TeamsPipelineStore) -> dict[str, Any
     issues: list[str] = []
     warnings: list[str] = []
     gateway_config = load_gateway_config()
-    webhook_config = gateway_config.platforms.get(Platform.MSGRAPH_WEBHOOK)
     teams_config = gateway_config.platforms.get(Platform("teams"))
 
     graph = {
@@ -204,15 +203,15 @@ def _validate_configuration_snapshot(store: TeamsPipelineStore) -> dict[str, Any
         "client_id": bool(env.get("MSGRAPH_CLIENT_ID")),
         "client_secret": bool(env.get("MSGRAPH_CLIENT_SECRET")),
     }
-    webhook_enabled = bool(webhook_config and webhook_config.enabled)
     teams_enabled = bool(teams_config and teams_config.enabled)
     teams_extra = dict((teams_config.extra or {}) if teams_config else {})
     teams_mode = str(teams_extra.get("delivery_mode") or "").strip() or None
 
     if not all(graph.values()):
         issues.append("Microsoft Graph app-only credentials are incomplete.")
-    if not webhook_enabled:
-        issues.append("MSGRAPH_WEBHOOK_ENABLED is not enabled.")
+    warnings.append(
+        "MSGraph webhook gateway ingress was removed; automatic Teams pipeline notifications are unavailable."
+    )
     if not teams_enabled:
         warnings.append("Teams outbound delivery is disabled.")
     elif teams_mode == "incoming_webhook":
@@ -243,7 +242,7 @@ def _validate_configuration_snapshot(store: TeamsPipelineStore) -> dict[str, Any
         "issues": issues,
         "warnings": warnings,
         "graph_config": graph,
-        "webhook_enabled": webhook_enabled,
+        "webhook_enabled": False,
         "teams_enabled": teams_enabled,
         "teams_delivery_mode": teams_mode,
         "store_path": str(store.path),

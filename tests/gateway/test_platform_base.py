@@ -376,8 +376,8 @@ class TestShouldSendMediaAsAudio:
     def test_non_telegram_platforms_route_all_audio(self):
         from gateway.platforms.base import should_send_media_as_audio
         for ext in (".mp3", ".m4a", ".wav", ".flac", ".ogg", ".opus"):
-            assert should_send_media_as_audio("discord", ext) is True
-            assert should_send_media_as_audio("slack", ext) is True
+            assert should_send_media_as_audio("feishu", ext) is True
+            assert should_send_media_as_audio("wecom", ext) is True
 
     def test_telegram_mp3_and_m4a_route_to_audio(self):
         from gateway.platforms.base import should_send_media_as_audio
@@ -401,7 +401,7 @@ class TestShouldSendMediaAsAudio:
         from gateway.platforms.base import should_send_media_as_audio
         assert should_send_media_as_audio(Platform.TELEGRAM, ".mp3") is True
         assert should_send_media_as_audio(Platform.TELEGRAM, ".flac") is False
-        assert should_send_media_as_audio(Platform.DISCORD, ".flac") is True
+        assert should_send_media_as_audio(Platform.FEISHU, ".flac") is True
 
 
 # ---------------------------------------------------------------------------
@@ -728,4 +728,3 @@ class TestProxyKwargsForAiohttp:
             sess_kw, req_kw = proxy_kwargs_for_aiohttp("http://proxy:8080")
             assert sess_kw == {}
             assert req_kw == {"proxy": "http://proxy:8080"}
-

@@ -72,7 +72,7 @@ async def test_help_keeps_non_telegram_slash_command_mentions_unchanged(monkeypa
     )
 
     result = await _make_runner()._handle_help_command(
-        _make_event("/help", Platform.DISCORD)
+        _make_event("/help", Platform.FEISHU)
     )
 
     assert "`/Linear`" in result

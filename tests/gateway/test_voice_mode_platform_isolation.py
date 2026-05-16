@@ -1,9 +1,9 @@
 """Tests for voice mode platform isolation (bug #12542).
 
 Voice mode state stored as {chat_id: mode} without a platform namespace
-caused collisions: Telegram chat '123' and Slack chat '123' shared the
+caused collisions: Telegram chat '123' and WeCom chat '123' shared the
 same key. The fix prefixes keys with platform value: 'telegram:123' vs
-'slack:123'.
+'wecom:123'.
 """
 
 import json
@@ -24,42 +24,42 @@ class TestVoiceKeyHelper:
         """_voice_key returns 'platform:chat_id' format."""
         runner = _make_runner()
         assert runner._voice_key(Platform.TELEGRAM, "123") == "telegram:123"
-        assert runner._voice_key(Platform.SLACK, "456") == "slack:456"
-        assert runner._voice_key(Platform.DISCORD, "789") == "discord:789"
+        assert runner._voice_key(Platform.WECOM, "456") == "wecom:456"
+        assert runner._voice_key(Platform.EMAIL, "789") == "email:789"
 
     def test_voice_key_different_platforms_same_chat_id(self):
         """Same chat_id on different platforms yields different keys."""
         runner = _make_runner()
         key_telegram = runner._voice_key(Platform.TELEGRAM, "123")
-        key_slack = runner._voice_key(Platform.SLACK, "123")
-        key_discord = runner._voice_key(Platform.DISCORD, "123")
-        assert key_telegram != key_slack
-        assert key_slack != key_discord
+        key_wecom = runner._voice_key(Platform.WECOM, "123")
+        key_email = runner._voice_key(Platform.EMAIL, "123")
+        assert key_telegram != key_wecom
+        assert key_wecom != key_email
         assert key_telegram == "telegram:123"
-        assert key_slack == "slack:123"
-        assert key_discord == "discord:123"
+        assert key_wecom == "wecom:123"
+        assert key_email == "email:123"
 
 
 class TestVoiceModePlatformIsolation:
     """Test that voice mode state is isolated by platform."""
 
-    def test_telegram_and_slack_voice_mode_independent(self):
-        """Setting voice mode for Telegram chat '123' does not affect Slack chat '123'."""
+    def test_telegram_and_wecom_voice_mode_independent(self):
+        """Setting voice mode for Telegram chat '123' does not affect WeCom chat '123'."""
         runner = _make_runner()
 
         # Enable voice mode for Telegram chat '123'
         runner._voice_mode[runner._voice_key(Platform.TELEGRAM, "123")] = "all"
-        # Enable voice mode for Slack chat '123' to a different mode
-        runner._voice_mode[runner._voice_key(Platform.SLACK, "123")] = "voice_only"
+        # Enable voice mode for WeCom chat '123' to a different mode
+        runner._voice_mode[runner._voice_key(Platform.WECOM, "123")] = "voice_only"
 
         # Verify they are independent
         assert runner._voice_mode.get(runner._voice_key(Platform.TELEGRAM, "123")) == "all"
-        assert runner._voice_mode.get(runner._voice_key(Platform.SLACK, "123")) == "voice_only"
+        assert runner._voice_mode.get(runner._voice_key(Platform.WECOM, "123")) == "voice_only"
 
-        # Disabling Telegram should not affect Slack
+        # Disabling Telegram should not affect WeCom
         runner._voice_mode[runner._voice_key(Platform.TELEGRAM, "123")] = "off"
         assert runner._voice_mode.get(runner._voice_key(Platform.TELEGRAM, "123")) == "off"
-        assert runner._voice_mode.get(runner._voice_key(Platform.SLACK, "123")) == "voice_only"
+        assert runner._voice_mode.get(runner._voice_key(Platform.WECOM, "123")) == "voice_only"
 
 
 class TestLegacyKeyMigration:
@@ -101,8 +101,8 @@ class TestLegacyKeyMigration:
 
         persisted_data = {
             "telegram:123": "all",
-            "slack:456": "voice_only",
-            "discord:789": "off",
+            "wecom:456": "voice_only",
+            "email:789": "off",
         }
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -113,8 +113,8 @@ class TestLegacyKeyMigration:
                 result = runner._load_voice_modes()
 
         assert result.get("telegram:123") == "all"
-        assert result.get("slack:456") == "voice_only"
-        assert result.get("discord:789") == "off"
+        assert result.get("wecom:456") == "voice_only"
+        assert result.get("email:789") == "off"
 
     def test_load_voice_modes_invalid_modes_filtered(self):
         """_load_voice_modes filters out invalid mode values."""
@@ -149,8 +149,8 @@ class TestSyncVoiceModeStateToAdapter:
         runner._voice_mode = {
             "telegram:123": "off",      # Should sync
             "telegram:456": "all",       # Should NOT sync (mode is not "off")
-            "slack:123": "off",          # Should NOT sync (different platform)
-            "discord:789": "off",        # Should NOT sync (different platform)
+            "wecom:123": "off",          # Should NOT sync (different platform)
+            "email:789": "off",          # Should NOT sync (different platform)
         }
 
         # Create a mock Telegram adapter

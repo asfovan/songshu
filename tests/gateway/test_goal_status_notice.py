@@ -50,10 +50,10 @@ async def test_goal_status_notice_uses_adapter_send_with_thread_metadata():
     """
     runner = GatewayRunner.__new__(GatewayRunner)
     adapter = FakeAdapter()
-    runner.adapters = {Platform.DISCORD: adapter}
+    runner.adapters = {Platform.TELEGRAM: adapter}
 
     source = SessionSource(
-        platform=Platform.DISCORD,
+        platform=Platform.TELEGRAM,
         chat_id="parent-channel",
         thread_id="thread-123",
     )
@@ -65,7 +65,10 @@ async def test_goal_status_notice_uses_adapter_send_with_thread_metadata():
             "chat_id": "parent-channel",
             "content": "✓ Goal achieved: done",
             "reply_to": None,
-            "metadata": {"thread_id": "thread-123"},
+            "metadata": {
+                "thread_id": "thread-123",
+                "telegram_dm_topic_reply_fallback": True,
+            },
         }
     ]
 
@@ -80,11 +83,11 @@ async def test_goal_status_notice_defers_until_post_delivery_callback():
     """
     runner = GatewayRunner.__new__(GatewayRunner)
     adapter = FakeAdapter()
-    runner.adapters = {Platform.DISCORD: adapter}
+    runner.adapters = {Platform.TELEGRAM: adapter}
     runner.config = SimpleNamespace(group_sessions_per_user=True, thread_sessions_per_user=False)
 
     source = SessionSource(
-        platform=Platform.DISCORD,
+        platform=Platform.TELEGRAM,
         chat_id="parent-channel",
         thread_id="thread-123",
         user_id="user-1",
@@ -105,7 +108,10 @@ async def test_goal_status_notice_defers_until_post_delivery_callback():
             "chat_id": "parent-channel",
             "content": "✓ Goal achieved: done",
             "reply_to": None,
-            "metadata": {"thread_id": "thread-123"},
+            "metadata": {
+                "thread_id": "thread-123",
+                "telegram_dm_topic_reply_fallback": True,
+            },
         }
     ]
 
@@ -123,11 +129,11 @@ def test_clear_goal_pending_continuations_removes_slot_and_overflow_only():
     runner._queued_events = {}
 
     source = SessionSource(
-        platform=Platform.DISCORD,
+        platform=Platform.TELEGRAM,
         chat_id="parent-channel",
         thread_id="thread-123",
     )
-    session_key = "discord:parent-channel:thread-123"
+    session_key = "telegram:parent-channel:thread-123"
     normal_event = MessageEvent(
         text="normal queued user message",
         message_type=MessageType.TEXT,

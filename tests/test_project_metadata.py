@@ -11,31 +11,18 @@ def _load_optional_dependencies():
     return project["optional-dependencies"]
 
 
-def test_matrix_extra_not_in_all():
-    """The [matrix] extra pulls `mautrix[encryption]` -> `python-olm`,
-    which has Linux-only wheels and no native build path on Windows or
-    modern macOS (archived libolm, C++ errors with Clang 21+).
-
-    With matrix in [all], `uv sync --locked` on Windows tried to build
-    python-olm from sdist and failed on `make`. As of 2026-05-12 the
-    [matrix] extra is excluded from [all] entirely and routed through
-    `tools/lazy_deps.py` (LAZY_DEPS["platform.matrix"]) — installs at
-    first use, where the user is expected to have a toolchain.
-    """
+def test_deleted_messaging_extras_removed_from_pyproject():
+    """Deleted IM adapters must not continue to expose install extras."""
     optional_dependencies = _load_optional_dependencies()
 
-    assert "matrix" in optional_dependencies, "[matrix] extra must still exist for explicit `pip install hermes-agent[matrix]`"
-    # Must NOT appear in [all] in any form — neither unconditional nor
-    # platform-gated. Lazy-install handles it.
-    matrix_in_all = [
+    removed_extras = {"slack", "matrix", "dingtalk", "sms"}
+    assert removed_extras.isdisjoint(optional_dependencies)
+
+    removed_in_all = [
         dep for dep in optional_dependencies["all"]
-        if "matrix" in dep
+        if any(f"[{extra}]" in dep for extra in removed_extras)
     ]
-    assert not matrix_in_all, (
-        "matrix must not appear in [all] — it's lazy-installed via "
-        "tools/lazy_deps.py LAZY_DEPS['platform.matrix']. Found: "
-        f"{matrix_in_all}"
-    )
+    assert not removed_in_all
 
 
 def test_lazy_installable_extras_excluded_from_all():
@@ -64,14 +51,14 @@ def test_lazy_installable_extras_excluded_from_all():
         "edge-tts", "tts-premium",
         "voice",  # faster-whisper / sounddevice / numpy
         "modal", "daytona", "vercel",
-        "messaging", "slack", "matrix", "dingtalk", "feishu",
+        "messaging", "feishu",
         "honcho", "hindsight",
     }
     all_extra_specs = optional_dependencies["all"]
     for extra in lazy_covered_extras:
         offending = [
             spec for spec in all_extra_specs
-            if f"hermes-agent[{extra}]" in spec
+            if f"zhenguo[{extra}]" in spec
         ]
         assert not offending, (
             f"[{extra}] is in [all] but also in LAZY_DEPS. "
@@ -80,20 +67,11 @@ def test_lazy_installable_extras_excluded_from_all():
         )
 
 
-def test_messaging_extra_includes_qrcode_for_weixin_setup():
+def test_messaging_extra_includes_qrcode_for_retained_qr_flows():
     optional_dependencies = _load_optional_dependencies()
 
     messaging_extra = optional_dependencies["messaging"]
     assert any(dep.startswith("qrcode") for dep in messaging_extra)
-
-
-def test_dingtalk_extra_includes_qrcode_for_qr_auth():
-    """DingTalk's QR-code device-flow auth (zhenguo_cli/dingtalk_auth.py)
-    needs the qrcode package."""
-    optional_dependencies = _load_optional_dependencies()
-
-    dingtalk_extra = optional_dependencies["dingtalk"]
-    assert any(dep.startswith("qrcode") for dep in dingtalk_extra)
 
 
 def test_feishu_extra_includes_qrcode_for_qr_login():
