@@ -170,7 +170,7 @@ class WebhookAdapter(BasePlatformAdapter):
                     raise ValueError(
                         f"[webhook] Route '{name}' has deliver_only=true but "
                         f"deliver is '{deliver}'. Direct delivery requires a "
-                        f"real target (telegram, discord, slack, github_comment, etc.)."
+                f"real target (telegram, email, feishu, wecom, github_comment, etc.)."
                     )
 
         app = web.Application()
@@ -239,10 +239,7 @@ class WebhookAdapter(BasePlatformAdapter):
         # Cross-platform delivery — any platform with a gateway adapter.
         # Check both built-in names and plugin-registered platforms.
         _BUILTIN_DELIVER_PLATFORMS = {
-            "telegram", "discord", "slack", "signal", "sms", "whatsapp",
-            "matrix", "mattermost", "homeassistant", "email", "dingtalk",
-            "feishu", "wecom", "wecom_callback", "weixin", "bluebubbles",
-            "qqbot", "yuanbao",
+            "telegram", "email", "feishu", "wecom", "wecom_callback",
         }
         _is_known_platform = deliver_type in _BUILTIN_DELIVER_PLATFORMS
         if not _is_known_platform:
@@ -762,7 +759,7 @@ class WebhookAdapter(BasePlatformAdapter):
     async def _deliver_cross_platform(
         self, platform_name: str, content: str, delivery: dict
     ) -> SendResult:
-        """Route response to another platform (telegram, discord, etc.)."""
+        """Route response to another retained gateway platform."""
         if not self.gateway_runner:
             return SendResult(
                 success=False,

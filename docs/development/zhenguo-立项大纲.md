@@ -207,6 +207,8 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 
 ## 7. Phase Z2 — IM Adapter 减法 (3 天)
 
+**状态**:已完成(2026-05-16),验收记录见 `docs/development/phase-z2-notes.md`。
+
 **目标**:`gateway/platforms/` 从 28 个 adapter 砍到 7 个。
 
 ### 6.1 保留 / 删除清单
@@ -225,6 +227,7 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 - `qqbot/`, `signal.py` + `signal_rate_limit.py`, `slack.py`, `sms.py`
 - `weixin.py`(个人微信,逆向方案不稳定,放弃)
 - `whatsapp.py`, `yuanbao.py` + `yuanbao_media.py` + `yuanbao_proto.py` + `yuanbao_sticker.py`
+- `msgraph_webhook.py`(Teams 专用 Graph webhook ingress,按 Z2 默认决策删除)
 
 ### 6.2 操作
 
@@ -447,9 +450,3 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 - `git fetch upstream && git merge upstream/main` 可以合上游大部分补丁(冲突主要集中在改名 + 已删 adapter / provider)
 
 ---
-
-## 16. 旧 Phase 文档作废说明
-
-本目录(`docs/development/`)曾包含 phase 1 ~ phase 18 的 Tauri app 移植文档,以及 `zhenguo修复开发大纲.md` / `能力对照-hermes-ekkol-lawyer.md`。
-
-**这些文档全部作废**,作为历史记录由用户自行决定是否删除。新方向以本文件为准。

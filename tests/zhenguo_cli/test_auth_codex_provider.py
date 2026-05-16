@@ -25,6 +25,11 @@ from zhenguo_cli.auth import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _isolate_zhenguo_home_env(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+
+
 def _setup_hermes_auth(hermes_home: Path, *, access_token: str = "access", refresh_token: str = "refresh"):
     """Write Codex tokens into the Hermes auth store."""
     hermes_home.mkdir(parents=True, exist_ok=True)

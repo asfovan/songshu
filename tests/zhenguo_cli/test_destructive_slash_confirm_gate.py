@@ -11,7 +11,14 @@ cli.py::_confirm_destructive_slash for the runtime gate.
 
 from __future__ import annotations
 
+import pytest
+
 from zhenguo_cli.config import DEFAULT_CONFIG
+
+
+@pytest.fixture(autouse=True)
+def _isolate_zhenguo_home_env(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
 
 
 class TestDestructiveSlashConfirmDefault:

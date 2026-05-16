@@ -72,11 +72,11 @@ class TestResolveDisplaySetting:
             "display": {
                 "tool_progress": "all",
                 "platforms": {
-                    "slack": {"tool_progress": "off"},
+                    "feishu": {"tool_progress": "off"},
                 },
             }
         }
-        assert resolve_display_setting(config, "slack", "tool_progress") == "off"
+        assert resolve_display_setting(config, "feishu", "tool_progress") == "off"
         assert resolve_display_setting(config, "telegram", "tool_progress") == "all"
 
 
@@ -95,12 +95,12 @@ class TestBackwardCompat:
             "display": {
                 "tool_progress": "all",
                 "tool_progress_overrides": {
-                    "signal": "off",
+                    "wecom": "off",
                     "telegram": "verbose",
                 },
             }
         }
-        assert resolve_display_setting(config, "signal", "tool_progress") == "off"
+        assert resolve_display_setting(config, "wecom", "tool_progress") == "off"
         assert resolve_display_setting(config, "telegram", "tool_progress") == "verbose"
 
     def test_new_platforms_takes_precedence_over_legacy(self):
@@ -161,15 +161,15 @@ class TestYAMLNormalisation:
         """String numbers are normalised to int."""
         from gateway.display_config import resolve_display_setting
 
-        config = {"display": {"platforms": {"slack": {"tool_preview_length": "80"}}}}
-        assert resolve_display_setting(config, "slack", "tool_preview_length") == 80
+        config = {"display": {"platforms": {"feishu": {"tool_preview_length": "80"}}}}
+        assert resolve_display_setting(config, "feishu", "tool_preview_length") == 80
 
     def test_platform_override_false_tool_progress(self):
         """Per-platform bare off → normalised."""
         from gateway.display_config import resolve_display_setting
 
-        config = {"display": {"platforms": {"slack": {"tool_progress": False}}}}
-        assert resolve_display_setting(config, "slack", "tool_progress") == "off"
+        config = {"display": {"platforms": {"feishu": {"tool_progress": False}}}}
+        assert resolve_display_setting(config, "feishu", "tool_progress") == "off"
 
 
 # ---------------------------------------------------------------------------
@@ -180,47 +180,39 @@ class TestPlatformDefaults:
     """Built-in defaults reflect platform capability tiers."""
 
     def test_high_tier_platforms(self):
-        """Discord defaults to 'all' tool progress; Telegram is in tier_high
-        but overrides tool_progress to 'new' (less edit pressure)."""
+        """API server defaults to 'all'; Telegram overrides to 'new'."""
         from gateway.display_config import resolve_display_setting
 
         # Telegram: tier_high member with tool_progress="new" override.
         assert resolve_display_setting({}, "telegram", "tool_progress") == "new"
-        # Discord: pure tier_high.
-        assert resolve_display_setting({}, "discord", "tool_progress") == "all"
+        assert resolve_display_setting({}, "api_server", "tool_progress") == "all"
 
     def test_medium_tier_platforms(self):
-        """Mattermost, Matrix, Feishu, WhatsApp default to 'new' tool progress."""
+        """Feishu defaults to 'new' tool progress."""
         from gateway.display_config import resolve_display_setting
 
-        for plat in ("mattermost", "matrix", "feishu", "whatsapp"):
+        for plat in ("feishu",):
             assert resolve_display_setting({}, plat, "tool_progress") == "new", plat
 
-    def test_slack_defaults_tool_progress_off(self):
-        """Slack defaults to quiet tool progress (permanent chat noise otherwise)."""
-        from gateway.display_config import resolve_display_setting
-
-        assert resolve_display_setting({}, "slack", "tool_progress") == "off"
-
     def test_low_tier_platforms(self):
-        """Signal, BlueBubbles, etc. default to 'off' tool progress."""
+        """WeCom defaults to 'off' tool progress."""
         from gateway.display_config import resolve_display_setting
 
-        for plat in ("signal", "bluebubbles", "weixin", "wecom", "dingtalk"):
+        for plat in ("wecom", "wecom_callback"):
             assert resolve_display_setting({}, plat, "tool_progress") == "off", plat
 
     def test_minimal_tier_platforms(self):
-        """Email, SMS, webhook default to 'off' tool progress."""
+        """Email and webhook default to 'off' tool progress."""
         from gateway.display_config import resolve_display_setting
 
-        for plat in ("email", "sms", "webhook", "homeassistant"):
+        for plat in ("email", "webhook"):
             assert resolve_display_setting({}, plat, "tool_progress") == "off", plat
 
     def test_low_tier_streaming_defaults_to_false(self):
         """Low-tier platforms default streaming to False."""
         from gateway.display_config import resolve_display_setting
 
-        assert resolve_display_setting({}, "signal", "streaming") is False
+        assert resolve_display_setting({}, "wecom", "streaming") is False
         assert resolve_display_setting({}, "email", "streaming") is False
 
     def test_high_tier_streaming_defaults_to_none(self):
@@ -246,7 +238,7 @@ class TestConfigMigration:
             "_config_version": 15,
             "display": {
                 "tool_progress_overrides": {
-                    "signal": "off",
+                    "wecom": "off",
                     "telegram": "all",
                 },
             },
@@ -263,7 +255,7 @@ class TestConfigMigration:
         # Re-read config
         updated = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         platforms = updated.get("display", {}).get("platforms", {})
-        assert platforms.get("signal", {}).get("tool_progress") == "off"
+        assert platforms.get("wecom", {}).get("tool_progress") == "off"
         assert platforms.get("telegram", {}).get("tool_progress") == "all"
 
     def test_migration_preserves_existing_platforms_entries(self, tmp_path, monkeypatch):
@@ -314,7 +306,7 @@ class TestStreamingPerPlatform:
         for value in (True, False):
             config = {"display": {"streaming": value}}
             assert resolve_display_setting(config, "telegram", "streaming") is None
-            assert resolve_display_setting(config, "discord", "streaming") is None
+            assert resolve_display_setting(config, "api_server", "streaming") is None
 
     def test_explicit_false_disables(self):
         """Explicit False disables streaming for that platform."""
@@ -350,7 +342,7 @@ class TestCleanupProgress:
         """No config set → cleanup_progress resolves to False everywhere."""
         from gateway.display_config import resolve_display_setting
 
-        for plat in ("telegram", "discord", "slack", "email"):
+        for plat in ("telegram", "feishu", "wecom", "email"):
             assert resolve_display_setting({}, plat, "cleanup_progress") is False
 
     def test_global_true_applies_to_all_platforms(self):
@@ -359,7 +351,7 @@ class TestCleanupProgress:
 
         config = {"display": {"cleanup_progress": True}}
         assert resolve_display_setting(config, "telegram", "cleanup_progress") is True
-        assert resolve_display_setting(config, "discord", "cleanup_progress") is True
+        assert resolve_display_setting(config, "feishu", "cleanup_progress") is True
 
     def test_per_platform_override_wins(self):
         """display.platforms.<plat>.cleanup_progress beats the global value."""
@@ -374,7 +366,7 @@ class TestCleanupProgress:
             }
         }
         assert resolve_display_setting(config, "telegram", "cleanup_progress") is True
-        assert resolve_display_setting(config, "discord", "cleanup_progress") is False
+        assert resolve_display_setting(config, "feishu", "cleanup_progress") is False
 
     def test_yaml_off_string_normalises_to_false(self):
         """YAML 1.1 bare ``off`` becomes string 'off' — treat as False."""

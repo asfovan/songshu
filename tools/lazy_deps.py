@@ -2,7 +2,7 @@
 Lazy dependency installer for opt-in Hermes Agent backends.
 
 Many Hermes features (Mistral TTS, ElevenLabs TTS, Honcho memory, Bedrock,
-Slack, Matrix, etc.) require Python packages that not every user needs. The
+Telegram, Feishu, etc.) require Python packages that not every user needs. The
 historical approach was to bundle them all under ``pyproject.toml`` extras
 (``hermes-agent[all]``) and install them eagerly at setup time. That has
 two problems:
@@ -116,29 +116,6 @@ LAZY_DEPS: dict[str, tuple[str, ...]] = {
 
     # ─── Messaging platforms (lazy-installable on demand) ──────────────────
     "platform.telegram": ("python-telegram-bot[webhooks]==22.6",),
-    # brotlicffi gives aiohttp a working 2-arg Decompressor.process() for
-    # Discord CDN's Brotli-encoded attachments. Without it, aiohttp falls
-    # back to google's `Brotli` package (1-arg API), and any .txt/.md/.doc
-    # uploaded to the Discord gateway fails to decode at att.read() with
-    # "Can not decode content-encoding: br" — see #12511 / #15744.
-    "platform.discord": ("discord.py[voice]==2.7.1", "brotlicffi==1.2.0.1"),
-    "platform.slack": (
-        "slack-bolt==1.27.0",
-        "slack-sdk==3.40.1",
-        "aiohttp==3.13.3",
-    ),
-    "platform.matrix": (
-        "mautrix[encryption]==0.21.0",
-        "Markdown==3.10.2",
-        "aiosqlite==0.22.1",
-        "asyncpg==0.31.0",
-        "aiohttp-socks==0.11.0",
-    ),
-    "platform.dingtalk": (
-        "dingtalk-stream==0.24.3",
-        "alibabacloud-dingtalk==2.2.42",
-        "qrcode==7.4.2",
-    ),
     "platform.feishu": (
         "lark-oapi==1.5.3",
         "qrcode==7.4.2",
@@ -246,8 +223,8 @@ def _spec_is_safe(spec: str) -> bool:
 def _pkg_name_from_spec(spec: str) -> str:
     """Extract the bare package name from a pip spec.
 
-    ``"slack-bolt>=1.18.0,<2"`` → ``"slack-bolt"``
-    ``"mautrix[encryption]>=0.20"`` → ``"mautrix"``
+    ``"lark-oapi>=1.5.0,<2"`` → ``"lark-oapi"``
+    ``"python-telegram-bot[webhooks]>=22.0"`` → ``"python-telegram-bot"``
     """
     m = re.match(r"^([A-Za-z0-9_][A-Za-z0-9_.\-]*)", spec)
     return m.group(1) if m else spec
@@ -257,7 +234,7 @@ def _specifier_from_spec(spec: str) -> str:
     """Extract just the version-specifier portion of a pip spec.
 
     ``"honcho-ai==2.0.1"`` → ``"==2.0.1"``
-    ``"mautrix[encryption]>=0.20,<1"`` → ``">=0.20,<1"``
+    ``"python-telegram-bot[webhooks]>=22.0,<23"`` → ``">=22.0,<23"``
     ``"package"`` → ``""`` (no version constraint)
     """
     # Strip the package name + optional [extras] block.
@@ -575,24 +552,18 @@ def ensure_and_bind(
 
     Returns True on success, False if deps couldn't be installed or imported.
 
-    Example usage in a platform adapter::
+    Example usage in a feature module::
 
-        def check_slack_requirements() -> bool:
-            if SLACK_AVAILABLE:
+        def check_feature_requirements() -> bool:
+            if FEATURE_AVAILABLE:
                 return True
             def _import():
-                from slack_bolt.async_app import AsyncApp
-                from slack_bolt.adapter.socket_mode.async_handler import AsyncSocketModeHandler
-                from slack_sdk.web.async_client import AsyncWebClient
-                import aiohttp
+                import example_sdk
                 return {
-                    "AsyncApp": AsyncApp,
-                    "AsyncSocketModeHandler": AsyncSocketModeHandler,
-                    "AsyncWebClient": AsyncWebClient,
-                    "aiohttp": aiohttp,
-                    "SLACK_AVAILABLE": True,
+                    "example_sdk": example_sdk,
+                    "FEATURE_AVAILABLE": True,
                 }
-            return ensure_and_bind("platform.slack", _import, globals(), prompt=False)
+            return ensure_and_bind("feature.example", _import, globals(), prompt=False)
     """
     try:
         ensure(feature, prompt=prompt)

@@ -412,8 +412,8 @@ class TestGetSectionConfigSummary:
         def env_side(key):
             if key == "TELEGRAM_BOT_TOKEN":
                 return "tok123"
-            if key == "DISCORD_BOT_TOKEN":
-                return "disc456"
+            if key == "WECOM_BOT_ID":
+                return "wecom456"
             return ""
 
         # Also patch gateway module's binding since _platform_status()
@@ -424,7 +424,7 @@ class TestGetSectionConfigSummary:
              patch.object(gateway_mod, "get_env_value", side_effect=env_side):
             result = setup_mod._get_section_config_summary({}, "gateway")
         assert "Telegram" in result
-        assert "Discord" in result
+        assert "WeCom" in result
 
     def test_tools_returns_none_without_keys(self):
         with patch.object(setup_mod, "get_env_value", return_value=""):
@@ -468,29 +468,29 @@ class TestGetSectionConfigSummary:
             )
         assert result == "MiniMax-M1"
 
-    def test_gateway_recognises_whatsapp_enabled(self):
-        """WhatsApp uses WHATSAPP_ENABLED (not WHATSAPP_PHONE_NUMBER_ID)."""
+    def test_gateway_recognises_feishu_app_id(self):
+        """Feishu uses FEISHU_APP_ID as its setup sentinel."""
         def env_side(key):
-            return "true" if key == "WHATSAPP_ENABLED" else ""
+            return "cli_a123" if key == "FEISHU_APP_ID" else ""
 
         import zhenguo_cli.gateway as gateway_mod
         with patch.object(setup_mod, "get_env_value", side_effect=env_side), \
              patch.object(gateway_mod, "get_env_value", side_effect=env_side):
             result = setup_mod._get_section_config_summary({}, "gateway")
         assert result is not None
-        assert "WhatsApp" in result
+        assert "Feishu" in result
 
-    def test_gateway_recognises_signal_http_url(self):
-        """Signal uses SIGNAL_HTTP_URL (not SIGNAL_ACCOUNT)."""
+    def test_gateway_recognises_wecom_bot_id(self):
+        """WeCom uses WECOM_BOT_ID as its setup sentinel."""
         def env_side(key):
-            return "http://signal.local" if key == "SIGNAL_HTTP_URL" else ""
+            return "bot-123" if key == "WECOM_BOT_ID" else ""
 
         import zhenguo_cli.gateway as gateway_mod
         with patch.object(setup_mod, "get_env_value", side_effect=env_side), \
              patch.object(gateway_mod, "get_env_value", side_effect=env_side):
             result = setup_mod._get_section_config_summary({}, "gateway")
         assert result is not None
-        assert "Signal" in result
+        assert "WeCom" in result
 
     def test_model_ignores_bare_gh_token(self):
         """GH_TOKEN is commonly set for `gh` / git and must NOT count as a
@@ -545,15 +545,8 @@ class TestGetSectionConfigSummary:
             env_var = plat.get("token_var")
             if not env_var:
                 continue
-            # Some platforms require a specific value shape (e.g. WhatsApp
-            # needs the literal "true"). Use a sentinel that satisfies every
-            # real validator _platform_status() currently checks.
             def env_side(key, _target=env_var):
-                if key != _target:
-                    return ""
-                if _target == "WHATSAPP_ENABLED":
-                    return "true"
-                return "x"
+                return "x" if key == _target else ""
             import zhenguo_cli.gateway as gateway_mod
             with patch.object(setup_mod, "get_env_value", side_effect=env_side), \
                  patch.object(gateway_mod, "get_env_value", side_effect=env_side):

@@ -12,6 +12,11 @@ from zhenguo_cli import setup as setup_mod
 from zhenguo_cli.setup import setup_model_provider
 
 
+@pytest.fixture(autouse=True)
+def _isolate_zhenguo_home_env(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+
+
 def _maybe_keep_current_tts(question, choices):
     if question != "Select TTS provider:":
         return None
@@ -158,19 +163,8 @@ def test_setup_custom_providers_synced(tmp_path, monkeypatch):
 
 def test_setup_gateway_skips_service_install_when_systemctl_missing(monkeypatch, capsys):
     env = {
-        "TELEGRAM_BOT_TOKEN": "",
+        "TELEGRAM_BOT_TOKEN": "123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcd",
         "TELEGRAM_HOME_CHANNEL": "",
-        "DISCORD_BOT_TOKEN": "",
-        "DISCORD_HOME_CHANNEL": "",
-        "SLACK_BOT_TOKEN": "",
-        "SLACK_HOME_CHANNEL": "",
-        "MATRIX_HOMESERVER": "https://matrix.example.com",
-        "MATRIX_USER_ID": "@alice:example.com",
-        "MATRIX_PASSWORD": "",
-        "MATRIX_ACCESS_TOKEN": "token",
-        "BLUEBUBBLES_SERVER_URL": "",
-        "BLUEBUBBLES_HOME_CHANNEL": "",
-        "WHATSAPP_ENABLED": "",
         "WEBHOOK_ENABLED": "",
     }
 
@@ -530,33 +524,33 @@ def test_vercel_setup_prefills_project_and_team_from_link_file(tmp_path, monkeyp
     assert defaults["    Vercel team ID"] == "linked-team"
 
 
-def test_setup_slack_saves_home_channel(monkeypatch):
-    """_setup_slack() saves SLACK_HOME_CHANNEL when the user provides one."""
+def test_setup_telegram_saves_home_channel(monkeypatch):
+    """_setup_telegram() saves TELEGRAM_HOME_CHANNEL when the user provides one."""
     saved = {}
-    prompts = iter(["xoxb-test-token", "xapp-test-token", "", "C01ABC2DE3F"])
+    token = "123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcd"
+    prompts = iter([token, "", "123456789"])
 
     monkeypatch.setattr(setup_mod, "get_env_value", lambda key: "")
     monkeypatch.setattr(setup_mod, "save_env_value", lambda k, v: saved.update({k: v}))
     monkeypatch.setattr(setup_mod, "prompt", lambda *_a, **_kw: next(prompts))
     monkeypatch.setattr(setup_mod, "prompt_yes_no", lambda *_a, **_kw: False)
-    monkeypatch.setattr(setup_mod, "_write_slack_manifest_and_instruct", lambda: None)
 
-    setup_mod._setup_slack()
+    setup_mod._setup_telegram()
 
-    assert saved.get("SLACK_HOME_CHANNEL") == "C01ABC2DE3F"
+    assert saved.get("TELEGRAM_HOME_CHANNEL") == "123456789"
 
 
-def test_setup_slack_home_channel_empty_not_saved(monkeypatch):
-    """_setup_slack() does not save SLACK_HOME_CHANNEL when left blank."""
+def test_setup_telegram_home_channel_empty_not_saved(monkeypatch):
+    """_setup_telegram() does not save TELEGRAM_HOME_CHANNEL when left blank."""
     saved = {}
-    prompts = iter(["xoxb-test-token", "xapp-test-token", "", ""])
+    token = "123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcd"
+    prompts = iter([token, "", ""])
 
     monkeypatch.setattr(setup_mod, "get_env_value", lambda key: "")
     monkeypatch.setattr(setup_mod, "save_env_value", lambda k, v: saved.update({k: v}))
     monkeypatch.setattr(setup_mod, "prompt", lambda *_a, **_kw: next(prompts))
     monkeypatch.setattr(setup_mod, "prompt_yes_no", lambda *_a, **_kw: False)
-    monkeypatch.setattr(setup_mod, "_write_slack_manifest_and_instruct", lambda: None)
 
-    setup_mod._setup_slack()
+    setup_mod._setup_telegram()
 
-    assert "SLACK_HOME_CHANNEL" not in saved
+    assert "TELEGRAM_HOME_CHANNEL" not in saved

@@ -31,7 +31,7 @@ class _FatalAdapter(BasePlatformAdapter):
 
 class _RuntimeRetryableAdapter(BasePlatformAdapter):
     def __init__(self):
-        super().__init__(PlatformConfig(enabled=True, token="token"), Platform.WHATSAPP)
+        super().__init__(PlatformConfig(enabled=True, token="token"), Platform.TELEGRAM)
 
     async def connect(self) -> bool:
         return True
@@ -75,7 +75,7 @@ async def test_runner_queues_retryable_runtime_fatal_for_reconnection(monkeypatc
     """
     config = GatewayConfig(
         platforms={
-            Platform.WHATSAPP: PlatformConfig(enabled=True, token="token")
+            Platform.TELEGRAM: PlatformConfig(enabled=True, token="token")
         },
         sessions_dir=tmp_path / "sessions",
     )
@@ -87,7 +87,7 @@ async def test_runner_queues_retryable_runtime_fatal_for_reconnection(monkeypatc
         retryable=True,
     )
 
-    runner.adapters = {Platform.WHATSAPP: adapter}
+    runner.adapters = {Platform.TELEGRAM: adapter}
     runner.delivery_router.adapters = runner.adapters
     runner.stop = AsyncMock()
 
@@ -96,5 +96,5 @@ async def test_runner_queues_retryable_runtime_fatal_for_reconnection(monkeypatc
     # Gateway stays alive — watcher will retry in background
     runner.stop.assert_not_awaited()
     assert runner._exit_with_failure is False
-    assert Platform.WHATSAPP in runner._failed_platforms
-    assert runner._failed_platforms[Platform.WHATSAPP]["attempts"] == 0
+    assert Platform.TELEGRAM in runner._failed_platforms
+    assert runner._failed_platforms[Platform.TELEGRAM]["attempts"] == 0

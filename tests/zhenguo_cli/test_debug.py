@@ -12,6 +12,11 @@ import pytest
 # Fixtures
 # ---------------------------------------------------------------------------
 
+@pytest.fixture(autouse=True)
+def _isolate_zhenguo_home_env(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+
+
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
     """Set up an isolated HERMES_HOME with minimal logs."""

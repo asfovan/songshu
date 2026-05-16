@@ -14,6 +14,11 @@ from argparse import Namespace
 from pathlib import Path
 
 
+@pytest.fixture(autouse=True)
+def _isolate_zhenguo_home_env(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+
+
 @pytest.fixture
 def memory_env(tmp_path, monkeypatch):
     """Set up a fake HERMES_HOME with memory files."""

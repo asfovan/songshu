@@ -542,7 +542,7 @@ class TestRuntimeDisconnectQueuing:
 
         # Another adapter is still connected
         healthy_adapter = StubAdapter(succeed=True)
-        runner.adapters[Platform.DISCORD] = healthy_adapter
+        runner.adapters[Platform.TELEGRAM] = healthy_adapter
 
         await runner._handle_adapter_fatal_error(failing_adapter)
 
@@ -647,8 +647,8 @@ class TestPlatformSlashCommand:
     @pytest.mark.asyncio
     async def test_list_shows_connected_and_paused(self):
         runner = _make_runner()
-        runner.adapters[Platform.DISCORD] = StubAdapter(platform=Platform.DISCORD)
-        runner._failed_platforms[Platform.WHATSAPP] = {
+        runner.adapters[Platform.TELEGRAM] = StubAdapter(platform=Platform.TELEGRAM)
+        runner._failed_platforms[Platform.TELEGRAM] = {
             "config": PlatformConfig(enabled=True, token="t"),
             "attempts": 10,
             "next_retry": float("inf"),
@@ -656,37 +656,36 @@ class TestPlatformSlashCommand:
             "pause_reason": "not paired",
         }
         out = await runner._handle_platform_command(self._make_event("/platform list"))
-        assert "discord" in out
-        assert "whatsapp" in out
+        assert "telegram" in out
         assert "PAUSED" in out
         assert "not paired" in out
 
     @pytest.mark.asyncio
     async def test_pause_command_pauses_queued_platform(self):
         runner = _make_runner()
-        runner._failed_platforms[Platform.WHATSAPP] = {
+        runner._failed_platforms[Platform.TELEGRAM] = {
             "config": PlatformConfig(enabled=True, token="t"),
             "attempts": 2,
             "next_retry": time.monotonic() + 30,
         }
         out = await runner._handle_platform_command(
-            self._make_event("/platform pause whatsapp")
+            self._make_event("/platform pause telegram")
         )
         assert "paused" in out.lower()
-        assert runner._failed_platforms[Platform.WHATSAPP]["paused"] is True
+        assert runner._failed_platforms[Platform.TELEGRAM]["paused"] is True
 
     @pytest.mark.asyncio
     async def test_pause_rejects_unqueued_platform(self):
         runner = _make_runner()
         out = await runner._handle_platform_command(
-            self._make_event("/platform pause whatsapp")
+            self._make_event("/platform pause telegram")
         )
         assert "not in the retry queue" in out
 
     @pytest.mark.asyncio
     async def test_resume_command_resumes_paused_platform(self):
         runner = _make_runner()
-        runner._failed_platforms[Platform.WHATSAPP] = {
+        runner._failed_platforms[Platform.TELEGRAM] = {
             "config": PlatformConfig(enabled=True, token="t"),
             "attempts": 10,
             "next_retry": float("inf"),
@@ -694,10 +693,10 @@ class TestPlatformSlashCommand:
             "pause_reason": "x",
         }
         out = await runner._handle_platform_command(
-            self._make_event("/platform resume whatsapp")
+            self._make_event("/platform resume telegram")
         )
         assert "resumed" in out.lower()
-        assert runner._failed_platforms[Platform.WHATSAPP]["paused"] is False
+        assert runner._failed_platforms[Platform.TELEGRAM]["paused"] is False
 
     @pytest.mark.asyncio
     async def test_unknown_platform_name(self):
@@ -713,4 +712,3 @@ class TestPlatformSlashCommand:
         runner = _make_runner()
         out = await runner._handle_platform_command(self._make_event("/platform"))
         assert "Gateway platforms" in out
-

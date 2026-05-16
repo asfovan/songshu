@@ -21,9 +21,12 @@ def config_home(tmp_path, monkeypatch):
     config_yaml.write_text("model: old-model\ncustom_providers: []\n")
     env_file = home / ".env"
     env_file.write_text("")
+    monkeypatch.setenv("ZHENGUO_HOME", str(home))
     monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.delenv("ZHENGUO_MODEL", raising=False)
     monkeypatch.delenv("HERMES_MODEL", raising=False)
     monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("ZHENGUO_INFERENCE_PROVIDER", raising=False)
     monkeypatch.delenv("HERMES_INFERENCE_PROVIDER", raising=False)
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)

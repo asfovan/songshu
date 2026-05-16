@@ -3,9 +3,7 @@
 import asyncio
 import json
 import os
-from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import patch
 
 from gateway.channel_directory import (
     build_channel_directory,
@@ -14,8 +12,6 @@ from gateway.channel_directory import (
     format_directory_for_display,
     load_directory,
     _build_from_sessions,
-    _build_slack,
-    DIRECTORY_PATH,
 )
 
 
@@ -78,54 +74,43 @@ class TestResolveChannelName:
 
     def test_exact_match(self, tmp_path):
         platforms = {
-            "discord": [
-                {"id": "111", "name": "bot-home", "guild": "MyServer", "type": "channel"},
-                {"id": "222", "name": "general", "guild": "MyServer", "type": "channel"},
+            "telegram": [
+                {"id": "111", "name": "bot-home", "type": "group"},
+                {"id": "222", "name": "general", "type": "group"},
             ]
         }
         with self._setup(tmp_path, platforms):
-            assert resolve_channel_name("discord", "bot-home") == "111"
-            assert resolve_channel_name("discord", "#bot-home") == "111"
+            assert resolve_channel_name("telegram", "bot-home") == "111"
+            assert resolve_channel_name("telegram", "#bot-home") == "111"
 
     def test_case_insensitive(self, tmp_path):
         platforms = {
-            "slack": [{"id": "C01", "name": "Engineering", "type": "channel"}]
+            "feishu": [{"id": "chat_01", "name": "Engineering", "type": "group"}]
         }
         with self._setup(tmp_path, platforms):
-            assert resolve_channel_name("slack", "engineering") == "C01"
-            assert resolve_channel_name("slack", "ENGINEERING") == "C01"
-
-    def test_guild_qualified_match(self, tmp_path):
-        platforms = {
-            "discord": [
-                {"id": "111", "name": "general", "guild": "ServerA", "type": "channel"},
-                {"id": "222", "name": "general", "guild": "ServerB", "type": "channel"},
-            ]
-        }
-        with self._setup(tmp_path, platforms):
-            assert resolve_channel_name("discord", "ServerA/general") == "111"
-            assert resolve_channel_name("discord", "ServerB/general") == "222"
+            assert resolve_channel_name("feishu", "engineering") == "chat_01"
+            assert resolve_channel_name("feishu", "ENGINEERING") == "chat_01"
 
     def test_prefix_match_unambiguous(self, tmp_path):
         platforms = {
-            "slack": [
-                {"id": "C01", "name": "engineering-backend", "type": "channel"},
-                {"id": "C02", "name": "design-team", "type": "channel"},
+            "telegram": [
+                {"id": "C01", "name": "engineering-backend", "type": "group"},
+                {"id": "C02", "name": "design-team", "type": "group"},
             ]
         }
         with self._setup(tmp_path, platforms):
             # "engineering" prefix matches only one channel
-            assert resolve_channel_name("slack", "engineering") == "C01"
+            assert resolve_channel_name("telegram", "engineering") == "C01"
 
     def test_prefix_match_ambiguous_returns_none(self, tmp_path):
         platforms = {
-            "slack": [
-                {"id": "C01", "name": "eng-backend", "type": "channel"},
-                {"id": "C02", "name": "eng-frontend", "type": "channel"},
+            "telegram": [
+                {"id": "C01", "name": "eng-backend", "type": "group"},
+                {"id": "C02", "name": "eng-frontend", "type": "group"},
             ]
         }
         with self._setup(tmp_path, platforms):
-            assert resolve_channel_name("slack", "eng") is None
+            assert resolve_channel_name("telegram", "eng") is None
 
     def test_no_channels_returns_none(self, tmp_path):
         with self._setup(tmp_path, {}):
@@ -147,18 +132,18 @@ class TestResolveChannelName:
 
     def test_id_match_takes_precedence_over_name(self, tmp_path):
         """A raw channel ID resolves to itself, even when a different
-        channel happens to be named the same string. Case-sensitive: Slack
+        channel happens to be named the same string. Case-sensitive platform
         IDs are uppercase and must not be normalized away."""
         platforms = {
-            "slack": [
-                {"id": "C0B0QV5434G", "name": "engineering", "type": "channel"},
-                {"id": "C99", "name": "c0b0qv5434g", "type": "channel"},
+            "wecom": [
+                {"id": "C0B0QV5434G", "name": "engineering", "type": "group"},
+                {"id": "C99", "name": "c0b0qv5434g", "type": "group"},
             ]
         }
         with self._setup(tmp_path, platforms):
-            assert resolve_channel_name("slack", "C0B0QV5434G") == "C0B0QV5434G"
+            assert resolve_channel_name("wecom", "C0B0QV5434G") == "C0B0QV5434G"
             # Lowercase still falls through to name matching (case-insensitive)
-            assert resolve_channel_name("slack", "c0b0qv5434g") == "C99"
+            assert resolve_channel_name("wecom", "c0b0qv5434g") == "C99"
 
     def test_display_label_with_type_suffix_resolves(self, tmp_path):
         platforms = {
@@ -201,7 +186,7 @@ class TestBuildFromSessions:
             },
             "session_3": {
                 "origin": {
-                    "platform": "discord",
+                    "platform": "feishu",
                     "chat_id": "99999",
                 },
             },
@@ -290,20 +275,22 @@ class TestFormatDirectoryForDisplay:
         assert "telegram:Dev Group" in result
         assert "telegram:Coaching Chat / topic 17585" in result
 
-    def test_discord_grouped_by_guild(self, tmp_path):
+    def test_multiple_platform_display(self, tmp_path):
         cache_file = _write_directory(tmp_path, {
-            "discord": [
-                {"id": "1", "name": "general", "guild": "Server1", "type": "channel"},
-                {"id": "2", "name": "bot-home", "guild": "Server1", "type": "channel"},
-                {"id": "3", "name": "chat", "guild": "Server2", "type": "channel"},
+            "feishu": [
+                {"id": "1", "name": "general", "type": "group"},
+            ],
+            "wecom": [
+                {"id": "2", "name": "ops", "type": "group"},
             ]
         })
         with patch("gateway.channel_directory.DIRECTORY_PATH", cache_file):
             result = format_directory_for_display()
 
-        assert "Discord (Server1):" in result
-        assert "Discord (Server2):" in result
-        assert "discord:#general" in result
+        assert "Feishu:" in result
+        assert "Wecom:" in result
+        assert "feishu:general" in result
+        assert "wecom:ops" in result
 
 
 class TestLookupChannelType:
@@ -313,172 +300,40 @@ class TestLookupChannelType:
 
     def test_forum_channel(self, tmp_path):
         platforms = {
-            "discord": [
-                {"id": "100", "name": "ideas", "guild": "Server1", "type": "forum"},
+            "telegram": [
+                {"id": "100", "name": "ideas", "type": "forum"},
             ]
         }
         with self._setup(tmp_path, platforms):
-            assert lookup_channel_type("discord", "100") == "forum"
+            assert lookup_channel_type("telegram", "100") == "forum"
 
     def test_regular_channel(self, tmp_path):
         platforms = {
-            "discord": [
-                {"id": "200", "name": "general", "guild": "Server1", "type": "channel"},
+            "telegram": [
+                {"id": "200", "name": "general", "type": "group"},
             ]
         }
         with self._setup(tmp_path, platforms):
-            assert lookup_channel_type("discord", "200") == "channel"
+            assert lookup_channel_type("telegram", "200") == "group"
 
     def test_unknown_chat_id_returns_none(self, tmp_path):
         platforms = {
-            "discord": [
-                {"id": "200", "name": "general", "guild": "Server1", "type": "channel"},
+            "telegram": [
+                {"id": "200", "name": "general", "type": "group"},
             ]
         }
         with self._setup(tmp_path, platforms):
-            assert lookup_channel_type("discord", "999") is None
+            assert lookup_channel_type("telegram", "999") is None
 
     def test_unknown_platform_returns_none(self, tmp_path):
         with self._setup(tmp_path, {}):
-            assert lookup_channel_type("discord", "100") is None
+            assert lookup_channel_type("telegram", "100") is None
 
     def test_channel_without_type_key_returns_none(self, tmp_path):
         platforms = {
-            "discord": [
-                {"id": "300", "name": "general", "guild": "Server1"},
+            "telegram": [
+                {"id": "300", "name": "general"},
             ]
         }
         with self._setup(tmp_path, platforms):
-            assert lookup_channel_type("discord", "300") is None
-
-
-def _make_slack_adapter(team_clients):
-    """Build a stand-in for SlackAdapter exposing only ``_team_clients``."""
-    return SimpleNamespace(_team_clients=team_clients)
-
-
-def _make_slack_client(pages):
-    """Build an AsyncWebClient mock whose ``users_conversations`` returns pages."""
-    client = MagicMock()
-    client.users_conversations = AsyncMock(side_effect=pages)
-    return client
-
-
-class TestBuildSlack:
-    """_build_slack actually calls users.conversations on each workspace client."""
-
-    def test_no_team_clients_falls_back_to_sessions(self, tmp_path):
-        sessions_path = tmp_path / "sessions" / "sessions.json"
-        sessions_path.parent.mkdir(parents=True)
-        sessions_path.write_text(json.dumps({
-            "s1": {"origin": {"platform": "slack", "chat_id": "D123", "chat_name": "Alice"}},
-        }))
-
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            entries = asyncio.run(_build_slack(_make_slack_adapter({})))
-
-        assert len(entries) == 1
-        assert entries[0]["id"] == "D123"
-
-    def test_lists_channels_from_users_conversations(self, tmp_path):
-        client = _make_slack_client([
-            {
-                "ok": True,
-                "channels": [
-                    {"id": "C0B0QV5434G", "name": "engineering", "is_private": False},
-                    {"id": "G123ABCDEF", "name": "secret-chat", "is_private": True},
-                ],
-                "response_metadata": {},
-            },
-        ])
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            entries = asyncio.run(_build_slack(_make_slack_adapter({"T1": client})))
-
-        ids = {e["id"] for e in entries}
-        assert ids == {"C0B0QV5434G", "G123ABCDEF"}
-        types = {e["id"]: e["type"] for e in entries}
-        assert types["C0B0QV5434G"] == "channel"
-        assert types["G123ABCDEF"] == "private"
-        client.users_conversations.assert_awaited_once()
-
-    def test_paginates_via_response_metadata_cursor(self, tmp_path):
-        client = _make_slack_client([
-            {
-                "ok": True,
-                "channels": [{"id": "C001", "name": "first", "is_private": False}],
-                "response_metadata": {"next_cursor": "cur1"},
-            },
-            {
-                "ok": True,
-                "channels": [{"id": "C002", "name": "second", "is_private": False}],
-                "response_metadata": {"next_cursor": ""},
-            },
-        ])
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            entries = asyncio.run(_build_slack(_make_slack_adapter({"T1": client})))
-
-        assert {e["id"] for e in entries} == {"C001", "C002"}
-        assert client.users_conversations.await_count == 2
-
-    def test_per_workspace_error_does_not_block_others(self, tmp_path):
-        bad = MagicMock()
-        bad.users_conversations = AsyncMock(side_effect=RuntimeError("boom"))
-        good = _make_slack_client([
-            {
-                "ok": True,
-                "channels": [{"id": "C999", "name": "ok-channel", "is_private": False}],
-                "response_metadata": {},
-            },
-        ])
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            entries = asyncio.run(_build_slack(_make_slack_adapter({"BAD": bad, "GOOD": good})))
-
-        assert {e["id"] for e in entries} == {"C999"}
-
-    def test_session_dms_merged_when_not_in_api_results(self, tmp_path):
-        sessions_path = tmp_path / "sessions" / "sessions.json"
-        sessions_path.parent.mkdir(parents=True)
-        sessions_path.write_text(json.dumps({
-            "s1": {"origin": {"platform": "slack", "chat_id": "D456", "chat_name": "Bob"}},
-            "dup": {"origin": {"platform": "slack", "chat_id": "C001", "chat_name": "first"}},
-        }))
-        client = _make_slack_client([
-            {
-                "ok": True,
-                "channels": [{"id": "C001", "name": "first", "is_private": False}],
-                "response_metadata": {},
-            },
-        ])
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            entries = asyncio.run(_build_slack(_make_slack_adapter({"T1": client})))
-
-        ids = {e["id"] for e in entries}
-        assert "C001" in ids and "D456" in ids
-        # Channel ID from API should not be duplicated by the session merge
-        assert sum(1 for e in entries if e["id"] == "C001") == 1
-
-    def test_skips_channels_with_no_id_or_name(self, tmp_path):
-        client = _make_slack_client([
-            {
-                "ok": True,
-                "channels": [
-                    {"id": "C001", "name": "good", "is_private": False},
-                    {"id": "", "name": "no-id"},
-                    {"id": "C002"},  # no name (e.g. IM)
-                ],
-                "response_metadata": {},
-            },
-        ])
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            entries = asyncio.run(_build_slack(_make_slack_adapter({"T1": client})))
-
-        assert {e["id"] for e in entries} == {"C001"}
-
-    def test_response_not_ok_breaks_pagination_for_that_workspace(self, tmp_path):
-        client = _make_slack_client([
-            {"ok": False, "error": "missing_scope"},
-        ])
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
-            entries = asyncio.run(_build_slack(_make_slack_adapter({"T1": client})))
-
-        assert entries == []
+            assert lookup_channel_type("telegram", "300") is None

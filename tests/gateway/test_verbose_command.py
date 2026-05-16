@@ -150,10 +150,10 @@ class TestVerboseCommand:
 
     @pytest.mark.asyncio
     async def test_per_platform_isolation(self, tmp_path, monkeypatch):
-        """Cycling /verbose on Telegram doesn't change Slack's setting.
+        """Cycling /verbose on Telegram doesn't change WeCom's setting.
 
         Without a global tool_progress, each platform uses its built-in
-        default: Telegram = 'new' (overridden high tier), Slack = 'off' (quiet Slack default).
+        default: Telegram = 'new' (overridden high tier), WeCom = 'off' (low tier).
         """
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir()
@@ -171,17 +171,17 @@ class TestVerboseCommand:
         await runner._handle_verbose_command(
             _make_event(platform=Platform.TELEGRAM)
         )
-        # Cycle on Slack
+        # Cycle on WeCom
         await runner._handle_verbose_command(
-            _make_event(platform=Platform.SLACK)
+            _make_event(platform=Platform.WECOM)
         )
 
         saved = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         platforms = saved["display"]["platforms"]
         # Telegram: new -> all (platform default = new)
         assert platforms["telegram"]["tool_progress"] == "all"
-        # Slack: off -> new (first /verbose cycle from quiet default)
-        assert platforms["slack"]["tool_progress"] == "new"
+        # WeCom: off -> new (first /verbose cycle from low-tier default)
+        assert platforms["wecom"]["tool_progress"] == "new"
 
     @pytest.mark.asyncio
     async def test_no_config_file_returns_disabled(self, tmp_path, monkeypatch):

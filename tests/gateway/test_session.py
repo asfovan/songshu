@@ -12,13 +12,7 @@ from gateway.session import (
     build_session_context,
     build_session_context_prompt,
     build_session_key,
-    canonical_whatsapp_identifier,
 )
-
-# Legacy name preserved for these tests; product renamed the function to
-# canonical_whatsapp_identifier.  Keep the tests referencing the old name
-# working without duplicating the suite.
-normalize_whatsapp_identifier = canonical_whatsapp_identifier
 
 
 class TestSessionSourceRoundtrip:
@@ -46,7 +40,7 @@ class TestSessionSourceRoundtrip:
     def test_full_roundtrip_with_chat_topic(self):
         """chat_topic should survive to_dict/from_dict roundtrip."""
         source = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="789",
             chat_name="Server / #project-planning",
             chat_type="group",
@@ -80,7 +74,7 @@ class TestSessionSourceRoundtrip:
 
     def test_missing_optional_fields(self):
         restored = SessionSource.from_dict({
-            "platform": "discord",
+            "platform": "telegram",
             "chat_id": "abc",
         })
         assert restored.chat_name is None
@@ -125,7 +119,7 @@ class TestSessionSourceDescription:
 
     def test_group_shows_chat_name(self):
         source = SessionSource(
-            platform=Platform.DISCORD, chat_id="789",
+            platform=Platform.TELEGRAM, chat_id="789",
             chat_type="group", chat_name="Dev Chat",
         )
         assert "group" in source.description
@@ -141,7 +135,7 @@ class TestSessionSourceDescription:
 
     def test_thread_id_appended(self):
         source = SessionSource(
-            platform=Platform.DISCORD, chat_id="789",
+            platform=Platform.TELEGRAM, chat_id="789",
             chat_type="group", chat_name="General",
             thread_id="thread-42",
         )
@@ -150,7 +144,7 @@ class TestSessionSourceDescription:
 
     def test_unknown_chat_type_uses_name(self):
         source = SessionSource(
-            platform=Platform.SLACK, chat_id="C01",
+            platform=Platform.TELEGRAM, chat_id="C01",
             chat_type="forum", chat_name="Questions",
         )
         assert "Questions" in source.description
@@ -195,36 +189,36 @@ class TestBuildSessionContextPrompt:
         assert "Telegram" in prompt
         assert "Home Chat" in prompt
 
-    def test_bluebubbles_prompt_mentions_short_conversational_i_message_format(self):
+    def test_email_prompt_uses_generic_delivery_context(self):
         config = GatewayConfig(
             platforms={
-                Platform.BLUEBUBBLES: PlatformConfig(enabled=True, extra={"server_url": "http://localhost:1234", "password": "secret"}),
+                Platform.EMAIL: PlatformConfig(enabled=True, extra={"address": "ops@example.com"}),
             },
         )
         source = SessionSource(
-            platform=Platform.BLUEBUBBLES,
-            chat_id="iMessage;-;user@example.com",
+            platform=Platform.EMAIL,
+            chat_id="user@example.com",
             chat_name="Ben",
             chat_type="dm",
         )
         ctx = build_session_context(source, config)
         prompt = build_session_context_prompt(ctx)
 
-        assert "responding via iMessage" in prompt
-        assert "short and conversational" in prompt
-        assert "blank line" in prompt
+        assert "Email" in prompt
+        assert "`\"origin\"`" in prompt
+        assert "email: Connected" in prompt
 
-    def test_discord_prompt(self):
+    def test_telegram_prompt(self):
         config = GatewayConfig(
             platforms={
-                Platform.DISCORD: PlatformConfig(
+                Platform.TELEGRAM: PlatformConfig(
                     enabled=True,
-                    token="fake-d...oken",
+                    token="fake-token",
                 ),
             },
         )
         source = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_name="Server",
             chat_type="group",
@@ -233,42 +227,22 @@ class TestBuildSessionContextPrompt:
         ctx = build_session_context(source, config)
         prompt = build_session_context_prompt(ctx)
 
-        assert "Discord" in prompt
-        assert "cannot search" in prompt.lower() or "do not have access" in prompt.lower()
+        assert "Telegram" in prompt
+        assert "`\"origin\"`" in prompt
+        assert "telegram: Connected" in prompt
 
-    def test_slack_prompt_includes_platform_notes(self):
-        config = GatewayConfig(
-            platforms={
-                Platform.SLACK: PlatformConfig(enabled=True, token="fake"),
-            },
-        )
-        source = SessionSource(
-            platform=Platform.SLACK,
-            chat_id="C123",
-            chat_name="general",
-            chat_type="group",
-            user_name="bob",
-        )
-        ctx = build_session_context(source, config)
-        prompt = build_session_context_prompt(ctx)
-
-        assert "Slack" in prompt
-        assert "cannot search" in prompt.lower()
-        assert "pin" in prompt.lower()
-        assert "current message's slack block/attachment payload" in prompt.lower()
-
-    def test_discord_prompt_with_channel_topic(self):
+    def test_prompt_with_channel_topic(self):
         """Channel topic should appear in the session context prompt."""
         config = GatewayConfig(
             platforms={
-                Platform.DISCORD: PlatformConfig(
+                Platform.TELEGRAM: PlatformConfig(
                     enabled=True,
-                    token="fake-discord-token",
+                    token="fake-token",
                 ),
             },
         )
         source = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_name="Server / #project-planning",
             chat_type="group",
@@ -278,21 +252,21 @@ class TestBuildSessionContextPrompt:
         ctx = build_session_context(source, config)
         prompt = build_session_context_prompt(ctx)
 
-        assert "Discord" in prompt
+        assert "Telegram" in prompt
         assert "**Channel Topic:** Planning and coordination for Project X" in prompt
 
     def test_prompt_omits_channel_topic_when_none(self):
         """Channel Topic line should NOT appear when chat_topic is None."""
         config = GatewayConfig(
             platforms={
-                Platform.DISCORD: PlatformConfig(
+                Platform.TELEGRAM: PlatformConfig(
                     enabled=True,
-                    token="fake-discord-token",
+                    token="fake-token",
                 ),
             },
         )
         source = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_name="Server / #general",
             chat_type="group",
@@ -327,23 +301,6 @@ class TestBuildSessionContextPrompt:
             prompt = build_session_context_prompt(ctx)
 
         assert "~/.hermes/profiles/coder/cron/output/" in prompt
-
-    def test_whatsapp_prompt(self):
-        config = GatewayConfig(
-            platforms={
-                Platform.WHATSAPP: PlatformConfig(enabled=True, token=""),
-            },
-        )
-        source = SessionSource(
-            platform=Platform.WHATSAPP,
-            chat_id="15551234567@s.whatsapp.net",
-            chat_type="dm",
-            user_name="Phone User",
-        )
-        ctx = build_session_context(source, config)
-        prompt = build_session_context_prompt(ctx)
-
-        assert "WhatsApp" in prompt or "whatsapp" in prompt.lower()
 
     def test_multi_user_thread_prompt(self):
         """Shared thread sessions show multi-user note instead of single user."""
@@ -454,7 +411,7 @@ class TestSenderPrefixWithBackfill:
     @pytest.fixture()
     def source(self):
         return SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="c1",
             chat_type="group",
             user_name="Alice",
@@ -728,9 +685,8 @@ class TestSessionStoreSwitchSession:
         db.close()
 
 
-class TestWhatsAppSessionKeyConsistency:
-    """Regression: WhatsApp session keys must collapse JID/LID aliases to a
-    single stable identity for both DM chat_ids and group participant_ids."""
+class TestSessionKeyConsistency:
+    """Session keys stay stable across retained platform session modes."""
 
     @pytest.fixture()
     def store(self, tmp_path):
@@ -741,109 +697,25 @@ class TestWhatsAppSessionKeyConsistency:
         s._loaded = True
         return s
 
-    def test_whatsapp_dm_uses_canonical_identifier(self):
-        source = SessionSource(
-            platform=Platform.WHATSAPP,
-            chat_id="15551234567@s.whatsapp.net",
-            chat_type="dm",
-            user_name="Phone User",
-        )
-        key = build_session_key(source)
-        assert key == "agent:main:whatsapp:dm:15551234567"
-
-    def test_whatsapp_dm_aliases_share_one_session_key(self, tmp_path, monkeypatch):
-        tmp_home = tmp_path / "hermes-home"
-        mapping_dir = tmp_home / "whatsapp" / "session"
-        mapping_dir.mkdir(parents=True, exist_ok=True)
-        (mapping_dir / "lid-mapping-999999999999999.json").write_text(
-            json.dumps("15551234567@s.whatsapp.net"),
-            encoding="utf-8",
-        )
-        monkeypatch.setenv("HERMES_HOME", str(tmp_home))
-
-        lid_source = SessionSource(
-            platform=Platform.WHATSAPP,
-            chat_id="999999999999999@lid",
-            chat_type="dm",
-            user_name="Phone User",
-        )
-        phone_source = SessionSource(
-            platform=Platform.WHATSAPP,
-            chat_id="15551234567@s.whatsapp.net",
-            chat_type="dm",
-            user_name="Phone User",
-        )
-
-        assert build_session_key(lid_source) == "agent:main:whatsapp:dm:15551234567"
-        assert build_session_key(phone_source) == "agent:main:whatsapp:dm:15551234567"
-
-    def test_whatsapp_group_participant_aliases_share_session_key(self, tmp_path, monkeypatch):
-        """With group_sessions_per_user, the same human flipping between
-        phone-JID and LID inside a group must not produce two isolated
-        per-user sessions."""
-        tmp_home = tmp_path / "hermes-home"
-        mapping_dir = tmp_home / "whatsapp" / "session"
-        mapping_dir.mkdir(parents=True, exist_ok=True)
-        (mapping_dir / "lid-mapping-999999999999999.json").write_text(
-            json.dumps("15551234567@s.whatsapp.net"),
-            encoding="utf-8",
-        )
-        monkeypatch.setenv("HERMES_HOME", str(tmp_home))
-
-        lid_source = SessionSource(
-            platform=Platform.WHATSAPP,
-            chat_id="120363000000000000@g.us",
-            chat_type="group",
-            user_id="999999999999999@lid",
-            user_name="Group Member",
-        )
-        phone_source = SessionSource(
-            platform=Platform.WHATSAPP,
-            chat_id="120363000000000000@g.us",
-            chat_type="group",
-            user_id="15551234567@s.whatsapp.net",
-            user_name="Group Member",
-        )
-
-        expected = "agent:main:whatsapp:group:120363000000000000@g.us:15551234567"
-        assert build_session_key(lid_source, group_sessions_per_user=True) == expected
-        assert build_session_key(phone_source, group_sessions_per_user=True) == expected
-
-    def test_whatsapp_group_shared_sessions_untouched_by_canonicalisation(self):
-        """When group_sessions_per_user is False, participant_id is not in the
-        key at all, so canonicalisation is a no-op for this mode."""
-        source = SessionSource(
-            platform=Platform.WHATSAPP,
-            chat_id="120363000000000000@g.us",
-            chat_type="group",
-            user_id="999999999999999@lid",
-            user_name="Group Member",
-        )
-        assert (
-            build_session_key(source, group_sessions_per_user=False)
-            == "agent:main:whatsapp:group:120363000000000000@g.us"
-        )
-
     def test_store_delegates_to_build_session_key(self, store):
         """SessionStore._generate_session_key must produce the same result."""
         source = SessionSource(
-            platform=Platform.WHATSAPP,
-            chat_id="15551234567@s.whatsapp.net",
+            platform=Platform.TELEGRAM,
+            chat_id="99",
             chat_type="dm",
-            user_name="Phone User",
         )
         assert store._generate_session_key(source) == build_session_key(source)
 
     def test_store_creates_distinct_group_sessions_per_user(self, store):
         first = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
             user_id="alice",
             user_name="Alice",
         )
         second = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
             user_id="bob",
@@ -853,22 +725,22 @@ class TestWhatsAppSessionKeyConsistency:
         first_entry = store.get_or_create_session(first)
         second_entry = store.get_or_create_session(second)
 
-        assert first_entry.session_key == "agent:main:discord:group:guild-123:alice"
-        assert second_entry.session_key == "agent:main:discord:group:guild-123:bob"
+        assert first_entry.session_key == "agent:main:telegram:group:guild-123:alice"
+        assert second_entry.session_key == "agent:main:telegram:group:guild-123:bob"
         assert first_entry.session_id != second_entry.session_id
 
     def test_store_shares_group_sessions_when_disabled_in_config(self, store):
         store.config.group_sessions_per_user = False
 
         first = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
             user_id="alice",
             user_name="Alice",
         )
         second = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
             user_id="bob",
@@ -878,12 +750,12 @@ class TestWhatsAppSessionKeyConsistency:
         first_entry = store.get_or_create_session(first)
         second_entry = store.get_or_create_session(second)
 
-        assert first_entry.session_key == "agent:main:discord:group:guild-123"
-        assert second_entry.session_key == "agent:main:discord:group:guild-123"
+        assert first_entry.session_key == "agent:main:telegram:group:guild-123"
+        assert second_entry.session_key == "agent:main:telegram:group:guild-123"
         assert first_entry.session_id == second_entry.session_id
 
     def test_telegram_dm_includes_chat_id(self):
-        """Non-WhatsApp DMs should also include chat_id to separate users."""
+        """DMs include chat_id to separate users."""
         source = SessionSource(
             platform=Platform.TELEGRAM,
             chat_id="99",
@@ -901,50 +773,50 @@ class TestWhatsAppSessionKeyConsistency:
         assert build_session_key(second) == "agent:main:telegram:dm:100"
         assert build_session_key(first) != build_session_key(second)
 
-    def test_discord_group_includes_chat_id(self):
+    def test_group_includes_chat_id(self):
         """Group/channel keys include chat_type and chat_id."""
         source = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
         )
         key = build_session_key(source)
-        assert key == "agent:main:discord:group:guild-123"
+        assert key == "agent:main:telegram:group:guild-123"
 
     def test_group_sessions_are_isolated_per_user_when_user_id_present(self):
         first = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
             user_id="alice",
         )
         second = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
             user_id="bob",
         )
 
-        assert build_session_key(first) == "agent:main:discord:group:guild-123:alice"
-        assert build_session_key(second) == "agent:main:discord:group:guild-123:bob"
+        assert build_session_key(first) == "agent:main:telegram:group:guild-123:alice"
+        assert build_session_key(second) == "agent:main:telegram:group:guild-123:bob"
         assert build_session_key(first) != build_session_key(second)
 
     def test_group_sessions_can_be_shared_when_isolation_disabled(self):
         first = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
             user_id="alice",
         )
         second = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="group",
             user_id="bob",
         )
 
-        assert build_session_key(first, group_sessions_per_user=False) == "agent:main:discord:group:guild-123"
-        assert build_session_key(second, group_sessions_per_user=False) == "agent:main:discord:group:guild-123"
+        assert build_session_key(first, group_sessions_per_user=False) == "agent:main:telegram:group:guild-123"
+        assert build_session_key(second, group_sessions_per_user=False) == "agent:main:telegram:group:guild-123"
 
     def test_group_thread_includes_thread_id(self):
         """Forum-style threads need a distinct session key within one group."""
@@ -1007,17 +879,17 @@ class TestWhatsAppSessionKeyConsistency:
         assert build_session_key(bob) == "agent:main:telegram:group:-1002285219667:bob"
         assert build_session_key(alice) != build_session_key(bob)
 
-    def test_discord_thread_sessions_shared_by_default(self):
-        """Discord threads are shared across participants by default."""
+    def test_thread_sessions_shared_by_default(self):
+        """Threads are shared across participants by default."""
         alice = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="thread",
             thread_id="thread-456",
             user_id="alice",
         )
         bob = SessionSource(
-            platform=Platform.DISCORD,
+            platform=Platform.TELEGRAM,
             chat_id="guild-123",
             chat_type="thread",
             thread_id="thread-456",
@@ -1039,57 +911,6 @@ class TestWhatsAppSessionKeyConsistency:
         key = build_session_key(source)
         # DM logic: chat_id + thread_id, user_id never included
         assert key == "agent:main:telegram:dm:99:topic-1"
-
-
-class TestWhatsAppIdentifierPublicHelpers:
-    """Contract tests for the public WhatsApp identifier helpers.
-
-    These helpers are part of the public API for plugins that need
-    WhatsApp identity awareness. Breaking these contracts is a
-    breaking change for downstream plugins.
-    """
-
-    def test_normalize_strips_jid_suffix(self):
-        assert normalize_whatsapp_identifier("60123456789@s.whatsapp.net") == "60123456789"
-
-    def test_normalize_strips_lid_suffix(self):
-        assert normalize_whatsapp_identifier("999999999999999@lid") == "999999999999999"
-
-    def test_normalize_strips_device_suffix(self):
-        assert normalize_whatsapp_identifier("60123456789:47@s.whatsapp.net") == "60123456789"
-
-    def test_normalize_strips_leading_plus(self):
-        assert normalize_whatsapp_identifier("+60123456789") == "60123456789"
-
-    def test_normalize_handles_bare_numeric(self):
-        assert normalize_whatsapp_identifier("60123456789") == "60123456789"
-
-    def test_normalize_handles_empty_and_none(self):
-        assert normalize_whatsapp_identifier("") == ""
-        assert normalize_whatsapp_identifier(None) == ""  # type: ignore[arg-type]
-
-    def test_canonical_without_mapping_returns_normalized(self, tmp_path, monkeypatch):
-        """With no bridge mapping files, the normalized input is returned."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-        assert canonical_whatsapp_identifier("60123456789@lid") == "60123456789"
-
-    def test_canonical_walks_lid_mapping(self, tmp_path, monkeypatch):
-        """LID is resolved to its paired phone identity via lid-mapping files."""
-        mapping_dir = tmp_path / "whatsapp" / "session"
-        mapping_dir.mkdir(parents=True, exist_ok=True)
-        (mapping_dir / "lid-mapping-999999999999999.json").write_text(
-            json.dumps("15551234567@s.whatsapp.net"),
-            encoding="utf-8",
-        )
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-
-        canonical = canonical_whatsapp_identifier("999999999999999@lid")
-        assert canonical == "15551234567"
-        assert canonical_whatsapp_identifier("15551234567@s.whatsapp.net") == "15551234567"
-
-    def test_canonical_empty_input(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-        assert canonical_whatsapp_identifier("") == ""
 
 
 class TestSessionStoreEntriesAttribute:

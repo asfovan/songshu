@@ -359,7 +359,7 @@ def resolve_proxy_url(
 
 
 def proxy_kwargs_for_bot(proxy_url: str | None) -> dict:
-    """Build kwargs for ``commands.Bot()`` / ``discord.Client()`` with proxy.
+    """Build kwargs for bot clients with proxy support.
 
     Returns:
       - SOCKS URL  → ``{"connector": ProxyConnector(..., rdns=True)}``

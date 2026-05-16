@@ -119,9 +119,8 @@ def _detect_openclaw_processes() -> list[str]:
 def _warn_if_openclaw_running(auto_yes: bool) -> None:
     """Warn if OpenClaw is still running before migration.
 
-    Telegram, Discord, and Slack only allow one active connection per bot
-    token. Migrating while OpenClaw is running causes both to fight for the
-    same token.
+    Some bot APIs only allow one active connection per bot token. Migrating
+    while OpenClaw is running causes both processes to fight for the same token.
     """
     running = _detect_openclaw_processes()
     if not running:
@@ -132,8 +131,8 @@ def _warn_if_openclaw_running(auto_yes: bool) -> None:
     for detail in running:
         print_info(f"  * {detail}")
     print_info(
-        "Messaging platforms (Telegram, Discord, Slack) only allow one "
-        "active session per bot token. If you continue, both OpenClaw and "
+        "Some messaging platforms only allow one active session per bot token. "
+        "If you continue, both OpenClaw and "
         "Hermes may try to use the same token, causing disconnects."
     )
     print_info("Recommendation: stop OpenClaw before migrating.")
@@ -174,8 +173,7 @@ def _warn_if_gateway_running(auto_yes: bool) -> None:
     )
     print_info(
         "Migrating bot tokens while the gateway is active will cause "
-        "conflicts (Telegram, Discord, and Slack only allow one active "
-        "session per token)."
+        "conflicts on platforms that allow only one active session per token."
     )
     print_info("Recommendation: stop the gateway first with 'hermes stop'.")
     print()

@@ -7586,9 +7586,12 @@ class HermesCLI:
             
             platform_status = {
                 Platform.TELEGRAM: ("Telegram", "TELEGRAM_BOT_TOKEN"),
-                Platform.DISCORD: ("Discord", "DISCORD_BOT_TOKEN"),
-                Platform.SLACK: ("Slack", "SLACK_BOT_TOKEN"),
-                Platform.WHATSAPP: ("WhatsApp", "WHATSAPP_ENABLED"),
+                Platform.EMAIL: ("Email", "EMAIL_ADDRESS"),
+                Platform.FEISHU: ("Feishu", "FEISHU_APP_ID"),
+                Platform.WECOM: ("WeCom", "WECOM_BOT_ID"),
+                Platform.WECOM_CALLBACK: ("WeCom Callback", "WECOM_CALLBACK_CORP_ID"),
+                Platform.WEBHOOK: ("Webhook", "WEBHOOK_ENABLED"),
+                Platform.API_SERVER: ("API Server", "API_SERVER_ENABLED"),
             }
             
             for platform, (name, env_var) in platform_status.items():

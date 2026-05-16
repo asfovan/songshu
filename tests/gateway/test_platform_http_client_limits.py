@@ -3,8 +3,8 @@ adapters use to tighten their keep-alive pool.
 
 Context: #18451 — on macOS behind Cloudflare Warp, httpx's default
 keepalive_expiry=5s let idle CLOSE_WAIT sockets accumulate across
-multiple long-lived gateway adapters (QQ Bot, Feishu, WeCom, DingTalk,
-Signal, BlueBubbles, WeCom-callback) until the process hit the default
+multiple long-lived gateway adapters (Feishu, WeCom, WeCom-callback)
+until the process hit the default
 256 fd limit.  These tests just verify the helper returns sensibly
 tuned limits and respects env-var overrides; the actual fd-pressure
 behaviour is only observable at runtime under load.
@@ -77,38 +77,5 @@ def test_helper_is_importable_from_every_platform_that_uses_it():
     If any of those modules fails to import, this test surfaces it before
     the regression shows up as a runtime adapter-startup crash."""
     # Just importing exercises the helper's import path for each adapter.
-    import gateway.platforms.qqbot.adapter  # noqa: F401
     import gateway.platforms.wecom  # noqa: F401
-    import gateway.platforms.dingtalk  # noqa: F401
-    import gateway.platforms.signal  # noqa: F401
-    import gateway.platforms.bluebubbles  # noqa: F401
     import gateway.platforms.wecom_callback  # noqa: F401
-
-
-class TestWhatsappTypingLeakFix:
-    """#18451 — whatsapp.send_typing previously used a bare
-    `await self._http_session.post(...)` which leaked the aiohttp
-    response object until GC, holding its TCP socket in CLOSE_WAIT.
-    Must now wrap the call in `async with` so the response is
-    released immediately when the call returns.
-
-    We verify by inspecting the source text rather than exercising
-    the coroutine — the test suite would otherwise need a live
-    aiohttp server, and the contract we care about is structural.
-    """
-
-    def test_bare_await_removed(self):
-        import inspect
-        import gateway.platforms.whatsapp as mod
-
-        src = inspect.getsource(mod.WhatsAppAdapter.send_typing)
-        # The fix must be structural: the post() call is inside an
-        # `async with`, not a bare `await`.
-        assert "async with self._http_session.post(" in src, (
-            "send_typing must wrap self._http_session.post(...) in "
-            "`async with` to release the aiohttp response socket "
-            "(#18451). Otherwise the response sits in CLOSE_WAIT "
-            "until GC."
-        )
-        # The old bare-await form must be gone.
-        assert "await self._http_session.post(" not in src

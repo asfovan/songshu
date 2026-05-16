@@ -277,7 +277,7 @@ If your platform can't enumerate chats (most can't), add it to the
 session-based discovery list:
 
 ```python
-for plat_name in ("telegram", "whatsapp", "signal", "your_platform"):
+for plat_name in ("telegram", "feishu", "wecom", "your_platform"):
 ```
 
 ---
@@ -368,7 +368,7 @@ After implementing everything, verify with:
 python -m pytest tests/ -q
 
 # Grep for your platform name to find any missed integration points
-grep -r "telegram\|discord\|whatsapp\|slack" gateway/ tools/ agent/ cron/ zhenguo_cli/ toolsets.py \
+grep -r "telegram\|feishu\|wecom\|your_platform" gateway/ tools/ agent/ cron/ zhenguo_cli/ toolsets.py \
   --include="*.py" -l | sort -u
 # Check each file in the output — if it mentions other platforms but not yours, you missed it
 ```
