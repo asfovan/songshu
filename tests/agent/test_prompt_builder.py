@@ -414,7 +414,7 @@ class TestBuildSkillsSystemPrompt:
         self, monkeypatch, tmp_path
     ):
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-        monkeypatch.setenv("TERMINAL_ENV", "docker")
+        monkeypatch.setenv("TERMINAL_ENV", "modal")
         monkeypatch.delenv("BACKEND_ONLY_KEY", raising=False)
         skills_dir = tmp_path / "skills" / "media"
 
@@ -906,15 +906,15 @@ class TestEnvironmentHints:
         assert "PowerShell" not in result
         assert "hostname" not in result
 
-    def test_build_environment_hints_suppresses_host_on_docker_backend(self, monkeypatch):
-        """Docker/remote backends must hide host info — the agent can only touch the backend."""
+    def test_build_environment_hints_suppresses_host_on_remote_backend(self, monkeypatch):
+        """Remote backends must hide host info — the agent can only touch the backend."""
         import agent.prompt_builder as _pb
         import sys
         monkeypatch.setattr(_pb, "is_wsl", lambda: False)
         monkeypatch.setattr(sys, "platform", "win32")
-        monkeypatch.setenv("TERMINAL_ENV", "docker")
+        monkeypatch.setenv("TERMINAL_ENV", "modal")
         # Force the probe to fail so we exercise the static fallback path
-        # deterministically (the live probe would try to spin up docker).
+        # deterministically.
         monkeypatch.setattr(_pb, "_probe_remote_backend", lambda _t: None)
         _pb._clear_backend_probe_cache()
         result = _pb.build_environment_hints()
@@ -923,7 +923,7 @@ class TestEnvironmentHints:
         assert "User home directory:" not in result
         assert "PowerShell" not in result
         # Backend info must appear instead.
-        assert "Terminal backend: docker" in result
+        assert "Terminal backend: modal" in result
         assert "inside" in result.lower()
 
     def test_build_environment_hints_uses_live_probe_when_available(self, monkeypatch):
@@ -942,7 +942,7 @@ class TestEnvironmentHints:
     def test_remote_backend_list_covers_known_sandboxes(self):
         """Regression guard: if someone adds a remote backend, they must list it here."""
         import agent.prompt_builder as _pb
-        for backend in ("docker", "singularity", "modal", "daytona", "ssh", "vercel_sandbox"):
+        for backend in ("singularity", "modal", "daytona", "ssh", "vercel_sandbox"):
             assert backend in _pb._REMOTE_TERMINAL_BACKENDS, (
                 f"{backend!r} must be in _REMOTE_TERMINAL_BACKENDS so its host "
                 f"info is suppressed in the system prompt"
@@ -1186,6 +1186,5 @@ class TestOpenAIModelExecutionGuidance:
 # =========================================================================
 # Budget warning history stripping
 # =========================================================================
-
 
 

@@ -192,7 +192,7 @@ KANBAN_GUIDANCE = (
     "`$HERMES_KANBAN_TASK`; your workspace is `$HERMES_KANBAN_WORKSPACE`. "
     "The `kanban_*` tools in your schema are your primary coordination surface — "
     "they write directly to the shared SQLite DB and work regardless of terminal "
-    "backend (local/docker/modal/ssh).\n"
+    "backend (local/modal/ssh).\n"
     "\n"
     "## Lifecycle\n"
     "\n"
@@ -613,7 +613,7 @@ WSL_ENVIRONMENT_HINT = (
 # runs. For these backends, host info (Windows/Linux/macOS, $HOME, cwd) is
 # misleading — the agent should only see the machine it can actually touch.
 _REMOTE_TERMINAL_BACKENDS = frozenset({
-    "docker", "singularity", "modal", "daytona", "ssh",
+    "singularity", "modal", "daytona", "ssh",
     "vercel_sandbox", "managed_modal",
 })
 
@@ -623,7 +623,6 @@ _REMOTE_TERMINAL_BACKENDS = frozenset({
 # likely OS family). Does NOT invent cwd, user, or $HOME — the agent is
 # told to probe those directly if it needs them.
 _BACKEND_FALLBACK_DESCRIPTIONS: dict[str, str] = {
-    "docker": "a Docker container (Linux)",
     "singularity": "a Singularity container (Linux)",
     "modal": "a Modal sandbox (Linux)",
     "managed_modal": "a managed Modal sandbox (Linux)",
@@ -741,7 +740,7 @@ def build_environment_hints() -> str:
       working directory (plus a Windows-only note about hostname != user
       and a Windows-only note that `terminal` shells out to bash, not
       PowerShell).
-    - For **remote / sandbox** terminal backends (docker, singularity,
+    - For **remote / sandbox** terminal backends (singularity,
       modal, daytona, ssh, vercel_sandbox): host info is **suppressed**
       because the agent's tools can't touch the host — only the backend
       matters. A live probe inside the backend reports its OS, user, $HOME,

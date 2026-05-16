@@ -222,7 +222,7 @@ class TestCronModeInteractions:
     """Cron mode should NOT interfere with other approval bypass mechanisms."""
 
     def test_container_env_still_auto_approves(self, monkeypatch):
-        """Docker/sandbox environments bypass approvals regardless of cron_mode."""
+        """Sandbox environments bypass approvals regardless of cron_mode."""
         monkeypatch.setenv("HERMES_CRON_SESSION", "1")
         monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
         monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
@@ -230,7 +230,7 @@ class TestCronModeInteractions:
 
         from unittest.mock import patch as mock_patch
         with mock_patch("tools.approval._get_cron_approval_mode", return_value="deny"):
-            result = check_dangerous_command("rm -rf /", "docker")
+            result = check_dangerous_command("rm -rf /", "singularity")
             assert result["approved"]
 
     def test_yolo_overrides_cron_deny(self, monkeypatch):

@@ -643,28 +643,28 @@ class TestSendDocument:
         connected_adapter._bot.send_document.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_send_document_workspace_path_has_docker_hint(self, connected_adapter):
-        """Container-local-looking paths get a more actionable Docker hint."""
+    async def test_send_document_workspace_path_has_remote_hint(self, connected_adapter):
+        """Sandbox-local-looking paths get a more actionable hint."""
         result = await connected_adapter.send_document(
             chat_id="12345",
             file_path="/workspace/report.txt",
         )
 
         assert result.success is False
-        assert "docker sandbox" in result.error.lower()
+        assert "remote sandbox" in result.error.lower()
         assert "host-visible path" in result.error.lower()
         connected_adapter._bot.send_document.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_send_document_outputs_path_has_docker_hint(self, connected_adapter):
-        """Legacy /outputs paths also get the Docker hint."""
+    async def test_send_document_outputs_path_has_remote_hint(self, connected_adapter):
+        """Legacy /outputs paths also get the remote-sandbox hint."""
         result = await connected_adapter.send_document(
             chat_id="12345",
             file_path="/outputs/report.txt",
         )
 
         assert result.success is False
-        assert "docker sandbox" in result.error.lower()
+        assert "remote sandbox" in result.error.lower()
         assert "host-visible path" in result.error.lower()
         connected_adapter._bot.send_document.assert_not_called()
 
@@ -851,14 +851,14 @@ class TestSendVideo:
         assert "not found" in result.error.lower()
 
     @pytest.mark.asyncio
-    async def test_send_video_workspace_path_has_docker_hint(self, connected_adapter):
+    async def test_send_video_workspace_path_has_remote_hint(self, connected_adapter):
         result = await connected_adapter.send_video(
             chat_id="12345",
             video_path="/workspace/video.mp4",
         )
 
         assert result.success is False
-        assert "docker sandbox" in result.error.lower()
+        assert "remote sandbox" in result.error.lower()
         assert "host-visible path" in result.error.lower()
 
     @pytest.mark.asyncio

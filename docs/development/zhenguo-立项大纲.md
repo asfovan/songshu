@@ -188,17 +188,20 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 - 删除上游历史 release notes:`RELEASE_v0.2.0.md` ~ `RELEASE_v0.13.0.md`
 - 删除 Docker 安装产物:`Dockerfile`、`docker-compose.yml`、`.dockerignore`、`docker/`
 - 删除对外开源文档与 GitHub 模板:`CONTRIBUTING.md`、`SECURITY.md`、`website/`、`.github/`
-- 代码侧 Docker 检测逻辑不在 Z1 拆除,移入 Phase Z1.5
+- 代码侧 Docker 检测逻辑不在 Z1 拆除,已在 Phase Z1.5 完成清理
 
 ## 6.5 Phase Z1.5 — Docker 代码侧拆除 (2 天)
 
 **目标**:删除 Z1 保留下来的 Docker runtime 兼容逻辑,让 zhenguo 明确以 Linux 裸机 / WSL / VPS 为部署形态。
 
+**状态**:已完成(2026-05-16),验收记录见 `docs/development/phase-z1.5-notes.md`。
+
 **范围**:
 - 拆除 Python 代码中的 `is_in_docker()`、`/.dockerenv`、`/opt/data` 等容器路径处理
 - 清理 Playwright / browser / terminal backend 中的 Docker 适配分支
 - 删除测试里仅验证 Docker 容器运行的用例或改为裸机语义
-- 详细计划已落地:`docs/development/phase-z1.5-plan.md`(2026-05-16,Claude 编写,待 Codex 执行)
+- 详细计划:`docs/development/phase-z1.5-plan.md`
+- 完成记录:`docs/development/phase-z1.5-notes.md`
 
 ---
 

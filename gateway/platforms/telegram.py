@@ -2938,15 +2938,14 @@ class TelegramAdapter(BasePlatformAdapter):
     def _missing_media_path_error(self, label: str, path: str) -> str:
         """Build an actionable file-not-found error for gateway MEDIA delivery.
 
-        Paths like /workspace/... or /output/... often only exist inside the
-        Docker sandbox, while the gateway process runs on the host.
+        Paths like /workspace/... or /output/... often only exist inside a
+        remote sandbox, while the gateway process runs on the host.
         """
         error = f"{label} file not found: {path}"
         if path.startswith(("/workspace/", "/output/", "/outputs/")):
             error += (
-                " (path may only exist inside the Docker sandbox. "
-                "Bind-mount a host directory and emit the host-visible "
-                "path in MEDIA: for gateway file delivery.)"
+                " (path may only exist inside a remote sandbox. "
+                "Emit a host-visible path in MEDIA: for gateway file delivery.)"
             )
         return error
 

@@ -8,7 +8,6 @@ from tools import process_registry as process_registry_module
 def _base_config(tmp_path):
     return {
         "env_type": "local",
-        "docker_image": "",
         "singularity_image": "",
         "modal_image": "",
         "daytona_image": "",

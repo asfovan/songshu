@@ -145,7 +145,7 @@ def test_passwordless_sudo_probe_rechecks_local_terminal(monkeypatch):
 
 
 def test_passwordless_sudo_probe_is_disabled_for_nonlocal_terminal_env(monkeypatch):
-    monkeypatch.setenv("TERMINAL_ENV", "docker")
+    monkeypatch.setenv("TERMINAL_ENV", "modal")
 
     def _fail_run(*_args, **_kwargs):
         raise AssertionError("host sudo probe must not run for non-local terminal envs")

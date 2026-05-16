@@ -807,7 +807,7 @@ class TestFindAllSkillsSecureSetup:
     def test_skill_listing_does_not_probe_backend_for_env_vars(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("TERMINAL_ENV", "docker")
+        monkeypatch.setenv("TERMINAL_ENV", "modal")
 
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
             _make_skill(
@@ -866,7 +866,7 @@ class TestSkillViewPrerequisites:
     def test_remote_backend_treats_persisted_env_as_available(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("TERMINAL_ENV", "docker")
+        monkeypatch.setenv("TERMINAL_ENV", "modal")
 
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
             _make_skill(
@@ -898,7 +898,7 @@ class TestSkillViewPrerequisites:
     def test_skill_view_treats_backend_only_env_as_setup_needed(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("TERMINAL_ENV", "docker")
+        monkeypatch.setenv("TERMINAL_ENV", "modal")
 
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
             _make_skill(
@@ -932,7 +932,7 @@ class TestSkillViewPrerequisites:
 
     @pytest.mark.parametrize(
         "backend",
-        ["ssh", "daytona", "docker", "singularity", "modal", "vercel_sandbox"],
+        ["ssh", "daytona", "singularity", "modal", "vercel_sandbox"],
     )
     def test_remote_backend_becomes_available_after_local_secret_capture(
         self, tmp_path, monkeypatch, backend

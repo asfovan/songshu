@@ -6,10 +6,10 @@ normal ``hermes chat`` session sees **zero** kanban tools in its schema.
 
 Why tools instead of just shelling out to ``hermes kanban``?
 
-1. **Backend portability.** A worker whose terminal tool points at Docker
-   / Modal / Singularity / SSH would run ``hermes kanban complete …``
-   inside the container, where ``hermes`` isn't installed and the DB
-   isn't mounted. Tools run in the agent's Python process, so they
+1. **Backend portability.** A worker whose terminal tool points at Modal
+   / Singularity / SSH would run ``zhenguo kanban complete ...``
+   inside the remote sandbox, where ``zhenguo`` may not be installed and
+   the DB isn't mounted. Tools run in the agent's Python process, so they
    always reach ``~/.hermes/kanban.db`` regardless of terminal backend.
 
 2. **No shell-quoting footguns.** Passing ``--metadata '{"x": [...]}'``

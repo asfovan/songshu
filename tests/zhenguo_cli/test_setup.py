@@ -191,50 +191,7 @@ def test_setup_gateway_skips_service_install_when_systemctl_missing(monkeypatch,
     out = capsys.readouterr().out
     assert "Messaging platforms configured!" in out
     assert "Start the gateway to bring your bots online:" in out
-    assert "hermes gateway" in out
-
-
-def test_setup_gateway_in_container_shows_docker_guidance(monkeypatch, capsys):
-    """setup_gateway() in a Docker container shows Docker-specific restart instructions."""
-    env = {
-        "TELEGRAM_BOT_TOKEN": "",
-        "TELEGRAM_HOME_CHANNEL": "",
-        "DISCORD_BOT_TOKEN": "",
-        "DISCORD_HOME_CHANNEL": "",
-        "SLACK_BOT_TOKEN": "",
-        "SLACK_HOME_CHANNEL": "",
-        "MATRIX_HOMESERVER": "https://matrix.example.com",
-        "MATRIX_USER_ID": "@alice:example.com",
-        "MATRIX_PASSWORD": "",
-        "MATRIX_ACCESS_TOKEN": "token",
-        "BLUEBUBBLES_SERVER_URL": "",
-        "BLUEBUBBLES_HOME_CHANNEL": "",
-        "WHATSAPP_ENABLED": "",
-        "WEBHOOK_ENABLED": "",
-    }
-
-    import zhenguo_cli.gateway as gateway_mod
-
-    monkeypatch.setattr(setup_mod, "get_env_value", lambda key: env.get(key, ""))
-    monkeypatch.setattr(gateway_mod, "get_env_value", lambda key: env.get(key, ""))
-    monkeypatch.setattr(setup_mod, "prompt_yes_no", lambda *args, **kwargs: False)
-    monkeypatch.setattr("platform.system", lambda: "Linux")
-
-    monkeypatch.setattr(gateway_mod, "supports_systemd_services", lambda: False)
-    monkeypatch.setattr(gateway_mod, "is_macos", lambda: False)
-    monkeypatch.setattr(gateway_mod, "_is_service_installed", lambda: False)
-    monkeypatch.setattr(gateway_mod, "_is_service_running", lambda: False)
-
-    # Patch is_container at the import location in setup.py
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "is_container", lambda: True)
-
-    setup_mod.setup_gateway({})
-
-    out = capsys.readouterr().out
-    assert "Messaging platforms configured!" in out
-    assert "docker" in out.lower() or "Docker" in out
-    assert "restart" in out.lower()
+    assert "zhenguo gateway" in out
 
 
 def test_setup_syncs_custom_provider_removal_from_disk(tmp_path, monkeypatch):
@@ -418,7 +375,7 @@ def test_modal_setup_can_use_nous_subscription_without_modal_creds(tmp_path, mon
 
     def fake_prompt_choice(question, choices, default=0):
         if question == "Select terminal backend:":
-            return 2
+            return 1
         if question == "Select how Modal execution should be billed:":
             return 0
         raise AssertionError(f"Unexpected prompt_choice call: {question}")
@@ -462,7 +419,7 @@ def test_modal_setup_persists_direct_mode_when_user_chooses_their_own_account(tm
 
     def fake_prompt_choice(question, choices, default=0):
         if question == "Select terminal backend:":
-            return 2
+            return 1
         if question == "Select how Modal execution should be billed:":
             return 1
         raise AssertionError(f"Unexpected prompt_choice call: {question}")
@@ -503,7 +460,7 @@ def test_vercel_setup_configures_access_token_auth(tmp_path, monkeypatch):
 
     def fake_prompt_choice(question, choices, default=0):
         if question == "Select terminal backend:":
-            return 5
+            return 4
         raise AssertionError(f"Unexpected prompt_choice call: {question}")
 
     prompt_values = iter(["python3.13", "yes", "2", "4096", "token", "project", "team"])
@@ -544,7 +501,7 @@ def test_vercel_setup_prefills_project_and_team_from_link_file(tmp_path, monkeyp
 
     def fake_prompt_choice(question, choices, default=0):
         if question == "Select terminal backend:":
-            return 5
+            return 4
         raise AssertionError(f"Unexpected prompt_choice call: {question}")
 
     prompt_values = iter(["node24", "no", "1", "5120", "token", "", ""])

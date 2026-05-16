@@ -272,7 +272,7 @@ _SCHEMA_OVERRIDES: Dict[str, Dict[str, Any]] = {
     "terminal.backend": {
         "type": "select",
         "description": "Terminal execution backend",
-        "options": ["local", "docker", "ssh", "modal", "daytona", "vercel_sandbox", "singularity"],
+        "options": ["local", "ssh", "modal", "daytona", "vercel_sandbox", "singularity"],
     },
     "terminal.vercel_runtime": {
         "type": "select",
@@ -492,11 +492,10 @@ except (ValueError, TypeError):
     _GATEWAY_HEALTH_TIMEOUT = 3.0
 
 # DEPRECATED (scheduled for removal): GATEWAY_HEALTH_URL / GATEWAY_HEALTH_TIMEOUT.
-# Cross-container / cross-host gateway liveness detection will be folded into a
-# first-class dashboard config key so it's no longer Docker-adjacent lore buried
-# in env vars.  The env vars still work for now so existing Compose deployments
-# don't break.  Do not add new callers — wire new uses through the planned
-# config surface.
+# Cross-host gateway liveness detection will be folded into a first-class
+# dashboard config key instead of living in env vars. The env vars still work
+# for now for compatibility. Do not add new callers — wire new uses through
+# the planned config surface.
 
 
 def _probe_gateway_health() -> tuple[bool, dict | None]:

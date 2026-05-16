@@ -12,9 +12,7 @@ at startup, by THREE separate code paths:
                           user runs ``hermes config set …``)
 
 If any one of these is missing a key, the corresponding config.yaml setting
-silently does nothing for that entry-point.  This bug already shipped once
-for ``docker_run_as_host_user`` (gateway and CLI maps) and once for
-``docker_mount_cwd_to_workspace`` (gateway map).
+silently does nothing for that entry-point.
 
 This test guards against future drift by extracting all three maps via source
 inspection and asserting they all bridge the same set of writable
@@ -145,8 +143,7 @@ def test_cli_and_gateway_env_maps_agree():
     assert not missing_in_gateway, (
         f"Keys in cli.py env_mappings but missing from gateway/run.py "
         f"_terminal_env_map: {sorted(missing_in_gateway)}.  Add them to "
-        f"both maps (same bug class as docker_run_as_host_user shipping "
-        f"wired in cli but not gateway in April 2026)."
+        f"both maps."
     )
     assert not missing_in_cli, (
         f"Keys in gateway/run.py _terminal_env_map but missing from cli.py "
@@ -157,20 +154,18 @@ def test_cli_and_gateway_env_maps_agree():
 def test_save_config_set_supports_critical_bridged_keys():
     """``hermes config set terminal.X true`` must propagate to .env for
     known-critical keys.  This used to be an all-keys invariant but several
-    pre-existing terminal keys (ssh_*, docker_forward_env, docker_volumes)
+    pre-existing terminal keys (ssh_*)
     aren't in _config_to_env_sync and are instead handled via the separate
     api_keys TERMINAL_SSH_* fallback path or user-edits-yaml-directly.
-
-    Until those gaps are audited and fixed, pin the specific keys that are
-    load-bearing for the docker backend's ownership flag so the bug we just
-    fixed cannot silently regress.
     """
     save_keys = _save_config_env_sync_keys()
     required = {
-        "docker_run_as_host_user",
-        "docker_mount_cwd_to_workspace",
         "backend",
-        "docker_image",
+        "modal_mode",
+        "singularity_image",
+        "modal_image",
+        "daytona_image",
+        "vercel_runtime",
         "container_cpu",
         "container_memory",
         "container_disk",
@@ -184,43 +179,13 @@ def test_save_config_set_supports_critical_bridged_keys():
     )
 
 
-def test_docker_run_as_host_user_is_bridged_everywhere():
-    """Explicit pin for the bug we just fixed.
-
-    docker_run_as_host_user was added to terminal_tool._get_env_config and
-    DockerEnvironment but NOT to cli.py's env_mappings or gateway/run.py's
-    _terminal_env_map, so ``terminal.docker_run_as_host_user: true`` in
-    config.yaml had no effect at runtime.  This guard makes the regression
-    impossible to reintroduce silently.
-    """
-    assert "docker_run_as_host_user" in _cli_env_map_keys()
-    assert "docker_run_as_host_user" in _gateway_env_map_keys()
-    assert "docker_run_as_host_user" in _save_config_env_sync_keys()
-    assert "TERMINAL_DOCKER_RUN_AS_HOST_USER" in _terminal_tool_env_var_names()
-
-
-def test_docker_mount_cwd_to_workspace_is_bridged_everywhere():
-    """Same regression class — docker_mount_cwd_to_workspace was missing from
-    gateway/run.py's _terminal_env_map until the docker_run_as_host_user
-    audit caught it.
-    """
-    assert "docker_mount_cwd_to_workspace" in _cli_env_map_keys()
-    assert "docker_mount_cwd_to_workspace" in _gateway_env_map_keys()
-    assert "docker_mount_cwd_to_workspace" in _save_config_env_sync_keys()
-    assert "TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE" in _terminal_tool_env_var_names()
-
-
-def test_docker_env_is_bridged_everywhere():
-    """Regression pin for docker_env config key being silently ignored.
-
-    ``terminal.docker_env`` in config.yaml specifies extra env vars to inject
-    into the Docker container at runtime.  The key was present in
-    _create_environment's container_config consumer (line ~1130) but never
-    bridged from config.yaml to TERMINAL_DOCKER_ENV, so the dict was always
-    empty regardless of what the user set.  Guard all four bridging points so
-    this cannot regress.
-    """
-    assert "docker_env" in _cli_env_map_keys()
-    assert "docker_env" in _gateway_env_map_keys()
-    assert "docker_env" in _save_config_env_sync_keys()
-    assert "TERMINAL_DOCKER_ENV" in _terminal_tool_env_var_names()
+def test_docker_terminal_env_vars_are_not_consumed():
+    """Z1.5 removed the Docker terminal backend and its env bridge."""
+    assert not {
+        "TERMINAL_DOCKER_IMAGE",
+        "TERMINAL_DOCKER_FORWARD_ENV",
+        "TERMINAL_DOCKER_VOLUMES",
+        "TERMINAL_DOCKER_ENV",
+        "TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE",
+        "TERMINAL_DOCKER_RUN_AS_HOST_USER",
+    } & _terminal_tool_env_var_names()

@@ -411,7 +411,7 @@ def _install_tirith(*, log_failures: bool = True) -> tuple[str | None, str]:
         try:
             shutil.move(src, dest)
         except OSError:
-            # Cross-device move (common in Docker, NFS): shutil.move() falls
+            # Cross-device move (common with NFS or remote mounts): shutil.move() falls
             # back to copy2 + unlink, but copy2's metadata step can raise
             # PermissionError.  Use plain copy + manual chmod instead.
             try:

@@ -75,7 +75,7 @@ from tools.xai_http import hermes_xai_user_agent
 
 # ---------------------------------------------------------------------------
 # Lazy imports -- providers are imported only when actually used to avoid
-# crashing in headless environments (SSH, Docker, WSL, no PortAudio).
+# crashing in headless environments (SSH, WSL, no PortAudio).
 # ---------------------------------------------------------------------------
 
 def _import_edge_tts():

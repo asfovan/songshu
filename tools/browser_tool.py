@@ -16,7 +16,7 @@ Features:
   Works on Linux servers without a display.  One-time setup:
   ``agent-browser install`` (downloads Chromium) or
   ``agent-browser install --with-deps`` (also installs system libraries for
-  Debian/Ubuntu/Docker).
+  Debian/Ubuntu).
 - **Cloud mode**: Browserbase or Browser Use cloud execution when configured.
 - Session isolation per task ID
 - Text-based page snapshots using accessibility tree
@@ -716,18 +716,11 @@ def _run_chrome_fallback_command(
         return {"success": False, "error": str(e)}
 
     if not _chromium_installed():
-        if _running_in_docker():
-            hint = (
-                "Chrome fallback requires Chromium, but it is missing. "
-                "You're running in Docker — pull the latest image: "
-                "docker pull ghcr.io/nousresearch/hermes-agent:latest"
-            )
-        else:
-            hint = (
-                "Chrome fallback requires Chromium, but it is missing. Install it with: "
-                "npx agent-browser install --with-deps "
-                "(or: npx playwright install --with-deps chromium)"
-            )
+        hint = (
+            "Chrome fallback requires Chromium, but it is missing. Install it with: "
+            "npx agent-browser install --with-deps "
+            "(or: npx playwright install --with-deps chromium)"
+        )
         return {"success": False, "error": hint}
 
     # On Windows npx is npx.cmd — use shutil.which so CreateProcessW can
@@ -1793,18 +1786,11 @@ def _run_browser_command(
     # message instead of hanging for _command_timeout seconds per call.
     # Skip when engine=lightpanda — LP doesn't need Chromium for navigation.
     if _is_local_mode() and not _chromium_installed() and _get_browser_engine() != "lightpanda":
-        if _running_in_docker():
-            hint = (
-                "Chromium browser is missing. You're running in Docker — pull "
-                "the latest image to get the bundled Chromium: "
-                "docker pull ghcr.io/nousresearch/hermes-agent:latest"
-            )
-        else:
-            hint = (
-                "Chromium browser is missing. Install it with: "
-                "npx agent-browser install --with-deps "
-                "(or: npx playwright install --with-deps chromium)"
-            )
+        hint = (
+            "Chromium browser is missing. Install it with: "
+            "npx agent-browser install --with-deps "
+            "(or: npx playwright install --with-deps chromium)"
+        )
         logger.warning("browser command blocked: %s", hint)
         return {"success": False, "error": hint}
 
@@ -3374,8 +3360,7 @@ def _chromium_search_roots() -> List[str]:
 
     Order mirrors what agent-browser and Playwright actually probe:
 
-    1. ``PLAYWRIGHT_BROWSERS_PATH`` when set (Docker image sets this to
-       ``/opt/hermes/.playwright``).
+    1. ``PLAYWRIGHT_BROWSERS_PATH`` when set.
     2. ``~/.cache/ms-playwright`` — Playwright's default on Linux/macOS.
     3. ``~/Library/Caches/ms-playwright`` — Playwright's default on macOS.
     4. ``%USERPROFILE%\\AppData\\Local\\ms-playwright`` — Playwright's default
@@ -3457,17 +3442,6 @@ def _chromium_installed() -> bool:
 
     _cached_chromium_installed = False
     return False
-
-
-def _running_in_docker() -> bool:
-    """Best-effort detection of whether we're inside a Docker container."""
-    if os.path.exists("/.dockerenv"):
-        return True
-    try:
-        with open("/proc/1/cgroup", "rt", encoding="utf-8") as fp:
-            return "docker" in fp.read()
-    except OSError:
-        return False
 
 
 def check_browser_requirements() -> bool:
@@ -3557,16 +3531,9 @@ if __name__ == "__main__":
                 print("   - Chromium browser binary not found")
                 searched = ", ".join(_chromium_search_roots()) or "(no candidate paths)"
                 print(f"     Searched: {searched}")
-                if _running_in_docker():
-                    print(
-                        "     Docker: pull the latest image — the current one "
-                        "predates the bundled Chromium install"
-                    )
-                    print("       docker pull ghcr.io/nousresearch/hermes-agent:latest")
-                else:
-                    print("     Install it with:")
-                    print("       npx agent-browser install --with-deps")
-                    print("     Or:  npx playwright install --with-deps chromium")
+                print("     Install it with:")
+                print("       npx agent-browser install --with-deps")
+                print("     Or:  npx playwright install --with-deps chromium")
         except FileNotFoundError:
             print("   - agent-browser CLI not found")
             print(f"     Install: {_browser_install_hint()}")

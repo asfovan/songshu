@@ -639,7 +639,7 @@ def _print_setup_summary(config: dict, hermes_home):
 
 
 def _prompt_container_resources(config: dict):
-    """Prompt for container resource settings (Docker, Singularity, Modal, Daytona)."""
+    """Prompt for sandbox resource settings (Singularity, Modal, Daytona)."""
     terminal = config.setdefault("terminal", {})
 
     print()
@@ -1400,21 +1400,23 @@ def setup_terminal_backend(config: dict):
     print()
 
     current_backend = cfg_get(config, "terminal", "backend", default="local")
+    if current_backend == "docker":
+        print_warning("Docker terminal backend was removed in Z1.5; choose another backend.")
+        current_backend = "local"
     is_linux = _platform.system() == "Linux"
 
     # Build backend choices with descriptions
     terminal_choices = [
         "Local - run directly on this machine (default)",
-        "Docker - isolated container with configurable resources",
         "Modal - serverless cloud sandbox",
         "SSH - run on a remote machine",
         "Daytona - persistent cloud development environment",
         "Vercel Sandbox - cloud microVM with snapshot filesystem persistence",
     ]
-    idx_to_backend = {0: "local", 1: "docker", 2: "modal", 3: "ssh", 4: "daytona", 5: "vercel_sandbox"}
-    backend_to_idx = {"local": 0, "docker": 1, "modal": 2, "ssh": 3, "daytona": 4, "vercel_sandbox": 5}
+    idx_to_backend = {0: "local", 1: "modal", 2: "ssh", 3: "daytona", 4: "vercel_sandbox"}
+    backend_to_idx = {"local": 0, "modal": 1, "ssh": 2, "daytona": 3, "vercel_sandbox": 4}
 
-    next_idx = 6
+    next_idx = 5
     if is_linux:
         terminal_choices.append("Singularity/Apptainer - HPC-friendly container")
         idx_to_backend[next_idx] = "singularity"
@@ -1464,25 +1466,6 @@ def setup_terminal_backend(config: dict):
             if sudo_pass:
                 save_env_value("SUDO_PASSWORD", sudo_pass)
                 print_success("Sudo password saved")
-
-    elif selected_backend == "docker":
-        print_success("Terminal backend: Docker")
-
-        # Check if Docker is available
-        docker_bin = shutil.which("docker")
-        if not docker_bin:
-            print_warning("Docker not found in PATH!")
-            print_info("Install Docker: https://docs.docker.com/get-docker/")
-        else:
-            print_info(f"Docker found: {docker_bin}")
-
-        # Docker image
-        current_image = cfg_get(config, "terminal", "docker_image", default="nikolaik/python-nodejs:python3.11-nodejs20")
-        image = prompt("  Docker image", current_image)
-        config["terminal"]["docker_image"] = image
-        save_env_value("TERMINAL_DOCKER_IMAGE", image)
-
-        _prompt_container_resources(config)
 
     elif selected_backend == "singularity":
         print_success("Terminal backend: Singularity/Apptainer")
@@ -2426,8 +2409,8 @@ def _setup_webhooks():
 
     print()
     print_warning("⚠  Webhook and SMS platforms require exposing gateway ports to the")
-    print_warning("   internet. For security, run the gateway in a sandboxed environment")
-    print_warning("   (Docker, VM, etc.) to limit blast radius from prompt injection.")
+    print_warning("   internet. For security, run the gateway on a hardened host")
+    print_warning("   or VM to limit blast radius from prompt injection.")
     print()
     print_info("   Full guide: https://github.com/<your-org>/zhenguo/user-guide/messaging/webhooks/")
     print()
@@ -2682,17 +2665,8 @@ def setup_gateway(config: dict):
                     print_info("  Or as a boot-time service: sudo hermes gateway install --system")
                 print_info("  Or run in foreground:  hermes gateway")
         else:
-            from hermes_constants import is_container
-            if is_container():
-                print_info("Start the gateway to bring your bots online:")
-                print_info("   hermes gateway run          # Run as container main process")
-                print_info("")
-                print_info("For automatic restarts, use a Docker restart policy:")
-                print_info("   docker run --restart unless-stopped ...")
-                print_info("   docker restart <container>  # Manual restart")
-            else:
-                print_info("Start the gateway to bring your bots online:")
-                print_info("   hermes gateway              # Run in foreground")
+            print_info("Start the gateway to bring your bots online:")
+            print_info("   zhenguo gateway             # Run in foreground")
 
         print_info("━" * 50)
 
@@ -3173,7 +3147,7 @@ def run_setup_wizard(args):
     else:
         _backup_path = None
 
-    # Detect non-interactive environments (headless SSH, Docker, CI/CD)
+    # Detect non-interactive environments (headless SSH, CI/CD)
     non_interactive = getattr(args, 'non_interactive', False)
     if not non_interactive and not is_interactive_stdin():
         non_interactive = True

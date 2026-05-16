@@ -398,8 +398,7 @@ def _scan_gateway_pids(exclude_pids: set[int], all_profiles: bool = False) -> li
                             pass
                     current_cmd = ""
         else:
-            # Try /proc first (works in Docker without procps installed),
-            # fall back to ps -A eww.
+            # Try /proc first, then fall back to ps -A eww.
             _found_via_proc = False
             if os.path.isdir("/proc"):
                 try:
@@ -981,14 +980,6 @@ def get_gateway_runtime_snapshot(system: bool = False) -> GatewayRuntimeSnapshot
             gateway_pids=gateway_pids,
         )
 
-    from hermes_constants import is_container
-
-    if is_linux() and is_container():
-        return GatewayRuntimeSnapshot(
-            manager="docker (foreground)",
-            gateway_pids=gateway_pids,
-        )
-
     if supports_systemd_services():
         selected_system, service_running = _probe_systemd_service_running(system=system)
         scope_label = _service_scope_label(selected_system)
@@ -1175,7 +1166,7 @@ def is_linux() -> bool:
     return sys.platform.startswith('linux')
 
 
-from hermes_constants import is_container, is_termux, is_wsl
+from hermes_constants import is_termux, is_wsl
 
 
 def _wsl_systemd_operational() -> bool:
@@ -1204,15 +1195,6 @@ def _systemd_operational(system: bool = False) -> bool:
         return False
 
 
-def _container_systemd_operational() -> bool:
-    """Return True when a container exposes working user or system systemd."""
-    if _systemd_operational(system=False):
-        return True
-    if _systemd_operational(system=True):
-        return True
-    return False
-
-
 def supports_systemd_services() -> bool:
     if not is_linux() or is_termux():
         return False
@@ -1220,8 +1202,6 @@ def supports_systemd_services() -> bool:
         return False
     if is_wsl():
         return _wsl_systemd_operational()
-    if is_container():
-        return _container_systemd_operational()
     return True
 
 
@@ -1266,7 +1246,7 @@ def _profile_suffix() -> str:
 
     Returns ``""`` for the default root, the profile name for
     ``<root>/profiles/<name>``, or a short hash for any other path.
-    Works correctly in Docker (HERMES_HOME=/opt/data) and standard deployments.
+    Handles the default profile, named profiles, and custom HERMES_HOME paths.
     """
     import hashlib
     import re
@@ -3116,42 +3096,6 @@ def launchd_status(deep: bool = False):
 # Gateway Runner
 # =============================================================================
 
-def _truthy_env(value: str | None) -> bool:
-    return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
-
-
-def _is_official_docker_checkout() -> bool:
-    return (
-        str(PROJECT_ROOT) == "/opt/hermes"
-        and (PROJECT_ROOT / "docker" / "entrypoint.sh").is_file()
-    )
-
-
-def _guard_official_docker_root_gateway() -> None:
-    """Refuse gateway startup when the official Docker privilege drop was bypassed."""
-    if not hasattr(os, "geteuid") or os.geteuid() != 0:
-        return
-    if _truthy_env(os.getenv("HERMES_ALLOW_ROOT_GATEWAY")):
-        return
-    if not _is_official_docker_checkout():
-        return
-
-    print_error(
-        "Refusing to run the ZhenGuo gateway as root inside the official Docker image."
-    )
-    print(
-        "  The image entrypoint normally drops privileges to the 'hermes' user. "
-        "If you override entrypoint in Docker Compose, include "
-        "/opt/hermes/docker/entrypoint.sh before the ZhenGuo command."
-    )
-    print(
-        "  Running the gateway as root can leave root-owned files in "
-        "$HERMES_HOME and break later non-root dashboard/gateway runs."
-    )
-    print("  Set HERMES_ALLOW_ROOT_GATEWAY=1 only if you intentionally accept this risk.")
-    sys.exit(1)
-
-
 def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False):
     """Run the gateway in foreground.
     
@@ -3162,7 +3106,6 @@ def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False):
                  This prevents systemd restart loops when the old process
                  hasn't fully exited yet.
     """
-    _guard_official_docker_root_gateway()
     sys.path.insert(0, str(PROJECT_ROOT))
 
     # Detached Windows gateway runs must ignore console-control broadcasts
@@ -4664,7 +4607,6 @@ def _setup_signal():
         print_info("  Install options:")
         print_info("    Linux:  download from https://github.com/AsamK/signal-cli/releases")
         print_info("    macOS:  brew install signal-cli")
-        print_info("    Docker: bbernhard/signal-cli-rest-api")
         print()
         print_info("  After installing, link your account and start the daemon:")
         print_info("    signal-cli link -n \"ZhenGuoAgent\"")
@@ -5102,15 +5044,6 @@ def _gateway_command_inner(args):
             print("  tmux new -s hermes 'zhenguo gateway run'         # persistent via tmux")
             print("  nohup zhenguo gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
             sys.exit(1)
-        elif is_container():
-            print("Service installation is not needed inside a Docker container.")
-            print("The container runtime is your service manager — use Docker restart policies instead:")
-            print()
-            print("  docker run --restart unless-stopped ...   # auto-restart on crash/reboot")
-            print("  docker restart <container>                # manual restart")
-            print()
-            print("To run the gateway: zhenguo gateway run")
-            sys.exit(0)
         else:
             print("Service installation not supported on this platform.")
             print("Run manually: zhenguo gateway run")
@@ -5132,13 +5065,6 @@ def _gateway_command_inner(args):
         elif is_windows():
             from zhenguo_cli import gateway_windows
             gateway_windows.uninstall()
-        elif is_container():
-            print("Service uninstall is not applicable inside a Docker container.")
-            print("To stop the gateway, stop or remove the container:")
-            print()
-            print("  docker stop <container>")
-            print("  docker rm <container>")
-            sys.exit(0)
         else:
             print("Not supported on this platform.")
             sys.exit(1)
@@ -5175,15 +5101,6 @@ def _gateway_command_inner(args):
             print()
             print("To enable systemd: add systemd=true to /etc/wsl.conf and run 'wsl --shutdown' from PowerShell.")
             sys.exit(1)
-        elif is_container():
-            print("Service start is not applicable inside a Docker container.")
-            print("The gateway runs as the container's main process.")
-            print()
-            print("  docker start <container>     # start a stopped container")
-            print("  docker restart <container>   # restart a running container")
-            print()
-            print("Or run the gateway directly: zhenguo gateway run")
-            sys.exit(0)
         else:
             print("Not supported on this platform.")
             sys.exit(1)

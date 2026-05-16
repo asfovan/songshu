@@ -392,9 +392,9 @@ class TestGetSectionConfigSummary:
     def test_terminal_always_returns(self):
         with patch.object(setup_mod, "get_env_value", return_value=""):
             result = setup_mod._get_section_config_summary(
-                {"terminal": {"backend": "docker"}}, "terminal"
+                {"terminal": {"backend": "modal"}}, "terminal"
             )
-        assert result == "backend: docker"
+        assert result == "backend: modal"
 
     def test_agent_always_returns(self):
         with patch.object(setup_mod, "get_env_value", return_value=""):

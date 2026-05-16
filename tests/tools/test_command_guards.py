@@ -57,10 +57,6 @@ def _clean_state():
 # ---------------------------------------------------------------------------
 
 class TestContainerSkip:
-    def test_docker_skips_both(self):
-        result = check_all_command_guards("rm -rf /", "docker")
-        assert result["approved"] is True
-
     def test_singularity_skips_both(self):
         result = check_all_command_guards("rm -rf /", "singularity")
         assert result["approved"] is True

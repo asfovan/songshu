@@ -24,14 +24,14 @@ These are expected after Z1 and should not be treated as missed replacements:
 - `@hermes/ink`: third-party/internal NPM package name, not a zhenguo brand string.
 - Nous model names such as "Nous Research Hermes 3/4": factual upstream model names.
 - Legacy system service names such as `hermes.service` / `hermes-gateway`: kept where migration or uninstall code needs to find older installs.
-- Docker runtime detection and `/opt/data` compatibility: intentionally deferred to Phase Z1.5.
+- Docker runtime detection, official Docker checkout guards, and `/opt/data` compatibility were removed in Phase Z1.5.
 - Historical fork wording in `AGENTS.md`, `UPSTREAM.md`, `BENCHMARKS.md`, and the project outline.
 
 ## Known Follow-Ups
 
 - Replace placeholder `https://github.com/<your-org>/zhenguo.git` during Phase Z8.
 - Decide whether Homebrew / ACP public registry packaging remains relevant for this private fork.
-- Run Phase Z1.5 to remove Docker code-side compatibility.
+- Continue with Phase Z2 IM adapter reduction.
 - Re-run the full grep audit after web build artifacts are refreshed.
 
 ## Verification This Turn

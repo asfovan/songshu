@@ -1,9 +1,9 @@
 """Shared file sync manager for remote execution backends.
 
 Tracks local file changes via mtime+size, detects deletions, and
-syncs to remote environments transactionally.  Used by SSH, Modal,
-and Daytona.  Docker and Singularity use bind mounts (live host FS
-view) and don't need this.
+syncs to remote environments transactionally. Used by SSH, Modal,
+and Daytona. Singularity uses bind mounts (live host FS view) and
+doesn't need this.
 """
 
 import hashlib
@@ -111,7 +111,7 @@ class FileSyncManager:
     and a file-source callable.  The manager handles mtime-based change
     detection, deletion tracking, rate limiting, and transactional state.
 
-    Not used by bind-mount backends (Docker, Singularity) — those get
+    Not used by bind-mount backends (Singularity) — those get
     live host FS views and don't need file sync.
     """
 

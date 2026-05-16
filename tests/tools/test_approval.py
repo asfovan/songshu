@@ -461,10 +461,10 @@ class TestProjectSensitiveCopyPattern:
         assert "project env/config" in desc.lower()
 
     def test_cp_absolute_path_to_dotenv_requires_approval(self):
-        # Regression: the real-world bug report was `cp /opt/data/.env.local /opt/data/.env`.
+        # Regression: absolute paths must be covered, not just `./` / bare relative paths.
         # The regex must cover absolute paths, not just `./` / bare relative paths.
         dangerous, key, desc = detect_dangerous_command(
-            "cp /opt/data/.env.local /opt/data/.env"
+            "cp /srv/data/.env.local /srv/data/.env"
         )
         assert dangerous is True
         assert key is not None
@@ -472,7 +472,7 @@ class TestProjectSensitiveCopyPattern:
 
     def test_redirect_absolute_path_to_dotenv_requires_approval(self):
         dangerous, key, desc = detect_dangerous_command(
-            "cat /opt/data/.env.local > /opt/data/.env"
+            "cat /srv/data/.env.local > /srv/data/.env"
         )
         assert dangerous is True
         assert key is not None

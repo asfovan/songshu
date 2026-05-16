@@ -10,14 +10,10 @@ tools route through this module instead of the ``agent-browser`` CLI.
 
 Setup::
 
-    # Option 1: npm
     git clone https://github.com/jo-inc/camofox-browser && cd camofox-browser
     npm install && npm start   # downloads Camoufox (~300MB) on first run
 
-    # Option 2: Docker
-    docker run -p 9377:9377 -e CAMOFOX_PORT=9377 jo-inc/camofox-browser
-
-Then set ``CAMOFOX_URL=http://localhost:9377`` in ``~/.hermes/.env``.
+Then set ``CAMOFOX_URL=http://localhost:9377`` in ``~/.zhenguo/.env``.
 """
 
 from __future__ import annotations
@@ -386,8 +382,7 @@ def camofox_navigate(url: str, task_id: Optional[str] = None) -> str:
         return json.dumps({
             "success": False,
             "error": f"Cannot connect to Camofox at {get_camofox_url()}. "
-                     "Is the server running? Start with: npm start (in camofox-browser dir) "
-                     "or: docker run -p 9377:9377 -e CAMOFOX_PORT=9377 jo-inc/camofox-browser",
+                     "Is the server running? Start it with: npm start (in camofox-browser dir)",
         })
     except Exception as e:
         return tool_error(str(e), success=False)
@@ -694,6 +689,5 @@ def camofox_console(clear: bool = False, task_id: Optional[str] = None) -> str:
         "note": "Console log capture is not available with the Camofox backend. "
                 "Use browser_snapshot or browser_vision to inspect page state.",
     })
-
 
 

@@ -86,9 +86,9 @@ class TestTopLevelCwdAlias:
         assert result["TERMINAL_CWD"] == "/home/hermes/projects"
 
     def test_top_level_backend_sets_terminal_env(self):
-        cfg = {"backend": "docker"}
+        cfg = {"backend": "modal"}
         result = _simulate_config_bridge(cfg)
-        assert result["TERMINAL_ENV"] == "docker"
+        assert result["TERMINAL_ENV"] == "modal"
 
     def test_top_level_cwd_and_backend(self):
         cfg = {"backend": "local", "cwd": "/home/hermes/projects"}
@@ -108,10 +108,10 @@ class TestTopLevelCwdAlias:
     def test_nested_terminal_backend_takes_precedence(self):
         cfg = {
             "backend": "should-not-use",
-            "terminal": {"backend": "docker"},
+            "terminal": {"backend": "modal"},
         }
         result = _simulate_config_bridge(cfg)
-        assert result["TERMINAL_ENV"] == "docker"
+        assert result["TERMINAL_ENV"] == "modal"
 
     def test_no_cwd_falls_back_to_messaging_cwd(self):
         cfg = {}
@@ -211,9 +211,9 @@ class TestNestedTerminalCwdPlaceholderSkip:
 
     def test_non_cwd_terminal_keys_still_bridge(self):
         """Other terminal config keys (backend, timeout) should still bridge normally."""
-        cfg = {"terminal": {"cwd": ".", "backend": "docker", "timeout": "300"}}
+        cfg = {"terminal": {"cwd": ".", "backend": "modal", "timeout": "300"}}
         result = _simulate_config_bridge(cfg, {"MESSAGING_CWD": "/from/env"})
-        assert result["TERMINAL_ENV"] == "docker"
+        assert result["TERMINAL_ENV"] == "modal"
         assert result["TERMINAL_TIMEOUT"] == "300"
         assert result["TERMINAL_CWD"] == "/from/env"
 

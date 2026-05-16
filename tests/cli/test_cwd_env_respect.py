@@ -66,7 +66,7 @@ class TestNonLocalBackends:
 
     def test_placeholder_popped(self):
         env = {}
-        tc = {"cwd": ".", "env_type": "docker"}
+        tc = {"cwd": ".", "env_type": "modal"}
         d = {"terminal": {"cwd": "."}}
         assert _resolve_cwd(tc, d, env) == ""
 

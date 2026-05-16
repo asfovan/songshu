@@ -66,7 +66,7 @@ class TestSkillViewRegistersPassthrough:
 
     def test_remote_backend_persisted_env_vars_registered(self, tmp_path, monkeypatch):
         """Remote-backed skills still register locally available env vars."""
-        monkeypatch.setenv("TERMINAL_ENV", "docker")
+        monkeypatch.setenv("TERMINAL_ENV", "modal")
         _create_skill(
             tmp_path,
             "test-skill",

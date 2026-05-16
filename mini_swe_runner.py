@@ -3,11 +3,11 @@
 SWE Runner with Hermes Trajectory Format
 
 A runner that uses Hermes-Agent's built-in execution environments
-(local, docker, modal) and outputs trajectories in the Hermes-Agent format
+(local, modal) and outputs trajectories in the Hermes-Agent format
 compatible with batch_runner.py and trajectory_compressor.py.
 
 Features:
-- Uses Hermes-Agent's Docker, Modal, or Local environments for command execution
+- Uses Hermes-Agent's Modal or Local environments for command execution
 - Outputs trajectories in Hermes format (from/value pairs with <tool_call>/<tool_response> XML)
 - Compatible with the trajectory compression pipeline
 - Supports batch processing from JSONL prompt files
@@ -16,14 +16,11 @@ Usage:
     # Run a single task with local environment
     python mini_swe_runner.py --task "Create a hello world Python script" --env local
     
-    # Run with Docker
-    python mini_swe_runner.py --task "List files in /tmp" --env docker --image python:3.11-slim
-    
     # Run with Modal (cloud)
     python mini_swe_runner.py --task "Install numpy and test it" --env modal --image python:3.11-slim
     
     # Batch mode from JSONL file
-    python mini_swe_runner.py --prompts_file prompts.jsonl --output_file trajectories.jsonl --env docker
+    python mini_swe_runner.py --prompts_file prompts.jsonl --output_file trajectories.jsonl --env modal
 """
 
 import json
@@ -75,7 +72,7 @@ TERMINAL_TOOL_DEFINITION = {
         "description": """Execute bash commands in a sandboxed environment.
 
 **Environment:**
-- Isolated execution environment (local, Docker, or Modal cloud)
+- Isolated execution environment (local or Modal cloud)
 - Filesystem persists between tool calls within the same task
 - Internet access available
 
@@ -128,8 +125,8 @@ def create_environment(
     Create an execution environment using Hermes-Agent's built-in backends.
     
     Args:
-        env_type: One of "local", "docker", "modal"
-        image: Docker/Modal image name (ignored for local)
+        env_type: One of "local" or "modal"
+        image: Modal image name (ignored for local)
         cwd: Working directory
         timeout: Default command timeout
         **kwargs: Additional environment-specific options
@@ -141,16 +138,12 @@ def create_environment(
         from tools.environments.local import LocalEnvironment
         return LocalEnvironment(cwd=cwd, timeout=timeout)
     
-    elif env_type == "docker":
-        from tools.environments.docker import DockerEnvironment
-        return DockerEnvironment(image=image, cwd=cwd, timeout=timeout, **kwargs)
-    
     elif env_type == "modal":
         from tools.environments.modal import ModalEnvironment
         return ModalEnvironment(image=image, cwd=cwd, timeout=timeout, **kwargs)
     
     else:
-        raise ValueError(f"Unknown environment type: {env_type}. Use 'local', 'docker', or 'modal'")
+        raise ValueError(f"Unknown environment type: {env_type}. Use 'local' or 'modal'")
 
 
 # ============================================================================
@@ -182,8 +175,8 @@ class MiniSWERunner:
             model: Model name for OpenAI-compatible API
             base_url: API base URL (optional, uses env vars if not provided)
             api_key: API key (optional, uses env vars if not provided)
-            env_type: Environment type - "local", "docker", or "modal"
-            image: Docker/Modal image (ignored for local)
+            env_type: Environment type - "local" or "modal"
+            image: Modal image (ignored for local)
             cwd: Working directory for commands
             max_iterations: Maximum tool-calling iterations
             command_timeout: Default timeout for commands
@@ -662,8 +655,8 @@ def main(
         model: Model name (default: claude-sonnet-4-20250514)
         base_url: API base URL (optional)
         api_key: API key (optional, uses env vars)
-        env: Environment type - "local", "docker", or "modal"
-        image: Docker/Modal image (default: python:3.11-slim)
+        env: Environment type - "local" or "modal"
+        image: Modal image (default: python:3.11-slim)
         cwd: Working directory (default: /tmp)
         max_iterations: Maximum tool-calling iterations (default: 15)
         timeout: Command timeout in seconds (default: 60)
@@ -672,9 +665,6 @@ def main(
     Examples:
         # Single task with local environment
         python mini_swe_runner.py --task "Create hello.py that prints Hello World"
-        
-        # Single task with Docker
-        python mini_swe_runner.py --task "List files" --env docker
         
         # Batch from file
         python mini_swe_runner.py --prompts_file tasks.jsonl --output_file results.jsonl

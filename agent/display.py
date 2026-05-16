@@ -687,7 +687,7 @@ class KawaiiSpinner:
             return False
 
     def _animate(self):
-        # When stdout is not a real terminal (e.g. Docker, systemd, pipe),
+        # When stdout is not a real terminal (e.g. systemd, pipe),
         # skip the animation entirely — it creates massive log bloat.
         # Just log the start once and let stop() log the completion.
         if not self._is_tty:
@@ -983,5 +983,4 @@ def get_cute_tool_message(
 # =========================================================================
 # Honcho session line (one-liner with clickable OSC 8 hyperlink)
 # =========================================================================
-
 

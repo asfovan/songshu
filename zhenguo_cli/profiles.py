@@ -43,7 +43,7 @@ _PROFILE_DIRS = [
     "workspace",
     "cron",
     # Per-profile HOME for subprocesses: isolates system tool configs (git,
-    # ssh, gh, npm …) so credentials don't bleed between profiles.  In Docker
+    # ssh, gh, npm …) so credentials don't bleed between profiles.
     # this also ensures tool configs land inside the persistent volume.
     # See hermes_constants.get_subprocess_home() and issue #4426.
     "home",
@@ -214,9 +214,8 @@ def _get_profiles_root() -> Path:
     (which may itself be a profile).  This ensures ``coder profile list``
     can see all profiles.
 
-    In Docker/custom deployments where HERMES_HOME points outside
-    ``~/.hermes``, profiles live under ``HERMES_HOME/profiles/`` so
-    they persist on the mounted volume.
+    Profiles live under the default zhenguo root so they remain independent
+    from the currently active profile's HERMES_HOME.
     """
     return _get_default_hermes_home() / "profiles"
 
@@ -224,9 +223,7 @@ def _get_profiles_root() -> Path:
 def _get_default_hermes_home() -> Path:
     """Return the default (pre-profile) HERMES_HOME path.
 
-    In standard deployments this is ``~/.hermes``.
-    In Docker/custom deployments where HERMES_HOME is outside ``~/.hermes``
-    (e.g. ``/opt/data``), returns HERMES_HOME directly.
+    In standard zhenguo deployments this is the default root.
     """
     from hermes_constants import get_default_hermes_root
     return get_default_hermes_root()

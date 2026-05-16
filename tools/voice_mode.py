@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Lazy audio imports -- never imported at module level to avoid crashing
-# in headless environments (SSH, Docker, WSL, no PortAudio).
+# in headless environments (SSH, WSL, no PortAudio).
 # ---------------------------------------------------------------------------
 
 def _import_audio():
@@ -101,11 +101,6 @@ def detect_audio_environment() -> dict:
     # SSH detection
     if any(os.environ.get(v) for v in ('SSH_CLIENT', 'SSH_TTY', 'SSH_CONNECTION')):
         warnings.append("Running over SSH -- no audio devices available")
-
-    # Docker/Podman container detection
-    from hermes_constants import is_container
-    if is_container():
-        warnings.append("Running inside Docker container -- no audio devices")
 
     # WSL detection — PulseAudio bridge makes audio work in WSL.
     # Only block if PULSE_SERVER is not configured.

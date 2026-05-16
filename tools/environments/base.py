@@ -79,8 +79,7 @@ def touch_activity_if_due(
 
 
 def get_sandbox_dir() -> Path:
-    """Return the host-side root for all sandbox storage (Docker workspaces,
-    Singularity overlays/SIF cache, etc.).
+    """Return the host-side root for all sandbox storage (Singularity overlays/SIF cache, etc.).
 
     Configurable via TERMINAL_SANDBOX_DIR. Defaults to {HERMES_HOME}/sandboxes/.
     """
@@ -725,7 +724,7 @@ class BaseEnvironment(ABC):
         """Parse the __HERMES_CWD_{session}__ marker from stdout output.
 
         Updates self.cwd and strips the marker from result["output"].
-        Used by remote backends (Docker, SSH, Modal, Daytona, Singularity).
+        Used by remote backends (SSH, Modal, Daytona, Singularity).
         """
         output = result.get("output", "")
         marker = self._cwd_marker
@@ -763,7 +762,7 @@ class BaseEnvironment(ABC):
         """Hook called before each command execution.
 
         Remote backends (SSH, Modal, Daytona) override this to trigger
-        their FileSyncManager.  Bind-mount backends (Docker, Singularity)
+        their FileSyncManager. Bind-mount backends (Singularity)
         and Local don't need file sync — the host filesystem is directly
         visible inside the container/process.
         """
@@ -840,4 +839,3 @@ class BaseEnvironment(ABC):
         from tools.terminal_tool import _transform_sudo_command
 
         return _transform_sudo_command(command)
-

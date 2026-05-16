@@ -1,6 +1,6 @@
 """File passthrough registry for remote terminal backends.
 
-Remote backends (Docker, Modal, SSH) create sandboxes with no host files.
+Remote backends (Modal, SSH) create sandboxes with no host files.
 This module ensures that credential files, skill directories, and host-side
 cache directories (documents, images, audio, screenshots) are mounted or
 synced into those sandboxes so the agent can access them.
@@ -355,8 +355,7 @@ def get_cache_directory_mounts(
 ) -> List[Dict[str, str]]:
     """Return mount entries for each cache directory that exists on disk.
 
-    Used by Docker to create bind mounts.  Each entry has ``host_path`` and
-    ``container_path`` keys.  The host path is resolved via
+    Each entry has ``host_path`` and ``container_path`` keys. The host path is resolved via
     ``get_hermes_dir()`` for backward compatibility with old directory layouts.
     """
     from hermes_constants import get_hermes_dir
@@ -378,27 +377,11 @@ def to_agent_visible_cache_path(
     host_path: str,
     container_base: str = "/root/.hermes",
 ) -> str:
-    """Translate a host cache path to its mounted path inside the sandbox.
+    """Return the path visible to the agent.
 
-    Returns the input unchanged if it is not under any auto-mounted cache
-    directory, or if the active terminal backend does not require path
-    translation (only Docker for now).
+    Cache paths are already host-visible for supported local and remote
+    execution backends.
     """
-    # Only Docker backend requires translation at this time.  Other backends
-    # (Modal, Daytona, Vercel) use different mount semantics and will be
-    # addressed separately if needed.  Backend is identified by TERMINAL_ENV
-    # (same env var tools/terminal_tool.py reads in _get_environment_config).
-    if os.environ.get("TERMINAL_ENV", "local") != "docker":
-        return host_path
-
-    path = Path(host_path)
-    for mount in get_cache_directory_mounts(container_base=container_base):
-        host_dir = Path(mount["host_path"])
-        try:
-            rel = path.relative_to(host_dir)
-            return str(Path(mount["container_path"]) / rel)
-        except ValueError:
-            continue
     return host_path
 
 
@@ -432,5 +415,3 @@ def iter_cache_files(
 def clear_credential_files() -> None:
     """Reset the skill-scoped registry (e.g. on session reset)."""
     _get_registered().clear()
-
-

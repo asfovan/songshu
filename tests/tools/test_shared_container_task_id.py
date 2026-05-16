@@ -1,18 +1,16 @@
 """
-Regression tests for the shared-container task_id mapping.
+Regression tests for the shared-sandbox task_id mapping.
 
 The top-level agent and all delegate_task subagents share a single
 terminal sandbox keyed by ``"default"``.  ``_resolve_container_task_id``
 is the sole gatekeeper for which tool-call task_ids go to the shared
-container vs. get their own isolated sandbox.  RL / benchmark
+sandbox vs. get their own isolated sandbox.  RL / benchmark
 environments opt in to isolation by calling
 ``register_task_env_overrides(task_id, {...})`` before the agent loop;
 every other task_id collapses back to ``"default"``.
 
 If you change the collapse logic, update both the helper and these
-tests -- see `hermes-agent-dev` skill, "Why do subagents get their own
-containers?" section, and the Container lifecycle paragraph under
-Docker Backend in ``website/docs/user-guide/configuration.md``.
+tests.
 """
 
 import pytest
@@ -59,7 +57,7 @@ def test_rl_task_with_override_keeps_its_own_id():
     # must survive ``_resolve_container_task_id`` so the rollout lands in
     # its own sandbox.
     terminal_tool.register_task_env_overrides(
-        "tb2-task-fix-git", {"docker_image": "tb2:fix-git", "cwd": "/app"}
+        "tb2-task-fix-git", {"modal_image": "tb2:fix-git", "cwd": "/app"}
     )
     try:
         assert (
@@ -71,7 +69,7 @@ def test_rl_task_with_override_keeps_its_own_id():
 
 
 def test_cleared_override_collapses_again():
-    terminal_tool.register_task_env_overrides("tb2-x", {"docker_image": "x:y"})
+    terminal_tool.register_task_env_overrides("tb2-x", {"modal_image": "x:y"})
     assert terminal_tool._resolve_container_task_id("tb2-x") == "tb2-x"
     terminal_tool.clear_task_env_overrides("tb2-x")
     assert terminal_tool._resolve_container_task_id("tb2-x") == "default"
@@ -96,7 +94,7 @@ def test_get_active_env_honours_rl_override():
     default_env = object()
     terminal_tool._active_environments["default"] = default_env
     terminal_tool._active_environments["rl-42"] = rl_env
-    terminal_tool.register_task_env_overrides("rl-42", {"docker_image": "x"})
+    terminal_tool.register_task_env_overrides("rl-42", {"modal_image": "x"})
     try:
         # With an override registered, lookup returns the task's own env,
         # not the shared "default" one.
