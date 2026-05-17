@@ -358,6 +358,24 @@ class TestGatewayRuntimeStatus:
         assert payload["platforms"]["discord"]["error_code"] is None
         assert payload["platforms"]["discord"]["error_message"] is None
 
+    def test_write_runtime_status_records_latency_and_agent_cache(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+
+        status.write_runtime_status(
+            gateway_state="running",
+            agent_cache={"hits": 9, "misses": 1, "hit_rate": 0.9, "size": 2},
+            latency={"samples": 3, "recent_p50_ms": 120.0},
+        )
+
+        payload = status.read_runtime_status()
+        assert payload["agent_cache"] == {
+            "hits": 9,
+            "misses": 1,
+            "hit_rate": 0.9,
+            "size": 2,
+        }
+        assert payload["latency"] == {"samples": 3, "recent_p50_ms": 120.0}
+
 
 class TestTerminatePid:
     def test_force_uses_taskkill_on_windows(self, monkeypatch):

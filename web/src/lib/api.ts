@@ -363,8 +363,41 @@ export interface PlatformStatus {
   updated_at: string;
 }
 
+export interface LatencyTraceRecord {
+  created_at?: string;
+  durations_ms?: Record<string, number | null | undefined>;
+  error?: string;
+  events_ms?: Record<string, number | null | undefined>;
+  metadata?: Record<string, unknown>;
+  source?: string;
+  status?: string;
+  trace_id?: string;
+}
+
+export interface LatencyStatus {
+  samples: number;
+  recent_p50_ms: number | null;
+  recent_p95_ms: number | null;
+  total_p50_ms: number | null;
+  total_p95_ms: number | null;
+  llm_first_token_p50_ms: number | null;
+  llm_first_token_p95_ms: number | null;
+  last_trace_at: string | null;
+  recent?: LatencyTraceRecord[];
+}
+
+export interface AgentCacheStatus {
+  evictions?: number;
+  hit_rate?: number | null;
+  hits?: number;
+  misses?: number;
+  size?: number;
+}
+
 export interface StatusResponse {
+  active_agents?: number;
   active_sessions: number;
+  agent_cache?: AgentCacheStatus;
   config_path: string;
   config_version: number;
   env_path: string;
@@ -378,6 +411,7 @@ export interface StatusResponse {
   zhenguo_home: string;
   hermes_home?: string;
   latest_config_version: number;
+  latency?: LatencyStatus;
   release_date: string;
   version: string;
 }

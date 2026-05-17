@@ -431,6 +431,145 @@ class TestAgentExecution:
             task_id="session-123",
         )
 
+    @pytest.mark.asyncio
+    async def test_run_agent_preserves_latency_context_in_executor(self, adapter):
+        from agent.latency_trace import LatencyTrace, get_current_trace, reset_current_trace, set_current_trace
+
+        seen_trace_ids = []
+        mock_agent = MagicMock()
+        mock_agent.session_prompt_tokens = 0
+        mock_agent.session_completion_tokens = 0
+        mock_agent.session_total_tokens = 0
+
+        def _run_conversation(**_kwargs):
+            trace = get_current_trace()
+            seen_trace_ids.append(trace.trace_id if trace else None)
+            return {"final_response": "ok"}
+
+        mock_agent.run_conversation.side_effect = _run_conversation
+        trace = LatencyTrace(source="test", trace_id="executor-context")
+        token = set_current_trace(trace)
+        try:
+            with patch.object(adapter, "_create_agent", return_value=mock_agent):
+                await adapter._run_agent(
+                    user_message="hello",
+                    conversation_history=[],
+                    session_id="session-123",
+                )
+        finally:
+            reset_current_trace(token)
+
+        assert seen_trace_ids == ["executor-context"]
+
+
+class TestAIAgentSessionCache:
+    """Z5.2: repeat /v1/chat/completions for the same session_id should reuse
+    the AIAgent instead of paying the ~370 ms constructor cost every turn."""
+
+    @staticmethod
+    def _patches(construct_count, agent_instances):
+        from types import SimpleNamespace
+
+        def _fake_resolve():
+            return {
+                "api_key": "test-key",
+                "base_url": "https://api.example.com/v1",
+                "provider": "custom",
+                "api_mode": "chat_completions",
+                "command": None,
+                "args": [],
+                "credential_pool": None,
+            }
+
+        def _fake_aiagent_factory(*args, **kwargs):
+            construct_count["n"] += 1
+            agent = SimpleNamespace(
+                stream_delta_callback=kwargs.get("stream_delta_callback"),
+                tool_progress_callback=kwargs.get("tool_progress_callback"),
+                tool_start_callback=kwargs.get("tool_start_callback"),
+                tool_complete_callback=kwargs.get("tool_complete_callback"),
+                session_id=kwargs.get("session_id"),
+                gateway_session_key=kwargs.get("gateway_session_key"),
+            )
+            agent_instances.append(agent)
+            return agent
+
+        return _fake_resolve, _fake_aiagent_factory
+
+    @pytest.mark.asyncio
+    async def test_create_agent_reuses_cached_instance_for_same_session_and_sig(self, adapter):
+        construct_count = {"n": 0}
+        agents: list = []
+        _fake_resolve, _fake_factory = self._patches(construct_count, agents)
+        with patch("gateway.run._resolve_runtime_agent_kwargs", _fake_resolve), \
+             patch("run_agent.AIAgent", _fake_factory):
+            a1 = adapter._create_agent(session_id="bench-session")
+            a2 = adapter._create_agent(session_id="bench-session")
+        assert a1 is a2
+        assert construct_count["n"] == 1
+        stats = adapter._aiagent_cache_status()
+        assert stats["hits"] == 1
+        assert stats["misses"] == 1
+        assert stats["size"] >= 1
+
+    @pytest.mark.asyncio
+    async def test_create_agent_builds_fresh_when_session_differs(self, adapter):
+        construct_count = {"n": 0}
+        agents: list = []
+        _fake_resolve, _fake_factory = self._patches(construct_count, agents)
+        with patch("gateway.run._resolve_runtime_agent_kwargs", _fake_resolve), \
+             patch("run_agent.AIAgent", _fake_factory):
+            adapter._create_agent(session_id="sess-A")
+            adapter._create_agent(session_id="sess-B")
+        assert construct_count["n"] == 2
+
+    @pytest.mark.asyncio
+    async def test_create_agent_rebuilds_when_gateway_session_key_differs(self, adapter):
+        construct_count = {"n": 0}
+        agents: list = []
+        _fake_resolve, _fake_factory = self._patches(construct_count, agents)
+        with patch("gateway.run._resolve_runtime_agent_kwargs", _fake_resolve), \
+             patch("run_agent.AIAgent", _fake_factory):
+            a1 = adapter._create_agent(
+                session_id="same-short-session",
+                gateway_session_key="memory-scope-A",
+            )
+            a2 = adapter._create_agent(
+                session_id="same-short-session",
+                gateway_session_key="memory-scope-B",
+            )
+        assert a1 is not a2
+        assert construct_count["n"] == 2
+        assert agents[0].gateway_session_key == "memory-scope-A"
+        assert agents[1].gateway_session_key == "memory-scope-B"
+
+    @pytest.mark.asyncio
+    async def test_create_agent_callbacks_rebind_on_cache_hit(self, adapter):
+        construct_count = {"n": 0}
+        agents: list = []
+        _fake_resolve, _fake_factory = self._patches(construct_count, agents)
+        cb1 = lambda x: None
+        cb2 = lambda x: None
+        with patch("gateway.run._resolve_runtime_agent_kwargs", _fake_resolve), \
+             patch("run_agent.AIAgent", _fake_factory):
+            a1 = adapter._create_agent(session_id="rebind-session", stream_delta_callback=cb1)
+            assert a1.stream_delta_callback is cb1
+            a2 = adapter._create_agent(session_id="rebind-session", stream_delta_callback=cb2)
+        assert a2 is a1
+        assert a1.stream_delta_callback is cb2
+
+    @pytest.mark.asyncio
+    async def test_create_agent_bypasses_cache_when_session_id_missing(self, adapter):
+        """No session_id means the bench / one-shot path; cache must not pollute."""
+        construct_count = {"n": 0}
+        agents: list = []
+        _fake_resolve, _fake_factory = self._patches(construct_count, agents)
+        with patch("gateway.run._resolve_runtime_agent_kwargs", _fake_resolve), \
+             patch("run_agent.AIAgent", _fake_factory):
+            adapter._create_agent(session_id=None)
+            adapter._create_agent(session_id=None)
+        assert construct_count["n"] == 2
+
 
 # ---------------------------------------------------------------------------
 # /health endpoint
@@ -484,6 +623,7 @@ class TestHealthDetailedEndpoint:
             "gateway_state": "running",
             "platforms": {"telegram": {"state": "connected"}},
             "active_agents": 2,
+            "agent_cache": {"hits": 3, "misses": 1, "hit_rate": 0.75, "size": 1},
             "exit_reason": None,
             "updated_at": "2026-04-14T00:00:00Z",
         }):
@@ -496,6 +636,8 @@ class TestHealthDetailedEndpoint:
                 assert data["gateway_state"] == "running"
                 assert data["platforms"] == {"telegram": {"state": "connected"}}
                 assert data["active_agents"] == 2
+                assert data["agent_cache"]["hit_rate"] == 0.75
+                assert "latency" in data
                 assert isinstance(data["pid"], int)
                 assert "updated_at" in data
 
@@ -1086,6 +1228,9 @@ class TestChatCompletionsEndpoint:
     @pytest.mark.asyncio
     async def test_successful_completion(self, adapter):
         """Test a successful chat completion with mocked agent."""
+        from agent.latency_trace import get_latency_status, reset_latency_traces_for_tests
+
+        reset_latency_traces_for_tests()
         mock_result = {
             "final_response": "Hello! How can I help you today?",
             "messages": [],
@@ -1114,6 +1259,10 @@ class TestChatCompletionsEndpoint:
             assert data["choices"][0]["message"]["content"] == "Hello! How can I help you today?"
             assert data["choices"][0]["finish_reason"] == "stop"
             assert "usage" in data
+            latency = get_latency_status()
+            assert latency["samples"] == 1
+            assert latency["recent"][0]["source"] == "api_server"
+            assert latency["recent"][0]["metadata"]["model"] == "hermes-agent"
 
     @pytest.mark.asyncio
     async def test_system_prompt_extracted(self, adapter):

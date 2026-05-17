@@ -1,0 +1,10 @@
+{"round": 1, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 2173.1586120004067, "total_ms": 2768.9000530081103}
+{"round": 2, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 738.631381012965, "total_ms": 1251.960127003258}
+{"round": 3, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 900.6861419911729, "total_ms": 1310.4106429964304}
+{"round": 4, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 780.7090440037427, "total_ms": 1292.3127789981663}
+{"round": 5, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 968.8740219862666, "total_ms": 1323.7956459925044}
+{"round": 6, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 1095.262194998213, "total_ms": 1449.069595997571}
+{"round": 7, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 767.0516289945226, "total_ms": 1208.3348869928159}
+{"round": 8, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 948.4791549912188, "total_ms": 1105.7778969989158}
+{"round": 9, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 1858.5711229970912, "total_ms": 2267.375946001266}
+{"round": 10, "provider": "deepseek", "model": "deepseek-chat", "first_token_ms": 842.4558500119019, "total_ms": 1259.8988960089628}

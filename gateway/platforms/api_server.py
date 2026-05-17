@@ -35,6 +35,7 @@ import re
 import sqlite3
 import time
 import uuid
+from contextvars import copy_context
 from typing import Any, Dict, List, Optional
 
 try:
@@ -634,6 +635,34 @@ class APIServerAdapter(BasePlatformAdapter):
         # in-flight run by run_id.
         self._run_approval_sessions: Dict[str, str] = {}
         self._session_db: Optional[Any] = None  # Lazy-init SessionDB for session continuity
+        # Per-session AIAgent cache (Z5.2) — mirrors gateway/run.py:_agent_cache
+        # so that repeat /v1/chat/completions calls on the same session_id skip
+        # the ~370 ms AIAgent constructor overhead.  Keyed by session_id with
+        # a config signature so credential rotation invalidates entries.
+        # Bounded LRU; eviction does NOT close the agent (GC handles teardown
+        # once nobody holds a reference).
+        from collections import OrderedDict as _OrderedDict
+        import threading as _threading
+        self._aiagent_cache: "_OrderedDict[str, tuple]" = _OrderedDict()
+        self._aiagent_cache_lock = _threading.Lock()
+        self._aiagent_cache_max = 32
+        self._aiagent_cache_hits = 0
+        self._aiagent_cache_misses = 0
+        self._aiagent_cache_evictions = 0
+
+    def _aiagent_cache_status(self) -> dict:
+        hits = int(getattr(self, "_aiagent_cache_hits", 0) or 0)
+        misses = int(getattr(self, "_aiagent_cache_misses", 0) or 0)
+        total = hits + misses
+        with self._aiagent_cache_lock:
+            size = len(self._aiagent_cache)
+        return {
+            "hits": hits,
+            "misses": misses,
+            "evictions": int(getattr(self, "_aiagent_cache_evictions", 0) or 0),
+            "size": size,
+            "hit_rate": round(hits / total, 4) if total else None,
+        }
 
     @staticmethod
     def _parse_cors_origins(value: Any) -> tuple[str, ...]:
@@ -842,6 +871,13 @@ class APIServerAdapter(BasePlatformAdapter):
         from gateway.run import _resolve_runtime_agent_kwargs, _resolve_gateway_model, _load_gateway_config, GatewayRunner
         from zhenguo_cli.tools_config import _get_platform_tools
 
+        try:
+            from agent.latency_trace import mark_current as _mark_lat
+        except Exception:
+            _mark_lat = None
+        if _mark_lat is not None:
+            try: _mark_lat("create_agent_resolve_start")
+            except Exception: pass
         runtime_kwargs = _resolve_runtime_agent_kwargs()
         reasoning_config = GatewayRunner._load_reasoning_config()
         model = _resolve_gateway_model()
@@ -854,6 +890,64 @@ class APIServerAdapter(BasePlatformAdapter):
         # Load fallback provider chain so the API server platform has the
         # same fallback behaviour as Telegram/Discord/Slack (fixes #4954).
         fallback_model = GatewayRunner._load_fallback_model()
+        if _mark_lat is not None:
+            try: _mark_lat("create_agent_resolve_end")
+            except Exception: pass
+
+        # Z5.2: per-session AIAgent cache lookup.  Skips the expensive
+        # AIAgent.__init__ for repeat turns on the same session_id with the
+        # same effective config.  Cache key = session_id; signature includes
+        # the runtime knobs that change provider behavior or memory scoping.
+        # Bench can reuse one session_id in warm mode so the second and later
+        # turns should land on the cached agent.
+        _cache_sig = None
+        if session_id:
+            import hashlib as _hashlib
+
+            def _sig_hash(value: Any) -> str:
+                try:
+                    raw = json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
+                except Exception:
+                    raw = repr(value)
+                return _hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+            _api_key = runtime_kwargs.get("api_key") or ""
+            _api_key_h = _hashlib.sha256(str(_api_key).encode("utf-8")).hexdigest()[:16]
+            _cache_sig = (
+                str(model or ""),
+                str(runtime_kwargs.get("provider") or ""),
+                str(runtime_kwargs.get("base_url") or ""),
+                str(runtime_kwargs.get("api_mode") or ""),
+                str(runtime_kwargs.get("command") or ""),
+                _sig_hash(runtime_kwargs.get("args") or []),
+                _api_key_h,
+                tuple(enabled_toolsets),
+                str(ephemeral_system_prompt or ""),
+                str(gateway_session_key or ""),
+                int(max_iterations),
+                _sig_hash(reasoning_config),
+                _sig_hash(fallback_model),
+            )
+            with self._aiagent_cache_lock:
+                cached = self._aiagent_cache.get(session_id)
+                if cached and cached[1] == _cache_sig:
+                    cached_agent = cached[0]
+                    self._aiagent_cache_hits += 1
+                    self._aiagent_cache.move_to_end(session_id)
+                    # Rebind the per-request callbacks; everything else is
+                    # configuration-stable and was set at first construction.
+                    try:
+                        cached_agent.stream_delta_callback = stream_delta_callback
+                        cached_agent.tool_progress_callback = tool_progress_callback
+                        cached_agent.tool_start_callback = tool_start_callback
+                        cached_agent.tool_complete_callback = tool_complete_callback
+                    except Exception:
+                        pass
+                    return cached_agent
+                if cached:
+                    # Stale signature — drop and rebuild.
+                    self._aiagent_cache.pop(session_id, None)
+            self._aiagent_cache_misses += 1
 
         agent = AIAgent(
             model=model,
@@ -874,6 +968,13 @@ class APIServerAdapter(BasePlatformAdapter):
             reasoning_config=reasoning_config,
             gateway_session_key=gateway_session_key,
         )
+        if session_id and _cache_sig is not None:
+            with self._aiagent_cache_lock:
+                self._aiagent_cache[session_id] = (agent, _cache_sig)
+                self._aiagent_cache.move_to_end(session_id)
+                while len(self._aiagent_cache) > self._aiagent_cache_max:
+                    self._aiagent_cache.popitem(last=False)
+                    self._aiagent_cache_evictions += 1
         return agent
 
     # ------------------------------------------------------------------
@@ -894,12 +995,23 @@ class APIServerAdapter(BasePlatformAdapter):
         from gateway.status import read_runtime_status
 
         runtime = read_runtime_status() or {}
+        try:
+            from agent.latency_trace import get_latency_status, read_latency_status_from_disk
+
+            latency = get_latency_status()
+            if int(latency.get("samples") or 0) == 0:
+                latency = read_latency_status_from_disk()
+        except Exception:
+            latency = {}
         return web.json_response({
             "status": "ok",
             "platform": "hermes-agent",
             "gateway_state": runtime.get("gateway_state"),
             "platforms": runtime.get("platforms", {}),
             "active_agents": runtime.get("active_agents", 0),
+            "agent_cache": runtime.get("agent_cache", {}),
+            "api_server_agent_cache": self._aiagent_cache_status(),
+            "latency": latency,
             "exit_reason": runtime.get("exit_reason"),
             "updated_at": runtime.get("updated_at"),
             "pid": os.getpid(),
@@ -987,6 +1099,7 @@ class APIServerAdapter(BasePlatformAdapter):
 
     async def _handle_chat_completions(self, request: "web.Request") -> "web.Response":
         """POST /v1/chat/completions — OpenAI Chat Completions format."""
+        _t_msg_in_ns = time.monotonic_ns()
         auth_err = self._check_auth(request)
         if auth_err:
             return auth_err
@@ -1103,6 +1216,71 @@ class APIServerAdapter(BasePlatformAdapter):
         model_name = body.get("model", self._model_name)
         created = int(time.time())
 
+        from agent.latency_trace import LatencyTrace, reset_current_trace, set_current_trace
+
+        _latency_trace = LatencyTrace(
+            source="api_server",
+            metadata={
+                "completion_id": completion_id,
+                "model": model_name,
+                "session_id": session_id,
+                "stream": bool(stream),
+                "history_messages": len(history),
+                "gateway_session_key": gateway_session_key or "",
+            },
+        )
+        _latency_trace.mark("message_in", _t_msg_in_ns)
+        _latency_token = set_current_trace(_latency_trace)
+        _latency_finalized = False
+
+        def _finalize_latency(status: str = "ok", error: Optional[str] = None) -> None:
+            nonlocal _latency_finalized
+            if _latency_finalized:
+                return
+            _latency_trace.finalize(status=status, error=error)
+            _latency_finalized = True
+
+        try:
+            return await self._handle_chat_completions_traced(
+                request=request,
+                body=body,
+                stream=stream,
+                system_prompt=system_prompt,
+                user_message=user_message,
+                history=history,
+                gateway_session_key=gateway_session_key,
+                session_id=session_id,
+                completion_id=completion_id,
+                model_name=model_name,
+                created=created,
+                finalize_latency=_finalize_latency,
+            )
+        except Exception as exc:
+            _finalize_latency(status="error", error=str(exc))
+            raise
+        finally:
+            if not _latency_finalized:
+                _finalize_latency()
+            reset_current_trace(_latency_token)
+
+    async def _handle_chat_completions_traced(
+        self,
+        *,
+        request: "web.Request",
+        body: Dict[str, Any],
+        stream: bool,
+        system_prompt: Optional[str],
+        user_message: Any,
+        history: List[Dict[str, Any]],
+        gateway_session_key: Optional[str],
+        session_id: str,
+        completion_id: str,
+        model_name: str,
+        created: int,
+        finalize_latency,
+    ) -> "web.Response":
+        """Run a validated chat completion request under an active latency trace."""
+
         if stream:
             import queue as _q
             _stream_q: _q.Queue = _q.Queue()
@@ -1116,6 +1294,12 @@ class APIServerAdapter(BasePlatformAdapter):
                 # the final answer after tool calls.  The SSE loop detects
                 # completion via agent_task.done() instead.
                 if delta is not None:
+                    try:
+                        from agent.latency_trace import mark_current
+
+                        mark_current("first_delta")
+                    except Exception:
+                        pass
                     _stream_q.put(delta)
 
             # Track which tool_call_ids we've emitted a "running" lifecycle
@@ -1190,11 +1374,13 @@ class APIServerAdapter(BasePlatformAdapter):
             # agent_task.done(), which can race with queue timeout checks.
             agent_task.add_done_callback(lambda _fut: _stream_q.put(None))
 
-            return await self._write_sse_chat_completion(
+            response = await self._write_sse_chat_completion(
                 request, completion_id, model_name, created, _stream_q,
                 agent_task, agent_ref, session_id=session_id,
                 gateway_session_key=gateway_session_key,
             )
+            finalize_latency()
+            return response
 
         # Non-streaming: run the agent (with optional Idempotency-Key)
         async def _compute_completion():
@@ -1213,6 +1399,7 @@ class APIServerAdapter(BasePlatformAdapter):
                 result, usage = await _idem_cache.get_or_set(idempotency_key, fp, _compute_completion)
             except Exception as e:
                 logger.error("Error running agent for chat completions: %s", e, exc_info=True)
+                finalize_latency(status="error", error=str(e))
                 return web.json_response(
                     _openai_error(f"Internal server error: {e}", err_type="server_error"),
                     status=500,
@@ -1222,6 +1409,7 @@ class APIServerAdapter(BasePlatformAdapter):
                 result, usage = await _compute_completion()
             except Exception as e:
                 logger.error("Error running agent for chat completions: %s", e, exc_info=True)
+                finalize_latency(status="error", error=str(e))
                 return web.json_response(
                     _openai_error(f"Internal server error: {e}", err_type="server_error"),
                     status=500,
@@ -1265,6 +1453,7 @@ class APIServerAdapter(BasePlatformAdapter):
             }
             response_headers["X-Hermes-Completed"] = "false"
             response_headers["X-Hermes-Partial"] = "true" if is_partial else "false"
+            finalize_latency(status="error", error=err_msg or "Agent run did not produce a response.")
             return web.json_response(err_body, status=502, headers=response_headers)
 
         # Soft-partial path: we have *some* text but the run did not complete
@@ -1304,6 +1493,10 @@ class APIServerAdapter(BasePlatformAdapter):
             if err_msg:
                 response_headers["X-Hermes-Error"] = err_msg[:200]
 
+        if is_failed or (not completed and err_msg):
+            finalize_latency(status="error", error=err_msg)
+        else:
+            finalize_latency()
         return web.json_response(response_data, headers=response_headers)
 
     async def _write_sse_chat_completion(
@@ -2723,6 +2916,15 @@ class APIServerAdapter(BasePlatformAdapter):
         loop = asyncio.get_running_loop()
 
         def _run():
+            try:
+                from agent.latency_trace import mark_current as _mark_lat
+            except Exception:
+                _mark_lat = None
+            if _mark_lat is not None:
+                try:
+                    _mark_lat("agent_create_start")
+                except Exception:
+                    pass
             agent = self._create_agent(
                 ephemeral_system_prompt=ephemeral_system_prompt,
                 session_id=session_id,
@@ -2732,6 +2934,11 @@ class APIServerAdapter(BasePlatformAdapter):
                 tool_complete_callback=tool_complete_callback,
                 gateway_session_key=gateway_session_key,
             )
+            if _mark_lat is not None:
+                try:
+                    _mark_lat("agent_create_end")
+                except Exception:
+                    pass
             if agent_ref is not None:
                 agent_ref[0] = agent
             effective_task_id = session_id or str(uuid.uuid4())
@@ -2753,7 +2960,8 @@ class APIServerAdapter(BasePlatformAdapter):
                 result["session_id"] = _eff_sid
             return result, usage
 
-        return await loop.run_in_executor(None, _run)
+        ctx = copy_context()
+        return await loop.run_in_executor(None, ctx.run, _run)
 
     # ------------------------------------------------------------------
     # /v1/runs — structured event streaming

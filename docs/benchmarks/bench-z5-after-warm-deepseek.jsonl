@@ -1,0 +1,10 @@
+{"round": 1, "first_token_ms": 1127.5898189924192, "total_ms": 1548.7266299896874, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 2, "first_token_ms": 702.3406579974107, "total_ms": 1068.2536940003047, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 3, "first_token_ms": 582.6601990120253, "total_ms": 973.0309290025616, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 4, "first_token_ms": 523.1194000079995, "total_ms": 747.8518280113349, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 5, "first_token_ms": 598.4621200041147, "total_ms": 933.139526998275, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 6, "first_token_ms": 597.2642809938407, "total_ms": 863.8548649905715, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 7, "first_token_ms": 496.2035500066122, "total_ms": 739.2783160030376, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 8, "first_token_ms": 532.2791520011378, "total_ms": 772.8627219912596, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 9, "first_token_ms": 435.8296760037774, "total_ms": 669.0532520005945, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
+{"round": 10, "first_token_ms": 532.1439359977376, "total_ms": 806.3483529986115, "session_id": "warm-deepseek-f67a887926eb479ea4222628aa89d1a1"}
