@@ -4,15 +4,13 @@
 
 zhenguo 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基于 hermes-agent 代码库做减法和响应优化，保留消息网关、浏览器 dashboard、OpenAI 兼容 API server、精选模型 provider、精选 skills 等核心能力。
 
-当前仓库处于 Phase Z1：全局从 `hermes` 改名到 `zhenguo`，同时保留必要的旧入口兼容。
+当前仓库已完成 Z 系列核心减法与优化，正在部署阶段前清理 Hermes 兼容残留。
 
 ## 当前范围
 
 - Python 包：`zhenguo_cli`
 - 主 CLI：`zhenguo`
-- 旧 CLI 兼容入口：`hermes`、`hermes-agent`、`hermes-acp`
 - 数据目录：`~/.zhenguo`
-- 旧数据兼容：迁移期继续读取 `~/.hermes` 与 `HERMES_*`
 - Dashboard 前端：`web/`
 - 已删除上游 release notes、公开 website、GitHub 模板/CI、Docker 安装产物
 
@@ -45,12 +43,6 @@ uv run pytest
 ```text
 https://github.com/asfovan/zhenguo.git
 ```
-
-## 兼容说明
-
-`hermes` 命令名与 `hermes_cli` import 当前作为兼容 shim 保留。新代码应使用 `zhenguo`、`zhenguo-agent`、`zhenguo-acp` 与 `zhenguo_cli`。
-
-环境变量以 `ZHENGUO_*` 为新规范；`HERMES_*` 仍作为回退读取，以便旧配置在 `~/.hermes` 迁移到 `~/.zhenguo` 期间继续工作。
 
 ## 文档
 

@@ -409,7 +409,6 @@ export interface StatusResponse {
   gateway_state: string | null;
   gateway_updated_at: string | null;
   zhenguo_home: string;
-  hermes_home?: string;
   latest_config_version: number;
   latency?: LatencyStatus;
   release_date: string;

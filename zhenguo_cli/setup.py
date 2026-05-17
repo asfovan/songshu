@@ -144,7 +144,7 @@ from zhenguo_cli.config import (
     get_env_value,
     ensure_hermes_home,
 )
-# display_hermes_home imported lazily at call sites (stale-module safety during hermes update)
+# display_hermes_home imported lazily at call sites (stale-module safety during zhenguo update)
 
 from zhenguo_cli.colors import Colors, color
 
@@ -184,9 +184,9 @@ def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
     print_info("The interactive wizard cannot be used here.")
     print()
     print_info("Configure ZhenGuo using environment variables or config commands:")
-    print_info("  hermes config set model.provider custom")
-    print_info("  hermes config set model.base_url http://localhost:8080/v1")
-    print_info("  hermes config set model.default your-model-name")
+    print_info("  zhenguo config set model.provider custom")
+    print_info("  zhenguo config set model.base_url http://localhost:8080/v1")
+    print_info("  zhenguo config set model.default your-model-name")
     print()
     print_info("Or set OPENROUTER_API_KEY / OPENAI_API_KEY in your environment.")
     print_info("Run 'zhenguo setup' in an interactive terminal to use the full wizard.")
@@ -526,7 +526,7 @@ def _print_setup_summary(config: dict, hermes_home):
     if get_env_value("HASS_TOKEN"):
         tool_status.append(("Smart Home (Home Assistant)", True, None))
 
-    # Spotify (OAuth via hermes auth spotify — check auth.json, not env vars)
+    # Spotify (OAuth via zhenguo auth spotify — check auth.json, not env vars)
     try:
         from zhenguo_cli.auth import get_provider_auth_state
         _spotify_state = get_provider_auth_state("spotify") or {}
@@ -616,11 +616,11 @@ def _print_setup_summary(config: dict, hermes_home):
     print(f"   {color('zhenguo setup gateway', Colors.GREEN)}  Configure messaging")
     print(f"   {color('zhenguo setup tools', Colors.GREEN)}    Configure tool providers")
     print()
-    print(f"   {color('hermes config', Colors.GREEN)}         View current settings")
+    print(f"   {color('zhenguo config', Colors.GREEN)}         View current settings")
     print(
-        f"   {color('hermes config edit', Colors.GREEN)}    Open config in your editor"
+        f"   {color('zhenguo config edit', Colors.GREEN)}    Open config in your editor"
     )
-    print(f"   {color('hermes config set <key> <value>', Colors.GREEN)}")
+    print(f"   {color('zhenguo config set <key> <value>', Colors.GREEN)}")
     print("                          Set a specific value")
     print()
     print("   Or edit the files directly:")
@@ -632,9 +632,9 @@ def _print_setup_summary(config: dict, hermes_home):
     print()
     print(color("🚀 Ready to go!", Colors.CYAN, Colors.BOLD))
     print()
-    print(f"   {color('hermes', Colors.GREEN)}              Start chatting")
-    print(f"   {color('hermes gateway', Colors.GREEN)}      Start messaging gateway")
-    print(f"   {color('hermes doctor', Colors.GREEN)}       Check for issues")
+    print(f"   {color('zhenguo', Colors.GREEN)}              Start chatting")
+    print(f"   {color('zhenguo gateway', Colors.GREEN)}      Start messaging gateway")
+    print(f"   {color('zhenguo doctor', Colors.GREEN)}       Check for issues")
     print()
 
 
@@ -2061,8 +2061,8 @@ def _setup_webhooks():
     print_info("   Route configuration guide:")
     print_info("   https://github.com/<your-org>/zhenguo/user-guide/messaging/webhooks/#configuring-routes")
     print()
-    print_info("   Open config in your editor:  hermes config edit")
-    print_info("   Open config in your editor:  hermes config edit")
+    print_info("   Open config in your editor:  zhenguo config edit")
+    print_info("   Open config in your editor:  zhenguo config edit")
 
 
 def setup_gateway(config: dict):
@@ -2133,7 +2133,7 @@ def setup_gateway(config: dict):
             print_info("   Set one later with /set-home in your chat, or:")
             for plat in missing_home:
                 print_info(
-                    f"     hermes config set {plat.upper()}_HOME_CHANNEL <channel_id>"
+                    f"     zhenguo config set {plat.upper()}_HOME_CHANNEL <channel_id>"
                 )
 
         # Offer to install the gateway as a system service
@@ -2270,12 +2270,12 @@ def setup_gateway(config: dict):
                             print_error(f"  Start failed: {e}")
                 except Exception as e:
                     print_error(f"  Install failed: {e}")
-                    print_info("  You can try manually: hermes gateway install")
+                    print_info("  You can try manually: zhenguo gateway install")
             else:
-                print_info("  You can install later: hermes gateway install")
+                print_info("  You can install later: zhenguo gateway install")
                 if supports_systemd:
-                    print_info("  Or as a boot-time service: sudo hermes gateway install --system")
-                print_info("  Or run in foreground:  hermes gateway")
+                    print_info("  Or as a boot-time service: sudo zhenguo gateway install --system")
+                print_info("  Or run in foreground:  zhenguo gateway")
         else:
             print_info("Start the gateway to bring your bots online:")
             print_info("   zhenguo gateway             # Run in foreground")
@@ -2894,7 +2894,7 @@ def run_setup_wizard(args):
     print_info(f"Data folder:  {hermes_home}")
     print_info(f"Install dir:  {PROJECT_ROOT}")
     print()
-    print_info("You can edit these files directly or use 'hermes config edit'")
+    print_info("You can edit these files directly or use 'zhenguo config edit'")
 
     if migration_ran:
         print()
