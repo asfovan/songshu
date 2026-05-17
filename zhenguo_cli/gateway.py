@@ -264,7 +264,7 @@ def _get_ancestor_pids() -> set[int]:
 
     Walks from the current PID up to PID 1 (init) so that process-table scans
     never match the calling CLI process or any of its parents.  This prevents
-    ``zhenguo gateway status`` from falsely counting the ``hermes`` CLI that
+    ``zhenguo gateway status`` from falsely counting the ``zhenguo`` CLI that
     invoked it as a running gateway instance (see #13242).
     """
     ancestors: set[int] = set()

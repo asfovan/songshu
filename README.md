@@ -4,15 +4,13 @@
 
 zhenguo is an always-on LLM agent platform for Linux/WSL/VPS deployments. It starts from the hermes-agent codebase, then narrows the surface area around the features this fork actually needs: messaging gateway, browser dashboard, OpenAI-compatible API server, selected model providers, selected skills, and response-latency work.
 
-The current repository is in Phase Z1: global rebrand from `hermes` to `zhenguo`, with backward-compatible legacy entry points where they are still needed.
+The current repository has completed the core Z-series reduction work and is now cleaning up leftover Hermes compatibility surfaces before deployment work.
 
 ## Current Scope
 
 - Python package: `zhenguo_cli`
 - Primary CLI: `zhenguo`
-- Legacy CLI aliases: `hermes`, `hermes-agent`, `hermes-acp`
 - Data directory: `~/.zhenguo`
-- Legacy data compatibility: `~/.hermes` and `HERMES_*` remain readable during migration
 - Dashboard frontend: `web/`
 - Upstream release notes, public website, GitHub templates, and Docker install artifacts are removed in this fork
 
@@ -45,12 +43,6 @@ The repository also includes `setup-zhenguo.sh` for local editable installs:
 ```text
 https://github.com/asfovan/zhenguo.git
 ```
-
-## Compatibility Notes
-
-Existing `hermes` command names and `hermes_cli` imports are kept as compatibility shims during the rename phase. New code should use `zhenguo`, `zhenguo-agent`, `zhenguo-acp`, and `zhenguo_cli`.
-
-`ZHENGUO_*` environment variables are preferred. `HERMES_*` variables remain fallback-compatible so existing local configuration can keep working while `~/.hermes` is migrated to `~/.zhenguo`.
 
 ## Documentation
 

@@ -693,7 +693,6 @@ async def get_status():
         "version": __version__,
         "release_date": __release_date__,
         "zhenguo_home": str(get_hermes_home()),
-        "hermes_home": str(get_hermes_home()),
         "config_path": str(get_config_path()),
         "env_path": str(get_env_path()),
         "config_version": current_ver,
@@ -801,7 +800,6 @@ async def restart_gateway():
 
 
 @app.post("/api/zhenguo/update")
-@app.post("/api/hermes/update")
 async def update_zhenguo():
     """Kick off ``zhenguo update`` in the background."""
     try:

@@ -347,9 +347,7 @@ COMMAND_LINK_DIR="$(get_command_link_dir)"
 COMMAND_LINK_DISPLAY_DIR="$(get_command_link_display_dir)"
 mkdir -p "$COMMAND_LINK_DIR"
 ln -sf "$ZHENGUO_BIN" "$COMMAND_LINK_DIR/zhenguo"
-ln -sf "$ZHENGUO_BIN" "$COMMAND_LINK_DIR/hermes"
 echo -e "${GREEN}✓${NC} Symlinked zhenguo → $COMMAND_LINK_DISPLAY_DIR/zhenguo"
-echo -e "${GREEN}✓${NC} Symlinked legacy hermes → $COMMAND_LINK_DISPLAY_DIR/hermes"
 
 if is_termux; then
     export PATH="$COMMAND_LINK_DIR:$PATH"

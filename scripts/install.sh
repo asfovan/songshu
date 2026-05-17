@@ -1295,7 +1295,6 @@ setup_path() {
     # the rm, `cat >` follows the symlink and overwrites the venv pip entry
     # point with this shim — making `exec "$ZHENGUO_BIN"` self-recurse. (#21454)
     rm -f "$command_link_dir/zhenguo"
-    rm -f "$command_link_dir/hermes"
     cat > "$command_link_dir/zhenguo" <<EOF
 #!/usr/bin/env bash
 unset PYTHONPATH
@@ -1303,15 +1302,7 @@ unset PYTHONHOME
 exec "$ZHENGUO_BIN" "\$@"
 EOF
     chmod +x "$command_link_dir/zhenguo"
-    cat > "$command_link_dir/hermes" <<EOF
-#!/usr/bin/env bash
-unset PYTHONPATH
-unset PYTHONHOME
-exec "$ZHENGUO_BIN" "\$@"
-EOF
-    chmod +x "$command_link_dir/hermes"
     log_success "Installed zhenguo launcher → $command_link_display_dir/zhenguo"
-    log_success "Installed legacy hermes launcher → $command_link_display_dir/hermes"
 
     if [ "$DISTRO" = "termux" ]; then
         export PATH="$command_link_dir:$PATH"

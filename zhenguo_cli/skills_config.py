@@ -1,6 +1,6 @@
 """
 Skills configuration for ZhenGuo.
-`hermes skills` enters this module.
+`zhenguo skills` enters this module.
 
 Toggle individual skills or categories on/off, globally or per-platform.
 Config stored in ~/.hermes/config.yaml under:
@@ -148,7 +148,7 @@ def _toggle_by_category(skills: List[dict], enabled: Set[str]) -> Set[str]:
 # ─── Entry Point ──────────────────────────────────────────────────────────────
 
 def skills_command(args=None):
-    """Entry point for `hermes skills`."""
+    """Entry point for `zhenguo skills`."""
     from zhenguo_cli.curses_ui import curses_checklist
 
     config = load_config()
