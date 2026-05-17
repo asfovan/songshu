@@ -52,3 +52,7 @@ optional_env:
     description: "Channel for cron / notification delivery (defaults to IRC_CHANNEL)"
     prompt: "Home channel (or empty)"
     password: false
+  - name: IRC_HOME_CHANNEL_NAME
+    description: "Display name for the IRC cron / notification home channel"
+    prompt: "Home channel display name (or empty)"
+    password: false

@@ -89,16 +89,19 @@ hermes (upstream)
           ├── Z3 LLM Provider 减法 (29 → 7) (2-3 天)  [✓ 已完成]
           ├── Z4 Skills 默认 opt-in         (2 天)    [✓ 已完成]
           ├── Z5 响应速度优化               (3.5-5.5 天) [✓ 已完成] ★关键 Phase
-          ├── Z6 Config schema 收敛         (3 天)    [下一阶段]
+          ├── Z6 Config schema 收敛         (3 天)    [✓ 已完成]
           ├── Z7 多主机能力                 (后期可选)
           └── Z8 部署形态                    (3-5 天)
 ```
 
-总工时预估:**4-6 周**(单人,不含 Z7)。截至 2026-05-17,`main` 已合并 Z0 ~ Z5,
-最新完成项为 **Z5 响应速度优化**。Z5 KPI 在 warm 真实对话场景下双 provider 达成:
+总工时预估:**4-6 周**(单人,不含 Z7)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6,
+最新完成项为 **Z6 Config schema 收敛**(`_config_version` 23 → 24,
+删除 `DEFAULT_CONFIG.bedrock` 死区块,IRC 平台 env 改由 plugin manifest 注入,
+移除 Bedrock 专用 AWS env 提示与 fallback 注释残留,
+两步法净新增 failure = 0)。Z5 KPI 在 warm 真实对话场景下双 provider 达成:
 custom `gpt-5.5` p50 首 token **−52.0%**,deepseek `deepseek-chat` **−39.7%**。
-下一阶段进入 **Z6 Config schema 收敛**。Z5 详见 `docs/development/phase-z5-notes.md`
-与 `docs/benchmarks/latency-z5.md`。
+Z6 详见 `docs/development/phase-z6-notes.md`,Z5 详见
+`docs/development/phase-z5-notes.md` 与 `docs/benchmarks/latency-z5.md`。
 
 ---
 
@@ -440,27 +443,38 @@ cold 模式(每轮新 session)与 baseline 相当,因 Z5 未重构 AIAgent const
 
 ---
 
-## 11. Phase Z6 — Config Schema 收敛 (3 天)
+## 11. Phase Z6 — Config Schema 收敛 (已完成, 2026-05-17)
 
-**目标**:删掉已删 IM/provider 的 config 字段,`DEFAULT_CONFIG` 干净;同时审计 Z2/Z3/Z4 改动是
-否在 schema 上留下死字段。
+**状态**:已完成。验收记录见 `docs/development/phase-z6-notes.md`。
+两步法净新增 failure = 0;Step A 18,663 passed / 27 failed (历史 flake) /
+9 errors,Step B 92 passed / 1 failed (`test_interrupt_child_during_api_call`
+Z3 起既有 WSL flake)。
 
-**操作**:
-- 删除 `platforms.{已删 adapter}` 默认字段(Z2 已删 21 个 IM)
-- 删除 `providers.{已删 provider}` 默认字段(Z3 已删 ~22 个 provider)
-- 复核 `skills.disabled` / `skills.platform_disabled` 是否还需要保留(Z4 已把语义改为 deny override
-  兜底,可考虑只在 `DEFAULT_CONFIG` 加注释而不暴露默认空值)
-- 引入显式 schema 版本号 `_config_version`(本仓库目前为 23,Z6 决策是否 bump 并加 migration 钩
-  子;**zhenguo 为全新开发,无线上老用户,无 `~/.hermes/config.yaml` 数据需要兼容**,无需写
-  hermes → zhenguo 迁移工具)
-- 更新 `/api/config/schema`(用于 dashboard 的设置页表单生成)
+**落地范围**:
+- `DEFAULT_CONFIG.bedrock` 区块整体删除(Z3 已删 plugin,配置 schema 漏删)
+- `OPTIONAL_ENV_VARS` 内 5 个硬编码 `IRC_*` 改由 `plugins/platforms/irc/plugin.yaml`
+  的 `_inject_platform_plugin_env_vars()` 注入,IRC manifest 覆盖 11 个 env
+  (新覆盖 `IRC_PORT` / `IRC_USE_TLS` / `IRC_ALLOWED_USERS` / `IRC_ALLOW_ALL_USERS`
+  / `IRC_HOME_CHANNEL` / `IRC_HOME_CHANNEL_NAME`)
+- 删除 Bedrock 专用 `AWS_REGION` / `AWS_PROFILE` env 提示与 fallback 注释中的
+  `bedrock` provider 示例
+- `_EXTRA_ENV_KEYS` 删 7 个 IRC_* 残留
+- `auxiliary.vision.provider` 注释去掉已删的 `nous` provider
+- `_config_version` 23 → 24,`migrate_config` 新增 23→24 段幂等删除用户
+  `bedrock` 顶层 key
+- `tests/zhenguo_cli/test_phase_z6_config_pruning.py` 新增 11 个回归用例
 
-**已查证安全**:hermes 全代码用 `.get(key, default)` 模式,删字段不会 KeyError(`gateway/run.py:2442+` 等多处证据)。
+**未在 Z6 范围内的候选**(留 Z6.1 / Z7):
+- 21 个真正零生产引用的 LLM provider env(如 `NOUS_BASE_URL` / `HF_BASE_URL`
+  / `AZURE_FOUNDRY_*` / `OPENCODE_*_BASE_URL` / `STEPFUN_BASE_URL` /
+  `ARCEE_BASE_URL` / `GMI_BASE_URL` / `XIAOMI_*`)二次瘦身;保守留下
+- `skills.disabled` / `skills.platform_disabled` 当前不在 DEFAULT_CONFIG,
+  通过 `cfg_get` 兜底访问,Z4 决策(checked = enabled,deny 列表是 escape
+  hatch)保持,无需 Z6 改动
 
-**验收**:
-- Dashboard 设置页打开无 dead field
-- `uv run python -c "from zhenguo_cli.config import DEFAULT_CONFIG; print(DEFAULT_CONFIG.keys())"`
-  返回的顶层 key 均有对应代码消费点(grep 验证)
+**复核结论**:hermes 全代码用 `.get(key, default)` 模式,删字段不会 KeyError,
+两步法回归确认。dashboard 设置页(`/api/config/schema`)随 `DEFAULT_CONFIG`
+自动收敛,不再出现 `bedrock.*` dead field。
 
 ---
 
