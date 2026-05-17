@@ -92,11 +92,12 @@ hermes (upstream)
           ├── Z4 Skills 默认 opt-in         (2 天)    [✓ 已完成]
           ├── Z5 响应速度优化               (3.5-5.5 天) [✓ 已完成] ★关键 Phase
           ├── Z6 Config schema 收敛         (3 天)    [✓ 已完成]
+          ├── H0~H4 Hermes 残留清理         (5-9 天)  ★Z8 前置
           ├── Z7 多主机能力                 (后期可选)
-          └── Z8 部署形态                    (3-5 天)
+          └── Z8 部署形态                    (3-5 天)  ★启动条件:H 系列完成
 ```
 
-总工时预估:**4-6 周**(单人,不含 Z7)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6。
+总工时预估:**5-7 周**(单人,不含 Z7;含 H 系列)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6。
 
 **当前状态快照**:
 - 最新合并:`91cf5a13b merge: phase z6 config schema pruning`
@@ -106,8 +107,13 @@ hermes (upstream)
 - 最新完成项:**Z6 Config schema 收敛**(`_config_version` 23 → 24,删除
   `DEFAULT_CONFIG.bedrock` 死区块,IRC 平台 env 改由 plugin manifest 注入,
   移除 Bedrock 专用 AWS env 提示与 fallback 注释残留,两步法净新增 failure = 0)
-- 下一阶段建议:若目标是可上线,直接进入 **Z8 部署形态**;若先继续打磨 schema,
-  可插入 Z6.1 做 `OPTIONAL_ENV_VARS` 二次瘦身;Z7 多主机仍保持后期可选
+- 下一阶段:**H0~H4 Hermes 残留清理**(Z6 与 Z7 之间新增,Z8 启动前置)。
+  动因:Z1 改名时为上游同步顺滑保留的 hermes 兼容层(CLI 别名 / `HERMES_HOME`
+  env / `~/.hermes/` 数据目录 / 根目录 5 个 `hermes_*.py` 模块 / 211 文件 import)
+  导致仓库内同时存在两套命名,Z8 部署文档与 install 输出会持续暴露 hermes 字眼。
+  zhenguo 无 hermes 老用户存量,可直接删兼容层。详细 plan 见
+  `docs/development/phase-h-plan.md`。
+- Z8 部署形态仍在路线图中,但启动条件加上"H 系列完成";Z7 多主机仍保持后期可选
 
 Z5 KPI 在 warm 真实对话场景下双 provider 达成:custom `gpt-5.5` p50 首 token
 **−52.0%**,deepseek `deepseek-chat` **−39.7%**。Z6 详见
@@ -496,6 +502,62 @@ Z3 起既有 WSL flake)。
 **复核结论**:hermes 全代码用 `.get(key, default)` 模式,删字段不会 KeyError,
 两步法回归确认。dashboard 设置页(`/api/config/schema`)随 `DEFAULT_CONFIG`
 自动收敛,不再出现 `bedrock.*` dead field。
+
+---
+
+## 11.5 Phase H 系列 — Hermes 残留清理 (5-9 天, Z8 前置)
+
+**状态**:待 Codex 实施。详细 plan 见 `docs/development/phase-h-plan.md`。
+
+**立项动因**:Z1 改名为了上游同步顺滑保留了一批 hermes 向后兼容层 —— CLI 同时
+安装 `hermes` / `hermes-agent` / `hermes-acp` 别名;`HERMES_HOME` /
+`HERMES_HOME_MODE` 环境变量当 `ZHENGUO_*` 的 fallback 继续读;`~/.hermes/` 数据
+目录自动迁移;根目录 5 个 `hermes_*.py` 模块(`hermes_bootstrap` /
+`hermes_constants` / `hermes_state` / `hermes_time` / `hermes_logging`)被 211
+个文件 import;install.ps1 仍向用户展示 `hermes setup` 等过期命令。
+
+立项大纲 §11 (Z6) 已明确 **zhenguo 无 hermes 老用户存量**,继续保留兼容层意味着
+仓库内长期存在两套命名、上游 sync 反复在 hermes 字眼上冲突、Z8 部署文档与 install
+输出持续暴露 hermes,用户认知负担高。本系列目标:**仓库内不再出现任何 hermes 的
+命令 / 别名 / 用户可见入口;内部模块名一并归零**。完成后 grep `hermes` 只剩两类:
+上游 attribution(README / UPSTREAM.md / LICENSE)与历史 Phase 文档。
+
+**子 Phase 拆分**(按风险递增 + 验收边界清晰排序):
+
+| 子 Phase | 范围 | 风险 | 工时 |
+|---|---|---|---|
+| **H0** | 锁基线数字,出维度计数表,不改代码 | 无 | 0.5 天 |
+| **H1** | CLI 命令 / 别名 / install 输出 / banner / completion / `web/src/lib/api.ts` | 低 | 1-2 天 |
+| **H2** | `HERMES_HOME` / `HERMES_HOME_MODE` env、`~/.hermes/` 数据目录 fallback、install.ps1 `$HermesHome` 重命名 | 中 | 1-2 天 |
+| **H3** | 根目录 5 个 `hermes_*.py` 模块改名,211 个 import 同步切,`hermes_agent.egg-info/` 删除并由 uv sync 重生 | **高** | 2-3 天 |
+| **H4** | 删 `hermes-already-has-routines.md` / `docs/hermes-local-setup.md`;`hermes-agent` skill 重命名为 `zhenguo-agent`(目录 + SKILL.md frontmatter + 正文重写 + `agent/skill_utils.py` `ALWAYS_ON_SKILLS` + `prompt_builder.py` / `copilot_acp_client.py` 字面量同步切);README 非 attribution hermes 字眼复核 | 低-中 | 1-1.5 天 |
+
+**关键决策**(已与用户对齐):
+
+- H2 删 `HERMES_HOME` fallback 是 BREAKING CHANGE,但 zhenguo 无 hermes 老用户
+  存量,在 commit message + `docs/deploy.md` 顶部加提示即可
+- H3 改 5 个根模块、211 文件 import 用单 commit all-in-one 完成,中间状态半
+  hermes 半 zhenguo 反而难修;失败整 commit revert,回到 Z6 末态
+- H4 `skills/autonomous-ai-agents/hermes-agent/` **重命名 + 改内容**(选项 B):
+  该 skill 是 Z4 锁定的 always-on 内核 skill(`agent/skill_utils.py:28`
+  `ALWAYS_ON_SKILLS = frozenset({"hermes-agent"})`),会注入每一条 system prompt,
+  删除会让 `prompt_builder.py` 的 `skill_view(name='hermes-agent')` 立刻指向不
+  存在的 skill。重命名为 `zhenguo-agent` 并按 Z2/Z3/Z4/Z5 实际能力重写 SKILL.md
+  正文,3 个代码锚点(`skill_utils.py` / `prompt_builder.py` L148+L1215 /
+  `copilot_acp_client.py:524`)同步切
+
+**与 Z7/Z8 的关系**:
+
+- Z7(多主机能力)原本就是后期可选,本系列不冲突
+- Z8(部署形态)依赖一份干净的 install 流程 —— H1 完成 install.sh / install.ps1
+  字符串清理后,Z8 才不会在 deploy 文档里继续展示 hermes 命令。**Z8 启动条件
+  改为"H 系列完成"**
+- H 系列期间 freeze 上游 sync;系列完成后再做一次 `git fetch upstream && git merge`
+
+**验收**:遵循立项大纲 §3.5 两步法,每个 H 子 Phase 末尾跑一次完整两步法,日志落
+`docs/benchmarks/pytest-h<N>.log`,净新增 failure = 0(基线 `pytest-z6.log`)。
+H3 完成后额外做 smoke:`import` 5 个新模块名不报错、`zhenguo dashboard` 启动
+浏览器对话、`zhenguo gateway run` Telegram 消息回路。
 
 ---
 
