@@ -5,7 +5,7 @@ Implements ``zhenguo mcp add/remove/list/test/configure`` for interactive
 MCP server lifecycle management (issue #690 Phase 2).
 
 Relies on tools/mcp_tool.py for connection/discovery and keeps
-configuration in ~/.hermes/config.yaml under the ``mcp_servers`` key.
+configuration in ~/.zhenguo/config.yaml under the ``mcp_servers`` key.
 """
 
 import asyncio
@@ -21,7 +21,7 @@ from zhenguo_cli.config import (
     save_config,
     get_env_value,
     save_env_value,
-    get_hermes_home,  # noqa: F401 — used by test mocks
+    get_zhenguo_home,  # noqa: F401 — used by test mocks
 )
 from zhenguo_cli.colors import Colors, color
 from hermes_constants import display_hermes_home

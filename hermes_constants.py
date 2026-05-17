@@ -12,20 +12,28 @@ _profile_fallback_warned: bool = False
 
 
 def _zhenguo_env(suffix: str, default: str = "") -> str:
-    """Read ZHENGUO_<suffix>, falling back to legacy HERMES_<suffix>."""
-    return os.environ.get(f"ZHENGUO_{suffix}", os.environ.get(f"HERMES_{suffix}", default))
+    """Read ZHENGUO_<suffix>, with non-home legacy aliases where needed."""
+    canonical = os.environ.get(f"ZHENGUO_{suffix}")
+    if canonical is not None:
+        return canonical
+    if suffix in {"HOME", "HOME_MODE"}:
+        return default
+    return os.environ.get(f"HERMES_{suffix}", default)
 
 
 def sync_zhenguo_env_aliases() -> None:
-    """Mirror ZHENGUO_* env vars into legacy HERMES_* names.
+    """Mirror non-home ZHENGUO_* env vars into legacy HERMES_* names.
 
-    ZHENGUO_* is the canonical namespace. Many legacy call sites still read
-    HERMES_* directly, so keep those paths consistent with the new value.
+    ZHENGUO_HOME and ZHENGUO_HOME_MODE intentionally do not get legacy
+    aliases: the data directory contract is ZHENGUO_HOME-only.
     """
     for key, value in list(os.environ.items()):
         if not key.startswith("ZHENGUO_"):
             continue
-        legacy_key = "HERMES_" + key[len("ZHENGUO_"):]
+        suffix = key[len("ZHENGUO_"):]
+        if suffix in {"HOME", "HOME_MODE"}:
+            continue
+        legacy_key = "HERMES_" + suffix
         os.environ[legacy_key] = value
 
 
@@ -35,9 +43,8 @@ sync_zhenguo_env_aliases()
 def get_zhenguo_home() -> Path:
     """Return the ZhenGuo home directory.
 
-    Reads ZHENGUO_HOME first, then legacy HERMES_HOME. When neither is set,
-    prefers an existing ~/.zhenguo, falls back to an existing ~/.hermes for
-    legacy users, and otherwise returns ~/.zhenguo for new installs.
+    Reads ZHENGUO_HOME when set. Otherwise returns ~/.zhenguo, the default
+    data directory for local and deployed installs.
     This is the single source of truth — all other copies should import this.
 
     When neither home env var is set but an ``active_profile`` file indicates
@@ -48,10 +55,9 @@ def get_zhenguo_home() -> Path:
     """
     val = _zhenguo_env("HOME", "").strip()
     if val:
-        return Path(val)
+        return Path(val).expanduser()
 
-    new_home = Path.home() / ".zhenguo"
-    old_home = Path.home() / ".hermes"
+    home = Path.home() / ".zhenguo"
 
     # Guard: if a non-default profile is sticky-active, warn once that
     # the fallback to the default profile is almost certainly wrong.
@@ -61,8 +67,7 @@ def get_zhenguo_home() -> Path:
             # Inline the default-root resolution from get_default_zhenguo_root()
             # to stay import-safe (this function is called from module scope
             # in 30+ files; we cannot afford to trigger logging setup here).
-            root = new_home if new_home.exists() or not old_home.exists() else old_home
-            active_path = root / "active_profile"
+            active_path = home / "active_profile"
             active = active_path.read_text().strip() if active_path.exists() else ""
         except (UnicodeDecodeError, OSError):
             active = ""
@@ -75,7 +80,7 @@ def get_zhenguo_home() -> Path:
             # on consoles where a StreamHandler is already attached.
             import sys
             msg = (
-                f"[ZHENGUO_HOME fallback] ZHENGUO_HOME/HERMES_HOME are unset but active "
+                f"[ZHENGUO_HOME fallback] ZHENGUO_HOME is unset but active "
                 f"profile is {active!r}. Falling back to the default home, which "
                 f"is the DEFAULT profile — not {active!r}. Any data this "
                 f"process writes will land in the wrong profile. The "
@@ -87,25 +92,7 @@ def get_zhenguo_home() -> Path:
             except Exception:
                 pass
 
-    def _safe_exists(p: Path) -> bool:
-        try:
-            return p.exists()
-        except OSError:
-            # PermissionError when running as one user but probing another
-            # user's home (e.g. installing a system unit for a different
-            # target user).  Treat as "not present" rather than crashing.
-            return False
-
-    if _safe_exists(new_home):
-        return new_home
-    if _safe_exists(old_home):
-        return old_home
-    return new_home
-
-
-def get_hermes_home() -> Path:
-    """Backward-compatible alias for :func:`get_zhenguo_home`."""
-    return get_zhenguo_home()
+    return home
 
 
 def get_default_zhenguo_root() -> Path:
@@ -123,29 +110,17 @@ def get_default_zhenguo_root() -> Path:
 
     Import-safe — no dependencies beyond stdlib.
     """
-    new_native_home = Path.home() / ".zhenguo"
-    old_native_home = Path.home() / ".hermes"
+    native_home = Path.home() / ".zhenguo"
     env_home = _zhenguo_env("HOME", "")
 
-    def _safe_exists(p: Path) -> bool:
-        try:
-            return p.exists()
-        except OSError:
-            return False
-
     if not env_home:
-        if _safe_exists(new_native_home):
-            return new_native_home
-        if _safe_exists(old_native_home):
-            return old_native_home
-        return new_native_home
-    env_path = Path(env_home)
-    for native_home in (new_native_home, old_native_home):
-        try:
-            env_path.resolve().relative_to(native_home.resolve())
-            return native_home
-        except ValueError:
-            pass
+        return native_home
+    env_path = Path(env_home).expanduser()
+    try:
+        env_path.resolve().relative_to(native_home.resolve())
+        return native_home
+    except ValueError:
+        pass
 
     # Check if this is a profile path: <root>/profiles/<name>
     if env_path.parent.name == "profiles":
@@ -306,23 +281,23 @@ def is_wsl() -> bool:
 
 
 def get_config_path() -> Path:
-    """Return the path to ``config.yaml`` under HERMES_HOME.
+    """Return the path to ``config.yaml`` under ZHENGUO_HOME.
 
-    Replaces the ``get_hermes_home() / "config.yaml"`` pattern repeated
+    Replaces the ``get_zhenguo_home() / "config.yaml"`` pattern repeated
     in 7+ files (skill_utils.py, hermes_logging.py, hermes_time.py, etc.).
     """
-    return get_hermes_home() / "config.yaml"
+    return get_zhenguo_home() / "config.yaml"
 
 
 def get_skills_dir() -> Path:
-    """Return the path to the skills directory under HERMES_HOME."""
-    return get_hermes_home() / "skills"
+    """Return the path to the skills directory under ZHENGUO_HOME."""
+    return get_zhenguo_home() / "skills"
 
 
 
 def get_env_path() -> Path:
-    """Return the path to the ``.env`` file under HERMES_HOME."""
-    return get_hermes_home() / ".env"
+    """Return the path to the ``.env`` file under ZHENGUO_HOME."""
+    return get_zhenguo_home() / ".env"
 
 
 # ─── Network Preferences ─────────────────────────────────────────────────────

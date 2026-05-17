@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from zhenguo_cli.config import get_hermes_home, get_env_path, get_project_root, load_config
+from zhenguo_cli.config import get_zhenguo_home, get_env_path, get_project_root, load_config
 from zhenguo_cli.env_loader import load_hermes_dotenv
 from hermes_constants import display_hermes_home
 
@@ -191,7 +191,7 @@ def run_dump(args):
     )
 
     project_root = get_project_root()
-    hermes_home = get_hermes_home()
+    hermes_home = get_zhenguo_home()
 
     try:
         from zhenguo_cli import __version__, __release_date__

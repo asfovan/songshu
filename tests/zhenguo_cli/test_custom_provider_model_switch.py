@@ -14,7 +14,7 @@ import pytest
 
 @pytest.fixture
 def config_home(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME with a minimal config."""
+    """Isolated ZHENGUO_HOME with a minimal config."""
     home = tmp_path / "hermes"
     home.mkdir()
     config_yaml = home / "config.yaml"
@@ -22,7 +22,7 @@ def config_home(tmp_path, monkeypatch):
     env_file = home / ".env"
     env_file.write_text("")
     monkeypatch.setenv("ZHENGUO_HOME", str(home))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ZHENGUO_HOME", str(home))
     monkeypatch.delenv("ZHENGUO_MODEL", raising=False)
     monkeypatch.delenv("HERMES_MODEL", raising=False)
     monkeypatch.delenv("LLM_MODEL", raising=False)

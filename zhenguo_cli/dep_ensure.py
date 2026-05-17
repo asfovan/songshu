@@ -48,8 +48,8 @@ def _has_system_browser() -> bool:
 
 
 def _has_hermes_agent_browser() -> bool:
-    from hermes_constants import get_hermes_home
-    return (get_hermes_home() / "node_modules" / ".bin" / "agent-browser").is_file()
+    from hermes_constants import get_zhenguo_home
+    return (get_zhenguo_home() / "node_modules" / ".bin" / "agent-browser").is_file()
 
 
 def _find_install_script(

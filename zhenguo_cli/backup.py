@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from hermes_constants import get_default_hermes_root, get_hermes_home, display_hermes_home
+from hermes_constants import get_default_hermes_root, get_zhenguo_home, display_hermes_home
 
 logger = logging.getLogger(__name__)
 
@@ -299,7 +299,7 @@ def _detect_prefix(zf: zipfile.ZipFile) -> str:
     if len(first_parts) == 1:
         prefix = first_parts.pop()
         # Only strip if it looks like a zhenguo or legacy hermes dir name
-        if prefix in {".zhenguo", "zhenguo", ".hermes", "hermes"}:
+        if prefix in {".zhenguo", "zhenguo", ".zhenguo", "hermes"}:
             return prefix + "/"
 
     return ""
@@ -497,7 +497,7 @@ _QUICK_DEFAULT_KEEP = 20
 
 
 def _quick_snapshot_root(hermes_home: Optional[Path] = None) -> Path:
-    home = hermes_home or get_hermes_home()
+    home = hermes_home or get_zhenguo_home()
     return home / _QUICK_SNAPSHOTS_DIR
 
 
@@ -513,7 +513,7 @@ def create_quick_snapshot(
     Returns:
         Snapshot ID (timestamp-based), or None if no files found.
     """
-    home = hermes_home or get_hermes_home()
+    home = hermes_home or get_zhenguo_home()
     root = _quick_snapshot_root(home)
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
@@ -619,7 +619,7 @@ def restore_quick_snapshot(
     Overwrites current state files with the snapshot's copies.
     Returns True if at least one file was restored.
     """
-    home = hermes_home or get_hermes_home()
+    home = hermes_home or get_zhenguo_home()
     root = _quick_snapshot_root(home)
     snap_dir = root / snapshot_id
 
@@ -784,7 +784,7 @@ _PRE_UPDATE_DEFAULT_KEEP = 5
 
 
 def _pre_update_backup_dir(hermes_home: Optional[Path] = None) -> Path:
-    home = hermes_home or get_hermes_home()
+    home = hermes_home or get_zhenguo_home()
     return home / _PRE_UPDATE_BACKUPS_DIR
 
 

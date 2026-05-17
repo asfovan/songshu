@@ -24,9 +24,9 @@ import pytest
 def _isolate_config(tmp_path, monkeypatch):
     """Redirect all config I/O to a temp directory."""
     monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
     monkeypatch.setattr(
-        "zhenguo_cli.config.get_hermes_home", lambda: tmp_path
+        "zhenguo_cli.config.get_zhenguo_home", lambda: tmp_path
     )
     config_path = tmp_path / "config.yaml"
     env_path = tmp_path / ".env"
@@ -156,9 +156,9 @@ class TestMcpRemove:
             "oauth-srv": {"url": "https://example.com/mcp", "auth": "oauth"},
         })
         monkeypatch.setattr("builtins.input", lambda _: "y")
-        # Also patch get_hermes_home in the mcp_config module namespace
+        # Also patch get_zhenguo_home in the mcp_config module namespace
         monkeypatch.setattr(
-            "zhenguo_cli.mcp_config.get_hermes_home", lambda: tmp_path
+            "zhenguo_cli.mcp_config.get_zhenguo_home", lambda: tmp_path
         )
 
         # Create a fake token file
@@ -556,9 +556,9 @@ class TestMcpRemoveEvictsManager:
         })
         monkeypatch.setattr("builtins.input", lambda _: "y")
         monkeypatch.setattr(
-            "zhenguo_cli.mcp_config.get_hermes_home", lambda: tmp_path
+            "zhenguo_cli.mcp_config.get_zhenguo_home", lambda: tmp_path
         )
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
 
         from tools.mcp_oauth_manager import get_manager, reset_manager_for_tests
         reset_manager_for_tests()

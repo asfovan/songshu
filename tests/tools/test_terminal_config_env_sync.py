@@ -17,7 +17,7 @@ silently does nothing for that entry-point.
 This test guards against future drift by extracting all three maps via source
 inspection and asserting they all bridge the same set of writable
 ``terminal.*`` keys.  Source inspection (rather than importing the live
-dicts) keeps the test independent of the user's ~/.hermes/config.yaml and
+dicts) keeps the test independent of the user's ~/.zhenguo/config.yaml and
 mirrors the pattern used in tests/zhenguo_cli/test_config_drift.py.
 """
 

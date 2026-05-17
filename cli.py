@@ -106,7 +106,7 @@ _COMMAND_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧
 
 # Load .env from ~/.zhenguo/.env first, then project root as dev fallback.
 # User-managed env files should override stale shell exports on restart.
-from hermes_constants import get_hermes_home, display_hermes_home
+from hermes_constants import get_zhenguo_home, display_hermes_home
 from zhenguo_cli.browser_connect import (
     DEFAULT_BROWSER_CDP_URL,
     manual_chrome_debug_command,
@@ -115,7 +115,7 @@ from zhenguo_cli.browser_connect import (
 from zhenguo_cli.env_loader import load_hermes_dotenv
 from utils import base_url_host_matches, is_truthy_value
 
-_hermes_home = get_hermes_home()
+_hermes_home = get_zhenguo_home()
 _project_env = Path(__file__).parent / '.env'
 load_hermes_dotenv(hermes_home=_hermes_home, project_env=_project_env)
 
@@ -289,7 +289,7 @@ def load_cli_config() -> Dict[str, Any]:
     Credentials in ``.env`` are still loaded — this flag only suppresses
     behavioral/config settings.
     """
-    # Check user config first ({HERMES_HOME}/config.yaml)
+    # Check user config first ({ZHENGUO_HOME}/config.yaml)
     user_config_path = _hermes_home / 'config.yaml'
     project_config_path = Path(__file__).parent / 'cli-config.yaml'
 
@@ -1012,8 +1012,8 @@ def _run_state_db_auto_maintenance(session_db) -> None:
         return
     try:
         from zhenguo_cli.config import load_config as _load_full_config
-        from hermes_constants import get_hermes_home as _get_hermes_home
-        _hermes_home_maint = _get_hermes_home()
+        from hermes_constants import get_zhenguo_home as _get_zhenguo_home
+        _hermes_home_maint = _get_zhenguo_home()
 
         # One-time prune of empty TUI ghost sessions.
         try:
@@ -2780,7 +2780,7 @@ class HermesCLI:
 
         # Opportunistic state.db maintenance — runs at most once per
         # min_interval_hours, tracked via state_meta in state.db itself so
-        # it's shared across all ZhenGuo processes for this HERMES_HOME.
+        # it's shared across all ZhenGuo processes for this ZHENGUO_HOME.
         # Never blocks startup on failure.
         _run_state_db_auto_maintenance(self._session_db)
 
@@ -4875,7 +4875,7 @@ class HermesCLI:
         """
         from zhenguo_cli.clipboard import save_clipboard_image
 
-        img_dir = get_hermes_home() / "images"
+        img_dir = get_zhenguo_home() / "images"
         self._image_counter += 1
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         img_path = img_dir / f"clip_{ts}_{self._image_counter}.png"
@@ -6372,7 +6372,7 @@ class HermesCLI:
             return
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        saved_dir = get_hermes_home() / "sessions" / "saved"
+        saved_dir = get_zhenguo_home() / "sessions" / "saved"
         try:
             saved_dir.mkdir(parents=True, exist_ok=True)
         except Exception as e:
@@ -13844,25 +13844,6 @@ class HermesCLI:
 # Main Entry Point
 # ============================================================================
 
-def _auto_migrate_legacy_home() -> None:
-    """Copy ~/.hermes to ~/.zhenguo on first launch, preserving the legacy dir."""
-    import shutil
-
-    if os.environ.get("ZHENGUO_HOME") or os.environ.get("HERMES_HOME"):
-        return
-
-    new_home = Path.home() / ".zhenguo"
-    old_home = Path.home() / ".hermes"
-    if new_home.exists() or not old_home.exists():
-        return
-
-    try:
-        shutil.copytree(old_home, new_home, symlinks=True, ignore_dangling_symlinks=True)
-        print(f"[zhenguo] Migrated {old_home} -> {new_home} (legacy directory preserved)", flush=True)
-    except Exception as exc:
-        print(f"[zhenguo] migration warning: {exc}", flush=True)
-
-
 def main(
     query: str = None,
     q: str = None,
@@ -13931,8 +13912,6 @@ def main(
         configure_windows_stdio()
     except Exception:
         pass
-
-    _auto_migrate_legacy_home()
 
     # Signal to terminal_tool that we're in interactive mode
     # This enables interactive sudo password prompts with timeout

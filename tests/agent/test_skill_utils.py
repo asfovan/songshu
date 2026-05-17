@@ -72,7 +72,7 @@ def test_get_enabled_skill_names_reads_global_config(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PLATFORM", raising=False)
     monkeypatch.delenv("HERMES_SESSION_PLATFORM", raising=False)
 
@@ -91,7 +91,7 @@ def test_get_enabled_skill_names_platform_override(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
 
     assert get_enabled_skill_names(platform="telegram") == {"telegram-skill"}
 

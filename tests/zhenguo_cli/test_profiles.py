@@ -38,21 +38,21 @@ from zhenguo_cli.profiles import (
 
 
 # ---------------------------------------------------------------------------
-# Shared fixture: redirect Path.home() and HERMES_HOME for profile tests
+# Shared fixture: redirect Path.home() and ZHENGUO_HOME for profile tests
 # ---------------------------------------------------------------------------
 
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
     """Set up an isolated environment for profile tests.
 
-    * Path.home() -> tmp_path  (so _get_profiles_root() = tmp_path/.hermes/profiles)
-    * HERMES_HOME  -> tmp_path/.hermes  (so get_hermes_home() agrees)
-    * Creates the bare-minimum ~/.hermes directory.
+    * Path.home() -> tmp_path  (so _get_profiles_root() = tmp_path/.zhenguo/profiles)
+    * ZHENGUO_HOME  -> tmp_path/.zhenguo  (so get_zhenguo_home() agrees)
+    * Creates the bare-minimum ~/.zhenguo directory.
     """
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".zhenguo"
     default_home.mkdir(exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("ZHENGUO_HOME", str(default_home))
     return tmp_path
 
 
@@ -133,16 +133,16 @@ class TestGetProfileDir:
     def test_default_returns_hermes_home(self, profile_env):
         tmp_path = profile_env
         result = get_profile_dir("default")
-        assert result == tmp_path / ".hermes"
+        assert result == tmp_path / ".zhenguo"
 
     def test_named_profile_returns_profiles_subdir(self, profile_env):
         tmp_path = profile_env
         result = get_profile_dir("coder")
-        assert result == tmp_path / ".hermes" / "profiles" / "coder"
+        assert result == tmp_path / ".zhenguo" / "profiles" / "coder"
 
     def test_named_profile_matching_is_case_insensitive(self, profile_env):
         tmp_path = profile_env
-        assert get_profile_dir("Coder") == tmp_path / ".hermes" / "profiles" / "coder"
+        assert get_profile_dir("Coder") == tmp_path / ".zhenguo" / "profiles" / "coder"
 
 
 # ===================================================================
@@ -174,7 +174,7 @@ class TestCreateProfile:
 
     def test_clone_config_copies_files(self, profile_env):
         tmp_path = profile_env
-        default_home = tmp_path / ".hermes"
+        default_home = tmp_path / ".zhenguo"
         # Create source config files in default profile
         (default_home / "config.yaml").write_text("model: test")
         (default_home / ".env").write_text("KEY=val")
@@ -188,7 +188,7 @@ class TestCreateProfile:
 
     def test_clone_config_copies_source_skills(self, profile_env):
         tmp_path = profile_env
-        default_home = tmp_path / ".hermes"
+        default_home = tmp_path / ".zhenguo"
         skill_dir = default_home / "skills" / "custom" / "installed-skill"
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_text("---\nname: installed-skill\n---\n")
@@ -205,7 +205,7 @@ class TestCreateProfile:
 
     def test_clone_all_copies_entire_tree(self, profile_env):
         tmp_path = profile_env
-        default_home = tmp_path / ".hermes"
+        default_home = tmp_path / ".zhenguo"
         # Populate default with some content
         (default_home / "memories").mkdir(exist_ok=True)
         (default_home / "memories" / "note.md").write_text("remember this")
@@ -226,9 +226,9 @@ class TestCreateProfile:
         assert not (profile_dir / "processes.json").exists()
 
     def test_clone_all_excludes_sibling_profiles_tree(self, profile_env):
-        """--clone-all from default ~/.hermes must not copy profiles/* (nested explosion)."""
+        """--clone-all from default ~/.zhenguo must not copy profiles/* (nested explosion)."""
         tmp_path = profile_env
-        default_home = tmp_path / ".hermes"
+        default_home = tmp_path / ".zhenguo"
         profiles_root = default_home / "profiles"
         profiles_root.mkdir(exist_ok=True)
         (profiles_root / "other").mkdir(parents=True, exist_ok=True)
@@ -250,7 +250,7 @@ class TestCreateProfile:
         minus infrastructure."
         """
         tmp_path = profile_env
-        default_home = tmp_path / ".hermes"
+        default_home = tmp_path / ".zhenguo"
         # Simulate infrastructure dirs that only the default profile has
         (default_home / "hermes-agent" / ".git").mkdir(parents=True)
         (default_home / "hermes-agent" / "venv" / "bin").mkdir(parents=True)
@@ -496,7 +496,7 @@ class TestActiveProfile:
 
     def test_empty_file_returns_default(self, profile_env):
         tmp_path = profile_env
-        active_path = tmp_path / ".hermes" / "active_profile"
+        active_path = tmp_path / ".zhenguo" / "active_profile"
         active_path.write_text("")
         assert get_active_profile() == "default"
 
@@ -504,7 +504,7 @@ class TestActiveProfile:
         tmp_path = profile_env
         create_profile("coder", no_alias=True)
         set_active_profile("coder")
-        active_path = tmp_path / ".hermes" / "active_profile"
+        active_path = tmp_path / ".zhenguo" / "active_profile"
         assert active_path.exists()
 
         set_active_profile("default")
@@ -523,23 +523,23 @@ class TestGetActiveProfileName:
     """Tests for get_active_profile_name()."""
 
     def test_default_hermes_home_returns_default(self, profile_env):
-        # HERMES_HOME points to tmp_path/.hermes which is the default
+        # ZHENGUO_HOME points to tmp_path/.zhenguo which is the default
         assert get_active_profile_name() == "default"
 
     def test_profile_path_returns_profile_name(self, profile_env, monkeypatch):
         tmp_path = profile_env
         create_profile("coder", no_alias=True)
-        profile_dir = tmp_path / ".hermes" / "profiles" / "coder"
-        monkeypatch.setenv("HERMES_HOME", str(profile_dir))
+        profile_dir = tmp_path / ".zhenguo" / "profiles" / "coder"
+        monkeypatch.setenv("ZHENGUO_HOME", str(profile_dir))
         assert get_active_profile_name() == "coder"
 
     def test_custom_path_returns_default(self, profile_env, monkeypatch):
-        """A custom HERMES_HOME IS the default root."""
+        """A custom ZHENGUO_HOME IS the default root."""
         tmp_path = profile_env
         custom = tmp_path / "some" / "other" / "path"
         custom.mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(custom))
-        # With custom roots, HERMES_HOME is the default root, not a named profile.
+        monkeypatch.setenv("ZHENGUO_HOME", str(custom))
+        # With custom roots, ZHENGUO_HOME is the default root, not a named profile.
         assert get_active_profile_name() == "default"
 
 
@@ -554,12 +554,12 @@ class TestResolveProfileEnv:
         tmp_path = profile_env
         create_profile("coder", no_alias=True)
         result = resolve_profile_env("coder")
-        assert result == str(tmp_path / ".hermes" / "profiles" / "coder")
+        assert result == str(tmp_path / ".zhenguo" / "profiles" / "coder")
 
     def test_default_returns_default_home(self, profile_env):
         tmp_path = profile_env
         result = resolve_profile_env("default")
-        assert result == str(tmp_path / ".hermes")
+        assert result == str(tmp_path / ".zhenguo")
 
     def test_nonexistent_raises_file_not_found(self, profile_env):
         with pytest.raises(FileNotFoundError):
@@ -610,7 +610,7 @@ class TestRenameProfile:
     def test_renames_directory(self, profile_env):
         tmp_path = profile_env
         create_profile("oldname", no_alias=True)
-        old_dir = tmp_path / ".hermes" / "profiles" / "oldname"
+        old_dir = tmp_path / ".zhenguo" / "profiles" / "oldname"
         assert old_dir.is_dir()
 
         # Mock alias collision to avoid subprocess calls
@@ -619,12 +619,12 @@ class TestRenameProfile:
 
         assert not old_dir.is_dir()
         assert new_dir.is_dir()
-        assert new_dir == tmp_path / ".hermes" / "profiles" / "newname"
+        assert new_dir == tmp_path / ".zhenguo" / "profiles" / "newname"
 
     def test_renames_root_honcho_host_without_changing_ai_peer(self, profile_env):
         tmp_path = profile_env
         create_profile("ssi_health", no_alias=True)
-        honcho_path = tmp_path / ".hermes" / "honcho.json"
+        honcho_path = tmp_path / ".zhenguo" / "honcho.json"
         honcho_path.write_text(json.dumps({
             "hosts": {
                 "hermes.ssi_health": {
@@ -651,7 +651,7 @@ class TestRenameProfile:
     def test_pins_ai_peer_when_absent_on_honcho_host_rename(self, profile_env):
         tmp_path = profile_env
         create_profile("ssi_health", no_alias=True)
-        honcho_path = tmp_path / ".hermes" / "honcho.json"
+        honcho_path = tmp_path / ".zhenguo" / "honcho.json"
         honcho_path.write_text(json.dumps({
             "hosts": {
                 "hermes.ssi_health": {"workspace": "hermes", "enabled": True}
@@ -669,7 +669,7 @@ class TestRenameProfile:
     def test_does_not_overwrite_existing_honcho_host_on_rename(self, profile_env):
         tmp_path = profile_env
         create_profile("ssi_health", no_alias=True)
-        honcho_path = tmp_path / ".hermes" / "honcho.json"
+        honcho_path = tmp_path / ".zhenguo" / "honcho.json"
         honcho_path.write_text(json.dumps({
             "hosts": {
                 "hermes.ssi_health": {"aiPeer": "ssi_health"},
@@ -885,7 +885,7 @@ class TestExportImport:
             (sub / "marker.txt").write_text("excluded")
 
         for f in ("state.db", "gateway.pid", "gateway_state.json",
-                  "processes.json", "errors.log", ".hermes_history",
+                  "processes.json", "errors.log", ".zhenguo_history",
                   "active_profile", ".update_check", "auth.lock"):
             (default_dir / f).write_text("excluded")
 
@@ -912,7 +912,7 @@ class TestExportImport:
         excluded_files = [
             "default/state.db", "default/gateway.pid",
             "default/gateway_state.json", "default/processes.json",
-            "default/errors.log", "default/.hermes_history",
+            "default/errors.log", "default/.zhenguo_history",
             "default/active_profile", "default/.update_check",
             "default/auth.lock",
         ]
@@ -1010,7 +1010,7 @@ class TestProfileIsolation:
 
 
 # ===================================================================
-# TestGetProfilesRoot / TestGetDefaultHermesHome (internal helpers)
+# TestGetProfilesRoot / TestGetDefaultZhenGuoHome (internal helpers)
 # ===================================================================
 
 class TestInternalHelpers:
@@ -1019,57 +1019,57 @@ class TestInternalHelpers:
     def test_profiles_root_under_home(self, profile_env):
         tmp_path = profile_env
         root = _get_profiles_root()
-        assert root == tmp_path / ".hermes" / "profiles"
+        assert root == tmp_path / ".zhenguo" / "profiles"
 
     def test_default_hermes_home(self, profile_env):
         tmp_path = profile_env
         home = _get_default_hermes_home()
-        assert home == tmp_path / ".hermes"
+        assert home == tmp_path / ".zhenguo"
 
     def test_profiles_root_custom_deployment(self, tmp_path, monkeypatch):
-        """When HERMES_HOME is outside ~/.hermes, profiles go under HERMES_HOME."""
+        """When ZHENGUO_HOME is outside ~/.zhenguo, profiles go under ZHENGUO_HOME."""
         custom_home = tmp_path / "custom" / "data"
         custom_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(custom_home))
+        monkeypatch.setenv("ZHENGUO_HOME", str(custom_home))
         root = _get_profiles_root()
         assert root == custom_home / "profiles"
 
     def test_default_hermes_home_custom_root(self, tmp_path, monkeypatch):
-        """With a custom root, _get_default_hermes_home() returns HERMES_HOME itself."""
+        """With a custom root, _get_default_hermes_home() returns ZHENGUO_HOME itself."""
         custom_home = tmp_path / "custom" / "data"
         custom_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(custom_home))
+        monkeypatch.setenv("ZHENGUO_HOME", str(custom_home))
         home = _get_default_hermes_home()
         assert home == custom_home
 
     def test_profiles_root_profile_mode(self, tmp_path, monkeypatch):
-        """In profile mode (HERMES_HOME under ~/.hermes), profiles root is still ~/.hermes/profiles."""
-        native = tmp_path / ".hermes"
+        """In profile mode (ZHENGUO_HOME under ~/.zhenguo), profiles root is still ~/.zhenguo/profiles."""
+        native = tmp_path / ".zhenguo"
         profile_dir = native / "profiles" / "coder"
         profile_dir.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(profile_dir))
+        monkeypatch.setenv("ZHENGUO_HOME", str(profile_dir))
         root = _get_profiles_root()
         assert root == native / "profiles"
 
     def test_active_profile_path_custom_root(self, tmp_path, monkeypatch):
-        """With a custom root, active_profile file lives under HERMES_HOME."""
+        """With a custom root, active_profile file lives under ZHENGUO_HOME."""
         from zhenguo_cli.profiles import _get_active_profile_path
         custom_home = tmp_path / "custom" / "data"
         custom_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(custom_home))
+        monkeypatch.setenv("ZHENGUO_HOME", str(custom_home))
         path = _get_active_profile_path()
         assert path == custom_home / "active_profile"
 
     def test_create_profile_custom_root(self, tmp_path, monkeypatch):
-        """Profile created with a custom root lands under HERMES_HOME/profiles/."""
+        """Profile created with a custom root lands under ZHENGUO_HOME/profiles/."""
         custom_home = tmp_path / "custom" / "data"
         custom_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(custom_home))
+        monkeypatch.setenv("ZHENGUO_HOME", str(custom_home))
         result = create_profile("orchestrator", no_alias=True)
         expected = custom_home / "profiles" / "orchestrator"
         assert result == expected
@@ -1080,7 +1080,7 @@ class TestInternalHelpers:
         custom_home = tmp_path / "custom" / "data"
         custom_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(custom_home))
+        monkeypatch.setenv("ZHENGUO_HOME", str(custom_home))
         assert get_active_profile_name() == "default"
 
     def test_active_profile_name_custom_root_profile(self, tmp_path, monkeypatch):
@@ -1089,7 +1089,7 @@ class TestInternalHelpers:
         profile = custom_home / "profiles" / "orchestrator"
         profile.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(profile))
+        monkeypatch.setenv("ZHENGUO_HOME", str(profile))
         assert get_active_profile_name() == "orchestrator"
 
 
@@ -1103,7 +1103,7 @@ class TestEdgeCases:
     def test_create_profile_returns_correct_path(self, profile_env):
         tmp_path = profile_env
         result = create_profile("mybot", no_alias=True)
-        expected = tmp_path / ".hermes" / "profiles" / "mybot"
+        expected = tmp_path / ".zhenguo" / "profiles" / "mybot"
         assert result == expected
 
     def test_list_profiles_default_info_fields(self, profile_env):
@@ -1117,7 +1117,7 @@ class TestEdgeCases:
         """Verify _check_gateway_running uses the shared gateway PID validator."""
         from zhenguo_cli.profiles import _check_gateway_running
         tmp_path = profile_env
-        default_home = tmp_path / ".hermes"
+        default_home = tmp_path / ".zhenguo"
 
         with patch("gateway.status.get_running_pid", return_value=99999) as mock_get_running_pid:
             assert _check_gateway_running(default_home) is True
@@ -1130,7 +1130,7 @@ class TestEdgeCases:
         """Shared PID validator returning None means the profile is not running."""
         from zhenguo_cli.profiles import _check_gateway_running
         tmp_path = profile_env
-        default_home = tmp_path / ".hermes"
+        default_home = tmp_path / ".zhenguo"
 
         with patch("gateway.status.get_running_pid", return_value=None) as mock_get_running_pid:
             assert _check_gateway_running(default_home) is False

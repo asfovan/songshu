@@ -8,7 +8,7 @@ Modular wizard with independently-runnable sections:
   4. Messaging Platforms — connect Telegram, Feishu, WeCom, etc.
   5. Tools — configure TTS, web search, image generation, etc.
 
-Config files are stored in ~/.hermes/ for easy access.
+Config files are stored in ~/.zhenguo/ for easy access.
 """
 
 import importlib.util
@@ -134,7 +134,7 @@ def _set_reasoning_effort(config: Dict[str, Any], effort: str) -> None:
 from zhenguo_cli.config import (
     cfg_get,
     DEFAULT_CONFIG,
-    get_hermes_home,
+    get_zhenguo_home,
     get_config_path,
     get_env_path,
     load_config,
@@ -1200,7 +1200,7 @@ def _setup_tts_provider(config: dict):
         print_info("OpenAI TTS will use the managed Nous gateway and bill to your subscription.")
         if get_env_value("VOICE_TOOLS_OPENAI_KEY") or get_env_value("OPENAI_API_KEY"):
             print_warning(
-                "Direct OpenAI credentials are still configured and may take precedence until removed from ~/.hermes/.env."
+                "Direct OpenAI credentials are still configured and may take precedence until removed from ~/.zhenguo/.env."
             )
 
     if selected == "neutts":
@@ -2738,7 +2738,7 @@ def run_setup_wizard(args):
     quick_requested = bool(getattr(args, "quick", False))
 
     config = load_config()
-    hermes_home = get_hermes_home()
+    hermes_home = get_zhenguo_home()
 
     # Back up existing config before setup modifies it (#3522)
     config_path = get_config_path()

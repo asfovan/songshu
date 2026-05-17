@@ -149,19 +149,17 @@ def load_hermes_dotenv(
 
     Behavior:
     - `~/.zhenguo/.env` overrides stale shell-exported values when present.
-    - legacy `~/.hermes/.env` remains readable through the home resolver.
     - project `.env` acts as a dev fallback and only fills missing values when
       the user env exists.
     - if no user env exists, the project `.env` also overrides stale shell vars.
-    - ZHENGUO_* variables are mirrored into legacy HERMES_* names after loading
-      so older call sites keep honoring the new env namespace.
+    - non-home ZHENGUO_* variables are mirrored into legacy HERMES_* names
+      after loading so older call sites keep honoring the new env namespace.
     """
     loaded: list[Path] = []
 
     home_path = Path(
         hermes_home
         or os.getenv("ZHENGUO_HOME")
-        or os.getenv("HERMES_HOME")
         or Path.home() / ".zhenguo"
     )
     user_env = home_path / ".env"
