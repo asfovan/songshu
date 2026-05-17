@@ -1,7 +1,7 @@
 # Phase H 系列 — Hermes 残留清理（大纲级）
 
 > 起草日：2026-05-17
-> 状态：H0 ✅ 完成，H1 ✅ 完成（含部分 H3/H4 范围提前），H2 ✅ 分支验证完成（待用户决定 commit/merge），H3/H4 待启动
+> 状态：H0/H1/H2/H3 ✅ 完成，H4 待启动
 > 大纲位置建议：插在 Z6 与 Z7 之间，整体把 Z8 部署形态延后到本系列完成之后
 > 工时预估：5-9 天
 
@@ -11,8 +11,8 @@
 |---|---|---|---|
 | H0 | ✅ 完成 (2026-05-17) | — | baseline 表见 `phase-h0-notes.md` |
 | H1 | ✅ 完成 (2026-05-17) | `ad20995e0` (merge) / `03007a243` (feat) | 实际范围吸收了 H3 的 `hermes_cli/` + `hermes_agent.egg-info/` 与 H4 的 `hermes-already-has-routines.md`；详情见 §3 H1 段尾 "实际完成范围" |
-| H2 | ✅ 分支验证完成 (2026-05-17) | 待用户决定 | 删除 `HERMES_HOME` / `HERMES_HOME_MODE` / `~/.hermes` fallback；日志见 `phase-h2-notes.md` 与 `pytest-h2-step{A,B}.log` |
-| H3 | 待启动 | — | scope 已缩减（见下） |
+| H2 | ✅ 完成 (2026-05-17) | `f6b99855f` (merge) / `658dd12a5` (feat) | 删除 `HERMES_HOME` / `HERMES_HOME_MODE` / `~/.hermes` fallback；日志见 `phase-h2-notes.md` 与 `pytest-h2-step{A,B}.log` |
+| H3 | ✅ 完成 (2026-05-18) | 待合并（分支 `codex/phase-h3-cleanup`） | 5 个根模块 `git mv hermes_*.py → zhenguo_*.py` + 217 文件 import 切换 + helper API (`get_default_hermes_root` → `get_default_zhenguo_root` 等) 同步切；日志见 `phase-h3-notes.md` 与 `pytest-h3-step{A,B}.log` |
 | H4 | 待启动 | — | scope 已缩减（见下） |
 
 ---

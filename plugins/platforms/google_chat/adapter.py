@@ -522,7 +522,7 @@ class GoogleChatAdapter(BasePlatformAdapter):
         # made the in-memory version of this heuristic flaky for
         # multi-restart sessions).
         try:
-            from hermes_constants import get_zhenguo_home as _get_zhenguo_home
+            from zhenguo_constants import get_zhenguo_home as _get_zhenguo_home
             _hermes_home = _get_zhenguo_home()
         except (ModuleNotFoundError, ImportError):
             _hermes_home = _Path.home() / ".zhenguo"

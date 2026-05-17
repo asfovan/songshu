@@ -34,7 +34,7 @@ import threading
 import time
 import urllib.request
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 
 logger = logging.getLogger(__name__)
 

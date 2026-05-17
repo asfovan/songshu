@@ -73,16 +73,16 @@ logger = logging.getLogger("gateway.platforms.google_chat_user_oauth")
 # Use the project's ZHENGUO_HOME helper so the token follows the user's
 # profile (e.g. tests can override via ZHENGUO_HOME=/tmp/...).
 try:
-    from hermes_constants import display_hermes_home, get_zhenguo_home
+    from zhenguo_constants import display_zhenguo_home, get_zhenguo_home
 except (ModuleNotFoundError, ImportError):
-    # Fallback for environments where hermes_constants isn't importable
+    # Fallback for environments where zhenguo_constants isn't importable
     # (mirrors the same fallback used by the google-workspace skill's
     # _hermes_home.py shim).
     def get_zhenguo_home() -> Path:
         val = os.environ.get("ZHENGUO_HOME", "").strip()
         return Path(val) if val else Path.home() / ".zhenguo"
 
-    def display_hermes_home() -> str:
+    def display_zhenguo_home() -> str:
         home = get_zhenguo_home()
         try:
             return "~/" + str(home.relative_to(Path.home()))
@@ -554,9 +554,9 @@ def exchange_auth_code(code: str, email: Optional[str] = None) -> None:
 
     print(f"OK: Authenticated. Token saved to {token_path}")
     rel_label = (
-        f"{display_hermes_home()}/google_chat_user_tokens/{_sanitize_email(email)}.json"
+        f"{display_zhenguo_home()}/google_chat_user_tokens/{_sanitize_email(email)}.json"
         if email
-        else f"{display_hermes_home()}/google_chat_user_token.json"
+        else f"{display_zhenguo_home()}/google_chat_user_token.json"
     )
     print(f"Profile path: {rel_label}")
 

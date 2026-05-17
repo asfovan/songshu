@@ -1,14 +1,14 @@
 """Resolve ZHENGUO_HOME for standalone skill scripts.
 
 Skill scripts may run outside the Hermes process (e.g. system Python,
-nix env, CI) where ``hermes_constants`` is not importable.  This module
-provides the same ``get_zhenguo_home()`` and ``display_hermes_home()``
-contracts as ``hermes_constants`` without requiring it on ``sys.path``.
+nix env, CI) where ``zhenguo_constants`` is not importable.  This module
+provides the same ``get_zhenguo_home()`` and ``display_zhenguo_home()``
+contracts as ``zhenguo_constants`` without requiring it on ``sys.path``.
 
-When ``hermes_constants`` IS available it is used directly so that any
+When ``zhenguo_constants`` IS available it is used directly so that any
 future enhancements (profile resolution, Docker detection, etc.) are
 picked up automatically.  The fallback path replicates the core logic
-from ``hermes_constants.py`` using only the stdlib.
+from ``zhenguo_constants.py`` using only the stdlib.
 
 All scripts under ``google-workspace/scripts/`` should import from here
 instead of duplicating the ``ZHENGUO_HOME = Path(os.getenv(...))`` pattern.
@@ -20,21 +20,21 @@ import os
 from pathlib import Path
 
 try:
-    from hermes_constants import display_hermes_home as display_hermes_home
-    from hermes_constants import get_zhenguo_home as get_zhenguo_home
+    from zhenguo_constants import display_zhenguo_home as display_zhenguo_home
+    from zhenguo_constants import get_zhenguo_home as get_zhenguo_home
 except (ModuleNotFoundError, ImportError):
 
     def get_zhenguo_home() -> Path:
         """Return the Hermes home directory (default: ~/.zhenguo).
 
-        Mirrors ``hermes_constants.get_zhenguo_home()``."""
+        Mirrors ``zhenguo_constants.get_zhenguo_home()``."""
         val = os.environ.get("ZHENGUO_HOME", "").strip()
         return Path(val) if val else Path.home() / ".zhenguo"
 
-    def display_hermes_home() -> str:
+    def display_zhenguo_home() -> str:
         """Return a user-friendly ``~/``-shortened display string.
 
-        Mirrors ``hermes_constants.display_hermes_home()``."""
+        Mirrors ``zhenguo_constants.display_zhenguo_home()``."""
         home = get_zhenguo_home()
         try:
             return "~/" + str(home.relative_to(Path.home()))

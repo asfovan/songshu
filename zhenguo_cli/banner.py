@@ -11,7 +11,7 @@ import subprocess
 import threading
 import time
 from pathlib import Path
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from typing import Dict, List, Optional
 
 from rich.console import Console

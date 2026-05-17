@@ -903,7 +903,7 @@ class TestSharedBoardPaths:
         self, tmp_path, monkeypatch
     ):
         # Custom deployment: ZHENGUO_HOME points outside ~/.zhenguo.
-        # `get_default_hermes_root()` returns env_home directly when it
+        # `get_default_zhenguo_root()` returns env_home directly when it
         # is not a `<root>/profiles/<name>` shape and not under
         # `Path.home() / ".zhenguo"`.
         custom_root = tmp_path / "opt" / "hermes"
@@ -917,7 +917,7 @@ class TestSharedBoardPaths:
         self, tmp_path, monkeypatch
     ):
         # Custom profile shape: ZHENGUO_HOME=<root>/profiles/coder;
-        # `get_default_hermes_root()` walks up to /opt/hermes because
+        # `get_default_zhenguo_root()` walks up to /opt/hermes because
         # the immediate parent dir is named "profiles".
         custom_root = tmp_path / "opt" / "hermes"
         profile = custom_root / "profiles" / "coder"
@@ -984,7 +984,7 @@ class TestSharedBoardPaths:
         self, tmp_path, monkeypatch
     ):
         # HERMES_KANBAN_DB pins the file path directly and beats both
-        # HERMES_KANBAN_HOME and the `get_default_hermes_root()` path.
+        # HERMES_KANBAN_HOME and the `get_default_zhenguo_root()` path.
         # This is the env the dispatcher injects into workers.
         default_home = tmp_path / ".zhenguo"
         default_home.mkdir()
@@ -1165,7 +1165,7 @@ def test_latest_summaries_batch_omits_tasks_without_summary(kanban_home):
 
 
 # ---------------------------------------------------------------------------
-# NFS / network-filesystem fallback (see hermes_state.apply_wal_with_fallback)
+# NFS / network-filesystem fallback (see zhenguo_state.apply_wal_with_fallback)
 # ---------------------------------------------------------------------------
 
 def test_connect_falls_back_to_delete_on_locking_protocol(kanban_home, caplog):
@@ -1196,7 +1196,7 @@ def test_connect_falls_back_to_delete_on_locking_protocol(kanban_home, caplog):
         )
 
     with _patch("zhenguo_cli.kanban_db.sqlite3.connect", side_effect=wal_blocking_connect):
-        with caplog.at_level("WARNING", logger="hermes_state"):
+        with caplog.at_level("WARNING", logger="zhenguo_state"):
             conn = kb.connect()
 
     # One fallback warning, naming kanban.db

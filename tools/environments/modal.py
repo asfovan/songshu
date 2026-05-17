@@ -14,7 +14,7 @@ import threading
 from pathlib import Path
 from typing import Any, Optional
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from tools.environments.base import (
     BaseEnvironment,
     _ThreadedProcessHandle,

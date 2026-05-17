@@ -20,12 +20,12 @@ Usage:
     response = agent.run_conversation("Tell me about the latest Python updates")
 """
 
-# IMPORTANT: hermes_bootstrap must be the very first import — UTF-8 stdio
-# on Windows.  No-op on POSIX.  See hermes_bootstrap.py for full rationale.
+# IMPORTANT: zhenguo_bootstrap must be the very first import — UTF-8 stdio
+# on Windows.  No-op on POSIX.  See zhenguo_bootstrap.py for full rationale.
 try:
-    import hermes_bootstrap  # noqa: F401
+    import zhenguo_bootstrap  # noqa: F401
 except ModuleNotFoundError:
-    # Graceful fallback when hermes_bootstrap isn't registered in the venv
+    # Graceful fallback when zhenguo_bootstrap isn't registered in the venv
     # yet — happens during partial ``hermes update`` where git-reset landed
     # new code but ``uv pip install -e .`` didn't finish.  Missing bootstrap
     # means UTF-8 stdio setup is skipped on Windows; POSIX is unaffected.
@@ -68,7 +68,7 @@ from urllib.parse import urlparse, parse_qs, urlunparse
 from datetime import datetime
 from pathlib import Path
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 
 
 _OPENAI_CLS_CACHE: Optional[type] = None
@@ -1556,8 +1556,8 @@ class AIAgent:
         # Centralized logging — agent.log (INFO+) and errors.log (WARNING+)
         # both live under ~/.zhenguo/logs/.  Idempotent, so gateway mode
         # (which creates a new AIAgent per message) won't duplicate handlers.
-        from hermes_logging import setup_logging, setup_verbose_logging
-        setup_logging(hermes_home=_hermes_home)
+        from zhenguo_logging import setup_logging, setup_verbose_logging
+        setup_logging(zhenguo_home=_hermes_home)
 
         if self.verbose_logging:
             setup_verbose_logging()
@@ -1568,11 +1568,11 @@ class AIAgent:
             # root logger's file handlers (agent.log, errors.log) from
             # ever seeing the records, because Python checks
             # logger.isEnabledFor() before handler propagation. We rely
-            # on the fact that hermes_logging.setup_logging() does not
+            # on the fact that zhenguo_logging.setup_logging() does not
             # install a console StreamHandler in quiet mode — so INFO
             # records flow to the file handlers but never reach a
             # console. Any future noise reduction belongs at the
-            # handler level inside hermes_logging.py, not here.
+            # handler level inside zhenguo_logging.py, not here.
             pass
         
         # Internal stream callback (set during streaming TTS).
@@ -2534,7 +2534,7 @@ class AIAgent:
         if self._session_db is not None:
             return self._session_db
         try:
-            from hermes_state import SessionDB
+            from zhenguo_state import SessionDB
 
             self._session_db = SessionDB()
             return self._session_db
@@ -6241,7 +6241,7 @@ class AIAgent:
             except Exception:
                 pass
 
-        from hermes_time import now as _hermes_now
+        from zhenguo_time import now as _hermes_now
         now = _hermes_now()
         timestamp_line = f"Conversation started: {now.strftime('%A, %B %d, %Y %I:%M %p')}"
         if self.pass_session_id and self.session_id:
@@ -10892,7 +10892,7 @@ class AIAgent:
         elif function_name == "session_search":
             session_db = self._get_session_db_for_recall()
             if not session_db:
-                from hermes_state import format_session_db_unavailable
+                from zhenguo_state import format_session_db_unavailable
                 return json.dumps({"success": False, "error": format_session_db_unavailable()})
             from tools.session_search_tool import session_search as _session_search
             return _session_search(
@@ -11523,7 +11523,7 @@ class AIAgent:
             elif function_name == "session_search":
                 session_db = self._get_session_db_for_recall()
                 if not session_db:
-                    from hermes_state import format_session_db_unavailable
+                    from zhenguo_state import format_session_db_unavailable
                     function_result = json.dumps({"success": False, "error": format_session_db_unavailable()})
                 else:
                     from tools.session_search_tool import session_search as _session_search
@@ -12087,7 +12087,7 @@ class AIAgent:
 
         # Tag all log records on this thread with the session ID so
         # ``hermes logs --session <id>`` can filter a single conversation.
-        from hermes_logging import set_session_context
+        from zhenguo_logging import set_session_context
         set_session_context(self.session_id)
 
         # Bind the skill write-origin ContextVar for this thread so tool
@@ -13945,7 +13945,7 @@ class AIAgent:
                         # Credential refresh didn't help — show diagnostic info.
                         # Most common causes: Portal OAuth expired/revoked,
                         # account out of credits, or agent key blocked.
-                        from hermes_constants import display_hermes_home as _dhh_fn
+                        from zhenguo_constants import display_zhenguo_home as _dhh_fn
                         _dhh = _dhh_fn()
                         _body_text = ""
                         try:
@@ -13990,7 +13990,7 @@ class AIAgent:
                         print(f"{self.log_prefix}   Auth method: {auth_method}")
                         print(f"{self.log_prefix}   Token prefix: {key[:12]}..." if key and len(key) > 12 else f"{self.log_prefix}   Token: (empty or short)")
                         print(f"{self.log_prefix}   Troubleshooting:")
-                        from hermes_constants import display_hermes_home as _dhh_fn
+                        from zhenguo_constants import display_zhenguo_home as _dhh_fn
                         _dhh = _dhh_fn()
                         print(f"{self.log_prefix}     • Check ANTHROPIC_TOKEN in {_dhh}/.env for Hermes-managed OAuth/setup tokens")
                         print(f"{self.log_prefix}     • Check ANTHROPIC_API_KEY in {_dhh}/.env for API keys or legacy token values")

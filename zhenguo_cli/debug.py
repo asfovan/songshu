@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from utils import atomic_replace
 
 logger = logging.getLogger(__name__)

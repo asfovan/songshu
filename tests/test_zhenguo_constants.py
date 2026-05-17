@@ -1,25 +1,25 @@
-"""Tests for hermes_constants module."""
+"""Tests for zhenguo_constants module."""
 
 from pathlib import Path
 
 import pytest
 
-from hermes_constants import (
+from zhenguo_constants import (
     VALID_REASONING_EFFORTS,
-    get_default_hermes_root,
+    get_default_zhenguo_root,
     parse_reasoning_effort,
 )
 
 
 class TestGetDefaultHermesRoot:
-    """Tests for get_default_hermes_root() custom deployment awareness."""
+    """Tests for get_default_zhenguo_root() custom deployment awareness."""
 
     def test_no_hermes_home_returns_native(self, tmp_path, monkeypatch):
         """When no home env/path exists, returns the new ~/.zhenguo root."""
         monkeypatch.delenv("ZHENGUO_HOME", raising=False)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-        assert get_default_hermes_root() == tmp_path / ".zhenguo"
+        assert get_default_zhenguo_root() == tmp_path / ".zhenguo"
 
     def test_existing_native_home_returns_native(self, tmp_path, monkeypatch):
         """Existing ~/.zhenguo remains the native root."""
@@ -28,7 +28,7 @@ class TestGetDefaultHermesRoot:
         native.mkdir()
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-        assert get_default_hermes_root() == native
+        assert get_default_zhenguo_root() == native
 
     def test_hermes_home_is_native(self, tmp_path, monkeypatch):
         """When ZHENGUO_HOME = ~/.zhenguo, returns ~/.zhenguo."""
@@ -36,7 +36,7 @@ class TestGetDefaultHermesRoot:
         native.mkdir()
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         monkeypatch.setenv("ZHENGUO_HOME", str(native))
-        assert get_default_hermes_root() == native
+        assert get_default_zhenguo_root() == native
 
     def test_hermes_home_is_profile(self, tmp_path, monkeypatch):
         """When ZHENGUO_HOME is a profile under ~/.zhenguo, returns ~/.zhenguo."""
@@ -45,7 +45,7 @@ class TestGetDefaultHermesRoot:
         profile.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         monkeypatch.setenv("ZHENGUO_HOME", str(profile))
-        assert get_default_hermes_root() == native
+        assert get_default_zhenguo_root() == native
 
     def test_hermes_home_is_custom_root(self, tmp_path, monkeypatch):
         """When ZHENGUO_HOME points outside ~/.zhenguo, returns ZHENGUO_HOME."""
@@ -53,7 +53,7 @@ class TestGetDefaultHermesRoot:
         custom_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         monkeypatch.setenv("ZHENGUO_HOME", str(custom_home))
-        assert get_default_hermes_root() == custom_home
+        assert get_default_zhenguo_root() == custom_home
 
     def test_hermes_home_is_custom_path(self, tmp_path, monkeypatch):
         """Any ZHENGUO_HOME outside ~/.zhenguo is treated as the root."""
@@ -61,7 +61,7 @@ class TestGetDefaultHermesRoot:
         custom.mkdir()
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         monkeypatch.setenv("ZHENGUO_HOME", str(custom))
-        assert get_default_hermes_root() == custom
+        assert get_default_zhenguo_root() == custom
 
     def test_custom_profile_active(self, tmp_path, monkeypatch):
         """When a custom-root profile is active, returns the root, not the profile dir."""
@@ -70,7 +70,7 @@ class TestGetDefaultHermesRoot:
         profile.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         monkeypatch.setenv("ZHENGUO_HOME", str(profile))
-        assert get_default_hermes_root() == custom_root
+        assert get_default_zhenguo_root() == custom_root
 
 
 class TestParseReasoningEffort:

@@ -184,7 +184,7 @@ _MODELS_DEV_TO_PROVIDER: Optional[Dict[str, str]] = None
 
 def _get_cache_path() -> Path:
     """Return path to disk cache file."""
-    from hermes_constants import get_zhenguo_home
+    from zhenguo_constants import get_zhenguo_home
     return get_zhenguo_home() / "models_dev_cache.json"
 
 

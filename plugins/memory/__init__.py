@@ -41,7 +41,7 @@ _MEMORY_PLUGINS_DIR = Path(__file__).parent
 def _get_user_plugins_dir() -> Optional[Path]:
     """Return ``$ZHENGUO_HOME/plugins/`` or None if unavailable."""
     try:
-        from hermes_constants import get_zhenguo_home
+        from zhenguo_constants import get_zhenguo_home
         d = get_zhenguo_home() / "plugins"
         return d if d.is_dir() else None
     except Exception:

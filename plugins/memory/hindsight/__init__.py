@@ -41,7 +41,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 from agent.memory_provider import MemoryProvider
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from tools.registry import tool_error
 from zhenguo_cli.config import cfg_get
 

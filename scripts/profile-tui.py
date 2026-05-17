@@ -38,7 +38,7 @@ from typing import Any
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
 try:
-    from hermes_constants import get_zhenguo_home
+    from zhenguo_constants import get_zhenguo_home
 except ImportError:
     def get_zhenguo_home() -> Path:  # type: ignore[misc]
         val = (os.environ.get("ZHENGUO_HOME") or "").strip()

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
-from hermes_constants import sync_zhenguo_env_aliases
+from zhenguo_constants import sync_zhenguo_env_aliases
 from utils import atomic_replace
 
 

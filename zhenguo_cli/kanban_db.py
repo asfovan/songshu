@@ -149,7 +149,7 @@ def kanban_home() -> Path:
 
     1. ``HERMES_KANBAN_HOME`` env var when set and non-empty (explicit
        override for tests and unusual deployments).
-    2. ``get_default_hermes_root()``, which already returns ``<root>``
+    2. ``get_default_zhenguo_root()``, which already returns ``<root>``
        when ``ZHENGUO_HOME`` is ``<root>/profiles/<name>``, and returns
        ``ZHENGUO_HOME`` directly for custom deployments.
 
@@ -161,8 +161,8 @@ def kanban_home() -> Path:
     override = os.environ.get("HERMES_KANBAN_HOME", "").strip()
     if override:
         return Path(override).expanduser()
-    from hermes_constants import get_default_hermes_root
-    return get_default_hermes_root()
+    from zhenguo_constants import get_default_zhenguo_root
+    return get_default_zhenguo_root()
 
 
 def boards_root() -> Path:
@@ -923,8 +923,8 @@ def connect(
     conn.row_factory = sqlite3.Row
     # WAL doesn't work on network filesystems (NFS/SMB/FUSE).  Shared helper
     # falls back to DELETE with one WARNING so kanban stays usable there.
-    # See hermes_state._WAL_INCOMPAT_MARKERS for detection logic.
-    from hermes_state import apply_wal_with_fallback
+    # See zhenguo_state._WAL_INCOMPAT_MARKERS for detection logic.
+    from zhenguo_state import apply_wal_with_fallback
     apply_wal_with_fallback(conn, db_label=f"kanban.db ({path.name})")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute("PRAGMA foreign_keys=ON")
@@ -3935,7 +3935,7 @@ def _default_spawn(
     # (fallback_providers, toolsets, agent settings, etc.) instead of the root
     # config.  Without this, `env = dict(os.environ)` copies only the parent's
     # env, and when the child process starts `zhenguo -p <name>` the
-    # _apply_profile_override() runs *before* hermes_constants is imported.
+    # _apply_profile_override() runs *before* zhenguo_constants is imported.
     # If ZHENGUO_HOME is absent from the child's env, get_zhenguo_home() falls
     # back to Path.home() / ".zhenguo" (the DEFAULT profile root), ignoring the
     # profile-specific config entirely.  Fixes profile-scoped fallback_providers
@@ -3960,7 +3960,7 @@ def _default_spawn(
     # Pin the shared board + workspaces root the dispatcher resolved, so
     # that even when the worker activates a profile (`zhenguo -p <name>`
     # rewrites ZHENGUO_HOME), its kanban paths still match the
-    # dispatcher's. Belt-and-braces with the `get_default_hermes_root()`
+    # dispatcher's. Belt-and-braces with the `get_default_zhenguo_root()`
     # resolution in `kanban_home()` — symmetric resolution is the norm,
     # but unusual symlink / custom layouts are caught here too.
     env["HERMES_KANBAN_DB"] = str(kanban_db_path(board=board))
@@ -4671,8 +4671,8 @@ def list_profiles_on_disk() -> list[str]:
     path).
     """
     try:
-        from hermes_constants import get_default_hermes_root
-        default_root = get_default_hermes_root()
+        from zhenguo_constants import get_default_zhenguo_root
+        default_root = get_default_zhenguo_root()
         profiles_dir = default_root / "profiles"
     except Exception:
         return []

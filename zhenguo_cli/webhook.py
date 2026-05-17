@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from typing import Dict
 
-from hermes_constants import display_hermes_home
+from zhenguo_constants import display_zhenguo_home
 from utils import atomic_replace
 from zhenguo_cli.config import cfg_get
 
@@ -26,7 +26,7 @@ _SUBSCRIPTIONS_FILENAME = "webhook_subscriptions.json"
 
 
 def _hermes_home() -> Path:
-    from hermes_constants import get_zhenguo_home
+    from zhenguo_constants import get_zhenguo_home
     return get_zhenguo_home()
 
 
@@ -79,7 +79,7 @@ def _get_webhook_base_url() -> str:
 
 
 def _setup_hint() -> str:
-    _dhh = display_hermes_home()
+    _dhh = display_zhenguo_home()
     return f"""
   Webhook platform is not enabled. To set it up:
 

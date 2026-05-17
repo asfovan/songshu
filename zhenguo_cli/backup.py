@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from hermes_constants import get_default_hermes_root, get_zhenguo_home, display_hermes_home
+from zhenguo_constants import get_default_zhenguo_root, get_zhenguo_home, display_zhenguo_home
 
 logger = logging.getLogger(__name__)
 
@@ -128,7 +128,7 @@ def _format_size(nbytes: int) -> str:
 
 def run_backup(args) -> None:
     """Create a zip backup of the ZhenGuo home directory."""
-    hermes_root = get_default_hermes_root()
+    hermes_root = get_default_zhenguo_root()
 
     if not hermes_root.is_dir():
         print(f"Error: ZhenGuo home directory not found at {hermes_root}")
@@ -153,7 +153,7 @@ def run_backup(args) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Collect files
-    print(f"Scanning {display_hermes_home()} ...")
+    print(f"Scanning {display_zhenguo_home()} ...")
     files_to_add: list[tuple[Path, Path]] = []  # (absolute, relative)
     skipped_dirs = set()
 
@@ -317,7 +317,7 @@ def run_import(args) -> None:
         print(f"Error: Not a valid zip file: {zip_path}")
         sys.exit(1)
 
-    hermes_root = get_default_hermes_root()
+    hermes_root = get_default_zhenguo_root()
 
     with zipfile.ZipFile(zip_path, "r") as zf:
         # Validate
@@ -331,7 +331,7 @@ def run_import(args) -> None:
         file_count = len(members)
 
         print(f"Backup contains {file_count} files")
-        print(f"Target: {display_hermes_home()}")
+        print(f"Target: {display_zhenguo_home()}")
 
         if prefix:
             print(f"Detected archive prefix: {prefix!r} (will be stripped)")
@@ -399,7 +399,7 @@ def run_import(args) -> None:
         # Summary
         print()
         print(f"Import complete: {restored} files restored in {elapsed:.1f}s")
-        print(f"  Target: {display_hermes_home()}")
+        print(f"  Target: {display_zhenguo_home()}")
 
         if errors:
             print(f"\n  Warnings ({len(errors)} files skipped):")
@@ -696,7 +696,7 @@ def run_quick_backup(args) -> None:
     if snap_id:
         print(f"State snapshot created: {snap_id}")
         snaps = list_quick_snapshots()
-        print(f"  {len(snaps)} snapshot(s) stored in {display_hermes_home()}/state-snapshots/")
+        print(f"  {len(snaps)} snapshot(s) stored in {display_zhenguo_home()}/state-snapshots/")
         print(f"  Restore with: /snapshot restore {snap_id}")
     else:
         print("No state files found to snapshot.")
@@ -839,7 +839,7 @@ def create_pre_update_backup(
     found or the backup could not be created.  Never raises — the caller
     (``zhenguo update``) should continue even if the backup fails.
     """
-    hermes_root = hermes_home or get_default_hermes_root()
+    hermes_root = hermes_home or get_default_zhenguo_root()
     if not hermes_root.is_dir():
         return None
 
@@ -914,7 +914,7 @@ def create_pre_migration_backup(
     to back up (fresh install) or the write failed.  Never raises — the
     caller decides whether to abort or proceed.
     """
-    hermes_root = hermes_home or get_default_hermes_root()
+    hermes_root = hermes_home or get_default_zhenguo_root()
     if not hermes_root.is_dir():
         return None
 

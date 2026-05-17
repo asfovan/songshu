@@ -10,7 +10,7 @@ import os
 import sys
 from pathlib import Path
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from plugins.memory.honcho.client import resolve_active_host, resolve_config_path, HOST
 from zhenguo_cli.config import cfg_get
 

@@ -37,7 +37,7 @@ class TestWriteDenyExactPaths:
         # ``~/.zhenguo``) must be write-denied. The hermetic test conftest
         # points ZHENGUO_HOME at a tempdir — resolve via get_zhenguo_home()
         # to match the denylist.
-        from hermes_constants import get_zhenguo_home
+        from zhenguo_constants import get_zhenguo_home
         path = str(get_zhenguo_home() / ".env")
         assert _is_write_denied(path) is True
 

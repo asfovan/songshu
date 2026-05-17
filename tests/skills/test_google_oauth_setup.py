@@ -259,7 +259,7 @@ class TestExchangeAuthCode:
 
 
 class TestHermesConstantsFallback:
-    """Tests for _hermes_home.py fallback when hermes_constants is unavailable."""
+    """Tests for _hermes_home.py fallback when zhenguo_constants is unavailable."""
 
     HELPER_PATH = (
         Path(__file__).resolve().parents[2]
@@ -267,8 +267,8 @@ class TestHermesConstantsFallback:
     )
 
     def _load_helper(self, monkeypatch):
-        """Load _hermes_home.py with hermes_constants blocked."""
-        monkeypatch.setitem(sys.modules, "hermes_constants", None)
+        """Load _hermes_home.py with zhenguo_constants blocked."""
+        monkeypatch.setitem(sys.modules, "zhenguo_constants", None)
         spec = importlib.util.spec_from_file_location("_hermes_home_test", self.HELPER_PATH)
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
@@ -276,13 +276,13 @@ class TestHermesConstantsFallback:
         return module
 
     def test_fallback_uses_hermes_home_env_var(self, monkeypatch, tmp_path):
-        """When hermes_constants is missing, ZHENGUO_HOME comes from env var."""
+        """When zhenguo_constants is missing, ZHENGUO_HOME comes from env var."""
         monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path / "custom-hermes"))
         module = self._load_helper(monkeypatch)
         assert module.get_zhenguo_home() == tmp_path / "custom-hermes"
 
     def test_fallback_defaults_to_dot_hermes(self, monkeypatch):
-        """When hermes_constants is missing and ZHENGUO_HOME unset, default to ~/.zhenguo."""
+        """When zhenguo_constants is missing and ZHENGUO_HOME unset, default to ~/.zhenguo."""
         monkeypatch.delenv("ZHENGUO_HOME", raising=False)
         module = self._load_helper(monkeypatch)
         assert module.get_zhenguo_home() == Path.home() / ".zhenguo"
@@ -294,31 +294,31 @@ class TestHermesConstantsFallback:
         assert module.get_zhenguo_home() == Path.home() / ".zhenguo"
 
     def test_fallback_display_hermes_home_shortens_path(self, monkeypatch):
-        """Fallback display_hermes_home() uses ~/ shorthand like the real one."""
+        """Fallback display_zhenguo_home() uses ~/ shorthand like the real one."""
         monkeypatch.delenv("ZHENGUO_HOME", raising=False)
         module = self._load_helper(monkeypatch)
-        assert module.display_hermes_home() == "~/.zhenguo"
+        assert module.display_zhenguo_home() == "~/.zhenguo"
 
     def test_fallback_display_hermes_home_profile_path(self, monkeypatch):
-        """Fallback display_hermes_home() handles profile paths under ~/."""
+        """Fallback display_zhenguo_home() handles profile paths under ~/."""
         monkeypatch.setenv("ZHENGUO_HOME", str(Path.home() / ".zhenguo/profiles/coder"))
         module = self._load_helper(monkeypatch)
-        assert module.display_hermes_home() == "~/.zhenguo/profiles/coder"
+        assert module.display_zhenguo_home() == "~/.zhenguo/profiles/coder"
 
     def test_fallback_display_hermes_home_custom_path(self, monkeypatch):
-        """Fallback display_hermes_home() returns full path for non-home locations."""
+        """Fallback display_zhenguo_home() returns full path for non-home locations."""
         monkeypatch.setenv("ZHENGUO_HOME", "/opt/hermes-custom")
         module = self._load_helper(monkeypatch)
-        assert module.display_hermes_home() == "/opt/hermes-custom"
+        assert module.display_zhenguo_home() == "/opt/hermes-custom"
 
     def test_delegates_to_hermes_constants_when_available(self):
-        """When hermes_constants IS importable, _hermes_home delegates to it."""
+        """When zhenguo_constants IS importable, _hermes_home delegates to it."""
         spec = importlib.util.spec_from_file_location(
             "_hermes_home_happy", self.HELPER_PATH
         )
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
         spec.loader.exec_module(module)
-        import hermes_constants
-        assert module.get_zhenguo_home is hermes_constants.get_zhenguo_home
-        assert module.display_hermes_home is hermes_constants.display_hermes_home
+        import zhenguo_constants
+        assert module.get_zhenguo_home is zhenguo_constants.get_zhenguo_home
+        assert module.display_zhenguo_home is zhenguo_constants.display_zhenguo_home

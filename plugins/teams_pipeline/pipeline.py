@@ -17,7 +17,7 @@ from typing import Any, Awaitable, Callable, Optional
 import httpx
 
 from agent.auxiliary_client import async_call_llm, extract_content_or_reasoning
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from plugins.teams_pipeline.meetings import (
     TeamsMeetingArtifactNotFoundError,
     download_recording_artifact,

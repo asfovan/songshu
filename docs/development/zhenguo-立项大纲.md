@@ -95,32 +95,34 @@ hermes (upstream)
           ├── H0~H4 Hermes 残留清理         (5-9 天)  ★Z8 前置
           │     ├── H0 基线锁定              (0.5 天)  [✓ 已完成]
           │     ├── H1 CLI / 用户入口清理   (1-2 天)  [✓ 已完成]
-          │     ├── H2 env / 数据目录       (1-2 天)  [✓ 分支验证完成]
-          │     ├── H3 根 hermes_*.py 改名  (2-3 天)
+          │     ├── H2 env / 数据目录       (1-2 天)  [✓ 已完成]
+          │     ├── H3 根 hermes_*.py 改名  (2-3 天)  [✓ 分支验证完成]
           │     └── H4 文档 / skills 收尾    (1-1.5 天)
           ├── Z7 多主机能力                 (后期可选)
           └── Z8 部署形态                    (3-5 天)  ★启动条件:H 系列完成
 ```
 
-总工时预估:**5-7 周**(单人,不含 Z7;含 H 系列)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6、H0、H1；H2 已在分支完成验证,等待用户决定是否提交/合并。
+总工时预估:**5-7 周**(单人,不含 Z7;含 H 系列)。截至 2026-05-18,`main` 已合并 Z0 ~ Z6、H0、H1、H2；H3 已在分支完成验证,等待用户决定是否提交/合并。
 
 **当前状态快照**:
-- 最新合并:`ad20995e0 merge: phase h1 hermes CLI residue cleanup`
-- 最新功能提交:`03007a243 feat(h1): purge user-facing hermes CLI entry points`
+- 最新合并:`f6b99855f merge: phase h2 HERMES_HOME / ~/.hermes fallback removal`
+- 最新功能提交:`658dd12a5 feat(h2): drop HERMES_HOME / ~/.hermes fallback`
 - 已完成范围:Z0 Fork 基线、Z1 全局改名、Z1.5 Docker 拆除、Z2 IM adapter 减法、
   Z3 LLM provider 减法、Z4 Skills opt-in、Z5 响应速度优化、Z6 Config schema 收敛、
-  H0 baseline 锁定、H1 用户面 CLI 清理；H2 env / 数据目录 fallback 已完成分支验证
-- 最新完成项:**H2 env / 数据目录 fallback 分支验证**(`HERMES_HOME` /
-  `HERMES_HOME_MODE` / `~/.hermes` fallback 全删,`ZHENGUO_HOME` /
-  `ZHENGUO_HOME_MODE` / `~/.zhenguo` 成为唯一 home 来源,首次启动
-  `~/.hermes` 自动迁移逻辑删除,install / setup / ACP bootstrap 脚本同步改完,
-  `docs/deploy.md` 加 H2 BREAKING CHANGE；dashboard `9119/api/status` HTTP 200,
-  gateway 短时启动 + SIGTERM shutdown 通过,两步法相对 Z6 净新增 failure = 0)
-- 下一阶段:**H3 根模块改名**,接着 H4 skills 重命名+文档收尾。
-  动因:Z1 改名时为上游同步顺滑保留的 hermes 兼容层已在 H1/H2 清掉用户入口与
-  home/data fallback；剩余主要是根目录 5 个 `hermes_*.py` 模块 / 211 文件 import
-  以及 skills/docs 尾项,Z8 部署形态启动前需归零。详细 plan 见
-  `docs/development/phase-h-plan.md`。
+  H0 baseline 锁定、H1 用户面 CLI 清理、H2 env / 数据目录 fallback；H3 根模块改名已完成分支验证
+- 最新完成项:**H3 根 `hermes_*.py` 模块改名分支验证**(5 个根模块 `git mv hermes_*.py
+  → zhenguo_*.py`,对应 5 个 test 文件同步重命名;217 个文件 / 404 行 import +
+  `importlib.reload` + `sys.modules` + `patch(...)` 全部切到 `zhenguo_*`;
+  `pyproject.toml [tool.setuptools].py-modules` 更新;helper API 改名
+  `get_default_hermes_root` → `get_default_zhenguo_root`、`display_hermes_home`
+  → `display_zhenguo_home`、`zhenguo_logging.setup_logging(hermes_home=)` →
+  `setup_logging(zhenguo_home=)`;`.gitignore` 改为通配 `*.egg-info/`,
+  `uv sync` 重生 `zhenguo.egg-info/`;dashboard `/api/status` HTTP 200,
+  gateway SIGTERM smoke 通过;两步法 Step A 净新增 2 个 failure 经单跑确认是
+  H1 同款 pytest-xdist worker 隔离 flake,不是 H3 引入的回归)
+- 下一阶段:**H4 文档 / skills 收尾**(`hermes-agent` skill 重命名为 `zhenguo-agent`,
+  3 个代码锚点同步切;`docs/hermes-local-setup.md` 已不存在/无需处理,改为 review
+  其它 docs/skills 内 hermes 字眼)。H4 完成后 H 系列全部 close,可解锁 Z8 部署形态启动。
 - Z8 部署形态仍在路线图中,但启动条件加上"H 系列完成";Z7 多主机仍保持后期可选
 
 Z5 KPI 在 warm 真实对话场景下双 provider 达成:custom `gpt-5.5` p50 首 token
