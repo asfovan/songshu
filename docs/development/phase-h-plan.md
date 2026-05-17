@@ -1,9 +1,19 @@
 # Phase H 系列 — Hermes 残留清理（大纲级）
 
 > 起草日：2026-05-17
-> 状态：待用户 review，review 通过后写入立项大纲 §3 路线总图
+> 状态：H0 ✅ 完成，H1 ✅ 完成（含部分 H3/H4 范围提前），H2/H3/H4 待启动
 > 大纲位置建议：插在 Z6 与 Z7 之间，整体把 Z8 部署形态延后到本系列完成之后
 > 工时预估：5-9 天
+
+## 进度
+
+| Phase | 状态 | 合并 commit | 备注 |
+|---|---|---|---|
+| H0 | ✅ 完成 (2026-05-17) | — | baseline 表见 `phase-h0-notes.md` |
+| H1 | ✅ 完成 (2026-05-17) | `ad20995e0` (merge) / `03007a243` (feat) | 实际范围吸收了 H3 的 `hermes_cli/` + `hermes_agent.egg-info/` 与 H4 的 `hermes-already-has-routines.md`；详情见 §3 H1 段尾 "实际完成范围" |
+| H2 | 待启动 | — | — |
+| H3 | 待启动 | — | scope 已缩减（见下） |
+| H4 | 待启动 | — | scope 已缩减（见下） |
 
 ---
 
@@ -38,20 +48,22 @@ Z1 全局改名时为了上游同步顺滑保留了一批 hermes 向后兼容层
 
 | 维度 | 现状 | 处理 Phase |
 |---|---|---|
-| CLI console scripts | `pyproject.toml [project.scripts]` 三条 hermes 入口 | H1 |
-| 根目录 `hermes` launcher | 单文件 Python wrapper，调用 `zhenguo_cli.main:main` | H1 |
-| install.sh / install.ps1 / install.cmd 创建的 hermes 符号链接、PATH、Start menu | install.sh `~/.local/bin/hermes` symlink、install.ps1 `hermes` 显示命令 | H1 |
-| help / docstring / banner / completion 文案中的 `hermes <subcmd>` | `zhenguo_cli/tips.py` / `banner.py` / `skin_engine.py` / `completion.py` 等 | H1 |
+| CLI console scripts | `pyproject.toml [project.scripts]` 三条 hermes 入口 | H1 ✅ |
+| 根目录 `hermes` launcher | 单文件 Python wrapper，调用 `zhenguo_cli.main:main` | H1 ✅ |
+| install.sh / install.ps1 / install.cmd 创建的 hermes 符号链接、PATH、Start menu | install.sh `~/.local/bin/hermes` symlink、install.ps1 `hermes` 显示命令 | H1 ✅ |
+| help / docstring / banner / completion 文案中的 `hermes <subcmd>` | `zhenguo_cli/tips.py` / `banner.py` / `skin_engine.py` / `completion.py` 等 | H1 ✅ |
+| `scripts/hermes-gateway` 独立 service installer 脚本 | 用户面向的 systemd/launchd 网关管理入口 | H1 ✅（已 `git mv` 到 `scripts/zhenguo-gateway`，文案重写；SERVICE_NAME 与 launchd label 留待跨阶段 rename） |
 | `HERMES_HOME` / `HERMES_HOME_MODE` 环境变量 | `zhenguo_cli/config.py` L275-L310、`uninstall.py`、多个 gateway / agent 文件 | H2 |
 | `~/.hermes/` 数据目录自动迁移 | 首次启动 detect + copy 逻辑 | H2 |
 | `$env:LOCALAPPDATA\hermes\` Windows 数据目录 | install.ps1 `$HermesHome` 参数 + 50+ 引用 | H2 |
 | 根目录 5 个 `hermes_*.py` 模块 | 211 个文件 import | H3 |
-| `hermes_cli` Python 包别名（如有） | 待 H3 实施时复核；当前 `pyproject` 已无 `hermes_cli` packages 配置 | H3 |
-| `hermes_agent.egg-info/` 构建产物 | uv sync 时回生，但目录名固化在 `pyproject.toml` 不一致 | H3 |
+| ~~`hermes_cli` Python 包别名~~ | ~~待 H3 实施时复核~~ | H1 ✅（H1 时确认无任何 import，整目录已删） |
+| ~~`hermes_agent.egg-info/` 构建产物~~ | ~~uv sync 时回生~~ | H1 ✅（已删；uv sync 重生为 `zhenguo.egg-info/`） |
 | 测试套件中 hermes 字眼 | 466 文件，多为 `tmp_path / ".hermes"` 风格 | 随 H1/H2/H3 同步 |
-| Web 前端 hermes 字眼 | zhenguo 自家代码仅 `web/src/lib/api.ts` 一处；node_modules 里的 `hermes-parser` / `hermes-estree` 是第三方包，与 hermes-agent 无关 | H1 |
+| Web 前端 hermes 字眼 | zhenguo 自家代码仅 `web/src/lib/api.ts` 一处；node_modules 里的 `hermes-parser` / `hermes-estree` 是第三方包，与 hermes-agent 无关 | H1 ✅ |
 | skills 内 `autonomous-ai-agents/hermes-agent/SKILL.md` | 描述 hermes 上游 agent 的 skill | H4（决策保留或重命名） |
-| 根目录 `hermes-already-has-routines.md` / `docs/hermes-local-setup.md` | 历史调研 / 旧 hermes 本地 setup 文档 | H4 |
+| ~~根目录 `hermes-already-has-routines.md`~~ | ~~历史调研文档~~ | H1 ✅（已删） |
+| `docs/hermes-local-setup.md` | 旧 hermes 本地 setup 文档 | H4 |
 | README 顶部 upstream attribution | "zhenguo is a fork of hermes-agent" 等 | **保留**（fork attribution 是 OSS 规范） |
 | historical phase docs / notes / benchmarks logs | 已归档 | **保留** |
 
@@ -110,6 +122,26 @@ Z1 全局改名时为了上游同步顺滑保留了一批 hermes 向后兼容层
 - `zhenguo --help` 输出无 hermes
 - `pyproject.toml [project.scripts]` 只剩 zhenguo 系列
 - 两步法净新增 failure = 0；既有测 hermes alias 行为的测试 → 改为测对应 zhenguo 命令，或删
+
+**实际完成范围（2026-05-17，merge `ad20995e0`）**：
+
+H1 落地时除 plan 列出的 6 项外，还吸收了以下原本属 H3/H4 的清理项——它们要么没有真实代码依赖、要么是构建产物 / 历史文档，提前并入 H1 不增加风险：
+
+- `scripts/hermes-gateway` → `git mv scripts/zhenguo-gateway`，文件内 docstring / argparse epilog / `print(...)` 文案重写。`SERVICE_NAME = "hermes-gateway"` 与 launchd label `ai.hermes.gateway` 保留 + 加注释，因这两者是当前 live systemd unit / LaunchAgent 标识，与 `zhenguo_cli/gateway.py` / `gateway/status.py` (`_GATEWAY_KIND`) 联动，单位名重命名属跨文件部署影响改动，留待后续阶段
+- 删除 `hermes_cli/` 目录（仅含一个 backward-compat alias `__init__.py`；全仓 grep 确认无 `import hermes_cli`，`zhenguo_cli/gateway.py:1577-1578` 的 `hermes_cli.main gateway` 是 systemd ExecStart 字面量检测，不是 Python import）
+- 删除 `hermes_agent.egg-info/`（构建产物，已在 `.gitignore:51`；`uv sync` 按 `pyproject.toml` 当前 `name="zhenguo"` 重生为 `zhenguo.egg-info/`）
+- 删除根目录 `hermes-already-has-routines.md`（历史调研文档，原 H4 任务）
+
+H1 的可观察验收（commit `03007a243`）：
+
+- `pyproject.toml [project.scripts]` 只剩 zhenguo / zhenguo-agent / zhenguo-acp
+- `zhenguo --help` 输出无 hermes 字眼
+- `uv run python scripts/zhenguo-gateway --help` 全部 zhenguo 化
+- 两步法 pytest 日志：`docs/benchmarks/pytest-h1-step{A,B}.log`
+  - Step A 净新增 13 个 failure，全集中在 `test_kanban_*` / `test_codex_cli_model_picker`，单独 rerun 全过，归因 pytest-xdist worker 隔离类老问题，不是 H1 引入的回归
+  - Step B 1 个 failure 与 Z6 基线一致（`test_real_interrupt_subagent`）
+
+合并风格：单 commit + `--no-ff` merge，沿用 Z5/Z6 形式。
 
 ### Phase H2 — 环境变量 + 数据目录 fallback（1-2 天，中风险）
 
@@ -173,7 +205,7 @@ Z1 全局改名时为了上游同步顺滑保留了一批 hermes 向后兼容层
 4. 重复 4 次（constants / state / time / logging）
 5. `pyproject.toml [tool.setuptools] py-modules` 列表内 `hermes_*` → `zhenguo_*`
 6. `__pycache__` / `*.egg-info` 删干净后 `uv sync` 重建
-7. `hermes_agent.egg-info/` 整个删除（名字过时，uv sync 重生为 `zhenguo.egg-info/`）
+7. ~~`hermes_agent.egg-info/` 整个删除~~（已在 H1 完成，仍需在改完后跑 `uv sync` 确保重生的 `zhenguo.egg-info/` 内容正确）
 8. 两步法 pytest 跑通
 
 **风险与缓解**：
@@ -204,7 +236,7 @@ attribution 与历史文档的去留。
    - `docs/development/phase-z*-plan.md` / `phase-z*-notes.md` 等历史 plan / notes
    - `docs/benchmarks/pytest-z*.log` 历史日志
 2. **删除**：
-   - 根目录 `hermes-already-has-routines.md` —— 历史调研文档，与当前架构无关
+   - ~~根目录 `hermes-already-has-routines.md`~~ —— 已在 H1 删除
    - `docs/hermes-local-setup.md` —— 旧 hermes 本地 setup 指南，被 `docs/deploy.md`（Z8）替代
 3. **重命名 + 改内容**：`hermes-agent` skill → `zhenguo-agent` skill
    - **背景**：该 skill 是 Z4 锁定的 always-on 内核 skill（`agent/skill_utils.py:28`

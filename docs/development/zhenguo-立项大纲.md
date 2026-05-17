@@ -93,25 +93,33 @@ hermes (upstream)
           ├── Z5 响应速度优化               (3.5-5.5 天) [✓ 已完成] ★关键 Phase
           ├── Z6 Config schema 收敛         (3 天)    [✓ 已完成]
           ├── H0~H4 Hermes 残留清理         (5-9 天)  ★Z8 前置
+          │     ├── H0 基线锁定              (0.5 天)  [✓ 已完成]
+          │     ├── H1 CLI / 用户入口清理   (1-2 天)  [✓ 已完成]
+          │     ├── H2 env / 数据目录       (1-2 天)
+          │     ├── H3 根 hermes_*.py 改名  (2-3 天)
+          │     └── H4 文档 / skills 收尾    (1-1.5 天)
           ├── Z7 多主机能力                 (后期可选)
           └── Z8 部署形态                    (3-5 天)  ★启动条件:H 系列完成
 ```
 
-总工时预估:**5-7 周**(单人,不含 Z7;含 H 系列)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6。
+总工时预估:**5-7 周**(单人,不含 Z7;含 H 系列)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6、H0、H1。
 
 **当前状态快照**:
-- 最新合并:`91cf5a13b merge: phase z6 config schema pruning`
-- 最新功能提交:`da94c281f feat: complete phase z6 config schema pruning`
+- 最新合并:`ad20995e0 merge: phase h1 hermes CLI residue cleanup`
+- 最新功能提交:`03007a243 feat(h1): purge user-facing hermes CLI entry points`
 - 已完成范围:Z0 Fork 基线、Z1 全局改名、Z1.5 Docker 拆除、Z2 IM adapter 减法、
-  Z3 LLM provider 减法、Z4 Skills opt-in、Z5 响应速度优化、Z6 Config schema 收敛
-- 最新完成项:**Z6 Config schema 收敛**(`_config_version` 23 → 24,删除
-  `DEFAULT_CONFIG.bedrock` 死区块,IRC 平台 env 改由 plugin manifest 注入,
-  移除 Bedrock 专用 AWS env 提示与 fallback 注释残留,两步法净新增 failure = 0)
-- 下一阶段:**H0~H4 Hermes 残留清理**(Z6 与 Z7 之间新增,Z8 启动前置)。
-  动因:Z1 改名时为上游同步顺滑保留的 hermes 兼容层(CLI 别名 / `HERMES_HOME`
-  env / `~/.hermes/` 数据目录 / 根目录 5 个 `hermes_*.py` 模块 / 211 文件 import)
-  导致仓库内同时存在两套命名,Z8 部署文档与 install 输出会持续暴露 hermes 字眼。
-  zhenguo 无 hermes 老用户存量,可直接删兼容层。详细 plan 见
+  Z3 LLM provider 减法、Z4 Skills opt-in、Z5 响应速度优化、Z6 Config schema 收敛、
+  H0 baseline 锁定、H1 用户面 CLI 清理
+- 最新完成项:**H1 用户面 CLI 清理**(`pyproject.toml` 三条 hermes console script 全删、
+  根目录 `hermes` launcher 删、install.sh / install.ps1 / setup-zhenguo.sh / 
+  setup_open_webui.sh 用户 banner 与符号链接创建 zhenguo 化、CLI help / completion /
+  banner / tips 文案改完、`scripts/hermes-gateway` → `scripts/zhenguo-gateway` 重命名
+  + 内部文案重写、`hermes_cli/` / `hermes_agent.egg-info/` / `hermes-already-has-routines.md`
+  顺手清掉,两步法净新增 failure 全归 xdist worker 隔离老问题)
+- 下一阶段:**H2 env / 数据目录 fallback**,接着 H3 根模块改名、H4 skills 重命名+文档收尾。
+  动因:Z1 改名时为上游同步顺滑保留的 hermes 兼容层(`HERMES_HOME` env / `~/.hermes/`
+  数据目录 / 根目录 5 个 `hermes_*.py` 模块 / 211 文件 import)在 H1 之后仍是非用户面残留,
+  Z8 部署形态启动前需归零。zhenguo 无 hermes 老用户存量,可直接删兼容层。详细 plan 见
   `docs/development/phase-h-plan.md`。
 - Z8 部署形态仍在路线图中,但启动条件加上"H 系列完成";Z7 多主机仍保持后期可选
 
@@ -524,13 +532,13 @@ Z3 起既有 WSL flake)。
 
 **子 Phase 拆分**(按风险递增 + 验收边界清晰排序):
 
-| 子 Phase | 范围 | 风险 | 工时 |
-|---|---|---|---|
-| **H0** | 锁基线数字,出维度计数表,不改代码 | 无 | 0.5 天 |
-| **H1** | CLI 命令 / 别名 / install 输出 / banner / completion / `web/src/lib/api.ts` | 低 | 1-2 天 |
-| **H2** | `HERMES_HOME` / `HERMES_HOME_MODE` env、`~/.hermes/` 数据目录 fallback、install.ps1 `$HermesHome` 重命名 | 中 | 1-2 天 |
-| **H3** | 根目录 5 个 `hermes_*.py` 模块改名,211 个 import 同步切,`hermes_agent.egg-info/` 删除并由 uv sync 重生 | **高** | 2-3 天 |
-| **H4** | 删 `hermes-already-has-routines.md` / `docs/hermes-local-setup.md`;`hermes-agent` skill 重命名为 `zhenguo-agent`(目录 + SKILL.md frontmatter + 正文重写 + `agent/skill_utils.py` `ALWAYS_ON_SKILLS` + `prompt_builder.py` / `copilot_acp_client.py` 字面量同步切);README 非 attribution hermes 字眼复核 | 低-中 | 1-1.5 天 |
+| 子 Phase | 范围 | 风险 | 工时 | 状态 |
+|---|---|---|---|---|
+| **H0** | 锁基线数字,出维度计数表,不改代码 | 无 | 0.5 天 | ✅ 已完成 (2026-05-17) |
+| **H1** | CLI 命令 / 别名 / install 输出 / banner / completion / `web/src/lib/api.ts`;实际范围还吸收了 `scripts/hermes-gateway` 重命名、`hermes_cli/` 别名删除、`hermes_agent.egg-info/` 构建产物清理、`hermes-already-has-routines.md` 删除 | 低 | 1-2 天 | ✅ 已完成 (2026-05-17,merge `ad20995e0`) |
+| **H2** | `HERMES_HOME` / `HERMES_HOME_MODE` env、`~/.hermes/` 数据目录 fallback、install.ps1 `$HermesHome` 重命名 | 中 | 1-2 天 | 待启动 |
+| **H3** | 根目录 5 个 `hermes_*.py` 模块改名,211 个 import 同步切(`hermes_cli/` / `hermes_agent.egg-info/` 已在 H1 完成,不再属 H3 范围) | **高** | 2-3 天 | 待启动 |
+| **H4** | 删 `docs/hermes-local-setup.md`(`hermes-already-has-routines.md` 已在 H1 完成);`hermes-agent` skill 重命名为 `zhenguo-agent`(目录 + SKILL.md frontmatter + 正文重写 + `agent/skill_utils.py` `ALWAYS_ON_SKILLS` + `prompt_builder.py` / `copilot_acp_client.py` 字面量同步切);README 非 attribution hermes 字眼复核 | 低-中 | 1-1.5 天 | 待启动 |
 
 **关键决策**(已与用户对齐):
 
