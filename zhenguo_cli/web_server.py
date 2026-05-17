@@ -2699,25 +2699,38 @@ class SkillToggle(BaseModel):
 @app.get("/api/skills")
 async def get_skills():
     from tools.skills_tool import _find_all_skills
-    from zhenguo_cli.skills_config import get_disabled_skills
+    from agent.skill_utils import ALWAYS_ON_SKILLS, resolve_skill_visibility
+    from zhenguo_cli.skills_config import get_disabled_skills, get_enabled_skills
     config = load_config()
+    enabled = get_enabled_skills(config)
     disabled = get_disabled_skills(config)
-    skills = _find_all_skills(skip_disabled=True)
+    skills = _find_all_skills(include_not_enabled=True)
     for s in skills:
-        s["enabled"] = s["name"] not in disabled
+        visible = resolve_skill_visibility(
+            s["name"],
+            s["name"],
+            enabled_set=enabled,
+            disabled_set=disabled,
+        )
+        s["enabled"] = visible
+        s["not_in_enabled_set"] = not visible
+        s["always_on"] = s["name"] in ALWAYS_ON_SKILLS
     return skills
 
 
 @app.put("/api/skills/toggle")
 async def toggle_skill(body: SkillToggle):
-    from zhenguo_cli.skills_config import get_disabled_skills, save_disabled_skills
+    from agent.skill_utils import ALWAYS_ON_SKILLS
+    from zhenguo_cli.skills_config import get_enabled_skills, save_enabled_skills
     config = load_config()
-    disabled = get_disabled_skills(config)
+    enabled = get_enabled_skills(config)
+    if body.name in ALWAYS_ON_SKILLS:
+        return {"ok": True, "name": body.name, "enabled": True, "always_on": True}
     if body.enabled:
-        disabled.discard(body.name)
+        enabled.add(body.name)
     else:
-        disabled.add(body.name)
-    save_disabled_skills(config, disabled)
+        enabled.discard(body.name)
+    save_enabled_skills(config, enabled)
     return {"ok": True, "name": body.name, "enabled": body.enabled}
 
 

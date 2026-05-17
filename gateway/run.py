@@ -867,8 +867,9 @@ def _check_unavailable_skill(command_name: str) -> str | None:
     # Normalize: command uses hyphens, skill names may use hyphens or underscores
     normalized = command_name.lower().replace("_", "-")
     try:
-        from tools.skills_tool import _get_disabled_skill_names
-        from agent.skill_utils import get_all_skills_dirs
+        from tools.skills_tool import _get_disabled_skill_names, _get_enabled_skill_names
+        from agent.skill_utils import get_all_skills_dirs, resolve_skill_visibility
+        enabled = _get_enabled_skill_names()
         disabled = _get_disabled_skill_names()
 
         # Check disabled skills across all dirs (local + external)
@@ -881,13 +882,24 @@ def _check_unavailable_skill(command_name: str) -> str | None:
                 slug, declared_name = _skill_slug_from_frontmatter(skill_md)
                 if not slug or not declared_name:
                     continue
-                # disabled is keyed by the declared frontmatter name (what
-                # skills.disabled / skills.platform_disabled store).
-                if slug == normalized and declared_name in disabled:
+                if slug != normalized:
+                    continue
+                if resolve_skill_visibility(
+                    declared_name,
+                    skill_md.parent.name,
+                    enabled_set=enabled,
+                    disabled_set=disabled,
+                ):
+                    return None
+                if declared_name in disabled:
                     return (
                         f"The **{command_name}** skill is installed but disabled.\n"
                         f"Enable it with: `hermes skills config`"
                     )
+                return (
+                    f"The **{command_name}** skill is installed but not enabled.\n"
+                    f"Enable it with: `hermes skills config`"
+                )
 
         # Check optional skills (shipped with repo but not installed)
         from hermes_constants import get_optional_skills_dir
@@ -6453,17 +6465,23 @@ class GatewayRunner:
                 skill_cmds = get_skill_commands()
                 cmd_key = resolve_skill_command_key(command)
                 if cmd_key is not None:
-                    # Check per-platform disabled status before executing.
-                    # get_skill_commands() only applies the *global* disabled
-                    # list at scan time; per-platform overrides need checking
-                    # here because the cache is process-global across platforms.
+                    # Check per-platform skill visibility before executing.
                     _skill_name = skill_cmds[cmd_key].get("name", "")
                     _plat = source.platform.value if source.platform else None
                     if _plat and _skill_name:
-                        from agent.skill_utils import get_disabled_skill_names as _get_plat_disabled
-                        if _skill_name in _get_plat_disabled(platform=_plat):
+                        from agent.skill_utils import (
+                            get_disabled_skill_names as _get_plat_disabled,
+                            get_enabled_skill_names as _get_plat_enabled,
+                            resolve_skill_visibility as _resolve_skill_visibility,
+                        )
+                        if not _resolve_skill_visibility(
+                            _skill_name,
+                            _skill_name,
+                            enabled_set=_get_plat_enabled(platform=_plat),
+                            disabled_set=_get_plat_disabled(platform=_plat),
+                        ):
                             return (
-                                f"The **{_skill_name}** skill is disabled for {_plat}.\n"
+                                f"The **{_skill_name}** skill is not enabled for {_plat}.\n"
                                 f"Enable it with: `hermes skills config`"
                             )
                     user_instruction = event.get_command_args().strip()

@@ -759,23 +759,29 @@ def inspect_skill(identifier: str) -> Optional[dict]:
 
 
 def do_list(source_filter: str = "all",
-            enabled_only: bool = False,
+            enabled_only: bool = True,
+            all: bool = False,
             console: Optional[Console] = None) -> None:
     """List installed skills, distinguishing hub, builtin, and local skills.
 
     Args:
         source_filter: ``all`` | ``hub`` | ``builtin`` | ``local``.
-        enabled_only: If True, hide disabled skills from the output.
+        enabled_only: If True, hide not-enabled skills from the output.
+        all: If True, show all installed skills.
 
     Enabled/disabled state is resolved against the currently active profile's
-    config — ``hermes -p <profile> skills list`` reads that profile's
-    ``skills.disabled`` list because ``-p`` swaps ``HERMES_HOME`` at process
-    start.  No explicit profile flag needed here.
+    config — ``hermes -p <profile> skills list`` reads that profile's config
+    because ``-p`` swaps ``HERMES_HOME`` at process start.  No explicit profile
+    flag needed here.
     """
     from tools.skills_hub import HubLockFile, ensure_hub_dirs
     from tools.skills_sync import _read_manifest
     from tools.skills_tool import _find_all_skills
-    from agent.skill_utils import get_disabled_skill_names
+    from agent.skill_utils import (
+        get_disabled_skill_names,
+        get_enabled_skill_names,
+        resolve_skill_visibility,
+    )
 
     c = console or _console
     ensure_hub_dirs()
@@ -783,12 +789,14 @@ def do_list(source_filter: str = "all",
     hub_installed = {e["name"]: e for e in lock.list_installed()}
     builtin_names = set(_read_manifest())
 
-    # Pull ALL skills (including disabled ones) so we can annotate status.
-    all_skills = _find_all_skills(skip_disabled=True)
+    # Pull ALL skills so we can annotate status.
+    all_skills = _find_all_skills(include_not_enabled=True)
+    enabled_names = get_enabled_skill_names()
     disabled_names = get_disabled_skill_names()
+    effective_enabled_only = enabled_only and not all
 
     title = "Installed Skills"
-    if enabled_only:
+    if effective_enabled_only:
         title += " (enabled only)"
 
     table = Table(title=title)
@@ -802,7 +810,7 @@ def do_list(source_filter: str = "all",
     builtin_count = 0
     local_count = 0
     enabled_count = 0
-    disabled_count = 0
+    not_enabled_count = 0
 
     for skill in sorted(all_skills, key=lambda s: (s.get("category") or "", s["name"])):
         name = skill["name"]
@@ -825,8 +833,13 @@ def do_list(source_filter: str = "all",
         if source_filter != "all" and source_filter != source_type:
             continue
 
-        is_enabled = name not in disabled_names
-        if enabled_only and not is_enabled:
+        is_enabled = resolve_skill_visibility(
+            name,
+            name,
+            enabled_set=enabled_names,
+            disabled_set=disabled_names,
+        )
+        if effective_enabled_only and not is_enabled:
             continue
 
         if source_type == "hub":
@@ -840,8 +853,8 @@ def do_list(source_filter: str = "all",
             enabled_count += 1
             status_cell = "[bold green]enabled[/]"
         else:
-            disabled_count += 1
-            status_cell = "[dim red]disabled[/]"
+            not_enabled_count += 1
+            status_cell = "[dim yellow]not-enabled[/]"
 
         trust_style = {"builtin": "bright_cyan", "trusted": "green", "community": "yellow", "local": "dim"}.get(trust, "dim")
         trust_label = "official" if source_display == "official" else trust
@@ -849,10 +862,10 @@ def do_list(source_filter: str = "all",
 
     c.print(table)
     summary = f"[dim]{hub_count} hub-installed, {builtin_count} builtin, {local_count} local"
-    if enabled_only:
+    if effective_enabled_only:
         summary += f" — {enabled_count} enabled shown"
     else:
-        summary += f" — {enabled_count} enabled, {disabled_count} disabled"
+        summary += f" — {enabled_count} enabled, {not_enabled_count} not-enabled"
     summary += "[/]\n"
     c.print(summary)
 
@@ -1330,7 +1343,8 @@ def skills_command(args) -> None:
     elif action == "list":
         do_list(
             source_filter=args.source,
-            enabled_only=getattr(args, "enabled_only", False),
+            enabled_only=True,
+            all=getattr(args, "all", False),
         )
     elif action == "check":
         do_check(name=getattr(args, "name", None))
@@ -1487,12 +1501,12 @@ def handle_skills_slash(cmd: str, console: Optional[Console] = None) -> None:
 
     elif action == "list":
         source_filter = "all"
-        enabled_only = "--enabled-only" in args or "--enabled" in args
+        show_all = "--all" in args
         if "--source" in args:
             idx = args.index("--source")
             if idx + 1 < len(args):
                 source_filter = args[idx + 1]
-        do_list(source_filter=source_filter, enabled_only=enabled_only, console=c)
+        do_list(source_filter=source_filter, enabled_only=True, all=show_all, console=c)
 
     elif action == "check":
         name = args[0] if args else None
@@ -1580,8 +1594,8 @@ def _print_skills_help(console: Console) -> None:
         "  [cyan]search[/] <query>              Search registries for skills\n"
         "  [cyan]install[/] <identifier>        Install a skill (with security scan)\n"
         "  [cyan]inspect[/] <identifier>        Preview a skill without installing\n"
-        "  [cyan]list[/] [--source hub|builtin|local] [--enabled-only]\n"
-        "       List installed skills; --enabled-only filters to the active profile's live set\n"
+        "  [cyan]list[/] [--source hub|builtin|local] [--all]\n"
+        "       List enabled skills by default; --all includes not-enabled skills\n"
         "  [cyan]check[/] [name]                Check hub skills for upstream updates\n"
         "  [cyan]update[/] [name]               Update hub skills with upstream changes\n"
         "  [cyan]audit[/] [name]                Re-scan hub skills for security\n"

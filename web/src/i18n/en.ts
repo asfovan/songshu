@@ -315,7 +315,8 @@ export const en: Translations = {
     toolsetLabel: "{name} toolset",
     noToolsetsMatch: "No toolsets match the search.",
     setupNeeded: "Setup needed",
-    disabledForCli: "Disabled for CLI",
+    disabledForCli: "Not enabled for CLI",
+    alwaysOnHint: "Kernel skill, always on",
     more: "+{count} more",
   },
 

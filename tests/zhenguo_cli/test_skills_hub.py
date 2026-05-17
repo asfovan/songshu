@@ -54,19 +54,26 @@ def three_source_env(monkeypatch, hub_env):
     import tools.skills_hub as hub
     import tools.skills_sync as skills_sync
     import tools.skills_tool as skills_tool
+    from agent import skill_utils
 
     monkeypatch.setattr(hub, "HubLockFile", lambda: _DummyLockFile([_HUB_ENTRY]))
     monkeypatch.setattr(skills_tool, "_find_all_skills", lambda **_kwargs: list(_ALL_THREE_SKILLS))
     monkeypatch.setattr(skills_sync, "_read_manifest", lambda: dict(_BUILTIN_MANIFEST))
+    monkeypatch.setattr(
+        skill_utils,
+        "get_enabled_skill_names",
+        lambda platform=None: {s["name"] for s in _ALL_THREE_SKILLS},
+    )
+    monkeypatch.setattr(skill_utils, "get_disabled_skill_names", lambda platform=None: set())
 
     return hub_env
 
 
-def _capture(source_filter: str = "all") -> str:
+def _capture(source_filter: str = "all", all: bool = False) -> str:
     """Run do_list into a string buffer and return the output."""
     sink = StringIO()
     console = Console(file=sink, force_terminal=False, color_system=None)
-    do_list(source_filter=source_filter, console=console)
+    do_list(source_filter=source_filter, all=all, console=console)
     return sink.getvalue()
 
 
@@ -165,7 +172,7 @@ def test_do_list_renders_status_column(three_source_env, monkeypatch):
     assert "Status" in output
     assert "enabled" in output.lower()
     # Summary counts enabled skills.
-    assert "3 enabled, 0 disabled" in output
+    assert "3 enabled shown" in output
 
 
 def test_do_list_marks_disabled_skills(three_source_env, monkeypatch):
@@ -176,12 +183,12 @@ def test_do_list_marks_disabled_skills(three_source_env, monkeypatch):
         skill_utils, "get_disabled_skill_names",
         lambda platform=None: {"hub-skill"},
     )
-    output = _capture()
+    output = _capture(all=True)
 
-    # Row still appears (no --enabled-only), but marked disabled
+    # Row still appears with --all, but marked not-enabled
     assert "hub-skill" in output
-    assert "disabled" in output.lower()
-    assert "2 enabled, 1 disabled" in output
+    assert "not-enabled" in output.lower()
+    assert "2 enabled, 1 not-enabled" in output
 
 
 def test_do_list_enabled_only_hides_disabled(three_source_env, monkeypatch):

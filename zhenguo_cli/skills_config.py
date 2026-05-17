@@ -6,9 +6,11 @@ Toggle individual skills or categories on/off, globally or per-platform.
 Config stored in ~/.hermes/config.yaml under:
 
   skills:
-    disabled: [skill-a, skill-b]          # global disabled list
-    platform_disabled:                    # per-platform overrides
+    enabled: [skill-a, skill-b]           # global opt-in allow-list
+    platform_enabled:                     # per-platform allow-list override
       telegram: [skill-c]
+    platform_disabled:                    # per-platform deny override
+      telegram: [skill-d]
       cli: []
 """
 from typing import List, Optional, Set
@@ -36,6 +38,29 @@ def get_disabled_skills(config: dict, platform: Optional[str] = None) -> Set[str
     return set(platform_disabled)
 
 
+def get_enabled_skills(config: dict, platform: Optional[str] = None) -> Set[str]:
+    """Return opt-in enabled skill names. Platform-specific list overrides global."""
+    skills_cfg = config.get("skills", {})
+    global_enabled = set(skills_cfg.get("enabled", []))
+    if platform is None:
+        return global_enabled
+    platform_enabled = cfg_get(skills_cfg, "platform_enabled", platform)
+    if platform_enabled is None:
+        return global_enabled
+    return set(platform_enabled)
+
+
+def save_enabled_skills(config: dict, enabled: Set[str], platform: Optional[str] = None):
+    """Persist enabled skill names to config."""
+    config.setdefault("skills", {})
+    if platform is None:
+        config["skills"]["enabled"] = sorted(enabled)
+    else:
+        config["skills"].setdefault("platform_enabled", {})
+        config["skills"]["platform_enabled"][platform] = sorted(enabled)
+    save_config(config)
+
+
 def save_disabled_skills(config: dict, disabled: Set[str], platform: Optional[str] = None):
     """Persist disabled skill names to config."""
     config.setdefault("skills", {})
@@ -53,7 +78,7 @@ def _list_all_skills() -> List[dict]:
     """Return all installed skills (ignoring disabled state)."""
     try:
         from tools.skills_tool import _find_all_skills
-        return _find_all_skills(skip_disabled=True)
+        return _find_all_skills(include_not_enabled=True)
     except Exception:
         return []
 
@@ -91,18 +116,18 @@ def _select_platform() -> Optional[str]:
 
 # ─── Category Toggle ─────────────────────────────────────────────────────────
 
-def _toggle_by_category(skills: List[dict], disabled: Set[str]) -> Set[str]:
+def _toggle_by_category(skills: List[dict], enabled: Set[str]) -> Set[str]:
     """Toggle all skills in a category at once."""
     from zhenguo_cli.curses_ui import curses_checklist
 
     categories = _get_categories(skills)
     cat_labels = []
-    # A category is "enabled" (checked) when NOT all its skills are disabled
+    # A category is "enabled" (checked) when any skill in it is enabled.
     pre_selected = set()
     for i, cat in enumerate(categories):
         cat_skills = [s["name"] for s in skills if (s["category"] or "uncategorized") == cat]
         cat_labels.append(f"{cat} ({len(cat_skills)} skills)")
-        if not all(s in disabled for s in cat_skills):
+        if any(s in enabled for s in cat_skills):
             pre_selected.add(i)
 
     chosen = curses_checklist(
@@ -110,14 +135,14 @@ def _toggle_by_category(skills: List[dict], disabled: Set[str]) -> Set[str]:
         cat_labels, pre_selected, cancel_returns=pre_selected,
     )
 
-    new_disabled = set(disabled)
+    new_enabled = set(enabled)
     for i, cat in enumerate(categories):
         cat_skills = {s["name"] for s in skills if (s["category"] or "uncategorized") == cat}
         if i in chosen:
-            new_disabled -= cat_skills  # category enabled → remove from disabled
+            new_enabled |= cat_skills
         else:
-            new_disabled |= cat_skills  # category disabled → add to disabled
-    return new_disabled
+            new_enabled -= cat_skills
+    return new_enabled
 
 
 # ─── Entry Point ──────────────────────────────────────────────────────────────
@@ -149,29 +174,28 @@ def skills_command(args=None):
     except (KeyboardInterrupt, EOFError):
         return
 
-    disabled = get_disabled_skills(config, platform)
+    enabled = get_enabled_skills(config, platform)
 
     if mode == "2":
-        new_disabled = _toggle_by_category(skills, disabled)
+        new_enabled = _toggle_by_category(skills, enabled)
     else:
         # Build labels and map indices → skill names
         labels = [
             f"{s['name']}  ({s['category'] or 'uncategorized'})  —  {s['description'][:55]}"
             for s in skills
         ]
-        # "selected" = enabled (not disabled) — matches the [✓] convention
-        pre_selected = {i for i, s in enumerate(skills) if s["name"] not in disabled}
+        # "selected" = enabled — matches the [✓] convention
+        pre_selected = {i for i, s in enumerate(skills) if s["name"] in enabled}
         chosen = curses_checklist(
             f"Skills for {platform_label}",
             labels, pre_selected, cancel_returns=pre_selected,
         )
-        # Anything NOT chosen is disabled
-        new_disabled = {skills[i]["name"] for i in range(len(skills)) if i not in chosen}
+        new_enabled = {skills[i]["name"] for i in chosen}
 
-    if new_disabled == disabled:
+    if new_enabled == enabled:
         print(color("  No changes.", Colors.DIM))
         return
 
-    save_disabled_skills(config, new_disabled, platform)
-    enabled_count = len(skills) - len(new_disabled)
-    print(color(f"✓ Saved: {enabled_count} enabled, {len(new_disabled)} disabled ({platform_label}).", Colors.GREEN))
+    save_enabled_skills(config, new_enabled, platform)
+    not_enabled_count = len(skills) - len(new_enabled)
+    print(color(f"✓ Saved: {len(new_enabled)} enabled, {not_enabled_count} not enabled ({platform_label}).", Colors.GREEN))

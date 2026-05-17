@@ -6,6 +6,7 @@ import logging
 import sys
 
 import pytest
+import yaml
 
 from agent.prompt_builder import (
     _scan_context_content,
@@ -30,6 +31,12 @@ from agent.prompt_builder import (
     WSL_ENVIRONMENT_HINT,
 )
 from zhenguo_cli.nous_subscription import NousFeatureState, NousSubscriptionFeatures
+
+
+def _enable_prompt_skills(home, *names: str) -> None:
+    config_path = home / "config.yaml"
+    config = {"skills": {"enabled": sorted(name for name in names if name)}}
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
 
 
 # =========================================================================
@@ -261,6 +268,7 @@ class TestBuildSkillsSystemPrompt:
         (skills_dir / "SKILL.md").write_text(
             "---\nname: python-debug\ndescription: Debug Python scripts\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "python-debug")
         result = build_skills_system_prompt()
         assert "python-debug" in result
         assert "Debug Python scripts" in result
@@ -273,6 +281,7 @@ class TestBuildSkillsSystemPrompt:
             d = cat_dir / subdir
             d.mkdir(parents=True, exist_ok=True)
             (d / "SKILL.md").write_text("---\ndescription: Search stuff\n---\n")
+        _enable_prompt_skills(tmp_path, "search")
         result = build_skills_system_prompt()
         # "search" should appear only once per category
         assert result.count("- search") == 1
@@ -296,6 +305,7 @@ class TestBuildSkillsSystemPrompt:
         (uni_skill / "SKILL.md").write_text(
             "---\nname: web-search\ndescription: Search the web\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "imessage", "web-search")
 
         from unittest.mock import patch
 
@@ -315,6 +325,7 @@ class TestBuildSkillsSystemPrompt:
         (mac_skill / "SKILL.md").write_text(
             "---\nname: imessage\ndescription: Send iMessages\nplatforms: [macos]\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "imessage")
 
         from unittest.mock import patch
 
@@ -342,6 +353,7 @@ class TestBuildSkillsSystemPrompt:
         (disabled_skill / "SKILL.md").write_text(
             "---\nname: old-tool\ndescription: Deprecated tool\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "web-search", "old-tool")
 
         from unittest.mock import patch
 
@@ -361,12 +373,13 @@ class TestBuildSkillsSystemPrompt:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: cached-skill\ndescription: Cached skill\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "cached-skill")
 
         first = build_skills_system_prompt()
         assert "cached-skill" in first
 
         (tmp_path / "config.yaml").write_text(
-            "skills:\n  disabled: [cached-skill]\n"
+            "skills:\n  enabled: [cached-skill]\n  disabled: [cached-skill]\n"
         )
 
         second = build_skills_system_prompt()
@@ -389,6 +402,7 @@ class TestBuildSkillsSystemPrompt:
         (available / "SKILL.md").write_text(
             "---\nname: free-skill\ndescription: No prereqs\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "gated-skill", "free-skill")
 
         result = build_skills_system_prompt()
         assert "free-skill" in result
@@ -406,6 +420,7 @@ class TestBuildSkillsSystemPrompt:
             "---\nname: ready-skill\ndescription: Has key\n"
             "prerequisites:\n  env_vars: [MY_API_KEY]\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "ready-skill")
 
         result = build_skills_system_prompt()
         assert "ready-skill" in result
@@ -424,6 +439,7 @@ class TestBuildSkillsSystemPrompt:
             "---\nname: backend-skill\ndescription: Available in backend\n"
             "prerequisites:\n  env_vars: [BACKEND_ONLY_KEY]\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "backend-skill")
 
         result = build_skills_system_prompt()
         assert "backend-skill" in result
@@ -1020,6 +1036,7 @@ class TestBuildSkillsSystemPromptConditional:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: duckduckgo\ndescription: Free web search\nmetadata:\n  hermes:\n    fallback_for_toolsets: [web]\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "duckduckgo")
         result = build_skills_system_prompt(
             available_tools=set(),
             available_toolsets={"web"},
@@ -1033,6 +1050,7 @@ class TestBuildSkillsSystemPromptConditional:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: duckduckgo\ndescription: Free web search\nmetadata:\n  hermes:\n    fallback_for_toolsets: [web]\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "duckduckgo")
         result = build_skills_system_prompt(
             available_tools=set(),
             available_toolsets=set(),
@@ -1046,6 +1064,7 @@ class TestBuildSkillsSystemPromptConditional:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: openhue\ndescription: Hue lights\nmetadata:\n  hermes:\n    requires_toolsets: [terminal]\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "openhue")
         result = build_skills_system_prompt(
             available_tools=set(),
             available_toolsets=set(),
@@ -1059,6 +1078,7 @@ class TestBuildSkillsSystemPromptConditional:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: openhue\ndescription: Hue lights\nmetadata:\n  hermes:\n    requires_toolsets: [terminal]\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "openhue")
         result = build_skills_system_prompt(
             available_tools=set(),
             available_toolsets={"terminal"},
@@ -1072,20 +1092,22 @@ class TestBuildSkillsSystemPromptConditional:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: notes\ndescription: Take notes\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "notes")
         result = build_skills_system_prompt(
             available_tools=set(),
             available_toolsets=set(),
         )
         assert "notes" in result
 
-    def test_no_args_shows_all_skills(self, monkeypatch, tmp_path):
-        """Backward compat: calling with no args shows everything."""
+    def test_no_args_shows_enabled_skills(self, monkeypatch, tmp_path):
+        """Calling with no args still applies opt-in skill visibility."""
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         skill_dir = tmp_path / "skills" / "search" / "duckduckgo"
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_text(
             "---\nname: duckduckgo\ndescription: Free web search\nmetadata:\n  hermes:\n    fallback_for_toolsets: [web]\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "duckduckgo")
         result = build_skills_system_prompt()
         assert "duckduckgo" in result
 
@@ -1098,6 +1120,7 @@ class TestBuildSkillsSystemPromptConditional:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: safe-skill\ndescription: Survives null metadata\nmetadata:\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "safe-skill")
         result = build_skills_system_prompt(
             available_tools=set(),
             available_toolsets=set(),
@@ -1112,6 +1135,7 @@ class TestBuildSkillsSystemPromptConditional:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: nested-null\ndescription: Null hermes key\nmetadata:\n  hermes:\n---\n"
         )
+        _enable_prompt_skills(tmp_path, "nested-null")
         result = build_skills_system_prompt(
             available_tools=set(),
             available_toolsets=set(),
@@ -1186,5 +1210,3 @@ class TestOpenAIModelExecutionGuidance:
 # =========================================================================
 # Budget warning history stripping
 # =========================================================================
-
-

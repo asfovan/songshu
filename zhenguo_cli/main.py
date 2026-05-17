@@ -10184,10 +10184,9 @@ Examples:
         "--source", default="all", choices=["all", "hub", "builtin", "local"]
     )
     skills_list.add_argument(
-        "--enabled-only",
+        "--all",
         action="store_true",
-        help="Hide disabled skills. Use with -p <profile> to see exactly "
-        "which skills will load for that profile.",
+        help="Show skills not in skills.enabled as well as enabled skills.",
     )
 
     skills_check = skills_subparsers.add_parser(

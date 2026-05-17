@@ -25,6 +25,7 @@ PLATFORM_MAP = {
 }
 
 EXCLUDED_SKILL_DIRS = frozenset((".git", ".github", ".hub", ".archive"))
+ALWAYS_ON_SKILLS = frozenset({"hermes-agent"})
 
 # ── Lazy YAML loader ─────────────────────────────────────────────────────
 
@@ -115,7 +116,32 @@ def skill_matches_platform(frontmatter: Dict[str, Any]) -> bool:
     return False
 
 
-# ── Disabled skills ───────────────────────────────────────────────────────
+# ── Skill visibility config ───────────────────────────────────────────────
+
+
+def _resolve_config_platform(platform: str | None = None) -> str | None:
+    from gateway.session_context import get_session_env
+
+    return (
+        platform
+        or os.getenv("HERMES_PLATFORM")
+        or get_session_env("HERMES_SESSION_PLATFORM")
+    )
+
+
+def _read_skills_config() -> Dict[str, Any]:
+    config_path = get_config_path()
+    if not config_path.exists():
+        return {}
+    try:
+        parsed = yaml_load(config_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        logger.debug("Could not read skill config %s: %s", config_path, e)
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    skills_cfg = parsed.get("skills")
+    return skills_cfg if isinstance(skills_cfg, dict) else {}
 
 
 def get_disabled_skill_names(platform: str | None = None) -> Set[str]:
@@ -130,27 +156,11 @@ def get_disabled_skill_names(platform: str | None = None) -> Set[str]:
     Reads the config file directly (no CLI config imports) to stay
     lightweight.
     """
-    config_path = get_config_path()
-    if not config_path.exists():
-        return set()
-    try:
-        parsed = yaml_load(config_path.read_text(encoding="utf-8"))
-    except Exception as e:
-        logger.debug("Could not read skill config %s: %s", config_path, e)
-        return set()
-    if not isinstance(parsed, dict):
+    skills_cfg = _read_skills_config()
+    if not skills_cfg:
         return set()
 
-    skills_cfg = parsed.get("skills")
-    if not isinstance(skills_cfg, dict):
-        return set()
-
-    from gateway.session_context import get_session_env
-    resolved_platform = (
-        platform
-        or os.getenv("HERMES_PLATFORM")
-        or get_session_env("HERMES_SESSION_PLATFORM")
-    )
+    resolved_platform = _resolve_config_platform(platform)
     if resolved_platform:
         platform_disabled = (skills_cfg.get("platform_disabled") or {}).get(
             resolved_platform
@@ -158,6 +168,53 @@ def get_disabled_skill_names(platform: str | None = None) -> Set[str]:
         if platform_disabled is not None:
             return _normalize_string_set(platform_disabled)
     return _normalize_string_set(skills_cfg.get("disabled"))
+
+
+def get_enabled_skill_names(platform: str | None = None) -> Set[str]:
+    """Read opt-in enabled skill names from config.yaml.
+
+    ``skills.enabled`` is a whitelist.  ``skills.platform_enabled.<platform>``
+    may replace it for a specific gateway platform.
+    """
+    skills_cfg = _read_skills_config()
+    if not skills_cfg:
+        return set()
+
+    resolved_platform = _resolve_config_platform(platform)
+    if resolved_platform:
+        platform_enabled = (skills_cfg.get("platform_enabled") or {}).get(
+            resolved_platform
+        )
+        if platform_enabled is not None:
+            return _normalize_string_set(platform_enabled)
+    return _normalize_string_set(skills_cfg.get("enabled"))
+
+
+def resolve_skill_visibility(
+    frontmatter_name: str | None,
+    skill_name: str | None = None,
+    *,
+    enabled_set: Set[str],
+    disabled_set: Set[str],
+) -> bool:
+    """Return whether a skill should be visible in prompt/list surfaces.
+
+    Precedence:
+      1. ``ALWAYS_ON_SKILLS`` cannot be disabled.
+      2. ``skills.disabled`` / ``platform_disabled`` deny-list hides a skill.
+      3. ``skills.enabled`` / ``platform_enabled`` allow-list shows a skill.
+      4. Default is hidden.
+    """
+    names = {
+        str(name).strip()
+        for name in (frontmatter_name, skill_name)
+        if str(name or "").strip()
+    }
+    if names & ALWAYS_ON_SKILLS:
+        return True
+    if names & disabled_set:
+        return False
+    return bool(names & enabled_set)
 
 
 def _normalize_string_set(values) -> Set[str]:
@@ -375,6 +432,7 @@ def discover_all_skill_config_vars() -> List[Dict[str, Any]]:
     all_vars: List[Dict[str, Any]] = []
     seen_keys: set = set()
 
+    enabled = get_enabled_skill_names()
     disabled = get_disabled_skill_names()
     for skills_dir in get_all_skills_dirs():
         if not skills_dir.is_dir():
@@ -387,7 +445,12 @@ def discover_all_skill_config_vars() -> List[Dict[str, Any]]:
                 continue
 
             skill_name = frontmatter.get("name") or skill_file.parent.name
-            if str(skill_name) in disabled:
+            if not resolve_skill_visibility(
+                str(skill_name),
+                skill_file.parent.name,
+                enabled_set=enabled,
+                disabled_set=disabled,
+            ):
                 continue
             if not skill_matches_platform(frontmatter):
                 continue

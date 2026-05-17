@@ -35,6 +35,13 @@ def _write_skill(skills_dir: Path, name: str, description: str = "") -> Path:
     return skill_dir
 
 
+def _enable_skills(home: Path, *names: str) -> None:
+    enabled = [name for name in names if name]
+    lines = ["skills:", "  enabled:"]
+    lines.extend(f"    - {name}" for name in sorted(enabled))
+    (home / "config.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 @pytest.fixture
 def hermes_home(monkeypatch):
     """Isolate HERMES_HOME for ``reload_skills`` tests.
@@ -83,6 +90,7 @@ class TestReloadSkillsHelper:
         get_skill_commands()
 
         _write_skill(hermes_home / "skills", "demo", "a demo skill")
+        _enable_skills(hermes_home, "demo")
         result = reload_skills()
 
         assert result["added"] == [{"name": "demo", "description": "a demo skill"}]
@@ -94,6 +102,7 @@ class TestReloadSkillsHelper:
         from agent.skill_commands import reload_skills
 
         skill_dir = _write_skill(hermes_home / "skills", "demo", "soon to be gone")
+        _enable_skills(hermes_home, "demo")
         # First reload: demo present
         first = reload_skills()
         assert first["total"] == 1
@@ -119,6 +128,7 @@ class TestReloadSkillsHelper:
         get_skill_commands()  # prime
         long_desc = "x" * 200
         _write_skill(hermes_home / "skills", "longdesc", long_desc)
+        _enable_skills(hermes_home, "longdesc")
 
         result = reload_skills()
         assert len(result["added"]) == 1
@@ -128,6 +138,7 @@ class TestReloadSkillsHelper:
         from agent.skill_commands import reload_skills, get_skill_commands
 
         _write_skill(hermes_home / "skills", "alpha")
+        _enable_skills(hermes_home, "alpha")
         # Prime cache
         get_skill_commands()
 

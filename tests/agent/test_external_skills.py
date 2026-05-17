@@ -107,7 +107,7 @@ class TestGetAllSkillsDirs:
 class TestExternalSkillsInFindAll:
     def test_external_skills_found(self, hermes_home, external_skills_dir):
         (hermes_home / "config.yaml").write_text(
-            f"skills:\n  external_dirs:\n    - {external_skills_dir}\n"
+            f"skills:\n  enabled: [my-external-skill]\n  external_dirs:\n    - {external_skills_dir}\n"
         )
         local_skills = hermes_home / "skills"
         with (
@@ -128,7 +128,7 @@ class TestExternalSkillsInFindAll:
             "---\nname: my-external-skill\ndescription: Local version\n---\n\nLocal.\n"
         )
         (hermes_home / "config.yaml").write_text(
-            f"skills:\n  external_dirs:\n    - {external_skills_dir}\n"
+            f"skills:\n  enabled: [my-external-skill]\n  external_dirs:\n    - {external_skills_dir}\n"
         )
         with (
             patch.dict(os.environ, {"HERMES_HOME": str(hermes_home)}),

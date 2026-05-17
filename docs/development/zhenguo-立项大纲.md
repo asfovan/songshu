@@ -279,24 +279,27 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 
 ---
 
-## 9. Phase Z4 — Skills 减法 + 默认禁用 (2 天)
+## 9. Phase Z4 — Skills 默认禁用 / opt-in (已完成, 2026-05-17)
 
-**目标**:把 27 类 skill 砍到用户白名单 + 默认不拼未启用 skill 的 prompt。
+**目标**:默认不把未启用 skill 拼进 system prompt, 通过 `skills.enabled` 白名单控制可见性。
 
-### 8.1 操作
+本 Phase 实际按 `docs/development/phase-z4-plan.md` 的 Step B only 执行: **不删除**仓库内
+`skills/` 物理目录, 85 个 skill 继续保留; 仅反转 system prompt / slash command / CLI / Web
+可见性语义。
 
-- 进入 Phase 时跟用户确认 skill 白名单(初步:`autonomous-ai-agents/hermes-agent/` + 用户日常用的几个)
-- 删除其余 `skills/<分类>/` 目录
-- 默认禁用未启用 skill 的 system prompt 拼接:
-  - 找到 `agent/prompt_builder.py` 中 `build_skills_system_prompt()` 函数(fork 后路径可能微调)
-  - 把 `disabled_skill_names` 默认值反转:默认全禁,白名单启用
-  - 通过 `ZHENGUO_ENABLED_SKILLS` env 或 `config.yaml` 字段控制
-- 验证两层缓存(LRU + disk snapshot 在 `~/.zhenguo/.skills_prompt_snapshot.json`)仍正常
+### 8.1 已完成操作
+
+- `skills.enabled: []` 作为默认配置, 空白名单下仅 always-on 内核 skill 注入 prompt。
+- `hermes-agent` 设为 always-on, 不能被 `skills.enabled` 或 `skills.disabled` 关闭。
+- `skills.disabled` / `skills.platform_disabled` 保留为 deny override 兜底。
+- prompt builder cache key 加入 enabled 集合, 磁盘 snapshot 结构不变。
+- CLI/Web Skills 页面语义改为 checked = enabled; list 默认仅显示 enabled, `--all` 显示全部。
 
 ### 8.2 验收
 
-- 启动后 system prompt 不包含未启用 skill 的指令文本
-- prompt token 数显著下降(对比 baseline)
+- Z4 targeted suite: `629 passed, 5 warnings`。
+- prompt token: Z3 等价 `2647` tokens → Z4 默认 `468` tokens, 下降 `82.3%`。
+- 验收记录见 `docs/development/phase-z4-notes.md`。
 
 ---
 

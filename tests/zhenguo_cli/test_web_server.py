@@ -816,24 +816,25 @@ class TestNewEndpoints:
             assert "name" in skills[0]
             assert "enabled" in skills[0]
 
-    def test_skills_list_includes_disabled_skills(self, monkeypatch):
+    def test_skills_list_includes_not_enabled_skills(self, monkeypatch):
         import tools.skills_tool as skills_tool
         import zhenguo_cli.skills_config as skills_config
         import zhenguo_cli.web_server as web_server
 
-        def _fake_find_all_skills(*, skip_disabled=False):
-            if skip_disabled:
+        def _fake_find_all_skills(*, skip_disabled=False, include_not_enabled=False):
+            if include_not_enabled or skip_disabled:
                 return [
                     {"name": "active-skill", "description": "active", "category": "demo"},
-                    {"name": "disabled-skill", "description": "disabled", "category": "demo"},
+                    {"name": "inactive-skill", "description": "inactive", "category": "demo"},
                 ]
             return [
                 {"name": "active-skill", "description": "active", "category": "demo"},
             ]
 
         monkeypatch.setattr(skills_tool, "_find_all_skills", _fake_find_all_skills)
-        monkeypatch.setattr(skills_config, "get_disabled_skills", lambda config: {"disabled-skill"})
-        monkeypatch.setattr(web_server, "load_config", lambda: {"skills": {"disabled": ["disabled-skill"]}})
+        monkeypatch.setattr(skills_config, "get_enabled_skills", lambda config: {"active-skill"})
+        monkeypatch.setattr(skills_config, "get_disabled_skills", lambda config: set())
+        monkeypatch.setattr(web_server, "load_config", lambda: {"skills": {"enabled": ["active-skill"]}})
 
         resp = self.client.get("/api/skills")
 
@@ -844,12 +845,16 @@ class TestNewEndpoints:
                 "description": "active",
                 "category": "demo",
                 "enabled": True,
+                "not_in_enabled_set": False,
+                "always_on": False,
             },
             {
-                "name": "disabled-skill",
-                "description": "disabled",
+                "name": "inactive-skill",
+                "description": "inactive",
                 "category": "demo",
                 "enabled": False,
+                "not_in_enabled_set": True,
+                "always_on": False,
             },
         ]
 

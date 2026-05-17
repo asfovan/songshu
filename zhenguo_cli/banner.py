@@ -97,11 +97,11 @@ HERMES_CADUCEUS = """[#CD7F32]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⡀⠀⣀⣀�
 # =========================================================================
 
 def get_available_skills() -> Dict[str, List[str]]:
-    """Return skills grouped by category, filtered by platform and disabled state.
+    """Return enabled skills grouped by category and filtered by platform.
 
     Delegates to ``_find_all_skills()`` from ``tools/skills_tool`` which already
     handles platform gating (``platforms:`` frontmatter) and respects the
-    user's ``skills.disabled`` config list.
+    user's ``skills.enabled`` config list.
     """
     try:
         from tools.skills_tool import _find_all_skills
@@ -114,6 +114,17 @@ def get_available_skills() -> Dict[str, List[str]]:
         category = skill.get("category") or "general"
         skills_by_category.setdefault(category, []).append(skill["name"])
     return skills_by_category
+
+
+def get_skills_enabled_summary() -> tuple[int, int]:
+    """Return ``(enabled_count, total_count)`` for banner display."""
+    try:
+        from tools.skills_tool import _find_all_skills
+        all_skills = _find_all_skills(include_not_enabled=True)
+    except Exception:
+        return 0, 0
+    enabled = sum(1 for skill in all_skills if skill.get("enabled"))
+    return enabled, len(all_skills)
 
 
 # =========================================================================
@@ -605,7 +616,10 @@ def build_welcome_banner(console: Console, model: str, cwd: str,
     right_lines.append("")
     right_lines.append(f"[bold {accent}]Available Skills[/]")
     skills_by_category = get_available_skills()
-    total_skills = sum(len(s) for s in skills_by_category.values())
+    enabled_skills, installed_skills = get_skills_enabled_summary()
+    right_lines.append(
+        f"[dim {dim}]{enabled_skills}/{installed_skills} enabled[/]"
+    )
 
     if skills_by_category:
         for category in sorted(skills_by_category.keys()):
@@ -619,11 +633,17 @@ def build_welcome_banner(console: Console, model: str, cwd: str,
                 skills_str = skills_str[:47] + "..."
             right_lines.append(f"[dim {dim}]{category}:[/] [{text}]{skills_str}[/]")
     else:
-        right_lines.append(f"[dim {dim}]No skills installed[/]")
+        if installed_skills:
+            right_lines.append(f"[dim {dim}]No skills enabled[/]")
+        else:
+            right_lines.append(f"[dim {dim}]No skills installed[/]")
+    right_lines.append(
+        f"[dim {dim}]edit skills.enabled in ~/.zhenguo/config.yaml or visit /skills to enable more[/]"
+    )
 
     right_lines.append("")
     mcp_connected = sum(1 for s in mcp_status if s["connected"]) if mcp_status else 0
-    summary_parts = [f"{len(tools)} tools", f"{total_skills} skills"]
+    summary_parts = [f"{len(tools)} tools", f"{enabled_skills}/{installed_skills} skills"]
     if mcp_connected:
         summary_parts.append(f"{mcp_connected} MCP servers")
     summary_parts.append("/help for commands")

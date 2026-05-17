@@ -248,8 +248,19 @@ def scan_skill_commands() -> Dict[str, Dict[str, Any]]:
     _skill_commands_platform = _resolve_skill_commands_platform()
     _skill_commands = {}
     try:
-        from tools.skills_tool import SKILLS_DIR, _parse_frontmatter, skill_matches_platform, _get_disabled_skill_names
-        from agent.skill_utils import get_external_skills_dirs, iter_skill_index_files
+        from tools.skills_tool import (
+            SKILLS_DIR,
+            _get_disabled_skill_names,
+            _get_enabled_skill_names,
+            _parse_frontmatter,
+            skill_matches_platform,
+        )
+        from agent.skill_utils import (
+            get_external_skills_dirs,
+            iter_skill_index_files,
+            resolve_skill_visibility,
+        )
+        enabled = _get_enabled_skill_names()
         disabled = _get_disabled_skill_names()
         seen_names: set = set()
 
@@ -272,8 +283,13 @@ def scan_skill_commands() -> Dict[str, Dict[str, Any]]:
                     name = frontmatter.get('name', skill_md.parent.name)
                     if name in seen_names:
                         continue
-                    # Respect user's disabled skills config
-                    if name in disabled:
+                    # Respect opt-in skills.enabled visibility.
+                    if not resolve_skill_visibility(
+                        str(name),
+                        skill_md.parent.name,
+                        enabled_set=enabled,
+                        disabled_set=disabled,
+                    ):
                         continue
                     description = frontmatter.get('description', '')
                     if not description:

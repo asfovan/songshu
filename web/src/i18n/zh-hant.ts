@@ -315,7 +315,8 @@ export const zhHant: Translations = {
     toolsetLabel: "{name} 工具集",
     noToolsetsMatch: "沒有符合搜尋條件的工具集。",
     setupNeeded: "需要設定",
-    disabledForCli: "CLI 已停用",
+    disabledForCli: "CLI 未啟用",
+    alwaysOnHint: "核心技能，永遠啟用",
     more: "還有 {count} 個",
   },
 

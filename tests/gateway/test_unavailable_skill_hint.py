@@ -111,6 +111,8 @@ def test_matched_but_not_disabled_returns_none(
     with patch(
         "tools.skills_tool._get_disabled_skill_names", return_value=set()
     ), patch(
+        "tools.skills_tool._get_enabled_skill_names", return_value={"ascii-art"}
+    ), patch(
         "agent.skill_utils.get_all_skills_dirs", return_value=[tmp_skills]
     ):
         assert gateway_run._check_unavailable_skill("ascii-art") is None

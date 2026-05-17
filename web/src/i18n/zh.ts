@@ -311,7 +311,8 @@ export const zh: Translations = {
     toolsetLabel: "{name} 工具集",
     noToolsetsMatch: "没有匹配的工具集。",
     setupNeeded: "需要配置",
-    disabledForCli: "CLI 已禁用",
+    disabledForCli: "CLI 未启用",
+    alwaysOnHint: "内核技能，始终启用",
     more: "还有 {count} 个",
   },
 

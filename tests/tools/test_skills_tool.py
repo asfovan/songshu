@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+import yaml
 
 import tools.skills_tool as skills_tool_module
 from tools.skills_tool import (
@@ -21,8 +22,29 @@ from tools.skills_tool import (
 )
 
 
+def _enable_skills(*names: str) -> None:
+    from hermes_constants import get_config_path
+
+    config_path = get_config_path()
+    try:
+        config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+    except FileNotFoundError:
+        config = {}
+    config.setdefault("skills", {})
+    enabled = set(config["skills"].get("enabled") or [])
+    enabled.update(name for name in names if name)
+    config["skills"]["enabled"] = sorted(enabled)
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+
+
 def _make_skill(
-    skills_dir, name, frontmatter_extra="", body="Step 1: Do the thing.", category=None
+    skills_dir,
+    name,
+    frontmatter_extra="",
+    body="Step 1: Do the thing.",
+    category=None,
+    enable=True,
 ):
     """Helper to create a minimal skill directory."""
     if category:
@@ -41,6 +63,8 @@ description: Description for {name}.
 {body}
 """
     (skill_dir / "SKILL.md").write_text(content)
+    if enable:
+        _enable_skills(name)
     return skill_dir
 
 
@@ -240,6 +264,7 @@ class TestFindAllSkills:
         (skill_dir / "SKILL.md").write_text(
             "---\nname: no-desc\n---\n\n# Heading\n\nFirst paragraph.\n"
         )
+        _enable_skills("no-desc")
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
             skills = _find_all_skills()
         assert skills[0]["description"] == "First paragraph."
@@ -251,6 +276,7 @@ class TestFindAllSkills:
         (skill_dir / "SKILL.md").write_text(
             f"---\nname: long\ndescription: {long_desc}\n---\n\nBody.\n"
         )
+        _enable_skills("long")
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
             skills = _find_all_skills()
         assert len(skills[0]["description"]) <= MAX_DESCRIPTION_LENGTH
@@ -304,6 +330,18 @@ class TestSkillsList:
             raw = skills_list()
         result = json.loads(raw)
         assert result["count"] == 2
+
+    def test_default_hides_not_enabled_skills(self, tmp_path):
+        with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
+            _make_skill(tmp_path, "alpha", enable=False)
+            raw = skills_list()
+            raw_all = skills_list(all=True)
+        result = json.loads(raw)
+        result_all = json.loads(raw_all)
+        assert result["success"] is True
+        assert result["skills"] == []
+        assert result_all["count"] == 1
+        assert result_all["skills"][0]["not_in_enabled_set"] is True
 
     def test_category_filter(self, tmp_path):
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):

@@ -511,6 +511,12 @@ def _get_disabled_skill_names() -> Set[str]:
     return get_disabled_skill_names()
 
 
+def _get_enabled_skill_names() -> Set[str]:
+    """Load opt-in enabled skill names from config."""
+    from agent.skill_utils import get_enabled_skill_names
+    return get_enabled_skill_names()
+
+
 def _get_session_platform() -> str:
     """Resolve the current platform from gateway session context.
 
@@ -534,6 +540,9 @@ def _is_skill_disabled(name: str, platform: str = None) -> bool:
     3. ``HERMES_SESSION_PLATFORM`` from gateway session context
     """
     try:
+        from agent.skill_utils import ALWAYS_ON_SKILLS
+        if name in ALWAYS_ON_SKILLS:
+            return False
         from zhenguo_cli.config import load_config
         config = load_config()
         skills_cfg = config.get("skills", {})
@@ -547,24 +556,35 @@ def _is_skill_disabled(name: str, platform: str = None) -> bool:
         return False
 
 
-def _find_all_skills(*, skip_disabled: bool = False) -> List[Dict[str, Any]]:
+def _find_all_skills(
+    *,
+    skip_disabled: bool = False,
+    include_not_enabled: bool = False,
+) -> List[Dict[str, Any]]:
     """Recursively find all skills in ~/.hermes/skills/ and external dirs.
 
     Args:
-        skip_disabled: If True, return ALL skills regardless of disabled
-            state (used by ``hermes skills`` config UI). Default False
-            filters out disabled skills.
+        skip_disabled: Backward-compatible alias for include_not_enabled.
+        include_not_enabled: If True, return all skills and annotate whether
+            they are outside ``skills.enabled``. Default False returns only
+            visible skills.
 
     Returns:
         List of skill metadata dicts (name, description, category).
     """
-    from agent.skill_utils import get_external_skills_dirs, iter_skill_index_files
+    from agent.skill_utils import (
+        get_external_skills_dirs,
+        iter_skill_index_files,
+        resolve_skill_visibility,
+    )
 
     skills = []
     seen_names: set = set()
 
-    # Load disabled set once (not per-skill)
-    disabled = set() if skip_disabled else _get_disabled_skill_names()
+    include_all = include_not_enabled or skip_disabled
+    # Load visibility sets once (not per-skill)
+    enabled = _get_enabled_skill_names()
+    disabled = _get_disabled_skill_names()
 
     # Scan local dir first, then external dirs (local takes precedence)
     dirs_to_scan = []
@@ -586,10 +606,17 @@ def _find_all_skills(*, skip_disabled: bool = False) -> List[Dict[str, Any]]:
                 if not skill_matches_platform(frontmatter):
                     continue
 
-                name = frontmatter.get("name", skill_dir.name)[:MAX_NAME_LENGTH]
+                raw_name = str(frontmatter.get("name", skill_dir.name))
+                name = raw_name[:MAX_NAME_LENGTH]
                 if name in seen_names:
                     continue
-                if name in disabled:
+                is_visible = resolve_skill_visibility(
+                    raw_name,
+                    skill_dir.name,
+                    enabled_set=enabled,
+                    disabled_set=disabled,
+                )
+                if not include_all and not is_visible:
                     continue
 
                 description = frontmatter.get("description", "")
@@ -610,6 +637,8 @@ def _find_all_skills(*, skip_disabled: bool = False) -> List[Dict[str, Any]]:
                     "name": name,
                     "description": description,
                     "category": category,
+                    "enabled": is_visible,
+                    "not_in_enabled_set": not is_visible,
                 })
 
             except (UnicodeDecodeError, PermissionError) as e:
@@ -672,7 +701,7 @@ def _load_category_description(category_dir: Path) -> Optional[str]:
         return None
 
 
-def skills_list(category: str = None, task_id: str = None) -> str:
+def skills_list(category: str = None, task_id: str = None, all: bool = False) -> str:
     """
     List all available skills (progressive disclosure tier 1 - minimal metadata).
 
@@ -682,6 +711,7 @@ def skills_list(category: str = None, task_id: str = None) -> str:
     Args:
         category: Optional category filter (e.g., "mlops")
         task_id: Optional task identifier used to probe the active backend
+        all: Include skills that are not in ``skills.enabled``.
 
     Returns:
         JSON string with minimal skill info: name, description, category
@@ -700,7 +730,7 @@ def skills_list(category: str = None, task_id: str = None) -> str:
             )
 
         # Find all skills
-        all_skills = _find_all_skills()
+        all_skills = _find_all_skills(include_not_enabled=all)
 
         if not all_skills:
             return json.dumps(
@@ -731,6 +761,7 @@ def skills_list(category: str = None, task_id: str = None) -> str:
                 "skills": all_skills,
                 "categories": categories,
                 "count": len(all_skills),
+                "all": all,
                 "hint": "Use skill_view(name) to see full content, tags, and linked files",
             },
             ensure_ascii=False,
@@ -1104,7 +1135,7 @@ def skill_view(
                 ensure_ascii=False,
             )
 
-        # Check if the skill is disabled by the user
+        # Check if the skill is hard-disabled by the user/platform deny-list.
         resolved_name = parsed_frontmatter.get("name", skill_md.parent.name)
         if _is_skill_disabled(resolved_name):
             return json.dumps(
@@ -1117,6 +1148,17 @@ def skill_view(
                 },
                 ensure_ascii=False,
             )
+        try:
+            from agent.skill_utils import resolve_skill_visibility
+
+            not_in_enabled_set = not resolve_skill_visibility(
+                str(resolved_name),
+                skill_md.parent.name,
+                enabled_set=_get_enabled_skill_names(),
+                disabled_set=_get_disabled_skill_names(),
+            )
+        except Exception:
+            not_in_enabled_set = False
 
         # If a specific file path is requested, read that instead
         if file_path and skill_dir:
@@ -1197,27 +1239,35 @@ def skill_view(
                 content = target_file.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 # Binary file - return info about it instead
-                return json.dumps(
-                    {
-                        "success": True,
-                        "name": name,
-                        "file": file_path,
-                        "content": f"[Binary file: {target_file.name}, size: {target_file.stat().st_size} bytes]",
-                        "is_binary": True,
-                    },
-                    ensure_ascii=False,
-                )
+                file_result = {
+                    "success": True,
+                    "name": name,
+                    "file": file_path,
+                    "content": f"[Binary file: {target_file.name}, size: {target_file.stat().st_size} bytes]",
+                    "is_binary": True,
+                }
+                if not_in_enabled_set:
+                    file_result["not_in_enabled_set"] = True
+                    file_result["warning"] = (
+                        "This skill is not in skills.enabled, so it is not "
+                        "injected into the system prompt by default."
+                    )
+                return json.dumps(file_result, ensure_ascii=False)
 
-            return json.dumps(
-                {
+            file_result = {
                     "success": True,
                     "name": name,
                     "file": file_path,
                     "content": content,
                     "file_type": target_file.suffix,
-                },
-                ensure_ascii=False,
-            )
+            }
+            if not_in_enabled_set:
+                file_result["not_in_enabled_set"] = True
+                file_result["warning"] = (
+                    "This skill is not in skills.enabled, so it is not "
+                    "injected into the system prompt by default."
+                )
+            return json.dumps(file_result, ensure_ascii=False)
 
         # Reuse the parse from the platform check above
         frontmatter = parsed_frontmatter
@@ -1404,6 +1454,13 @@ def skill_view(
             else SkillReadinessStatus.AVAILABLE.value,
         }
 
+        if not_in_enabled_set:
+            result["not_in_enabled_set"] = True
+            result["warning"] = (
+                "This skill is not in skills.enabled, so it is not injected "
+                "into the system prompt by default."
+            )
+
         setup_help = next((e["help"] for e in required_env_vars if e.get("help")), None)
         if setup_help:
             result["setup_help"] = setup_help
@@ -1497,6 +1554,10 @@ SKILLS_LIST_SCHEMA = {
             "category": {
                 "type": "string",
                 "description": "Optional category filter to narrow results",
+            },
+            "all": {
+                "type": "boolean",
+                "description": "Include skills that are not currently enabled",
             }
         },
         "required": [],
@@ -1527,7 +1588,9 @@ registry.register(
     toolset="skills",
     schema=SKILLS_LIST_SCHEMA,
     handler=lambda args, **kw: skills_list(
-        category=args.get("category"), task_id=kw.get("task_id")
+        category=args.get("category"),
+        task_id=kw.get("task_id"),
+        all=bool(args.get("all")),
     ),
     check_fn=check_skills_requirements,
     emoji="📚",

@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
+import yaml
+
 import tools.skills_tool as skills_tool_module
 from agent.skill_commands import (
     build_preloaded_skills_prompt,
@@ -13,8 +15,29 @@ from agent.skill_commands import (
 )
 
 
+def _enable_skills(*names: str) -> None:
+    from hermes_constants import get_config_path
+
+    config_path = get_config_path()
+    try:
+        config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+    except FileNotFoundError:
+        config = {}
+    config.setdefault("skills", {})
+    enabled = set(config["skills"].get("enabled") or [])
+    enabled.update(name for name in names if name)
+    config["skills"]["enabled"] = sorted(enabled)
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+
+
 def _make_skill(
-    skills_dir, name, frontmatter_extra="", body="Do the thing.", category=None
+    skills_dir,
+    name,
+    frontmatter_extra="",
+    body="Do the thing.",
+    category=None,
+    enable=True,
 ):
     """Helper to create a minimal skill directory with SKILL.md."""
     if category:
@@ -33,6 +56,8 @@ description: Description for {name}.
 {body}
 """
     (skill_dir / "SKILL.md").write_text(content)
+    if enable:
+        _enable_skills(name)
     return skill_dir
 
 
@@ -319,6 +344,7 @@ class TestScanSkillCommands:
                 "---\nname: Jellyfin + Jellystat 24h Summary\n"
                 "description: Test skill\n---\n\nBody.\n"
             )
+            _enable_skills("Jellyfin + Jellystat 24h Summary")
             result = scan_skill_commands()
         # The + should be stripped, not left as a literal character
         assert "/jellyfin-jellystat-24h-summary" in result
@@ -333,6 +359,7 @@ class TestScanSkillCommands:
             (skill_dir / "SKILL.md").write_text(
                 "---\nname: +++\ndescription: Bad skill\n---\n\nBody.\n"
             )
+            _enable_skills("+++")
             result = scan_skill_commands()
         # Should not create a "/" key or any entry
         assert "/" not in result
@@ -347,6 +374,7 @@ class TestScanSkillCommands:
                 "---\nname: Sonarr v3/v4 API\n"
                 "description: Test skill\n---\n\nBody.\n"
             )
+            _enable_skills("Sonarr v3/v4 API")
             result = scan_skill_commands()
         assert "/sonarr-v3v4-api" in result
         assert any("/" in k[1:] for k in result) is False  # no unescaped /
@@ -442,6 +470,7 @@ description: Generate audio with AudioCraft.
 Generate some audio.
 """
         )
+        _enable_skills("audiocraft-audio-generation")
 
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
             scan_skill_commands()

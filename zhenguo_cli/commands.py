@@ -588,8 +588,8 @@ def _collect_gateway_skill_entries(
       2. Built-in skill commands (fill remaining slots, alphabetical)
 
     Only skills are trimmed when the cap is reached.
-    Hub-installed skills are excluded.  Per-platform disabled skills are
-    excluded.
+    Hub-installed skills are excluded.  Skills not visible for the platform's
+    ``skills.enabled`` / ``skills.platform_enabled`` view are excluded.
 
     Args:
         platform: Platform identifier for per-platform skill filtering
@@ -634,9 +634,15 @@ def _collect_gateway_skill_entries(
         all_entries.append((n, d, ""))
 
     # --- Tier 2: Built-in skill commands (trimmed at cap) -----------------
+    _platform_enabled: set[str] = set()
     _platform_disabled: set[str] = set()
     try:
-        from agent.skill_utils import get_disabled_skill_names
+        from agent.skill_utils import (
+            get_disabled_skill_names,
+            get_enabled_skill_names,
+            resolve_skill_visibility,
+        )
+        _platform_enabled = get_enabled_skill_names(platform=platform)
         _platform_disabled = get_disabled_skill_names(platform=platform)
     except Exception:
         pass
@@ -669,7 +675,12 @@ def _collect_gateway_skill_entries(
             if skill_path.startswith(_hub_dir):
                 continue
             skill_name = info.get("name", "")
-            if skill_name in _platform_disabled:
+            if not resolve_skill_visibility(
+                skill_name,
+                skill_name,
+                enabled_set=_platform_enabled,
+                disabled_set=_platform_disabled,
+            ):
                 continue
             raw_name = cmd_key.lstrip("/")
             name = sanitize_name(raw_name) if sanitize_name else raw_name

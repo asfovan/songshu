@@ -77,6 +77,37 @@ class TestSaveDisabledSkills:
 
 
 # ---------------------------------------------------------------------------
+# get_enabled_skills / save_enabled_skills
+# ---------------------------------------------------------------------------
+
+class TestEnabledSkills:
+    def test_empty_config(self):
+        from zhenguo_cli.skills_config import get_enabled_skills
+        assert get_enabled_skills({}) == set()
+
+    def test_reads_global_enabled(self):
+        from zhenguo_cli.skills_config import get_enabled_skills
+        config = {"skills": {"enabled": ["skill-a", "skill-b"]}}
+        assert get_enabled_skills(config) == {"skill-a", "skill-b"}
+
+    def test_reads_platform_enabled(self):
+        from zhenguo_cli.skills_config import get_enabled_skills
+        config = {"skills": {
+            "enabled": ["skill-a"],
+            "platform_enabled": {"telegram": ["skill-b"]}
+        }}
+        assert get_enabled_skills(config, platform="telegram") == {"skill-b"}
+
+    @patch("zhenguo_cli.skills_config.save_config")
+    def test_saves_global_sorted(self, mock_save):
+        from zhenguo_cli.skills_config import save_enabled_skills
+        config = {}
+        save_enabled_skills(config, {"skill-z", "skill-a"})
+        assert config["skills"]["enabled"] == ["skill-a", "skill-z"]
+        mock_save.assert_called_once()
+
+
+# ---------------------------------------------------------------------------
 # _is_skill_disabled
 # ---------------------------------------------------------------------------
 
@@ -249,9 +280,10 @@ class TestGetDisabledSkillNames:
 # ---------------------------------------------------------------------------
 
 class TestFindAllSkillsFiltering:
+    @patch("tools.skills_tool._get_enabled_skill_names", return_value={"my-skill"})
     @patch("tools.skills_tool._get_disabled_skill_names", return_value={"my-skill"})
     @patch("tools.skills_tool.skill_matches_platform", return_value=True)
-    def test_disabled_skill_excluded(self, mock_platform, mock_disabled, tmp_path, monkeypatch):
+    def test_disabled_skill_excluded(self, mock_platform, mock_disabled, mock_enabled, tmp_path, monkeypatch):
         skill_dir = tmp_path / "my-skill"
         skill_dir.mkdir()
         skill_md = skill_dir / "SKILL.md"
@@ -267,8 +299,9 @@ class TestFindAllSkillsFiltering:
         assert not any(s["name"] == "my-skill" for s in skills)
 
     @patch("tools.skills_tool._get_disabled_skill_names", return_value=set())
+    @patch("tools.skills_tool._get_enabled_skill_names", return_value={"my-skill"})
     @patch("tools.skills_tool.skill_matches_platform", return_value=True)
-    def test_enabled_skill_included(self, mock_platform, mock_disabled, tmp_path, monkeypatch):
+    def test_enabled_skill_included(self, mock_platform, mock_enabled, mock_disabled, tmp_path, monkeypatch):
         skill_dir = tmp_path / "my-skill"
         skill_dir.mkdir()
         skill_md = skill_dir / "SKILL.md"
@@ -282,9 +315,10 @@ class TestFindAllSkillsFiltering:
         assert any(s["name"] == "my-skill" for s in skills)
 
     @patch("tools.skills_tool._get_disabled_skill_names", return_value={"my-skill"})
+    @patch("tools.skills_tool._get_enabled_skill_names", return_value=set())
     @patch("tools.skills_tool.skill_matches_platform", return_value=True)
-    def test_skip_disabled_returns_all(self, mock_platform, mock_disabled, tmp_path, monkeypatch):
-        """skip_disabled=True ignores the disabled set (for config UI)."""
+    def test_skip_disabled_returns_all(self, mock_platform, mock_enabled, mock_disabled, tmp_path, monkeypatch):
+        """skip_disabled=True ignores visibility filtering (for config UI)."""
         skill_dir = tmp_path / "my-skill"
         skill_dir.mkdir()
         skill_md = skill_dir / "SKILL.md"

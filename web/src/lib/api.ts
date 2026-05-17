@@ -572,6 +572,8 @@ export interface SkillInfo {
   description: string;
   category: string;
   enabled: boolean;
+  always_on?: boolean;
+  not_in_enabled_set?: boolean;
 }
 
 export interface ToolsetInfo {

@@ -335,6 +335,7 @@ export interface Translations {
     noToolsetsMatch: string;
     setupNeeded: string;
     disabledForCli: string;
+    alwaysOnHint?: string;
     more: string;
   };
 

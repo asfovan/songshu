@@ -117,6 +117,7 @@ export default function SkillsPage() {
 
   /* ---- Toggle skill ---- */
   const handleToggleSkill = async (skill: SkillInfo) => {
+    if (skill.always_on) return;
     setTogglingSkills((prev) => new Set(prev).add(skill.name));
     try {
       await api.toggleSkill(skill.name, !skill.enabled);
@@ -363,6 +364,9 @@ export default function SkillsPage() {
                         skill={skill}
                         toggling={togglingSkills.has(skill.name)}
                         onToggle={() => handleToggleSkill(skill)}
+                        alwaysOnHint={
+                          t.skills.alwaysOnHint ?? "Kernel skill, always on"
+                        }
                         noDescriptionLabel={t.skills.noDescription}
                       />
                     ))}
@@ -406,6 +410,9 @@ export default function SkillsPage() {
                         skill={skill}
                         toggling={togglingSkills.has(skill.name)}
                         onToggle={() => handleToggleSkill(skill)}
+                        alwaysOnHint={
+                          t.skills.alwaysOnHint ?? "Kernel skill, always on"
+                        }
                         noDescriptionLabel={t.skills.noDescription}
                       />
                     ))}
@@ -501,15 +508,21 @@ function SkillRow({
   skill,
   toggling,
   onToggle,
+  alwaysOnHint,
   noDescriptionLabel,
 }: SkillRowProps) {
+  const disabled = toggling || skill.always_on;
   return (
     <div className="group flex items-start gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40">
-      <div className="pt-0.5 shrink-0">
+      <div
+        className="pt-0.5 shrink-0"
+        title={skill.always_on ? alwaysOnHint : undefined}
+      >
         <Switch
           checked={skill.enabled}
           onCheckedChange={onToggle}
-          disabled={toggling}
+          disabled={disabled}
+          aria-label={skill.always_on ? alwaysOnHint : skill.name}
         />
       </div>
       <div className="flex-1 min-w-0">
@@ -555,6 +568,7 @@ interface PanelItemProps {
 }
 
 interface SkillRowProps {
+  alwaysOnHint: string;
   noDescriptionLabel: string;
   onToggle: () => void;
   skill: SkillInfo;
