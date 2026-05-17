@@ -20,6 +20,34 @@
   - 不再依赖 Claude 审核或阶段计划文档
   - 是否提交、合并、删除分支，以用户当前指令为准
 
+### GitHub SSH 认证
+
+仓库远端固定走 SSH，不走 HTTPS + PAT。所有 `git fetch / push` 通过下列配置直接走。
+
+- **远端**：`origin = git@github.com:asfovan/zhenguo.git`（HTTPS form 仅用于 `scripts/install.*` 安装脚本展示给最终用户）
+- **WSL 侧私钥**：`~/.ssh/id_ed25519` / 公钥 `~/.ssh/id_ed25519.pub`，无 passphrase，凭证仅存在 WSL 内
+- **ssh config**：`~/.ssh/config` 内含
+  ```
+  Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+  ```
+- **公钥已注册**：GitHub 账户 `asfovan` 的 SSH keys 已挂载该公钥
+- **健康检查**：`ssh -T git@github.com` 应返回 `Hi asfovan! You've successfully authenticated, but GitHub does not provide shell access.`
+- **失败排查顺序**：
+  1. `ssh -T git@github.com` 看具体报错
+  2. `ls -la ~/.ssh/id_ed25519*`，私钥权限必须是 `600`，公钥 `644`
+  3. `grep -A4 "Host github.com" ~/.ssh/config` 确认 IdentityFile 路径
+  4. 都正常仍失败 → 公钥可能被从 GitHub 上误删，重新把 `~/.ssh/id_ed25519.pub` 内容贴回 https://github.com/settings/keys
+- **重生密钥**（仅在密钥泄露 / 丢失时执行）：
+  ```bash
+  ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N "" -C "asfos@zhenguo-wsl"
+  cat ~/.ssh/id_ed25519.pub   # 复制到 GitHub Settings → SSH keys
+  ```
+- **不要做**：不要在 WSL 内安装 / 配置 Git Credential Manager；不要让 git 走 HTTPS 远端；不要把私钥写进任何仓库内文件或 commit
+
 ## 核心开发规则
 
 ### 项目当前状态：zhenguo (fork hermes)
