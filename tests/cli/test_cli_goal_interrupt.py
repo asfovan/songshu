@@ -27,13 +27,13 @@ import pytest
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME so SessionDB.state_meta writes stay hermetic."""
-    home = tmp_path / ".hermes"
+    """Isolated ZHENGUO_HOME so SessionDB.state_meta writes stay hermetic."""
+    home = tmp_path / ".zhenguo"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("ZHENGUO_HOME", str(home))
 
-    # Bust the goal module's DB cache so it re-resolves HERMES_HOME each test.
+    # Bust the goal module's DB cache so it re-resolves ZHENGUO_HOME each test.
     from zhenguo_cli import goals
     goals._DB_CACHE.clear()
     yield home

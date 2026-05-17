@@ -23,7 +23,7 @@ def server():
         "sys.modules",
         {
             "hermes_constants": MagicMock(
-                get_hermes_home=MagicMock(return_value="/tmp/hermes_test_review_summary")
+                get_zhenguo_home=MagicMock(return_value="/tmp/hermes_test_review_summary")
             ),
             "zhenguo_cli.env_loader": MagicMock(),
             "zhenguo_cli.banner": MagicMock(),

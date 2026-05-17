@@ -45,7 +45,7 @@ BOLD='\033[1m'
 # Configuration
 REPO_URL_SSH="git@github.com:asfovan/zhenguo.git"
 REPO_URL_HTTPS="https://github.com/asfovan/zhenguo.git"
-ZHENGUO_HOME="${ZHENGUO_HOME:-${HERMES_HOME:-$HOME/.zhenguo}}"
+ZHENGUO_HOME="${ZHENGUO_HOME:-$HOME/.zhenguo}"
 # INSTALL_DIR is resolved AFTER arg parsing and OS detection so we can pick an
 # FHS-style layout for root installs.  Track whether the user gave us an
 # explicit directory — if so we never override it.
@@ -107,7 +107,7 @@ while [[ $# -gt 0 ]]; do
             INSTALL_DIR_EXPLICIT=true
             shift 2
             ;;
-        --zhenguo-home|--hermes-home)
+        --zhenguo-home)
             ZHENGUO_HOME="$2"
             shift 2
             ;;

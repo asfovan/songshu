@@ -342,7 +342,7 @@ class TestTeamsInteractiveSetup:
         credentials to .env without crashing.
         """
         hermes_home = tmp_path / "hermes"
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
 
         import zhenguo_cli.cli_output as cli_output_mod
 

@@ -68,7 +68,7 @@ from urllib.parse import urlparse, parse_qs, urlunparse
 from datetime import datetime
 from pathlib import Path
 
-from hermes_constants import get_hermes_home
+from hermes_constants import get_zhenguo_home
 
 
 _OPENAI_CLS_CACHE: Optional[type] = None
@@ -166,7 +166,7 @@ def _reset_shared_openai_client_cache_for_tests() -> None:
         _shared_openai_client_cache_stats["misses"] = 0
         _shared_openai_client_cache_stats["evictions"] = 0
 
-# Load .env from ~/.hermes/.env first, then project root as dev fallback.
+# Load .env from ~/.zhenguo/.env first, then project root as dev fallback.
 # User-managed env files should override stale shell exports on restart.
 from zhenguo_cli.env_loader import load_hermes_dotenv
 from zhenguo_cli.timeouts import (
@@ -174,7 +174,7 @@ from zhenguo_cli.timeouts import (
     get_provider_stale_timeout,
 )
 
-_hermes_home = get_hermes_home()
+_hermes_home = get_zhenguo_home()
 _project_env = Path(__file__).parent / '.env'
 _loaded_env_paths = load_hermes_dotenv(hermes_home=_hermes_home, project_env=_project_env)
 if _loaded_env_paths:
@@ -1295,7 +1295,7 @@ class AIAgent:
             skip_context_files (bool): If True, skip auto-injection of SOUL.md, AGENTS.md, and .cursorrules
                 into the system prompt. Use this for batch processing and data generation to avoid
                 polluting trajectories with user-specific persona or project instructions.
-            load_soul_identity (bool): If True, still use ~/.hermes/SOUL.md as the primary
+            load_soul_identity (bool): If True, still use ~/.zhenguo/SOUL.md as the primary
                 identity even when skip_context_files=True. Project context files from the cwd
                 remain skipped.
         """
@@ -1554,7 +1554,7 @@ class AIAgent:
         self._or_cache_hits: int = 0
 
         # Centralized logging — agent.log (INFO+) and errors.log (WARNING+)
-        # both live under ~/.hermes/logs/.  Idempotent, so gateway mode
+        # both live under ~/.zhenguo/logs/.  Idempotent, so gateway mode
         # (which creates a new AIAgent per message) won't duplicate handlers.
         from hermes_logging import setup_logging, setup_verbose_logging
         setup_logging(hermes_home=_hermes_home)
@@ -1930,8 +1930,8 @@ class AIAgent:
         except Exception:
             pass  # CLI/test mode — ContextVar not needed
 
-        # Session logs go into ~/.hermes/sessions/ alongside gateway sessions
-        hermes_home = get_hermes_home()
+        # Session logs go into ~/.zhenguo/sessions/ alongside gateway sessions
+        hermes_home = get_zhenguo_home()
         self.logs_dir = hermes_home / "sessions"
         self.logs_dir.mkdir(parents=True, exist_ok=True)
         self.session_log_file = self.logs_dir / f"session_{self.session_id}.json"
@@ -2030,7 +2030,7 @@ class AIAgent:
                         _init_kwargs = {
                             "session_id": self.session_id,
                             "platform": platform or "cli",
-                            "hermes_home": str(get_hermes_home()),
+                            "hermes_home": str(get_zhenguo_home()),
                             "agent_context": "primary",
                         }
                         # Thread session title for memory provider scoping
@@ -2409,7 +2409,7 @@ class AIAgent:
             try:
                 self.context_compressor.on_session_start(
                     self.session_id,
-                    hermes_home=str(get_hermes_home()),
+                    hermes_home=str(get_zhenguo_home()),
                     platform=self.platform or "cli",
                     model=self.model,
                     context_length=getattr(self.context_compressor, "context_length", 0),
@@ -6072,7 +6072,7 @@ class AIAgent:
         stable_parts: List[str] = []
 
         # Try SOUL.md as primary identity unless the caller explicitly skipped it.
-        # Some execution modes (cron) still want HERMES_HOME persona while keeping
+        # Some execution modes (cron) still want ZHENGUO_HOME persona while keeping
         # cwd project instructions disabled.
         _soul_loaded = False
         if self.load_soul_identity or not self.skip_context_files:

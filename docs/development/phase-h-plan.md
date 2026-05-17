@@ -1,7 +1,7 @@
 # Phase H 系列 — Hermes 残留清理（大纲级）
 
 > 起草日：2026-05-17
-> 状态：H0 ✅ 完成，H1 ✅ 完成（含部分 H3/H4 范围提前），H2/H3/H4 待启动
+> 状态：H0 ✅ 完成，H1 ✅ 完成（含部分 H3/H4 范围提前），H2 ✅ 分支验证完成（待用户决定 commit/merge），H3/H4 待启动
 > 大纲位置建议：插在 Z6 与 Z7 之间，整体把 Z8 部署形态延后到本系列完成之后
 > 工时预估：5-9 天
 
@@ -11,7 +11,7 @@
 |---|---|---|---|
 | H0 | ✅ 完成 (2026-05-17) | — | baseline 表见 `phase-h0-notes.md` |
 | H1 | ✅ 完成 (2026-05-17) | `ad20995e0` (merge) / `03007a243` (feat) | 实际范围吸收了 H3 的 `hermes_cli/` + `hermes_agent.egg-info/` 与 H4 的 `hermes-already-has-routines.md`；详情见 §3 H1 段尾 "实际完成范围" |
-| H2 | 待启动 | — | — |
+| H2 | ✅ 分支验证完成 (2026-05-17) | 待用户决定 | 删除 `HERMES_HOME` / `HERMES_HOME_MODE` / `~/.hermes` fallback；日志见 `phase-h2-notes.md` 与 `pytest-h2-step{A,B}.log` |
 | H3 | 待启动 | — | scope 已缩减（见下） |
 | H4 | 待启动 | — | scope 已缩减（见下） |
 
@@ -180,6 +180,19 @@ H1 的可观察验收（commit `03007a243`）：
   立项大纲已明确 zhenguo 无 hermes 老用户存量 → 可接受
 - 用户 `~/.hermes/` 里如果有真实数据，删迁移代码后他们要手动 `mv ~/.hermes ~/.zhenguo`。
   在 H2 commit message 与 `docs/deploy.md` 顶部加 BREAKING CHANGE 提示
+
+**实际完成范围（2026-05-17，分支 `codex/phase-h2-cleanup`，尚未提交）**：
+
+- `get_zhenguo_home()` 只读取 `ZHENGUO_HOME`，默认 `~/.zhenguo`；删除
+  `get_hermes_home()` 与所有调用。
+- `ZHENGUO_HOME_MODE` 成为唯一 home 权限覆盖变量；`HERMES_HOME_MODE` 不再读取。
+- 删除 CLI 首次启动 `~/.hermes` -> `~/.zhenguo` 自动迁移逻辑。
+- installers / bootstrap / setup 脚本删除 `HERMES_HOME` fallback、`--hermes-home`
+  别名和 `~/.hermes` 路径。
+- 新增 `docs/deploy.md` H2 breaking-change 提示。
+- 验证结果：H2 目标 grep 均为 0；targeted regression 通过；dashboard
+  `9119/api/status` HTTP 200；gateway 短时启动 + SIGTERM shutdown 通过；
+  两步法 Step A 相对 Z6 净新增 failure = 0，Step B 保留既有 WSL flaky。
 
 ### Phase H3 — 根目录 hermes_* 模块重命名（2-3 天，高风险）
 

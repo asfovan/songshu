@@ -24,7 +24,7 @@ from gateway.restart import (
 )
 from zhenguo_cli.config import (
     get_env_value,
-    get_hermes_home,
+    get_zhenguo_home,
     is_managed,
     managed_error,
     read_raw_config,
@@ -309,7 +309,7 @@ def _scan_gateway_pids(exclude_pids: set[int], all_profiles: bool = False) -> li
         "zhenguo gateway",
         "gateway/run.py",
     ]
-    current_home = str(get_hermes_home().resolve())
+    current_home = str(get_zhenguo_home().resolve())
     current_profile_arg = _profile_arg(current_home)
     current_profile_name = current_profile_arg.split()[-1] if current_profile_arg else ""
 
@@ -318,17 +318,17 @@ def _scan_gateway_pids(exclude_pids: set[int], all_profiles: bool = False) -> li
             return (
                 f"--profile {current_profile_name}" in command
                 or f"-p {current_profile_name}" in command
-                or f"HERMES_HOME={current_home}" in command
+                or f"ZHENGUO_HOME={current_home}" in command
             )
 
         # Default-profile case: no profile flag in argv. Accept as long as
-        # the command doesn't advertise *some other* profile. HERMES_HOME
+        # the command doesn't advertise *some other* profile. ZHENGUO_HOME
         # may be passed via env (not visible in wmic/CIM command line) so
         # its absence is NOT disqualifying — only a non-matching explicit
-        # HERMES_HOME= in argv is.
+        # ZHENGUO_HOME= in argv is.
         if "--profile " in command or " -p " in command:
             return False
-        if "HERMES_HOME=" in command and f"HERMES_HOME={current_home}" not in command:
+        if "ZHENGUO_HOME=" in command and f"ZHENGUO_HOME={current_home}" not in command:
             return False
         return True
 
@@ -707,7 +707,7 @@ def _sync_hermes_home_from_systemd_unit(system: bool) -> None:
     """When acting on a system-scope unit, adopt its ``ZHENGUO_HOME``.
 
     Under ``sudo``, ``ZHENGUO_HOME`` is stripped and ``HOME=/root``, so
-    :func:`get_hermes_home` falls back to ``/root/.zhenguo`` — the wrong
+    :func:`get_zhenguo_home` falls back to ``/root/.zhenguo`` — the wrong
     profile. The unit file pins ``ZHENGUO_HOME`` for the actual gateway
     process, so we mirror that into our own environment to make
     ``read_runtime_status`` / ``get_running_pid`` read the correct files.
@@ -715,14 +715,13 @@ def _sync_hermes_home_from_systemd_unit(system: bool) -> None:
     if not system:
         return
     env = _read_systemd_unit_environment(system=True)
-    unit_home = (env.get("ZHENGUO_HOME") or env.get("HERMES_HOME") or "").strip()
+    unit_home = (env.get("ZHENGUO_HOME") or "").strip()
     if not unit_home:
         return
-    current = (os.environ.get("ZHENGUO_HOME") or os.environ.get("HERMES_HOME") or "").strip()
+    current = (os.environ.get("ZHENGUO_HOME") or "").strip()
     if current == unit_home:
         return
     os.environ["ZHENGUO_HOME"] = unit_home
-    os.environ["HERMES_HOME"] = unit_home
 
 
 def _read_systemd_unit_properties(
@@ -1119,7 +1118,7 @@ def kill_gateway_processes(force: bool = False, exclude_pids: set | None = None,
 
 
 def stop_profile_gateway() -> bool:
-    """Stop only the gateway for the current profile (HERMES_HOME-scoped).
+    """Stop only the gateway for the current profile (ZHENGUO_HOME-scoped).
 
     Uses the PID file written by start_gateway(), so it only kills the
     gateway belonging to this profile — not gateways from other profiles.
@@ -1242,16 +1241,16 @@ SERVICE_DESCRIPTION = "ZhenGuo Gateway - Messaging Platform Integration"
 
 
 def _profile_suffix() -> str:
-    """Derive a service-name suffix from the current HERMES_HOME.
+    """Derive a service-name suffix from the current ZHENGUO_HOME.
 
     Returns ``""`` for the default root, the profile name for
     ``<root>/profiles/<name>``, or a short hash for any other path.
-    Handles the default profile, named profiles, and custom HERMES_HOME paths.
+    Handles the default profile, named profiles, and custom ZHENGUO_HOME paths.
     """
     import hashlib
     import re
     from hermes_constants import get_default_hermes_root
-    home = get_hermes_home().resolve()
+    home = get_zhenguo_home().resolve()
     default = get_default_hermes_root().resolve()
     if home == default:
         return ""
@@ -1264,24 +1263,24 @@ def _profile_suffix() -> str:
             return parts[0]
     except ValueError:
         pass
-    # Fallback: short hash for arbitrary HERMES_HOME paths
+    # Fallback: short hash for arbitrary ZHENGUO_HOME paths
     return hashlib.sha256(str(home).encode()).hexdigest()[:8]
 
 
 def _profile_arg(hermes_home: str | None = None) -> str:
-    """Return ``--profile <name>`` only when HERMES_HOME is a named profile.
+    """Return ``--profile <name>`` only when ZHENGUO_HOME is a named profile.
 
     For ``~/.zhenguo/profiles/<name>``, returns ``"--profile <name>"``.
     For the default profile or hash-based custom paths, returns the empty string.
 
     Args:
-        hermes_home: Optional explicit HERMES_HOME path. Defaults to the current
-            ``get_hermes_home()`` value. Should be passed when generating a
+        hermes_home: Optional explicit ZHENGUO_HOME path. Defaults to the current
+            ``get_zhenguo_home()`` value. Should be passed when generating a
             service definition for a different user (e.g. system service).
     """
     import re
     from hermes_constants import get_default_hermes_root
-    home = Path(hermes_home or str(get_hermes_home())).resolve()
+    home = Path(hermes_home or str(get_zhenguo_home())).resolve()
     default = get_default_hermes_root().resolve()
     if home == default:
         return ""
@@ -1297,11 +1296,11 @@ def _profile_arg(hermes_home: str | None = None) -> str:
 
 
 def get_service_name() -> str:
-    """Derive a systemd service name scoped to this HERMES_HOME.
+    """Derive a systemd service name scoped to this ZHENGUO_HOME.
 
     Default ``~/.zhenguo`` returns ``hermes-gateway`` (backward compatible).
     Profile ``~/.zhenguo/profiles/coder`` returns ``hermes-gateway-coder``.
-    Any other HERMES_HOME appends a short hash for uniqueness.
+    Any other ZHENGUO_HOME appends a short hash for uniqueness.
     """
     suffix = _profile_suffix()
     if not suffix:
@@ -2070,32 +2069,25 @@ def _remap_path_for_user(path: str, target_home_dir: str) -> str:
 
 
 def _hermes_home_for_target_user(target_home_dir: str) -> str:
-    """Remap the current HERMES_HOME to the equivalent under a target user's home.
+    """Remap the current ZHENGUO_HOME to the equivalent under a target user's home.
 
-    When installing a system service via sudo, get_hermes_home() resolves to
+    When installing a system service via sudo, get_zhenguo_home() resolves to
     root's home.  This translates it to the target user's equivalent path:
       /root/.zhenguo                    → /home/alice/.zhenguo
       /root/.zhenguo/profiles/coder     → /home/alice/.zhenguo/profiles/coder
       /opt/custom-hermes               → /opt/custom-hermes  (kept as-is)
     """
-    current_hermes = get_hermes_home().resolve()
-    new_default = (Path.home() / ".zhenguo").resolve()
-    old_default = (Path.home() / ".hermes").resolve()
+    current_hermes = get_zhenguo_home().resolve()
+    default_home = (Path.home() / ".zhenguo").resolve()
 
-    # Default ~/.zhenguo → remap to target user's default
-    if current_hermes == new_default:
+    if current_hermes == default_home:
         return str(Path(target_home_dir) / ".zhenguo")
-    # Legacy ~/.hermes still active (HERMES_HOME or migration not yet run) → remap preserving legacy dir name
-    if current_hermes == old_default:
-        return str(Path(target_home_dir) / ".hermes")
 
-    # Profile or subdir of one of the home defaults → preserve the relative structure
-    for src_default, name in ((new_default, ".zhenguo"), (old_default, ".hermes")):
-        try:
-            relative = current_hermes.relative_to(src_default)
-            return str(Path(target_home_dir) / name / relative)
-        except ValueError:
-            continue
+    try:
+        relative = current_hermes.relative_to(default_home)
+        return str(Path(target_home_dir) / ".zhenguo" / relative)
+    except ValueError:
+        pass
 
     # Completely custom path (not under any default) — keep as-is
     return str(current_hermes)
@@ -2127,7 +2119,7 @@ def _build_service_path_dirs(project_root: Path | None = None) -> list[str]:
     if _safe_is_dir(node_bin):
         candidates.append(str(node_bin))
 
-    hermes_home = get_hermes_home()
+    hermes_home = get_zhenguo_home()
     hermes_node = hermes_home / "node" / "bin"
     if _safe_is_dir(hermes_node):
         candidates.append(str(hermes_node))
@@ -2194,7 +2186,7 @@ Environment="LOGNAME={username}"
 Environment="PATH={sane_path}"
 Environment="VIRTUAL_ENV={venv_dir}"
 Environment="ZHENGUO_HOME={hermes_home}"
-Environment="HERMES_HOME={hermes_home}"
+Environment="ZHENGUO_HOME={hermes_home}"
 Restart=always
 RestartSec=5
 RestartMaxDelaySec=300
@@ -2211,7 +2203,7 @@ StandardError=journal
 WantedBy=multi-user.target
 """
 
-    hermes_home = str(get_hermes_home().resolve())
+    hermes_home = str(get_zhenguo_home().resolve())
     profile_arg = _profile_arg(hermes_home)
     path_entries.extend(_build_user_local_paths(Path.home(), path_entries))
     path_entries.extend(_build_wsl_interop_paths(path_entries))
@@ -2230,7 +2222,7 @@ WorkingDirectory={working_dir}
 Environment="PATH={sane_path}"
 Environment="VIRTUAL_ENV={venv_dir}"
 Environment="ZHENGUO_HOME={hermes_home}"
-Environment="HERMES_HOME={hermes_home}"
+Environment="ZHENGUO_HOME={hermes_home}"
 Restart=always
 RestartSec=5
 RestartMaxDelaySec=300
@@ -2293,10 +2285,10 @@ def refresh_systemd_unit_if_needed(system: bool = False) -> bool:
 
     # ── Test-environment safety belt ─────────────────────────────────────
     # The user-scope unit path resolves under ``Path.home()``, which is NOT
-    # sandboxed by the test conftest (only HERMES_HOME is). If a test
-    # exercises ``run_gateway()`` with a pytest-tmp HERMES_HOME, the freshly
+    # sandboxed by the test conftest (only ZHENGUO_HOME is). If a test
+    # exercises ``run_gateway()`` with a pytest-tmp ZHENGUO_HOME, the freshly
     # generated unit bakes that ``/tmp/pytest-of-.../hermes_test`` path into
-    # ``Environment="HERMES_HOME=..."``. Writing that to the developer's
+    # ``Environment="ZHENGUO_HOME=..."``. Writing that to the developer's
     # real user systemd unit file silently breaks their gateway on the next
     # reboot (systemd loads the polluted env, the gateway looks at an empty
     # tmp dir, and Telegram/Discord/etc. all show as "not configured").
@@ -2776,8 +2768,8 @@ def _launchd_domain() -> str:
 def generate_launchd_plist() -> str:
     python_path = get_python_path()
     working_dir = str(PROJECT_ROOT)
-    hermes_home = str(get_hermes_home().resolve())
-    log_dir = get_hermes_home() / "logs"
+    hermes_home = str(get_zhenguo_home().resolve())
+    log_dir = get_zhenguo_home() / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     label = get_launchd_label()
     profile_arg = _profile_arg(hermes_home)
@@ -2839,7 +2831,7 @@ def generate_launchd_plist() -> str:
         <string>{venv_dir}</string>
         <key>ZHENGUO_HOME</key>
         <string>{hermes_home}</string>
-        <key>HERMES_HOME</key>
+        <key>ZHENGUO_HOME</key>
         <string>{hermes_home}</string>
     </dict>
     
@@ -2984,7 +2976,7 @@ def _wait_for_gateway_exit(timeout: float = 10.0, force_after: float | None = 5.
 
     Uses the PID from the gateway.pid file — not launchd labels — so this
     works correctly when multiple gateway instances run under separate
-    HERMES_HOME directories.
+    ZHENGUO_HOME directories.
 
     Args:
         timeout: Total seconds to wait before giving up.
@@ -3085,7 +3077,7 @@ def launchd_status(deep: bool = False):
         print("  Run: zhenguo gateway start")
     
     if deep:
-        log_file = get_hermes_home() / "logs" / "gateway.log"
+        log_file = get_zhenguo_home() / "logs" / "gateway.log"
         if log_file.exists():
             print()
             print("Recent logs:")
@@ -3193,7 +3185,7 @@ def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False):
         if os.environ.get("HERMES_GATEWAY_EXIT_DIAG", "1") != "1":
             return
         try:
-            from hermes_constants import get_hermes_home as _ghh
+            from hermes_constants import get_zhenguo_home as _ghh
             log_dir = _ghh() / "logs"
             log_dir.mkdir(parents=True, exist_ok=True)
             ts = _dt.now(_tz.utc).isoformat()

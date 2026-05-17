@@ -111,33 +111,10 @@ from hermes_constants import sync_zhenguo_env_aliases
 sync_zhenguo_env_aliases()
 
 
-def _auto_migrate_legacy_home() -> None:
-    """Copy ~/.hermes to ~/.zhenguo on first launch, preserving the legacy dir."""
-    if os.environ.get("ZHENGUO_HOME") or os.environ.get("HERMES_HOME"):
-        return
-
-    new_home = Path.home() / ".zhenguo"
-    old_home = Path.home() / ".hermes"
-    if new_home.exists() or not old_home.exists():
-        return
-
-    try:
-        shutil.copytree(old_home, new_home, symlinks=True, ignore_dangling_symlinks=True)
-        print(
-            f"[zhenguo] Migrated {old_home} -> {new_home} (legacy directory preserved)",
-            flush=True,
-        )
-    except Exception as exc:
-        print(f"[zhenguo] migration warning: {exc}", flush=True)
-
-
-_auto_migrate_legacy_home()
-
-
 # ---------------------------------------------------------------------------
 # Profile override — MUST happen before any zhenguo module import.
 #
-# Many modules cache ZHENGUO_HOME/HERMES_HOME at import time (module-level constants).
+# Many modules cache ZHENGUO_HOME at import time (module-level constants).
 # We intercept --profile/-p from sys.argv here and set the env var so that
 # every subsequent home lookup resolves correctly.
 # The flag is stripped from sys.argv so argparse never sees it.
@@ -171,15 +148,15 @@ def _apply_profile_override() -> None:
             profile_name = None
             consume = 0
 
-    # 1.5 If ZHENGUO_HOME/HERMES_HOME is already set and no explicit flag was given, trust it
+    # 1.5 If ZHENGUO_HOME is already set and no explicit flag was given, trust it
     # only when it already points to a specific profile directory.  The
     # distinguishing heuristic: a profile path has "profiles" as its immediate
-    # parent directory name (e.g. ~/.zhenguo/profiles/coder). If HERMES_HOME points to the hermes root
-    # instead (e.g. systemd hardcodes HERMES_HOME=/root/.zhenguo), we must
+    # parent directory name (e.g. ~/.zhenguo/profiles/coder). If ZHENGUO_HOME points to the hermes root
+    # instead (e.g. systemd hardcodes ZHENGUO_HOME=/root/.zhenguo), we must
     # still read active_profile — the user may have switched profiles via
     # `zhenguo profile use` and the gateway should honour that choice.
     # See issue #22502.
-    zhenguo_home_env = os.environ.get("ZHENGUO_HOME") or os.environ.get("HERMES_HOME", "")
+    zhenguo_home_env = os.environ.get("ZHENGUO_HOME", "")
     if profile_name is None and zhenguo_home_env:
         if Path(zhenguo_home_env).parent.name == "profiles":
             return
@@ -208,14 +185,13 @@ def _apply_profile_override() -> None:
             print(f"Error: {exc}", file=sys.stderr)
             sys.exit(1)
         except Exception as exc:
-            # A bug in profiles.py must NEVER prevent hermes from starting
+            # A bug in profiles.py must NEVER prevent zhenguo from starting
             print(
                 f"Warning: profile override failed ({exc}), using default",
                 file=sys.stderr,
             )
             return
         os.environ["ZHENGUO_HOME"] = zhenguo_home
-        os.environ["HERMES_HOME"] = zhenguo_home
         # Strip the flag from argv so argparse doesn't choke
         if consume > 0:
             for i, arg in enumerate(argv):
@@ -233,7 +209,7 @@ _apply_profile_override()
 
 # Load .env from ~/.zhenguo/.env first, then project root as dev fallback.
 # User-managed env files should override stale shell exports on restart.
-from zhenguo_cli.config import get_hermes_home
+from zhenguo_cli.config import get_zhenguo_home
 from zhenguo_cli.env_loader import load_hermes_dotenv
 
 load_hermes_dotenv(project_env=PROJECT_ROOT / ".env")
@@ -247,7 +223,7 @@ try:
     if "HERMES_REDACT_SECRETS" not in os.environ:
         import yaml as _yaml_early
 
-        _cfg_path = get_hermes_home() / "config.yaml"
+        _cfg_path = get_zhenguo_home() / "config.yaml"
         if _cfg_path.exists():
             with open(_cfg_path, encoding="utf-8") as _f:
                 _early_sec_cfg = (_yaml_early.safe_load(_f) or {}).get("security", {})
@@ -313,7 +289,7 @@ def _relative_time(ts) -> str:
 
 def _has_any_provider_configured() -> bool:
     """Check if at least one inference provider is usable."""
-    from zhenguo_cli.config import get_env_path, get_hermes_home, load_config
+    from zhenguo_cli.config import get_env_path, get_zhenguo_home, load_config
     from zhenguo_cli.auth import get_auth_status
 
     # Determine whether ZhenGuo itself has been explicitly configured (model
@@ -379,7 +355,7 @@ def _has_any_provider_configured() -> bool:
         pass
 
     # Check for Nous Portal OAuth credentials
-    auth_file = get_hermes_home() / "auth.json"
+    auth_file = get_zhenguo_home() / "auth.json"
     if auth_file.exists():
         try:
             import json
@@ -905,7 +881,7 @@ def _ensure_tui_node() -> None:
     if not helper.is_file():
         return
 
-    hermes_home = os.environ.get("HERMES_HOME") or str(Path.home() / ".zhenguo")
+    hermes_home = os.environ.get("ZHENGUO_HOME") or str(Path.home() / ".zhenguo")
     try:
         # Helper writes logs to stderr; we ask bash to print `command -v node`
         # on stdout once ensure_node succeeds. Subshell PATH edits don't leak
@@ -916,7 +892,7 @@ def _ensure_tui_node() -> None:
                 "-c",
                 f'source "{helper}" >&2 && ensure_node >&2 && command -v node',
             ],
-            env={**os.environ, "HERMES_HOME": hermes_home},
+            env={**os.environ, "ZHENGUO_HOME": hermes_home},
             capture_output=True,
             text=True,
             check=False,
@@ -5037,9 +5013,9 @@ def _gateway_prompt(prompt_text: str, default: str = "", timeout: float = 300.0)
     """
     import json as _json
     import uuid as _uuid
-    from hermes_constants import get_hermes_home
+    from hermes_constants import get_zhenguo_home
 
-    home = get_hermes_home()
+    home = get_zhenguo_home()
     prompt_path = home / ".update_prompt.json"
     response_path = home / ".update_response"
 
@@ -6016,17 +5992,17 @@ def _count_commits_between(git_cmd: list[str], cwd: Path, base: str, head: str) 
 
 def _should_skip_upstream_prompt() -> bool:
     """Check if user previously declined to add upstream."""
-    from hermes_constants import get_hermes_home
+    from hermes_constants import get_zhenguo_home
 
-    return (get_hermes_home() / SKIP_UPSTREAM_PROMPT_FILE).exists()
+    return (get_zhenguo_home() / SKIP_UPSTREAM_PROMPT_FILE).exists()
 
 
 def _mark_skip_upstream_prompt():
     """Create marker file to skip future upstream prompts."""
     try:
-        from hermes_constants import get_hermes_home
+        from hermes_constants import get_zhenguo_home
 
-        (get_hermes_home() / SKIP_UPSTREAM_PROMPT_FILE).touch()
+        (get_zhenguo_home() / SKIP_UPSTREAM_PROMPT_FILE).touch()
     except Exception:
         pass
 
@@ -6720,10 +6696,10 @@ def _install_hangup_protection(gateway_mode: bool = False):
     # tolerance.  Any failure here is non-fatal; we just skip the wrap.
     try:
         # Late-bound import so tests can monkeypatch
-        # zhenguo_cli.config.get_hermes_home to simulate setup failure.
-        from zhenguo_cli.config import get_hermes_home as _get_hermes_home
+        # zhenguo_cli.config.get_zhenguo_home to simulate setup failure.
+        from zhenguo_cli.config import get_zhenguo_home as _get_zhenguo_home
 
-        logs_dir = _get_hermes_home() / "logs"
+        logs_dir = _get_zhenguo_home() / "logs"
         logs_dir.mkdir(parents=True, exist_ok=True)
         log_path = logs_dir / "update.log"
         log_file = open(log_path, "a", buffering=1, encoding="utf-8")
@@ -6940,11 +6916,11 @@ def _ensure_fhs_path_guard() -> None:
 
 
 def _run_pre_update_backup(args) -> None:
-    """Create a full zip backup of HERMES_HOME before running the update.
+    """Create a full zip backup of ZHENGUO_HOME before running the update.
 
     Gated on ``updates.pre_update_backup`` in config (default false).  Off
     by default because the zip can add minutes to every update on large
-    HERMES_HOME directories.  The ``--backup`` flag on ``zhenguo update``
+    ZHENGUO_HOME directories.  The ``--backup`` flag on ``zhenguo update``
     opts in for a single run; ``--no-backup`` forces it off when config
     has it enabled.  Never raises — a backup failure should not block the
     update itself.
@@ -7018,9 +6994,9 @@ def _run_pre_update_backup(args) -> None:
 
     # Render path using display_hermes_home so the user sees ~/.zhenguo/...
     try:
-        from hermes_constants import get_hermes_home, display_hermes_home
+        from hermes_constants import get_zhenguo_home, display_hermes_home
 
-        home = get_hermes_home()
+        home = get_zhenguo_home()
         try:
             display_path = f"{display_hermes_home()}/{out_path.relative_to(home)}"
         except ValueError:
@@ -7263,7 +7239,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
         # Snapshot critical state (state.db, config, pairing JSONs, etc.)
         # before pulling so a user can recover if something goes wrong.
         # Issue #15733 reported missing pairing data after an update; even
-        # though `git pull` can't touch $HERMES_HOME, this is cheap
+        # though `git pull` can't touch $ZHENGUO_HOME, this is cheap
         # belt-and-suspenders insurance and gives the user something to
         # restore from via `/snapshot list` / `/snapshot restore <id>`.
         try:
@@ -7329,7 +7305,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
 
         # Clear stale .pyc bytecode cache — prevents ImportError on gateway
         # restart when updated source references names that didn't exist in
-        # the old bytecode (e.g. get_hermes_home added to hermes_constants).
+        # the old bytecode (e.g. get_zhenguo_home added to hermes_constants).
         removed = _clear_bytecode_cache(PROJECT_ROOT)
         if removed:
             print(
@@ -7431,10 +7407,10 @@ def _cmd_update_impl(args, gateway_mode: bool):
             logger.debug("Skills sync during update failed: %s", e)
 
         # Sync bundled skills to all profiles (including the active one).
-        # seed_profile_skills() uses subprocess with an explicit HERMES_HOME so
-        # it is not affected by sync_skills()'s module-level HERMES_HOME cache,
+        # seed_profile_skills() uses subprocess with an explicit ZHENGUO_HOME so
+        # it is not affected by sync_skills()'s module-level ZHENGUO_HOME cache,
         # which means the active profile is reliably synced regardless of whether
-        # the caller's HERMES_HOME env var points at the default or a named profile.
+        # the caller's ZHENGUO_HOME env var points at the default or a named profile.
         try:
             from zhenguo_cli.profiles import (
                 list_profiles,
@@ -7618,7 +7594,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
         # before we attempt the restart — ensures the new gateway sees it
         # regardless of how we die.
         if gateway_mode:
-            _exit_code_path = get_hermes_home() / ".update_exit_code"
+            _exit_code_path = get_zhenguo_home() / ".update_exit_code"
             try:
                 _exit_code_path.write_text("0")
             except OSError:
@@ -8734,8 +8710,8 @@ def _render_distribution_plan(plan) -> None:
         print(f"  {mf.description}")
     if mf.author:
         print(f"  Author:   {mf.author}")
-    if mf.zhenguo_requires:
-        print(f"  Requires: ZhenGuo {mf.zhenguo_requires}")
+    if mf.hermes_requires:
+        print(f"  Requires: ZhenGuo {mf.hermes_requires}")
     print(f"  Source:   {plan.provenance}")
     print(f"  Target:   {plan.target_dir}")
     if plan.existing:
@@ -10466,9 +10442,9 @@ Examples:
             print("\n  ✓ Memory provider: built-in only")
             print("  Saved to config.yaml\n")
         elif sub == "reset":
-            from hermes_constants import get_hermes_home, display_hermes_home
+            from hermes_constants import get_zhenguo_home, display_hermes_home
 
-            mem_dir = get_hermes_home() / "memories"
+            mem_dir = get_zhenguo_home() / "memories"
             target = getattr(args, "target", "all")
             files_to_reset = []
             if target in {"all", "memory"}:
@@ -10906,7 +10882,7 @@ Examples:
                 ):
                     print("Cancelled.")
                     return
-            sessions_dir = get_hermes_home() / "sessions"
+            sessions_dir = get_zhenguo_home() / "sessions"
             if db.delete_session(resolved_session_id, sessions_dir=sessions_dir):
                 print(f"Deleted session '{resolved_session_id}'.")
             else:
@@ -10921,7 +10897,7 @@ Examples:
                 ):
                     print("Cancelled.")
                     return
-            sessions_dir = get_hermes_home() / "sessions"
+            sessions_dir = get_zhenguo_home() / "sessions"
             count = db.prune_sessions(
                 older_than_days=days, source=args.source, sessions_dir=sessions_dir
             )

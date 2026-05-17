@@ -20,7 +20,7 @@ class TestOfferOpenclawMigration:
     def test_skips_when_no_openclaw_dir(self, tmp_path):
         """Should return False immediately when ~/.openclaw does not exist."""
         with patch("zhenguo_cli.setup.Path.home", return_value=tmp_path):
-            assert setup_mod._offer_openclaw_migration(tmp_path / ".hermes") is False
+            assert setup_mod._offer_openclaw_migration(tmp_path / ".zhenguo") is False
 
     def test_skips_when_migration_script_missing(self, tmp_path):
         """Should return False when the migration script file is absent."""
@@ -30,7 +30,7 @@ class TestOfferOpenclawMigration:
             patch("zhenguo_cli.setup.Path.home", return_value=tmp_path),
             patch.object(setup_mod, "_OPENCLAW_SCRIPT", tmp_path / "nonexistent.py"),
         ):
-            assert setup_mod._offer_openclaw_migration(tmp_path / ".hermes") is False
+            assert setup_mod._offer_openclaw_migration(tmp_path / ".zhenguo") is False
 
     def test_skips_when_user_declines(self, tmp_path):
         """Should return False when user declines the migration prompt."""
@@ -43,7 +43,7 @@ class TestOfferOpenclawMigration:
             patch.object(setup_mod, "_OPENCLAW_SCRIPT", script),
             patch.object(setup_mod, "prompt_yes_no", return_value=False),
         ):
-            assert setup_mod._offer_openclaw_migration(tmp_path / ".hermes") is False
+            assert setup_mod._offer_openclaw_migration(tmp_path / ".zhenguo") is False
 
     def test_runs_migration_when_user_accepts(self, tmp_path):
         """Should run dry-run preview first, then execute after confirmation."""
@@ -51,7 +51,7 @@ class TestOfferOpenclawMigration:
         openclaw_dir.mkdir()
 
         # Create a fake hermes home with config
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".zhenguo"
         hermes_home.mkdir()
         config_path = hermes_home / "config.yaml"
         config_path.write_text("agent:\n  max_turns: 90\n")
@@ -120,7 +120,7 @@ class TestOfferOpenclawMigration:
         openclaw_dir = tmp_path / ".openclaw"
         openclaw_dir.mkdir()
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".zhenguo"
         hermes_home.mkdir()
         config_path = hermes_home / "config.yaml"
         config_path.write_text("agent:\n  max_turns: 90\n")
@@ -169,7 +169,7 @@ class TestOfferOpenclawMigration:
         """Should catch exceptions and return False."""
         openclaw_dir = tmp_path / ".openclaw"
         openclaw_dir.mkdir()
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".zhenguo"
         hermes_home.mkdir()
         config_path = hermes_home / "config.yaml"
         config_path.write_text("")
@@ -195,7 +195,7 @@ class TestOfferOpenclawMigration:
         """Should bootstrap config.yaml before running migration."""
         openclaw_dir = tmp_path / ".openclaw"
         openclaw_dir.mkdir()
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".zhenguo"
         hermes_home.mkdir()
         config_path = hermes_home / "config.yaml"
         # config does NOT exist yet
@@ -244,7 +244,7 @@ class TestSetupWizardOpenclawIntegration:
         with (
             patch.object(setup_mod, "ensure_hermes_home"),
             patch.object(setup_mod, "load_config", return_value={}),
-            patch.object(setup_mod, "get_hermes_home", return_value=tmp_path),
+            patch.object(setup_mod, "get_zhenguo_home", return_value=tmp_path),
             patch.object(setup_mod, "get_env_value", return_value=""),
             patch.object(setup_mod, "is_interactive_stdin", return_value=True),
             patch("zhenguo_cli.auth.get_active_provider", return_value=None),
@@ -281,7 +281,7 @@ class TestSetupWizardOpenclawIntegration:
         with (
             patch.object(setup_mod, "ensure_hermes_home"),
             patch.object(setup_mod, "load_config", side_effect=tracking_load_config),
-            patch.object(setup_mod, "get_hermes_home", return_value=tmp_path),
+            patch.object(setup_mod, "get_zhenguo_home", return_value=tmp_path),
             patch.object(setup_mod, "get_env_value", return_value=""),
             patch.object(setup_mod, "is_interactive_stdin", return_value=True),
             patch("zhenguo_cli.auth.get_active_provider", return_value=None),
@@ -313,7 +313,7 @@ class TestSetupWizardOpenclawIntegration:
                 "load_config",
                 side_effect=[initial_config, reloaded_config],
             ),
-            patch.object(setup_mod, "get_hermes_home", return_value=tmp_path),
+            patch.object(setup_mod, "get_zhenguo_home", return_value=tmp_path),
             patch.object(setup_mod, "get_env_value", return_value=""),
             patch.object(setup_mod, "is_interactive_stdin", return_value=True),
             patch("zhenguo_cli.auth.get_active_provider", return_value=None),
@@ -339,7 +339,7 @@ class TestSetupWizardOpenclawIntegration:
         with (
             patch.object(setup_mod, "ensure_hermes_home"),
             patch.object(setup_mod, "load_config", return_value={}),
-            patch.object(setup_mod, "get_hermes_home", return_value=tmp_path),
+            patch.object(setup_mod, "get_zhenguo_home", return_value=tmp_path),
             patch.object(
                 setup_mod,
                 "get_env_value",
@@ -627,7 +627,7 @@ class TestSetupWizardSkipsConfiguredSections:
                 setup_mod, "load_config",
                 side_effect=[{}, reloaded_config],
             ),
-            patch.object(setup_mod, "get_hermes_home", return_value=tmp_path),
+            patch.object(setup_mod, "get_zhenguo_home", return_value=tmp_path),
             patch.object(setup_mod, "get_env_value", side_effect=env_side),
             patch.object(setup_mod, "is_interactive_stdin", return_value=True),
             patch("zhenguo_cli.auth.get_active_provider", return_value=None),

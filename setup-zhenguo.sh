@@ -34,7 +34,7 @@ cd "$SCRIPT_DIR"
 export UV_NO_CONFIG=1
 
 PYTHON_VERSION="3.11"
-ZHENGUO_HOME="${ZHENGUO_HOME:-${HERMES_HOME:-$HOME/.zhenguo}}"
+ZHENGUO_HOME="${ZHENGUO_HOME:-$HOME/.zhenguo}"
 
 is_termux() {
     [ -n "${TERMUX_VERSION:-}" ] || [[ "${PREFIX:-}" == *"com.termux/files/usr"* ]]

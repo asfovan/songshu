@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from hermes_constants import get_hermes_home
+from hermes_constants import get_zhenguo_home
 
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,7 @@ def _percentile(values: list[float], pct: float) -> Optional[float]:
 
 
 def _trace_path() -> Path:
-    return get_hermes_home() / "latency-trace.jsonl"
+    return get_zhenguo_home() / "latency-trace.jsonl"
 
 
 def _rotate_if_needed(path: Path) -> None:

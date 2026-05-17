@@ -674,7 +674,7 @@ def _resolve_azure_foundry_runtime(
     if not api_key:
         raise AuthError(
             "Azure Foundry requires an API key. Set AZURE_FOUNDRY_API_KEY in "
-            "~/.hermes/.env or run 'zhenguo model' to configure."
+            "~/.zhenguo/.env or run 'zhenguo model' to configure."
         )
 
     # Anthropic SDK appends /v1/messages itself, so strip any trailing /v1

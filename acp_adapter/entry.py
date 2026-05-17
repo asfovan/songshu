@@ -29,7 +29,7 @@ import asyncio
 import logging
 import sys
 from pathlib import Path
-from hermes_constants import get_hermes_home
+from hermes_constants import get_zhenguo_home
 
 
 # Methods clients send as periodic liveness probes. They are not part of the
@@ -94,10 +94,10 @@ def _setup_logging() -> None:
 
 
 def _load_env() -> None:
-    """Load .env from ZHENGUO_HOME/HERMES_HOME."""
+    """Load .env from ZHENGUO_HOME."""
     from zhenguo_cli.env_loader import load_hermes_dotenv
 
-    hermes_home = get_hermes_home()
+    hermes_home = get_zhenguo_home()
     loaded = load_hermes_dotenv(hermes_home=hermes_home)
     if loaded:
         for env_file in loaded:

@@ -305,8 +305,8 @@ class ResponseStore:
         self._max_size = max_size
         if db_path is None:
             try:
-                from zhenguo_cli.config import get_hermes_home
-                db_path = str(get_hermes_home() / "response_store.db")
+                from zhenguo_cli.config import get_zhenguo_home
+                db_path = str(get_zhenguo_home() / "response_store.db")
             except Exception:
                 db_path = ":memory:"
         try:
@@ -314,7 +314,7 @@ class ResponseStore:
         except Exception:
             self._conn = sqlite3.connect(":memory:", check_same_thread=False)
         # Use shared WAL-fallback helper so response_store.db degrades
-        # gracefully on NFS/SMB/FUSE-mounted HERMES_HOME (same filesystem
+        # gracefully on NFS/SMB/FUSE-mounted ZHENGUO_HOME (same filesystem
         # issue addressed for state.db/kanban.db — see
         # hermes_state._WAL_INCOMPAT_MARKERS).
         from hermes_state import apply_wal_with_fallback

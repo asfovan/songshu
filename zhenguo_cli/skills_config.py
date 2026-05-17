@@ -3,7 +3,7 @@ Skills configuration for ZhenGuo.
 `zhenguo skills` enters this module.
 
 Toggle individual skills or categories on/off, globally or per-platform.
-Config stored in ~/.hermes/config.yaml under:
+Config stored in ~/.zhenguo/config.yaml under:
 
   skills:
     enabled: [skill-a, skill-b]           # global opt-in allow-list

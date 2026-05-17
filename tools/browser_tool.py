@@ -66,7 +66,7 @@ import requests
 from typing import Dict, Any, Optional, List, Tuple
 from pathlib import Path
 from agent.auxiliary_client import call_llm
-from hermes_constants import get_hermes_home
+from hermes_constants import get_zhenguo_home
 from utils import is_truthy_value
 from zhenguo_cli.config import cfg_get
 
@@ -142,7 +142,7 @@ def _discover_homebrew_node_dirs() -> tuple[str, ...]:
 
 def _browser_candidate_path_dirs() -> list[str]:
     """Return ordered browser CLI PATH candidates shared by discovery and execution."""
-    hermes_home = get_hermes_home()
+    hermes_home = get_zhenguo_home()
     hermes_node_bin = str(hermes_home / "node" / "bin")
     hermes_nm_bin = str(hermes_home / "node_modules" / ".bin")
     return [hermes_node_bin, hermes_nm_bin, *list(_discover_homebrew_node_dirs()), *_SANE_PATH_DIRS]
@@ -1704,7 +1704,7 @@ def _find_agent_browser() -> str:
             if not recheck and extended_path:
                 recheck = shutil.which("agent-browser", path=extended_path)
             if not recheck:
-                hermes_nm = str(get_hermes_home() / "node_modules" / ".bin")
+                hermes_nm = str(get_zhenguo_home() / "node_modules" / ".bin")
                 recheck = shutil.which("agent-browser", path=hermes_nm)
             if recheck:
                 _cached_agent_browser = recheck
@@ -2805,7 +2805,7 @@ def _maybe_start_recording(task_id: str):
             return
     try:
         from zhenguo_cli.config import read_raw_config
-        hermes_home = get_hermes_home()
+        hermes_home = get_zhenguo_home()
         cfg = read_raw_config()
         record_enabled = cfg_get(cfg, "browser", "record_sessions", default=False)
 
@@ -3178,7 +3178,7 @@ def _cleanup_old_screenshots(screenshots_dir, max_age_hours=24):
 def _cleanup_old_recordings(max_age_hours=72):
     """Remove browser recordings older than max_age_hours to prevent disk bloat."""
     try:
-        hermes_home = get_hermes_home()
+        hermes_home = get_zhenguo_home()
         recordings_dir = hermes_home / "browser_recordings"
         if not recordings_dir.exists():
             return

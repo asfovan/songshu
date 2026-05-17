@@ -6,7 +6,7 @@ Usage:
     zhenguo webhook remove <name>
     zhenguo webhook test <name> [--payload '{"key": "value"}']
 
-Subscriptions persist to ~/.hermes/webhook_subscriptions.json and are
+Subscriptions persist to ~/.zhenguo/webhook_subscriptions.json and are
 hot-reloaded by the webhook adapter without a gateway restart.
 """
 
@@ -26,8 +26,8 @@ _SUBSCRIPTIONS_FILENAME = "webhook_subscriptions.json"
 
 
 def _hermes_home() -> Path:
-    from hermes_constants import get_hermes_home
-    return get_hermes_home()
+    from hermes_constants import get_zhenguo_home
+    return get_zhenguo_home()
 
 
 def _subscriptions_path() -> Path:

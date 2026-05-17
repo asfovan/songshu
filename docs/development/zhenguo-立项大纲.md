@@ -95,31 +95,31 @@ hermes (upstream)
           ├── H0~H4 Hermes 残留清理         (5-9 天)  ★Z8 前置
           │     ├── H0 基线锁定              (0.5 天)  [✓ 已完成]
           │     ├── H1 CLI / 用户入口清理   (1-2 天)  [✓ 已完成]
-          │     ├── H2 env / 数据目录       (1-2 天)
+          │     ├── H2 env / 数据目录       (1-2 天)  [✓ 分支验证完成]
           │     ├── H3 根 hermes_*.py 改名  (2-3 天)
           │     └── H4 文档 / skills 收尾    (1-1.5 天)
           ├── Z7 多主机能力                 (后期可选)
           └── Z8 部署形态                    (3-5 天)  ★启动条件:H 系列完成
 ```
 
-总工时预估:**5-7 周**(单人,不含 Z7;含 H 系列)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6、H0、H1。
+总工时预估:**5-7 周**(单人,不含 Z7;含 H 系列)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6、H0、H1；H2 已在分支完成验证,等待用户决定是否提交/合并。
 
 **当前状态快照**:
 - 最新合并:`ad20995e0 merge: phase h1 hermes CLI residue cleanup`
 - 最新功能提交:`03007a243 feat(h1): purge user-facing hermes CLI entry points`
 - 已完成范围:Z0 Fork 基线、Z1 全局改名、Z1.5 Docker 拆除、Z2 IM adapter 减法、
   Z3 LLM provider 减法、Z4 Skills opt-in、Z5 响应速度优化、Z6 Config schema 收敛、
-  H0 baseline 锁定、H1 用户面 CLI 清理
-- 最新完成项:**H1 用户面 CLI 清理**(`pyproject.toml` 三条 hermes console script 全删、
-  根目录 `hermes` launcher 删、install.sh / install.ps1 / setup-zhenguo.sh / 
-  setup_open_webui.sh 用户 banner 与符号链接创建 zhenguo 化、CLI help / completion /
-  banner / tips 文案改完、`scripts/hermes-gateway` → `scripts/zhenguo-gateway` 重命名
-  + 内部文案重写、`hermes_cli/` / `hermes_agent.egg-info/` / `hermes-already-has-routines.md`
-  顺手清掉,两步法净新增 failure 全归 xdist worker 隔离老问题)
-- 下一阶段:**H2 env / 数据目录 fallback**,接着 H3 根模块改名、H4 skills 重命名+文档收尾。
-  动因:Z1 改名时为上游同步顺滑保留的 hermes 兼容层(`HERMES_HOME` env / `~/.hermes/`
-  数据目录 / 根目录 5 个 `hermes_*.py` 模块 / 211 文件 import)在 H1 之后仍是非用户面残留,
-  Z8 部署形态启动前需归零。zhenguo 无 hermes 老用户存量,可直接删兼容层。详细 plan 见
+  H0 baseline 锁定、H1 用户面 CLI 清理；H2 env / 数据目录 fallback 已完成分支验证
+- 最新完成项:**H2 env / 数据目录 fallback 分支验证**(`HERMES_HOME` /
+  `HERMES_HOME_MODE` / `~/.hermes` fallback 全删,`ZHENGUO_HOME` /
+  `ZHENGUO_HOME_MODE` / `~/.zhenguo` 成为唯一 home 来源,首次启动
+  `~/.hermes` 自动迁移逻辑删除,install / setup / ACP bootstrap 脚本同步改完,
+  `docs/deploy.md` 加 H2 BREAKING CHANGE；dashboard `9119/api/status` HTTP 200,
+  gateway 短时启动 + SIGTERM shutdown 通过,两步法相对 Z6 净新增 failure = 0)
+- 下一阶段:**H3 根模块改名**,接着 H4 skills 重命名+文档收尾。
+  动因:Z1 改名时为上游同步顺滑保留的 hermes 兼容层已在 H1/H2 清掉用户入口与
+  home/data fallback；剩余主要是根目录 5 个 `hermes_*.py` 模块 / 211 文件 import
+  以及 skills/docs 尾项,Z8 部署形态启动前需归零。详细 plan 见
   `docs/development/phase-h-plan.md`。
 - Z8 部署形态仍在路线图中,但启动条件加上"H 系列完成";Z7 多主机仍保持后期可选
 
