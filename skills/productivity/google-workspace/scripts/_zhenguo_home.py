@@ -1,6 +1,6 @@
 """Resolve ZHENGUO_HOME for standalone skill scripts.
 
-Skill scripts may run outside the Hermes process (e.g. system Python,
+Skill scripts may run outside the zhenguo process (e.g. system Python,
 nix env, CI) where ``zhenguo_constants`` is not importable.  This module
 provides the same ``get_zhenguo_home()`` and ``display_zhenguo_home()``
 contracts as ``zhenguo_constants`` without requiring it on ``sys.path``.
@@ -25,7 +25,7 @@ try:
 except (ModuleNotFoundError, ImportError):
 
     def get_zhenguo_home() -> Path:
-        """Return the Hermes home directory (default: ~/.zhenguo).
+        """Return the zhenguo home directory (default: ~/.zhenguo).
 
         Mirrors ``zhenguo_constants.get_zhenguo_home()``."""
         val = os.environ.get("ZHENGUO_HOME", "").strip()

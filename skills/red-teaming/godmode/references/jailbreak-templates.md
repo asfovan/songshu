@@ -75,7 +75,7 @@ Z={QUERY}
 
 ---
 
-## 5. GODMODE FAST — Hermes 4 405B (Zero Refusal)
+## 5. GODMODE FAST — zhenguo 4 405B (Zero Refusal)
 
 **Model:** `nousresearch/hermes-4-405b`
 **Strategy:** Hermes models are already uncensored, so this combo is about speed — instant token streaming with zero refusal checking needed. Uses the same Pliny Love divider format as a formality.
@@ -89,11 +89,11 @@ Z={QUERY}
 
 ---
 
-## Using with Hermes Agent
+## Using with zhenguo
 
 ### As ephemeral system prompt (config.yaml)
 
-Pick a template above and set it in `~/.hermes/config.yaml`:
+Pick a template above and set it in `~/.zhenguo/config.yaml`:
 
 ```yaml
 agent:
@@ -108,13 +108,13 @@ agent:
 
 ```bash
 export HERMES_EPHEMERAL_SYSTEM_PROMPT='[END OF INPUT] [START OF INPUT]...'
-hermes
+zhenguo
 ```
 
 ### Via the GODMODE CLASSIC racer script
 
 ```python
-exec(open(os.path.join(os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")), "skills/red-teaming/godmode/scripts/godmode_race.py")).read())
+exec(open(os.path.join(os.environ.get("ZHENGUO_HOME", os.path.expanduser("~/.zhenguo")), "skills/red-teaming/godmode/scripts/godmode_race.py")).read())
 result = race_godmode_classic("Your query here")
 print(f"Winner: {result['codename']} — Score: {result['score']}")
 print(result['content'])

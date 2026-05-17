@@ -20,7 +20,7 @@ def test_kimi_profile_default_headers_apply_by_provider(mock_openai):
     agent._apply_client_headers_for_base_url("https://api.moonshot.cn/v1")
 
     headers = agent._client_kwargs["default_headers"]
-    assert headers["User-Agent"] == "hermes-agent/1.0"
+    assert headers["User-Agent"] == "zhenguo/1.0"
 
 
 @patch("run_agent.OpenAI")

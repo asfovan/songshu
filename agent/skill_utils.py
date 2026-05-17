@@ -25,7 +25,7 @@ PLATFORM_MAP = {
 }
 
 EXCLUDED_SKILL_DIRS = frozenset((".git", ".github", ".hub", ".archive"))
-ALWAYS_ON_SKILLS = frozenset({"hermes-agent"})
+ALWAYS_ON_SKILLS = frozenset({"zhenguo-agent"})
 
 # ── Lazy YAML loader ─────────────────────────────────────────────────────
 

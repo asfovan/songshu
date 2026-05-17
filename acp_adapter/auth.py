@@ -1,15 +1,15 @@
-"""ACP auth helpers — detect and advertise Hermes authentication methods."""
+"""ACP auth helpers detect and advertise zhenguo authentication methods."""
 
 from __future__ import annotations
 
 from typing import Any, Optional
 
 
-TERMINAL_SETUP_AUTH_METHOD_ID = "hermes-setup"
+TERMINAL_SETUP_AUTH_METHOD_ID = "zhenguo-setup"
 
 
 def detect_provider() -> Optional[str]:
-    """Resolve the active Hermes runtime provider, or None if unavailable."""
+    """Resolve the active zhenguo runtime provider, or None if unavailable."""
     try:
         from zhenguo_cli.runtime_provider import resolve_runtime_provider
         runtime = resolve_runtime_provider()
@@ -23,16 +23,16 @@ def detect_provider() -> Optional[str]:
 
 
 def has_provider() -> bool:
-    """Return True if Hermes can resolve any runtime provider credentials."""
+    """Return True if zhenguo can resolve any runtime provider credentials."""
     return detect_provider() is not None
 
 
 def build_auth_methods() -> list[Any]:
-    """Return registry-compatible ACP auth methods for Hermes.
+    """Return registry-compatible ACP auth methods for zhenguo.
 
     The official ACP registry validates that agents advertise at least one
     usable auth method during the initial handshake. A fresh Zed install may
-    not have Hermes provider credentials configured yet, so Hermes always
+    not have zhenguo provider credentials configured yet, so zhenguo always
     advertises a terminal setup method. When credentials are already present,
     it also advertises the resolved provider as the default agent-managed
     runtime credential method.
@@ -47,7 +47,7 @@ def build_auth_methods() -> list[Any]:
                 id=provider,
                 name=f"{provider} runtime credentials",
                 description=(
-                    "Authenticate Hermes using the currently configured "
+                    "Authenticate zhenguo using the currently configured "
                     f"{provider} runtime credentials."
                 ),
             )
@@ -56,10 +56,10 @@ def build_auth_methods() -> list[Any]:
     methods.append(
         TerminalAuthMethod(
             id=TERMINAL_SETUP_AUTH_METHOD_ID,
-            name="Configure Hermes provider",
+            name="Configure zhenguo provider",
             description=(
-                "Open Hermes' interactive model/provider setup in a terminal. "
-                "Use this when Hermes has not been configured on this machine yet."
+                "Open zhenguo's interactive model/provider setup in a terminal. "
+                "Use this when zhenguo has not been configured on this machine yet."
             ),
             type="terminal",
             args=["--setup"],

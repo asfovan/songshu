@@ -24,7 +24,7 @@ _env_path = get_env_path()
 load_hermes_dotenv(hermes_home=_env_path.parent, project_env=PROJECT_ROOT / ".env")
 
 from zhenguo_cli.colors import Colors, color
-from zhenguo_cli.models import _HERMES_USER_AGENT
+from zhenguo_cli.models import _ZHENGUO_USER_AGENT
 from zhenguo_cli.vercel_auth import describe_vercel_auth
 from utils import base_url_host_matches
 
@@ -1287,7 +1287,7 @@ def run_doctor(args):
             url = (base.rstrip("/") + "/models") if base else default_url
             headers = {
                 "Authorization": f"Bearer {key}",
-                "User-Agent": _HERMES_USER_AGENT,
+                "User-Agent": _ZHENGUO_USER_AGENT,
             }
             r = httpx.get(url, headers=headers, timeout=10)
             if r.status_code == 200:

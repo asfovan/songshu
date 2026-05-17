@@ -49,11 +49,11 @@ def _make_hermes_tree(root: Path) -> None:
     (root / "profiles" / "coder" / "config.yaml").write_text("model:\n  provider: anthropic\n")
     (root / "profiles" / "coder" / ".env").write_text("ANTHROPIC_API_KEY=sk-ant-123\n")
 
-    # hermes-agent repo (should be EXCLUDED)
-    (root / "hermes-agent").mkdir(exist_ok=True)
-    (root / "hermes-agent" / "run_agent.py").write_text("# big file\n")
-    (root / "hermes-agent" / ".git").mkdir()
-    (root / "hermes-agent" / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    # zhenguo repo (should be EXCLUDED)
+    (root / "zhenguo").mkdir(exist_ok=True)
+    (root / "zhenguo" / "run_agent.py").write_text("# big file\n")
+    (root / "zhenguo" / ".git").mkdir()
+    (root / "zhenguo" / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
 
     # __pycache__ (should be EXCLUDED)
     (root / "plugins").mkdir(exist_ok=True)
@@ -75,8 +75,8 @@ def _make_hermes_tree(root: Path) -> None:
 class TestShouldExclude:
     def test_excludes_hermes_agent(self):
         from zhenguo_cli.backup import _should_exclude
-        assert _should_exclude(Path("hermes-agent/run_agent.py"))
-        assert _should_exclude(Path("hermes-agent/.git/HEAD"))
+        assert _should_exclude(Path("zhenguo/run_agent.py"))
+        assert _should_exclude(Path("zhenguo/.git/HEAD"))
 
     def test_excludes_pycache(self):
         from zhenguo_cli.backup import _should_exclude
@@ -180,7 +180,7 @@ class TestBackup:
             assert "skins/cyber.yaml" in names
 
     def test_excludes_hermes_agent(self, tmp_path, monkeypatch):
-        """Backup does NOT include hermes-agent/ directory."""
+        """Backup does NOT include zhenguo/ directory."""
         hermes_home = tmp_path / ".zhenguo"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
@@ -196,8 +196,8 @@ class TestBackup:
 
         with zipfile.ZipFile(out_zip, "r") as zf:
             names = zf.namelist()
-            agent_files = [n for n in names if "hermes-agent" in n]
-            assert agent_files == [], f"hermes-agent files leaked into backup: {agent_files}"
+            agent_files = [n for n in names if n.startswith("zhenguo/")]
+            assert agent_files == [], f"zhenguo files leaked into backup: {agent_files}"
 
     def test_excludes_pycache(self, tmp_path, monkeypatch):
         """Backup does NOT include __pycache__ dirs."""
@@ -536,8 +536,8 @@ class TestRoundTrip:
         assert (dst_home / "sessions" / "abc123.json").exists()
         assert (dst_home / "logs" / "agent.log").exists()
 
-        # hermes-agent should NOT be present
-        assert not (dst_home / "hermes-agent").exists()
+        # zhenguo should NOT be present
+        assert not (dst_home / "zhenguo").exists()
         # __pycache__ should NOT be present
         assert not (dst_home / "plugins" / "__pycache__").exists()
         # PID files should NOT be present
@@ -1307,8 +1307,8 @@ class TestPreUpdateBackup:
         assert "sessions/abc123.json" in names
         assert "skills/my-skill/SKILL.md" in names
         assert "profiles/coder/config.yaml" in names
-        # hermes-agent repo excluded
-        assert not any(n.startswith("hermes-agent/") for n in names)
+        # zhenguo repo excluded
+        assert not any(n.startswith("zhenguo/") for n in names)
         # __pycache__ excluded
         assert not any("__pycache__" in n for n in names)
         # pid files excluded
@@ -1576,7 +1576,7 @@ class TestPreMigrationBackup:
         assert ".env" in names
         assert "skills/my-skill/SKILL.md" in names
         # Same exclusions as the shared helper
-        assert not any(n.startswith("hermes-agent/") for n in names)
+        assert not any(n.startswith("zhenguo/") for n in names)
         assert not any("__pycache__" in n for n in names)
         assert "gateway.pid" not in names
 

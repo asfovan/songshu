@@ -2,9 +2,9 @@
 
 # zhenguo
 
-zhenguo 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基于 hermes-agent 代码库做减法和响应优化，保留消息网关、浏览器 dashboard、OpenAI 兼容 API server、精选模型 provider、精选 skills 等核心能力。
+zhenguo 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基于 [UPSTREAM.md](./UPSTREAM.md) 记录的 upstream hermes-agent baseline 做减法和响应优化，保留消息网关、浏览器 dashboard、OpenAI 兼容 API server、精选模型 provider、精选 skills 等核心能力。
 
-当前仓库已完成 Z 系列核心减法与优化，正在部署阶段前清理 Hermes 兼容残留。
+当前仓库已完成 Z 系列核心减法与优化，正在部署阶段前清理剩余兼容残留。
 
 ## 当前范围
 
