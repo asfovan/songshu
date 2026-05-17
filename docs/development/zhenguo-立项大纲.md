@@ -89,12 +89,16 @@ hermes (upstream)
           ├── Z3 LLM Provider 减法 (29 → 7) (2-3 天)  [✓ 已完成]
           ├── Z4 Skills 默认 opt-in         (2 天)    [✓ 已完成]
           ├── Z5 响应速度优化               (3.5-5.5 天) [✓ 已完成] ★关键 Phase
-          ├── Z6 Config schema 收敛         (3 天)
+          ├── Z6 Config schema 收敛         (3 天)    [下一阶段]
           ├── Z7 多主机能力                 (后期可选)
           └── Z8 部署形态                    (3-5 天)
 ```
 
-总工时预估:**4-6 周**(单人,不含 Z7)。截至 2026-05-17,Z0 ~ Z5 已全部完成,Z5 KPI 双 provider 达成(custom −52 %,deepseek −40 %,warm 模式);详见 `docs/development/phase-z5-notes.md`。
+总工时预估:**4-6 周**(单人,不含 Z7)。截至 2026-05-17,`main` 已合并 Z0 ~ Z5,
+最新完成项为 **Z5 响应速度优化**。Z5 KPI 在 warm 真实对话场景下双 provider 达成:
+custom `gpt-5.5` p50 首 token **−52.0%**,deepseek `deepseek-chat` **−39.7%**。
+下一阶段进入 **Z6 Config schema 收敛**。Z5 详见 `docs/development/phase-z5-notes.md`
+与 `docs/benchmarks/latency-z5.md`。
 
 ---
 
@@ -151,7 +155,7 @@ uv run pytest -n auto --tb=line -p no:cacheprovider \
 profile 等历史遗留 failure。这些不属于当前 Phase 引入,记录在 notes 但不阻塞 Phase 验收;
 是否在本 Phase 修复由 Phase 范围决定。
 
-### 3.5.4 已知历史遗留 failure 类别(截至 Z4)
+### 3.5.4 已知历史遗留 failure 类别(截至 Z5)
 
 - **ACP 可选依赖缺失**:`tests/acp/` 相关 ImportError(`acp` extras 默认未装)
 - **profile / home 环境隔离**:测试期望干净 `~/.zhenguo/`,但本机 `~/.zhenguo/` 有真实用户数据
@@ -162,6 +166,13 @@ profile 等历史遗留 failure。这些不属于当前 Phase 引入,记录在 n
   在 WSL 上偶发(Z3/Z4 一致存在,非当前 Phase 引入)
 
 这些类别在 Z6 ~ Z8 期间会被陆续清理或显式 skip,但不在 Z5 范围内。
+
+**Z5 验收快照(2026-05-17)**:
+- Step A:18,648 passed / 32 failed / 9 errors。失败归类为历史并行隔离 / cwd 环境噪声,
+  孤立跑可通过,未发现 Z5 净新增 failure。
+- Step B:92 passed / 1 failed(`test_interrupt_child_during_api_call`,Z3 起既有 flaky)。
+- Z5 后续定向回归:491 passed,覆盖 latency trace、OpenAI client cache、API server agent cache、
+  streaming/codex responses、dashboard status API 与 provider model switch。
 
 ### 3.5.5 何时跑全量 pytest
 
@@ -385,7 +396,7 @@ cold 模式(每轮新 session)与 baseline 相当,因 Z5 未重构 AIAgent const
 5.5 各子项的最终范围。立项前(2026-05-16)在 hermes 原版上调研的 hotspot 仅作启发,**不直接照
 搬**(Z1 改名 + Z2 IM 精简 + Z3 provider 精简 + Z4 skill opt-in 之后版本已显著漂移)。
 
-### 9.1 已对齐的现状(2026-05-17 复核)
+### 10.1 已对齐的现状(2026-05-17 复核)
 
 - **WAL 已上游实现**:`hermes_state.py::apply_wal_with_fallback`(L128-L176)在 `SessionDB.__init__`
   统一开 WAL,NFS/SMB 不支持时 fallback 到 DELETE 并 dedup 警告;kanban_db 同样复用。原大纲
@@ -401,26 +412,31 @@ cold 模式(每轮新 session)与 baseline 相当,因 Z5 未重构 AIAgent const
 - **`AIAgent` LRU 已存在**:`gateway/run.py:1225-1294` 已有 `_aiagent_cache`,热路径其实复用得
   不错;Z5.2 重点是 LRU 冷启动 / miss / eviction 成本
 
-### 9.2 子项纲要(详见 phase-z5-plan.md)
+### 10.2 已落地子项
 
-| 子项 | 主要内容 | 估时 |
-|---|---|---|
-| Z5.0(前置) | 端到端 latency 埋点 + ring buffer + `/api/status` + **Z5-pre baseline** 数据 | 1 天 |
-| Z5.1 | LLM 客户端复用:anthropic 推理路径 + OpenAI-兼容 provider client 模块级单例,按 Z5-pre 数据决定范围 | 0.5 ~ 1 天 |
-| Z5.2 | AIAgent 初始化优化:tool schema 模块级化、prompt 模板预编译、LRU 命中率埋点 | 0.5 ~ 1 天 |
-| Z5.3 | SQLite WAL 审计:扫漏掉 `apply_wal_with_fallback` 的连接点 + 微基准报告(大概率零代码改动) | 0.25 ~ 0.5 天 |
-| Z5.5 | context trim 阈值审计 ± 微调(`agent/context_compressor.py` / `context_engine.py`) | 0.25 ~ 0.5 天 |
-| Z5.4 | latency 落盘 jsonl + Web `/status` 页面(可推迟到 Z7) | 0.5 ~ 1 天 |
+| 子项 | 实际落地 |
+|---|---|
+| Z5.0 | `agent/latency_trace.py` 端到端 latency trace:contextvar mark、ring buffer、JSONL flush/rotation、p50/p95 summary;API server/gateway 打点;`/health/detailed.latency`、dashboard `/api/status.latency`、Web `/status` 页面接入 |
+| Z5.0 bug fix | 修复 streaming/non-streaming worker thread 不继承 `ContextVar` 导致 server-side `first_delta` 永远为 null 的问题;用 `copy_context().run()` 包住线程入口,并加正/反两条回归测试 |
+| Z5.1 | OpenAI-兼容 shared client cache:按 `(provider, base_url, api_key_hash, headers_sig)` keyed,LRU 8,命中时检查 dead client;`copilot` / `copilot-acp` / Gemini 特殊生命周期 provider 进入 blacklist |
+| Z5.2 | API server per-session `AIAgent` cache:按 `session_id` keyed,签名覆盖 provider/model/base_url/api_key hash、api_mode、command/args、enabled_toolsets、ephemeral prompt、`gateway_session_key`、max_iterations、reasoning/fallback config;命中时只重绑定 request callback |
+| Z5.3 | SQLite WAL 审计 + `plugins/memory/retaindb` 一处持久化 queue 接入 `apply_wal_with_fallback` |
+| Z5.4 | `/status` dashboard:latency p50/p95、recent trace bars、agent cache hit/miss/eviction,三语 i18n |
+| Z5.5 | context trim 阈值审计,无策略改动;待长 session 数据驱动 |
 
-### 9.3 验收(整体)
+### 10.3 验收(已完成)
 
-- bench:`docs/benchmarks/bench_first_token.py` 跑 `custom` + `deepseek` 各 10 轮,数据写
-  `docs/benchmarks/bench-z5-after-{provider}.jsonl` + 汇总表 `docs/benchmarks/latency-z5.md`
-- **目标**:相对 **Z5-pre baseline**,p50 首 token 下降 ≥ 20%(至少一个 provider 命中即视为整体
-  通过);Z0 数据列为副指标但不作硬卡点(Z1~Z4 改动后直接对比 Z0 不公允)
-- pytest 两步法对比 `pytest-z4.log`,净新增 failure = 0
-- 单连接复用通过 `ss -i sport = :443` 或 `tcpdump` 抽样验证 keep-alive 生效
-- 验收记录写 `docs/development/phase-z5-notes.md`,本节状态改为"已完成"
+| provider | model | Z5-pre p50 | Z5-after warm p50 | 变化 | gate |
+|---|---|---:|---:|---:|---|
+| custom | gpt-5.5 | 4439.4 ms | 2129 ms | −52.0% | 通过 |
+| deepseek | deepseek-chat | 924.6 ms | 557 ms | −39.7% | 通过 |
+
+- cold 模式(每轮新 session)与 Z5-pre baseline 大体相当,这是预期内结果:Z5 未重构
+  `AIAgent` constructor 内部,冷路径优化留作 Z6/Z6.x 候选。
+- 10 轮/provider/mode bench 数据与解释见 `docs/benchmarks/latency-z5.md`。
+- `pytest` 两步法净新增 Z5 failure = 0;定向回归 `491 passed`。
+- 真实 provider smoke:custom `gpt-5.5` 3 轮 warm p50 `2011 ms`;deepseek `deepseek-chat`
+  3 轮 warm p50 `725 ms`。该 smoke 只验证当前凭据与 warm cache 链路,不替代 10 轮 KPI 表。
 
 ---
 
@@ -499,17 +515,17 @@ cold 模式(每轮新 session)与 baseline 相当,因 Z5 未重构 AIAgent const
 - `web/package.json`、`web/index.html`、`web/src/main.tsx`
 - `pyproject.toml`
 
-**响应速度优化相关**(行号取 2026-05-17 HEAD,具体定位以 grep 为准):
-- `agent/anthropic_adapter.py:621` — `Anthropic(**kwargs)` 实例化,Z5.1 改造点(client 模块级复用)
-- `plugins/model-providers/anthropic/__init__.py:5-30` — `/v1/models` 列表探测(非热路径,Z5.1 收尾项)
-- `plugins/model-providers/{custom,deepseek,openai-codex,kimi-coding,minimax,zai}/__init__.py` — OpenAI SDK client 复用候选点
-- `gateway/run.py:1225-1294` — `_aiagent_cache` LRU(Z5.2 命中率埋点点位)
-- `gateway/run.py:5493` — `_handle_message` 入口(Z5.0 埋点)
-- `gateway/run.py:6840` — `_handle_message_with_agent`(Z5.0 LLM 调用前/后打点)
-- `gateway/run.py:7222 / 10354 / 10826 / 14967` — `AIAgent(...)` 主要实例化点
-- `hermes_state.py:128-176` — `apply_wal_with_fallback`(WAL 已实现,Z5.3 审计基准)
-- `agent/prompt_builder.py:832-834` — skill prompt LRU(Z4 已加 enabled tuple 作 cache key)
-- `agent/context_compressor.py` / `agent/context_engine.py` — Z5.5 trim 策略审计点
+**响应速度优化相关**(Z5 已落地,具体定位以 grep 为准):
+- `agent/latency_trace.py` — Z5 latency trace 核心模块。
+- `run_agent.py` — OpenAI-兼容 shared client cache、streaming/non-streaming `ContextVar` 传播修复、
+  LLM call / first-delta 打点。
+- `gateway/platforms/api_server.py` — `/v1/chat/completions` latency trace、per-session `AIAgent`
+  cache、`/health/detailed` latency/cache 状态。
+- `gateway/run.py` / `gateway/status.py` — gateway runtime status 中的 latency/cache 摘要。
+- `zhenguo_cli/web_server.py` + `web/src/pages/StatusPage.tsx` — dashboard `/status` 状态页。
+- `plugins/memory/retaindb/__init__.py` — Z5.3 WAL fallback 补漏点。
+- `docs/benchmarks/latency-z5.md` / `docs/development/phase-z5-notes.md` — Z5 验收与后续 Z6
+  冷路径候选(AIAgent constructor 拆解)的主要数据来源。
 
 ---
 
@@ -520,14 +536,15 @@ cold 模式(每轮新 session)与 baseline 相当,因 Z5 未重构 AIAgent const
 1. `pytest` 全套
 2. `zhenguo dashboard` 启动,浏览器访问 9119,登录、看 sessions、改 config 都通
 3. `zhenguo gateway run` 启动,从 telegram 发消息 → agent 回复 → 流式输出正常
-4. Z5 完成后:跑 latency 基准脚本,p50/p95 写入 `BENCHMARKS.md`
+4. 若当前 Phase 涉及响应速度:跑 latency 基准脚本,p50/p95 写入 `docs/benchmarks/` 对应报告
 
 ### 14.2 整体最终验收
 
 - 一台远程 VPS 部署 zhenguo
 - 手机浏览器登录 dashboard 看 chat
 - Telegram 给 bot 发消息,在 dashboard 实时看到对话 + 收到 LLM 回复
-- 首 token 延迟相对 **Z5-pre baseline** p50 下降 ≥ 20%(具体绝对数字以 Z5-after 数据为准)
+- 首 token 延迟相对 **Z5-pre baseline** p50 下降 ≥ 20%(Z5 已在 warm 模式达成:custom −52.0%,
+  deepseek −39.7%;冷路径优化留给后续 Phase)
 - 代码行数较 hermes baseline 显著下降(Z1.5 + Z2 + Z3 已完成大头减法,具体净减行数在 Z5 完成
   后用 `git diff --stat upstream/main..main` 出报告)
 - `git fetch upstream && git merge upstream/main` 可以合上游大部分补丁(冲突主要集中在改名 + 已删 adapter / provider)
