@@ -40,15 +40,11 @@ uv run pytest
 ./zhenguo --version
 ```
 
-## 安装 URL 占位
-
-Phase Z1 尚未最终确定公开 origin。安装脚本中暂时使用：
+## 安装 URL
 
 ```text
-https://github.com/<your-org>/zhenguo.git
+https://github.com/asfovan/zhenguo.git
 ```
-
-TODO(Z8)：部署打包阶段确定真实仓库地址后统一回填。
 
 ## 兼容说明
 

@@ -40,15 +40,11 @@ The repository also includes `setup-zhenguo.sh` for local editable installs:
 ./zhenguo --version
 ```
 
-## Install URL Placeholder
-
-The public origin has not been finalized in Phase Z1. Installer URLs currently use:
+## Install URL
 
 ```text
-https://github.com/<your-org>/zhenguo.git
+https://github.com/asfovan/zhenguo.git
 ```
-
-TODO(Z8): replace this placeholder with the real origin URL when deployment packaging is finalized.
 
 ## Compatibility Notes
 
