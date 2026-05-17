@@ -18,7 +18,7 @@ import platform
 import subprocess
 from pathlib import Path
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from typing import Any, Dict, List, Optional, Tuple
 from utils import base_url_host_matches, normalize_proxy_env_vars
 

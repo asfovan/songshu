@@ -30,8 +30,8 @@ from zhenguo_cli.config import (
     read_raw_config,
     save_env_value,
 )
-# display_hermes_home is imported lazily at call sites to avoid ImportError
-# when hermes_constants is cached from a pre-update version during `zhenguo update`.
+# display_zhenguo_home is imported lazily at call sites to avoid ImportError
+# when zhenguo_constants is cached from a pre-update version during `zhenguo update`.
 from zhenguo_cli.setup import (
     print_header, print_info, print_success, print_warning, print_error,
     prompt, prompt_choice, prompt_yes_no,
@@ -1165,7 +1165,7 @@ def is_linux() -> bool:
     return sys.platform.startswith('linux')
 
 
-from hermes_constants import is_termux, is_wsl
+from zhenguo_constants import is_termux, is_wsl
 
 
 def _wsl_systemd_operational() -> bool:
@@ -1249,9 +1249,9 @@ def _profile_suffix() -> str:
     """
     import hashlib
     import re
-    from hermes_constants import get_default_hermes_root
+    from zhenguo_constants import get_default_zhenguo_root
     home = get_zhenguo_home().resolve()
-    default = get_default_hermes_root().resolve()
+    default = get_default_zhenguo_root().resolve()
     if home == default:
         return ""
     # Detect <root>/profiles/<name> pattern → use the profile name
@@ -1279,9 +1279,9 @@ def _profile_arg(hermes_home: str | None = None) -> str:
             service definition for a different user (e.g. system service).
     """
     import re
-    from hermes_constants import get_default_hermes_root
+    from zhenguo_constants import get_default_zhenguo_root
     home = Path(hermes_home or str(get_zhenguo_home())).resolve()
-    default = get_default_hermes_root().resolve()
+    default = get_default_zhenguo_root().resolve()
     if home == default:
         return ""
     profiles_root = (default / "profiles").resolve()
@@ -2908,7 +2908,7 @@ def launchd_install(force: bool = False):
     print()
     print("Next steps:")
     print("  zhenguo gateway status             # Check status")
-    from hermes_constants import display_hermes_home as _dhh
+    from zhenguo_constants import display_zhenguo_home as _dhh
     print(f"  tail -f {_dhh()}/logs/gateway.log  # View logs")
 
 def launchd_uninstall():
@@ -3185,7 +3185,7 @@ def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False):
         if os.environ.get("HERMES_GATEWAY_EXIT_DIAG", "1") != "1":
             return
         try:
-            from hermes_constants import get_zhenguo_home as _ghh
+            from zhenguo_constants import get_zhenguo_home as _ghh
             log_dir = _ghh() / "logs"
             log_dir.mkdir(parents=True, exist_ok=True)
             ts = _dt.now(_tz.utc).isoformat()
@@ -4204,7 +4204,7 @@ def gateway_setup():
                 print_info("  For persistence:   tmux new -s hermes 'zhenguo gateway run'")
                 print_info("  To enable systemd: add systemd=true to /etc/wsl.conf, then 'wsl --shutdown'")
             elif is_termux():
-                from hermes_constants import display_hermes_home as _dhh
+                from zhenguo_constants import display_zhenguo_home as _dhh
                 print_info("  Termux does not use systemd/launchd services.")
                 print_info("  Run in foreground: zhenguo gateway run")
                 print_info(f"  Or start it manually in the background (best effort): nohup zhenguo gateway run >{_dhh()}/logs/gateway.log 2>&1 &")

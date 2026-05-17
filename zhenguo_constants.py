@@ -130,11 +130,6 @@ def get_default_zhenguo_root() -> Path:
     return env_path
 
 
-def get_default_hermes_root() -> Path:
-    """Backward-compatible alias for :func:`get_default_zhenguo_root`."""
-    return get_default_zhenguo_root()
-
-
 def get_optional_skills_dir(default: Path | None = None) -> Path:
     """Return the optional-skills directory, honoring package-manager wrappers.
 
@@ -170,11 +165,6 @@ def get_zhenguo_dir(new_subpath: str, old_name: str) -> Path:
     return home / new_subpath
 
 
-def get_hermes_dir(new_subpath: str, old_name: str) -> Path:
-    """Backward-compatible alias for :func:`get_zhenguo_dir`."""
-    return get_zhenguo_dir(new_subpath, old_name)
-
-
 def display_zhenguo_home() -> str:
     """Return a user-friendly display string for the current ZHENGUO_HOME.
 
@@ -193,11 +183,6 @@ def display_zhenguo_home() -> str:
         return "~/" + str(home.relative_to(Path.home()))
     except ValueError:
         return str(home)
-
-
-def display_hermes_home() -> str:
-    """Backward-compatible alias for :func:`display_zhenguo_home`."""
-    return display_zhenguo_home()
 
 
 def get_subprocess_home() -> str | None:
@@ -284,7 +269,7 @@ def get_config_path() -> Path:
     """Return the path to ``config.yaml`` under ZHENGUO_HOME.
 
     Replaces the ``get_zhenguo_home() / "config.yaml"`` pattern repeated
-    in 7+ files (skill_utils.py, hermes_logging.py, hermes_time.py, etc.).
+    in 7+ files (skill_utils.py, zhenguo_logging.py, zhenguo_time.py, etc.).
     """
     return get_zhenguo_home() / "config.yaml"
 
@@ -325,7 +310,7 @@ def apply_ipv4_preference(force: bool = False) -> None:
     import socket
 
     # Guard against double-patching
-    if getattr(socket.getaddrinfo, "_hermes_ipv4_patched", False):
+    if getattr(socket.getaddrinfo, "_zhenguo_ipv4_patched", False):
         return
 
     _original_getaddrinfo = socket.getaddrinfo
@@ -341,7 +326,7 @@ def apply_ipv4_preference(force: bool = False) -> None:
                 return _original_getaddrinfo(host, port, family, type, proto, flags)
         return _original_getaddrinfo(host, port, family, type, proto, flags)
 
-    _ipv4_getaddrinfo._hermes_ipv4_patched = True  # type: ignore[attr-defined]
+    _ipv4_getaddrinfo._zhenguo_ipv4_patched = True  # type: ignore[attr-defined]
     socket.getaddrinfo = _ipv4_getaddrinfo  # type: ignore[assignment]
 
 

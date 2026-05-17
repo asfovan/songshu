@@ -8,7 +8,7 @@ import shlex
 import shutil
 import subprocess
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 
 
 DEFAULT_BROWSER_CDP_PORT = 9222

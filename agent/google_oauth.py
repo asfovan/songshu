@@ -59,7 +59,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 
 logger = logging.getLogger(__name__)
 

@@ -48,7 +48,7 @@ venv/
 __pycache__/
 __pycache__/model_tools.cpython-310.pyc
 __pycache__/web_tools.cpython-310.pyc
-hermes_agent.egg-info/
+*.egg-info/
 
 # Repository-local exclusions
 /source/

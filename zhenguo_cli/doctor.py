@@ -13,11 +13,11 @@ from pathlib import Path
 
 from zhenguo_cli.config import get_project_root, get_zhenguo_home, get_env_path
 from zhenguo_cli.env_loader import load_hermes_dotenv
-from hermes_constants import display_hermes_home
+from zhenguo_constants import display_zhenguo_home
 
 PROJECT_ROOT = get_project_root()
 ZHENGUO_HOME = get_zhenguo_home()
-_DHH = display_hermes_home()  # user-facing display path (e.g. ~/.zhenguo or ~/.zhenguo/profiles/coder)
+_DHH = display_zhenguo_home()  # user-facing display path (e.g. ~/.zhenguo or ~/.zhenguo/profiles/coder)
 
 # Load environment variables from the zhenguo .env so API key checks work.
 _env_path = get_env_path()
@@ -45,7 +45,7 @@ _PROVIDER_ENV_HINTS = (
 )
 
 
-from hermes_constants import is_termux as _is_termux
+from zhenguo_constants import is_termux as _is_termux
 
 
 def _python_install_cmd() -> str:

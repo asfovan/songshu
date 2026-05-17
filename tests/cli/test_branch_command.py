@@ -23,7 +23,7 @@ def session_db(tmp_path):
     """Create a real SessionDB for testing."""
     os.environ["ZHENGUO_HOME"] = str(tmp_path / ".zhenguo")
     os.makedirs(tmp_path / ".zhenguo", exist_ok=True)
-    from hermes_state import SessionDB
+    from zhenguo_state import SessionDB
     db = SessionDB(db_path=tmp_path / ".zhenguo" / "test_sessions.db")
     yield db
     db.close()

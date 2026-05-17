@@ -1211,7 +1211,7 @@ def execute_code(
 
         # Per-profile HOME isolation: redirect system tool configs into
         # {ZHENGUO_HOME}/home/ when that directory exists.
-        from hermes_constants import get_subprocess_home
+        from zhenguo_constants import get_subprocess_home
         _profile_home = get_subprocess_home()
         if _profile_home:
             child_env["HOME"] = _profile_home

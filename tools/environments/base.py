@@ -20,7 +20,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import IO, Callable, Protocol
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from tools.interrupt import is_interrupted
 
 logger = logging.getLogger(__name__)

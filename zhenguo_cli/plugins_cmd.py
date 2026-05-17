@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from zhenguo_cli.config import cfg_get
 
 logger = logging.getLogger(__name__)
@@ -234,7 +234,7 @@ def _prompt_plugin_env_vars(manifest: dict, console) -> None:
         return
 
     from zhenguo_cli.config import get_env_value, save_env_value  # noqa: F811
-    from hermes_constants import display_hermes_home
+    from zhenguo_constants import display_zhenguo_home
 
     # Normalise to list-of-dicts
     env_specs: list[dict] = []
@@ -272,15 +272,15 @@ def _prompt_plugin_env_vars(manifest: dict, console) -> None:
             else:
                 value = input(f"  {name}: ").strip()
         except (EOFError, KeyboardInterrupt):
-            console.print(f"\n[dim]  Skipped (you can set these later in {display_hermes_home()}/.env)[/dim]")
+            console.print(f"\n[dim]  Skipped (you can set these later in {display_zhenguo_home()}/.env)[/dim]")
             return
 
         if value:
             save_env_value(name, value)
             os.environ[name] = value
-            console.print(f"  [green]✓[/green] Saved to {display_hermes_home()}/.env")
+            console.print(f"  [green]✓[/green] Saved to {display_zhenguo_home()}/.env")
         else:
-            console.print(f"  [dim]  Skipped (set {name} in {display_hermes_home()}/.env later)[/dim]")
+            console.print(f"  [dim]  Skipped (set {name} in {display_zhenguo_home()}/.env later)[/dim]")
 
     console.print()
 

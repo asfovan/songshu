@@ -27,8 +27,8 @@ def curator_env(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("ZHENGUO_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-    import hermes_constants
-    importlib.reload(hermes_constants)
+    import zhenguo_constants
+    importlib.reload(zhenguo_constants)
     from agent import curator
     importlib.reload(curator)
     from zhenguo_cli import main as hermes_main

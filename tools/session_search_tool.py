@@ -338,12 +338,12 @@ def session_search(
     """
     if db is None:
         try:
-            from hermes_state import SessionDB
+            from zhenguo_state import SessionDB
 
             db = SessionDB()
         except Exception:
             logging.debug("SessionDB unavailable for session_search", exc_info=True)
-            from hermes_state import format_session_db_unavailable
+            from zhenguo_state import format_session_db_unavailable
             return tool_error(format_session_db_unavailable(), success=False)
 
     # Defensive: models (especially open-source) may send non-int limit values
@@ -541,7 +541,7 @@ def session_search(
 def check_session_search_requirements() -> bool:
     """Requires SQLite state database and an auxiliary text model."""
     try:
-        from hermes_state import DEFAULT_DB_PATH
+        from zhenguo_state import DEFAULT_DB_PATH
         return DEFAULT_DB_PATH.parent.exists()
     except ImportError:
         return False

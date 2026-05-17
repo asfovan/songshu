@@ -11,7 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 
 from zhenguo_cli.colors import Colors, color
 
@@ -362,8 +362,8 @@ def _is_windows() -> bool:
 def _is_default_hermes_home(hermes_home: Path) -> bool:
     """Return True when ``hermes_home`` points at the default (non-profile) root."""
     try:
-        from hermes_constants import get_default_hermes_root
-        return hermes_home.resolve() == get_default_hermes_root().resolve()
+        from zhenguo_constants import get_default_zhenguo_root
+        return hermes_home.resolve() == get_default_zhenguo_root().resolve()
     except Exception:
         return False
 

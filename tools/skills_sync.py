@@ -26,7 +26,7 @@ import logging
 import os
 import shutil
 from pathlib import Path
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from typing import Dict, List, Tuple
 from utils import atomic_replace
 

@@ -164,7 +164,7 @@ def resolve_aspect_ratio(value: Optional[str]) -> str:
 
 def _images_cache_dir() -> Path:
     """Return ``$ZHENGUO_HOME/cache/images/``, creating parents as needed."""
-    from hermes_constants import get_zhenguo_home
+    from zhenguo_constants import get_zhenguo_home
 
     path = get_zhenguo_home() / "cache" / "images"
     path.mkdir(parents=True, exist_ok=True)

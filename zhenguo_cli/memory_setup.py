@@ -13,7 +13,7 @@ import sys
 import shlex
 from pathlib import Path
 
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 
 
 # ---------------------------------------------------------------------------

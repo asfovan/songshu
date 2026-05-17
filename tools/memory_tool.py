@@ -30,7 +30,7 @@ import re
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from typing import Dict, Any, List, Optional
 
 from utils import atomic_replace

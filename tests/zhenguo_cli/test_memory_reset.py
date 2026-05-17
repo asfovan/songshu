@@ -44,7 +44,7 @@ def _run_memory_reset(target="all", yes=False, monkeypatch=None, confirm_input="
 
     Simulates what happens when `hermes memory reset` is run.
     """
-    from hermes_constants import get_zhenguo_home, display_hermes_home
+    from zhenguo_constants import get_zhenguo_home, display_zhenguo_home
 
     mem_dir = get_zhenguo_home() / "memories"
     files_to_reset = []

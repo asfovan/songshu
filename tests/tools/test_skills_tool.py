@@ -23,7 +23,7 @@ from tools.skills_tool import (
 
 
 def _enable_skills(*names: str) -> None:
-    from hermes_constants import get_config_path
+    from zhenguo_constants import get_config_path
 
     config_path = get_config_path()
     try:

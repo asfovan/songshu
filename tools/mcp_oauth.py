@@ -105,7 +105,7 @@ def _get_token_dir() -> Path:
     Layout: ``ZHENGUO_HOME/mcp-tokens/``
     """
     try:
-        from hermes_constants import get_zhenguo_home
+        from zhenguo_constants import get_zhenguo_home
         base = Path(get_zhenguo_home())
     except ImportError:
         base = Path(os.environ.get("ZHENGUO_HOME", str(Path.home() / ".zhenguo")))

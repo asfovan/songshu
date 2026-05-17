@@ -19,7 +19,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from hermes_constants import get_zhenguo_home
+from zhenguo_constants import get_zhenguo_home
 from typing import Any, Optional
 from utils import atomic_json_write
 

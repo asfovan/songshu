@@ -45,7 +45,7 @@ from utils import base_url_host_matches, base_url_hostname
 import fire
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn, TimeRemainingColumn
 from rich.console import Console
-from hermes_constants import OPENROUTER_BASE_URL, get_zhenguo_home
+from zhenguo_constants import OPENROUTER_BASE_URL, get_zhenguo_home
 from agent.retry_utils import jittered_backoff
 
 # Load .env from ZHENGUO_HOME first, then project root as a dev fallback.

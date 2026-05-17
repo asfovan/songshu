@@ -10,7 +10,7 @@ from typing import Optional
 def _hermes_home_path() -> Path:
     """Resolve the active ZHENGUO_HOME (profile-aware) without circular imports."""
     try:
-        from hermes_constants import get_zhenguo_home  # local import to avoid cycles
+        from zhenguo_constants import get_zhenguo_home  # local import to avoid cycles
         return get_zhenguo_home()
     except Exception:
         return Path(os.path.expanduser("~/.zhenguo"))

@@ -12,7 +12,7 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
-from hermes_constants import get_zhenguo_home, get_skills_dir, is_wsl
+from zhenguo_constants import get_zhenguo_home, get_skills_dir, is_wsl
 from typing import Optional
 
 from agent.skill_utils import (

@@ -206,7 +206,7 @@ def _remove_claude_code(provider: str, removed) -> RemovalResult:
 
 def _remove_hermes_pkce(provider: str, removed) -> RemovalResult:
     """~/.zhenguo/.anthropic_oauth.json is ours — delete it outright."""
-    from hermes_constants import get_zhenguo_home
+    from zhenguo_constants import get_zhenguo_home
 
     result = RemovalResult()
     oauth_file = get_zhenguo_home() / ".anthropic_oauth.json"

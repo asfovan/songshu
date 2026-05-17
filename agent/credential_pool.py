@@ -13,7 +13,7 @@ from dataclasses import dataclass, fields, replace
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from hermes_constants import OPENROUTER_BASE_URL
+from zhenguo_constants import OPENROUTER_BASE_URL
 from zhenguo_cli.config import get_env_value, load_env
 import zhenguo_cli.auth as auth_mod
 from zhenguo_cli.auth import (

@@ -323,9 +323,9 @@ class TestSessionSearch:
         import types
         import sys
 
-        fake_state = types.ModuleType("hermes_state")
+        fake_state = types.ModuleType("zhenguo_state")
         fake_state.SessionDB = FakeSessionDB
-        monkeypatch.setitem(sys.modules, "hermes_state", fake_state)
+        monkeypatch.setitem(sys.modules, "zhenguo_state", fake_state)
 
         result = json.loads(session_search(query="test"))
         assert result["success"] is True

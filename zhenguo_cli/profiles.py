@@ -45,7 +45,7 @@ _PROFILE_DIRS = [
     # Per-profile HOME for subprocesses: isolates system tool configs (git,
     # ssh, gh, npm …) so credentials don't bleed between profiles.
     # this also ensures tool configs land inside the persistent volume.
-    # See hermes_constants.get_subprocess_home() and issue #4426.
+    # See zhenguo_constants.get_subprocess_home() and issue #4426.
     "home",
 ]
 
@@ -174,7 +174,7 @@ _DEFAULT_EXPORT_EXCLUDE_ROOT = frozenset({
     "node_modules",         # npm packages
     # Databases & runtime state
     "state.db", "state.db-shm", "state.db-wal",
-    "hermes_state.db",
+    "zhenguo_state.db",
     "response_store.db", "response_store.db-shm", "response_store.db-wal",
     "gateway.pid", "gateway_state.json", "processes.json",
     "auth.json",            # API keys, OAuth tokens, credential pools
@@ -225,8 +225,8 @@ def _get_default_hermes_home() -> Path:
 
     In standard zhenguo deployments this is the default root.
     """
-    from hermes_constants import get_default_hermes_root
-    return get_default_hermes_root()
+    from zhenguo_constants import get_default_zhenguo_root
+    return get_default_zhenguo_root()
 
 
 def _get_active_profile_path() -> Path:
@@ -591,7 +591,7 @@ def create_profile(
     if clone_from is not None or clone_all or clone_config:
         if clone_from is None:
             # Default: clone from active profile
-            from hermes_constants import get_zhenguo_home
+            from zhenguo_constants import get_zhenguo_home
             source_dir = get_zhenguo_home()
         else:
             clone_from = normalize_profile_name(clone_from)
@@ -948,7 +948,7 @@ def get_active_profile_name() -> str:
     Returns the profile name if ZHENGUO_HOME points into ``~/.zhenguo/profiles/<name>``.
     Returns ``"custom"`` if ZHENGUO_HOME is set to an unrecognized path.
     """
-    from hermes_constants import get_zhenguo_home
+    from zhenguo_constants import get_zhenguo_home
     hermes_home = get_zhenguo_home()
     resolved = hermes_home.resolve()
 

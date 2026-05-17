@@ -25,7 +25,7 @@ from typing import Optional, Dict, Any
 from zhenguo_cli.nous_subscription import get_nous_subscription_features
 from tools.tool_backend_helpers import managed_nous_tools_enabled
 from utils import base_url_hostname
-from hermes_constants import get_optional_skills_dir
+from zhenguo_constants import get_optional_skills_dir
 
 logger = logging.getLogger(__name__)
 
@@ -144,7 +144,7 @@ from zhenguo_cli.config import (
     get_env_value,
     ensure_hermes_home,
 )
-# display_hermes_home imported lazily at call sites (stale-module safety during zhenguo update)
+# display_zhenguo_home imported lazily at call sites (stale-module safety during zhenguo update)
 
 from zhenguo_cli.colors import Colors, color
 
@@ -572,7 +572,7 @@ def _print_setup_summary(config: dict, hermes_home):
         print_warning(
             "Some tools are disabled. Run 'zhenguo setup tools' to configure them,"
         )
-        from hermes_constants import display_hermes_home as _dhh
+        from zhenguo_constants import display_zhenguo_home as _dhh
         print_warning(f"or edit {_dhh()}/.env directly to add the missing API keys.")
         print()
 
@@ -596,7 +596,7 @@ def _print_setup_summary(config: dict, hermes_home):
     print()
 
     # Show file locations prominently
-    from hermes_constants import display_hermes_home as _dhh
+    from zhenguo_constants import display_zhenguo_home as _dhh
     print(color(f"📁 All your files are in {_dhh()}/:", Colors.CYAN, Colors.BOLD))
     print()
     print(f"   {color('Settings:', Colors.YELLOW)}  {get_config_path()}")
@@ -1293,7 +1293,7 @@ def _setup_tts_provider(config: dict):
                     save_env_value("XAI_API_KEY", api_key)
                     print_success("xAI TTS API key saved")
                 else:
-                    from hermes_constants import display_hermes_home as _dhh
+                    from zhenguo_constants import display_zhenguo_home as _dhh
                     print_warning(
                         "No xAI API key provided for TTS. Configure XAI_API_KEY "
                         f"via zhenguo setup model or {_dhh()}/.env to use xAI TTS. "
@@ -2053,7 +2053,7 @@ def _setup_webhooks():
     save_env_value("WEBHOOK_ENABLED", "true")
     print()
     print_success("Webhooks enabled! Next steps:")
-    from hermes_constants import display_hermes_home as _dhh
+    from zhenguo_constants import display_zhenguo_home as _dhh
     print_info(f"   1. Define webhook routes in {_dhh()}/config.yaml")
     print_info("   2. Point your service (GitHub, GitLab, etc.) at:")
     print_info("      http://your-server:8644/webhooks/<route-name>")

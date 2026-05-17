@@ -29,7 +29,7 @@ _STATE_FILENAME = "nous.json"
 def _state_path() -> str:
     """Return the path to the Nous rate limit state file."""
     try:
-        from hermes_constants import get_zhenguo_home
+        from zhenguo_constants import get_zhenguo_home
         base = get_zhenguo_home()
     except ImportError:
         base = os.path.join(os.path.expanduser("~"), ".zhenguo")

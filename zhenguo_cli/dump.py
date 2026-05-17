@@ -15,7 +15,7 @@ from pathlib import Path
 
 from zhenguo_cli.config import get_zhenguo_home, get_env_path, get_project_root, load_config
 from zhenguo_cli.env_loader import load_hermes_dotenv
-from hermes_constants import display_hermes_home
+from zhenguo_constants import display_zhenguo_home
 
 
 def _get_git_commit(project_root: Path) -> str:
@@ -240,7 +240,7 @@ def run_dump(args):
     lines.append(f"python:           {sys.version.split()[0]}")
     lines.append(f"openai_sdk:       {openai_ver}")
     lines.append(f"profile:          {profile}")
-    lines.append(f"hermes_home:      {display_hermes_home()}")
+    lines.append(f"hermes_home:      {display_zhenguo_home()}")
     lines.append(f"model:            {model}")
     lines.append(f"provider:         {provider}")
     lines.append(f"terminal:         {backend}")

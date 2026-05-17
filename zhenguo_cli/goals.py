@@ -213,8 +213,8 @@ def _get_session_db() -> Optional[Any]:
     non-standard launchers can still use the GoalManager.
     """
     try:
-        from hermes_constants import get_zhenguo_home
-        from hermes_state import SessionDB
+        from zhenguo_constants import get_zhenguo_home
+        from zhenguo_state import SessionDB
 
         home = str(get_zhenguo_home())
     except Exception as exc:  # pragma: no cover

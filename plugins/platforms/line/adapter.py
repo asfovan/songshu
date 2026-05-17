@@ -1282,7 +1282,7 @@ class LineAdapter(BasePlatformAdapter):
             return web.Response(status=404, text="not found")
 
         try:
-            from hermes_constants import get_zhenguo_home
+            from zhenguo_constants import get_zhenguo_home
             hermes_home = Path(get_zhenguo_home()).resolve()
         except Exception:
             hermes_home = Path.home().joinpath(".zhenguo").resolve()

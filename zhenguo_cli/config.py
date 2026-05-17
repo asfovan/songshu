@@ -249,8 +249,8 @@ def managed_error(action: str = "modify configuration"):
 # Config paths
 # =============================================================================
 
-# Re-export from hermes_constants — canonical definition lives there.
-from hermes_constants import get_zhenguo_home  # noqa: F811,E402
+# Re-export from zhenguo_constants — canonical definition lives there.
+from zhenguo_constants import get_zhenguo_home  # noqa: F811,E402
 from utils import atomic_replace
 
 def get_config_path() -> Path:
