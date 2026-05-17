@@ -14,6 +14,13 @@ sys.modules.setdefault("fal_client", types.SimpleNamespace())
 import run_agent
 
 
+@pytest.fixture(autouse=True)
+def _reset_shared_openai_client_cache():
+    run_agent._reset_shared_openai_client_cache_for_tests()
+    yield
+    run_agent._reset_shared_openai_client_cache_for_tests()
+
+
 class FakeRequestClient:
     def __init__(self, responder):
         self._responder = responder

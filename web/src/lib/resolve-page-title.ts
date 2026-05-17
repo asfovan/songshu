@@ -3,6 +3,7 @@ import type { Translations } from "@/i18n/types";
 const BUILTIN: Record<string, keyof Translations["app"]["nav"]> = {
   "/chat": "chat",
   "/sessions": "sessions",
+  "/status": "status",
   "/analytics": "analytics",
   "/models": "models",
   "/logs": "logs",
@@ -30,7 +31,7 @@ export function resolvePageTitle(
   }
   const key = BUILTIN[normalized];
   if (key) {
-    return t.app.nav[key];
+    return t.app.nav[key] ?? "Status";
   }
   // Derive title from pathname: "/profiles" → "Profiles"
   const segment = normalized.slice(1);

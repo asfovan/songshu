@@ -124,6 +124,36 @@ class TestWebServerEndpoints:
         assert "version" in data
         assert "hermes_home" in data
         assert "active_sessions" in data
+        assert "active_agents" in data
+        assert "agent_cache" in data
+        assert "latency" in data
+        assert data["latency"]["samples"] >= 0
+
+    def test_get_status_exposes_runtime_latency_and_agent_cache(self, monkeypatch):
+        import zhenguo_cli.web_server as web_server
+
+        monkeypatch.setattr(web_server, "get_running_pid", lambda: 1234)
+        monkeypatch.setattr(
+            web_server,
+            "read_runtime_status",
+            lambda: {
+                "gateway_state": "running",
+                "updated_at": "2026-04-12T00:00:00+00:00",
+                "active_agents": 2,
+                "agent_cache": {"hits": 4, "misses": 1, "hit_rate": 0.8, "size": 1},
+                "latency": {"samples": 5, "recent_p50_ms": 101.0, "recent": []},
+                "platforms": {},
+            },
+        )
+        monkeypatch.setattr(web_server, "check_config_version", lambda: (1, 1))
+
+        resp = self.client.get("/api/status")
+
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["active_agents"] == 2
+        assert data["agent_cache"]["hit_rate"] == 0.8
+        assert data["latency"]["samples"] == 5
 
     def test_get_status_filters_unconfigured_gateway_platforms(self, monkeypatch):
         import gateway.config as gateway_config

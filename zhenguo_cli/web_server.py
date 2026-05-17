@@ -129,6 +129,61 @@ _PUBLIC_API_PATHS: frozenset = frozenset({
 })
 
 
+def _empty_latency_status() -> dict:
+    return {
+        "samples": 0,
+        "recent_p50_ms": None,
+        "recent_p95_ms": None,
+        "total_p50_ms": None,
+        "total_p95_ms": None,
+        "llm_first_token_p50_ms": None,
+        "llm_first_token_p95_ms": None,
+        "last_trace_at": None,
+        "recent": [],
+    }
+
+
+def _resolve_latency_status(
+    runtime: dict | None,
+    remote_health_body: dict | None,
+) -> dict:
+    candidates: list[dict] = []
+    for source in (remote_health_body, runtime):
+        if isinstance(source, dict) and isinstance(source.get("latency"), dict):
+            candidates.append(source["latency"])
+
+    try:
+        from agent.latency_trace import get_latency_status
+
+        candidates.append(get_latency_status())
+    except Exception:
+        pass
+
+    try:
+        from agent.latency_trace import read_latency_status_from_disk
+
+        candidates.append(read_latency_status_from_disk())
+    except Exception:
+        pass
+
+    for candidate in candidates:
+        if int(candidate.get("samples") or 0) > 0:
+            if "recent" not in candidate:
+                candidate = {**candidate, "recent": []}
+            return candidate
+    return _empty_latency_status()
+
+
+def _resolve_agent_cache_status(
+    runtime: dict | None,
+    remote_health_body: dict | None,
+) -> dict:
+    for source in (remote_health_body, runtime):
+        if isinstance(source, dict) and isinstance(source.get("agent_cache"), dict):
+            return source["agent_cache"]
+    return {}
+
+
 def _has_valid_session_token(request: Request) -> bool:
     """True if the request carries a valid dashboard session token.
 
@@ -566,6 +621,7 @@ async def get_status():
     gateway_platforms: dict = {}
     gateway_exit_reason = None
     gateway_updated_at = None
+    gateway_active_agents = 0
     configured_gateway_platforms: set[str] | None = None
     try:
         from gateway.config import load_gateway_config
@@ -594,6 +650,10 @@ async def get_status():
             }
         gateway_exit_reason = runtime.get("exit_reason")
         gateway_updated_at = runtime.get("updated_at")
+        try:
+            gateway_active_agents = max(0, int(runtime.get("active_agents") or 0))
+        except Exception:
+            gateway_active_agents = 0
         if not gateway_running:
             gateway_state = gateway_state if gateway_state in {"stopped", "startup_failed"} else "stopped"
             gateway_platforms = {}
@@ -626,6 +686,9 @@ async def get_status():
     except Exception:
         pass
 
+    latency_status = _resolve_latency_status(runtime, remote_health_body)
+    agent_cache_status = _resolve_agent_cache_status(runtime, remote_health_body)
+
     return {
         "version": __version__,
         "release_date": __release_date__,
@@ -642,6 +705,9 @@ async def get_status():
         "gateway_platforms": gateway_platforms,
         "gateway_exit_reason": gateway_exit_reason,
         "gateway_updated_at": gateway_updated_at,
+        "active_agents": gateway_active_agents,
+        "latency": latency_status,
+        "agent_cache": agent_cache_status,
         "active_sessions": active_sessions,
     }
 

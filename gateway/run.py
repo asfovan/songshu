@@ -1260,6 +1260,9 @@ class GatewayRunner:
         import threading as _threading
         self._agent_cache: "OrderedDict[str, tuple]" = OrderedDict()
         self._agent_cache_lock = _threading.Lock()
+        self._agent_cache_hits = 0
+        self._agent_cache_misses = 0
+        self._agent_cache_evictions = 0
 
         # Per-session model overrides from /model command.
         # Key: session_key, Value: dict with model/provider/api_key/base_url/api_mode
@@ -1916,6 +1919,29 @@ class GatewayRunner:
     def _running_agent_count(self) -> int:
         return len(self._running_agents)
 
+    def _agent_cache_status(self) -> dict:
+        hits = int(getattr(self, "_agent_cache_hits", 0) or 0)
+        misses = int(getattr(self, "_agent_cache_misses", 0) or 0)
+        evictions = int(getattr(self, "_agent_cache_evictions", 0) or 0)
+        total = hits + misses
+        _cache = getattr(self, "_agent_cache", None)
+        size = len(_cache) if _cache is not None else 0
+        return {
+            "hits": hits,
+            "misses": misses,
+            "evictions": evictions,
+            "size": size,
+            "hit_rate": round(hits / total, 4) if total else None,
+        }
+
+    def _latency_status(self) -> dict:
+        try:
+            from agent.latency_trace import get_latency_status
+
+            return get_latency_status(include_samples=False)
+        except Exception:
+            return {}
+
     def _status_action_label(self) -> str:
         return "restart" if self._restart_requested else "shutdown"
 
@@ -2059,6 +2085,8 @@ class GatewayRunner:
                 exit_reason=exit_reason,
                 restart_requested=self._restart_requested,
                 active_agents=self._running_agent_count(),
+                agent_cache=self._agent_cache_status(),
+                latency=self._latency_status(),
             )
         except Exception:
             pass
@@ -5503,6 +5531,7 @@ class GatewayRunner:
         6. Run agent conversation
         7. Return response
         """
+        _t_msg_in_ns = time.monotonic_ns()
         source = event.source
 
         # Internal events (e.g. background-process completion notifications)
@@ -6543,8 +6572,29 @@ class GatewayRunner:
         self._running_agents_ts[_quick_key] = time.time()
         _run_generation = self._begin_session_run_generation(_quick_key)
 
+        from agent.latency_trace import (
+            LatencyTrace,
+            reset_current_trace,
+            set_current_trace,
+        )
+
+        _latency_trace = LatencyTrace(
+            source="gateway",
+            metadata={
+                "platform": source.platform.value if source.platform else "",
+                "chat_type": getattr(source, "chat_type", "") or "",
+                "session_key": _quick_key,
+            },
+        )
+        _latency_trace.mark("message_in", _t_msg_in_ns)
+        _latency_token = set_current_trace(_latency_trace)
         try:
-            _agent_result = await self._handle_message_with_agent(event, source, _quick_key, _run_generation)
+            try:
+                _agent_result = await self._handle_message_with_agent(event, source, _quick_key, _run_generation)
+                _latency_trace.finalize(status="ok")
+            except Exception as _trace_exc:
+                _latency_trace.finalize(status="error", error=str(_trace_exc))
+                raise
             # Goal continuation: after the agent returns a final response
             # for this turn, check any standing /goal — the judge will
             # either mark it done, pause it (budget), or enqueue a
@@ -6575,6 +6625,7 @@ class GatewayRunner:
                 logger.debug("goal continuation hook failed: %s", _goal_exc)
             return _agent_result
         finally:
+            reset_current_trace(_latency_token)
             # If _run_agent replaced the sentinel with a real agent and
             # then cleaned it up, this is a no-op.  If we exited early
             # (exception, command fallthrough, etc.) the sentinel must
@@ -6587,6 +6638,10 @@ class GatewayRunner:
                 self._running_agents_ts.pop(_quick_key, None)
                 if hasattr(self, "_busy_ack_ts"):
                     self._busy_ack_ts.pop(_quick_key, None)
+            try:
+                self._update_runtime_status("running")
+            except Exception:
+                pass
 
     async def _prepare_inbound_message_text(
         self,
@@ -6851,6 +6906,15 @@ class GatewayRunner:
         # Get or create session
         session_entry = self.session_store.get_or_create_session(source)
         session_key = session_entry.session_key
+        try:
+            from agent.latency_trace import update_current_metadata
+
+            update_current_metadata(
+                session_key=session_key,
+                session_id=session_entry.session_id,
+            )
+        except Exception:
+            pass
         self._cache_session_source(session_key, source)
         if self._is_telegram_topic_lane(source):
             try:
@@ -13851,6 +13915,10 @@ class GatewayRunner:
 
         for key, _ in evict_plan:
             _cache.pop(key, None)
+        if evict_plan:
+            self._agent_cache_evictions = (
+                int(getattr(self, "_agent_cache_evictions", 0)) + len(evict_plan)
+            )
 
         remaining_over_cap = len(_cache) - _AGENT_CACHE_MAX_SIZE
         if remaining_over_cap > 0:
@@ -14952,6 +15020,7 @@ class GatewayRunner:
                     cached = _cache.get(session_key)
                     if cached and cached[1] == _sig:
                         agent = cached[0]
+                        self._agent_cache_hits = int(getattr(self, "_agent_cache_hits", 0)) + 1
                         # Refresh LRU order so the cap enforcement evicts
                         # truly-oldest entries, not the one we just used.
                         if hasattr(_cache, "move_to_end"):
@@ -14963,6 +15032,7 @@ class GatewayRunner:
                         logger.debug("Reusing cached agent for session %s", session_key)
 
             if agent is None:
+                self._agent_cache_misses = int(getattr(self, "_agent_cache_misses", 0)) + 1
                 # Config changed or first message — create fresh agent
                 agent = AIAgent(
                     model=turn_route["model"],

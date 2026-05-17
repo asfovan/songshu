@@ -95,6 +95,7 @@ export interface Translations {
       plugins: string;
       sessions: string;
       skills: string;
+      status?: string;
     };
     modelToolsSheetSubtitle: string;
     modelToolsSheetTitle: string;
@@ -121,6 +122,19 @@ export interface Translations {
     failed: string;
     gateway: string;
     gatewayFailedToStart: string;
+    agentCache?: string;
+    cacheHitRate?: string;
+    cacheHits?: string;
+    cacheMisses?: string;
+    cacheSize?: string;
+    firstTokenP50?: string;
+    firstTokenP95?: string;
+    latency?: string;
+    llmFirstTokenP50?: string;
+    recentTraces?: string;
+    samples?: string;
+    totalP50?: string;
+    totalP95?: string;
     lastUpdate: string;
     noneRunning: string;
     notRunning: string;

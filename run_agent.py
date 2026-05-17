@@ -100,6 +100,72 @@ class _OpenAIProxy:
 
 OpenAI = _OpenAIProxy()
 
+
+# ── Shared OpenAI client cache (Z5.1) ──────────────────────────────────────
+# Reuse OpenAI SDK clients across AIAgent instances that share the same
+# credentials so we skip the per-init TLS handshake and httpx.Client
+# construction.  Only the agent_init / replace_primary path (``shared=True``)
+# is cacheable; per-request clients keep their own lifetime (preserves
+# #10933 invariant — see tests/run_agent/test_create_openai_client_reuse.py).
+# Special providers with bespoke clients (copilot-acp, gemini variants) are
+# never cached.  On cache hit we revalidate the client is still alive; if
+# the underlying httpx transport was closed by a prior teardown we evict
+# and rebuild.  Eviction never calls ``client.close()`` — references just
+# drop and GC handles teardown when nobody is using the client anymore.
+from collections import OrderedDict as _OrderedDict
+
+
+_SHARED_OPENAI_CLIENT_CACHE_MAX = 8
+_shared_openai_client_cache: "_OrderedDict[tuple, Any]" = _OrderedDict()
+_shared_openai_client_cache_lock = threading.Lock()
+_shared_openai_client_cache_stats = {"hits": 0, "misses": 0, "evictions": 0}
+_SHARED_OPENAI_CLIENT_CACHE_TAG = "_zhenguo_cached_shared_client"
+
+
+def _shared_openai_client_cache_key(
+    provider: Optional[str], client_kwargs: dict
+) -> Optional[tuple]:
+    base_url = client_kwargs.get("base_url") or ""
+    api_key = client_kwargs.get("api_key") or ""
+    if not base_url and not api_key:
+        return None
+    api_key_hash = hashlib.sha256(str(api_key).encode("utf-8")).hexdigest()[:16]
+    headers = client_kwargs.get("default_headers") or {}
+    if isinstance(headers, dict):
+        headers_sig = tuple(sorted((str(k), str(v)) for k, v in headers.items()))
+    else:
+        headers_sig = ()
+    return (str(provider or ""), str(base_url), api_key_hash, headers_sig)
+
+
+def _shared_openai_client_looks_dead(client: Any) -> bool:
+    if client is None:
+        return True
+    if getattr(client, "_closed", False):
+        return True
+    http_client = getattr(client, "_client", None)
+    if http_client is not None and getattr(http_client, "is_closed", False):
+        return True
+    return False
+
+
+def _get_shared_openai_client_cache_stats() -> dict:
+    with _shared_openai_client_cache_lock:
+        return {
+            "hits": _shared_openai_client_cache_stats["hits"],
+            "misses": _shared_openai_client_cache_stats["misses"],
+            "evictions": _shared_openai_client_cache_stats["evictions"],
+            "size": len(_shared_openai_client_cache),
+        }
+
+
+def _reset_shared_openai_client_cache_for_tests() -> None:
+    with _shared_openai_client_cache_lock:
+        _shared_openai_client_cache.clear()
+        _shared_openai_client_cache_stats["hits"] = 0
+        _shared_openai_client_cache_stats["misses"] = 0
+        _shared_openai_client_cache_stats["evictions"] = 0
+
 # Load .env from ~/.hermes/.env first, then project root as dev fallback.
 # User-managed env files should override stale shell exports on restart.
 from zhenguo_cli.env_loader import load_hermes_dotenv
@@ -6692,6 +6758,46 @@ class AIAgent:
         # copy locks the contract so future transport/keepalive work can't reintroduce
         # the same class of bug.
         client_kwargs = dict(client_kwargs)
+        # Module-level shared-client cache (Z5.1) — only consult for the
+        # cacheable subset.  Special providers (copilot-acp, gemini, gemini-cli)
+        # take their own branches below and must NOT be cached.
+        _cache_eligible = (
+            shared
+            # copilot has its own credential-refresh lifecycle that requires
+            # forced rebuilds even when api_key is unchanged (see
+            # test_try_refresh_copilot_client_credentials_rebuilds_even_if_token_unchanged) —
+            # the cache must not interfere.
+            and self.provider not in {
+                "copilot",
+                "copilot-acp",
+                "google-gemini-cli",
+                "gemini",
+            }
+            and not str(client_kwargs.get("base_url", "")).startswith(("acp://copilot", "cloudcode-pa://"))
+        )
+        _cache_key = (
+            _shared_openai_client_cache_key(self.provider, client_kwargs)
+            if _cache_eligible
+            else None
+        )
+        if _cache_key is not None:
+            with _shared_openai_client_cache_lock:
+                cached = _shared_openai_client_cache.get(_cache_key)
+                if cached is not None and _shared_openai_client_looks_dead(cached):
+                    _shared_openai_client_cache.pop(_cache_key, None)
+                    _shared_openai_client_cache_stats["evictions"] += 1
+                    cached = None
+                if cached is not None:
+                    _shared_openai_client_cache.move_to_end(_cache_key)
+                    _shared_openai_client_cache_stats["hits"] += 1
+                    logger.info(
+                        "OpenAI client reused from shared cache (%s, shared=%s) %s",
+                        reason,
+                        shared,
+                        self._client_log_context(),
+                    )
+                    return cached
+                _shared_openai_client_cache_stats["misses"] += 1
         _validate_proxy_env_urls()
         _validate_base_url(client_kwargs.get("base_url"))
         if self.provider == "copilot-acp" or str(client_kwargs.get("base_url", "")).startswith("acp://copilot"):
@@ -6772,6 +6878,20 @@ class AIAgent:
             shared,
             self._client_log_context(),
         )
+        if _cache_key is not None:
+            try:
+                setattr(client, _SHARED_OPENAI_CLIENT_CACHE_TAG, True)
+            except (AttributeError, TypeError):
+                pass
+            with _shared_openai_client_cache_lock:
+                _shared_openai_client_cache[_cache_key] = client
+                _shared_openai_client_cache.move_to_end(_cache_key)
+                # LRU bound — drop oldest; do NOT call close() on the
+                # evicted client (a separate agent may still hold a
+                # reference; let GC handle teardown once nobody uses it).
+                while len(_shared_openai_client_cache) > _SHARED_OPENAI_CLIENT_CACHE_MAX:
+                    _shared_openai_client_cache.popitem(last=False)
+                    _shared_openai_client_cache_stats["evictions"] += 1
         return client
 
     @staticmethod
@@ -6835,6 +6955,18 @@ class AIAgent:
 
     def _close_openai_client(self, client: Any, *, reason: str, shared: bool) -> None:
         if client is None:
+            return
+        # Cached shared clients are kept alive across agents and torn down
+        # by GC when no longer referenced (Z5.1) — skip the explicit
+        # close path so a finishing agent doesn't kill a client another
+        # in-flight agent is still using.
+        if getattr(client, _SHARED_OPENAI_CLIENT_CACHE_TAG, False):
+            logger.debug(
+                "OpenAI client close skipped — shared cache hit (%s, shared=%s) %s",
+                reason,
+                shared,
+                self._client_log_context(),
+            )
             return
         # Force-close TCP sockets first to prevent CLOSE-WAIT accumulation,
         # then do the graceful SDK-level close.
@@ -7717,7 +7849,8 @@ class AIAgent:
         _call_start = time.time()
         self._touch_activity("waiting for non-streaming API response")
 
-        t = threading.Thread(target=_call, daemon=True)
+        _ctx = contextvars.copy_context()
+        t = threading.Thread(target=_ctx.run, args=(_call,), daemon=True)
         t.start()
         _poll_count = 0
         while t.is_alive():
@@ -7913,6 +8046,12 @@ class AIAgent:
                 text = text.lstrip("\n")
         if not text:
             return
+        try:
+            from agent.latency_trace import mark_current
+
+            mark_current("first_delta")
+        except Exception:
+            pass
         callbacks = [cb for cb in (self.stream_delta_callback, self._stream_callback) if cb is not None]
         delivered = False
         for cb in callbacks:
@@ -8651,7 +8790,8 @@ class AIAgent:
             else:
                 _stream_stale_timeout = _stream_stale_timeout_base
 
-        t = threading.Thread(target=_call, daemon=True)
+        _ctx = contextvars.copy_context()
+        t = threading.Thread(target=_ctx.run, args=(_call,), daemon=True)
         t.start()
         _last_heartbeat = time.time()
         _HEARTBEAT_INTERVAL = 30.0  # seconds between gateway activity touches
@@ -12039,6 +12179,18 @@ class AIAgent:
             self.platform or "unknown", len(conversation_history or []),
             _msg_preview,
         )
+        try:
+            from agent.latency_trace import update_current_metadata
+
+            update_current_metadata(
+                session_id=self.session_id,
+                model=self.model,
+                provider=self.provider or "unknown",
+                platform=self.platform or "unknown",
+                history_messages=len(conversation_history or []),
+            )
+        except Exception:
+            pass
 
         # Initialize conversation (copy to avoid mutating the caller's list)
         messages = list(conversation_history) if conversation_history else []
@@ -12820,10 +12972,22 @@ class AIAgent:
                             _use_streaming = False
 
                     if _use_streaming:
+                        try:
+                            from agent.latency_trace import mark_current
+
+                            mark_current("llm_call_start")
+                        except Exception:
+                            pass
                         response = self._interruptible_streaming_api_call(
                             api_kwargs, on_first_delta=_stop_spinner
                         )
                     else:
+                        try:
+                            from agent.latency_trace import mark_current
+
+                            mark_current("llm_call_start")
+                        except Exception:
+                            pass
                         response = self._interruptible_api_call(api_kwargs)
                     
                     api_duration = time.time() - api_start_time

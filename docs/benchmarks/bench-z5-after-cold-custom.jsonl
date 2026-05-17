@@ -1,0 +1,10 @@
+{"round": 1, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 6189.061906014103, "total_ms": 6970.615045007435}
+{"round": 2, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 5286.12504900957, "total_ms": 6372.086301998934}
+{"round": 3, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 4166.978331995779, "total_ms": 4915.782440002658}
+{"round": 4, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 4338.090335993911, "total_ms": 5090.739096995094}
+{"round": 5, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 4048.6340720090084, "total_ms": 4819.1984520090045}
+{"round": 6, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 4715.0032369972905, "total_ms": 5357.099756001844}
+{"round": 7, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 4019.9166469974443, "total_ms": 4730.358988992521}
+{"round": 8, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 4062.3918140045134, "total_ms": 4866.883266004152}
+{"round": 9, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 4527.03659600229, "total_ms": 5260.933283992927}
+{"round": 10, "provider": "custom", "model": "gpt-5.5", "first_token_ms": 4648.968197987415, "total_ms": 5404.529276987887}

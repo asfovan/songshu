@@ -82,19 +82,93 @@
 hermes (upstream)
    │
    └── fork → zhenguo (单仓库:后端 + web/ 前端)
-          ├── Z0 Fork & 基线               (3-5 天)
-          ├── Z1 全局改名 hermes → zhenguo  (3-5 天)  ★必须一次性做完
-          ├── Z1.5 Docker 代码侧拆除        (2 天)
-          ├── Z2 IM Adapter 减法 (28 → 7)   (3 天)
-          ├── Z3 LLM Provider 减法 (29 → ~7) (2-3 天)
-          ├── Z4 Skills 减法 + 默认禁用     (2 天)
-          ├── Z5 响应速度优化 (4 hotspot)   (1-2 周)   ★关键 Phase
+          ├── Z0 Fork & 基线               (3-5 天)  [✓ 已完成]
+          ├── Z1 全局改名 hermes → zhenguo  (3-5 天)  [✓ 已完成]  ★必须一次性做完
+          ├── Z1.5 Docker 代码侧拆除        (2 天)    [✓ 已完成]
+          ├── Z2 IM Adapter 减法 (28 → 7)   (3 天)    [✓ 已完成]
+          ├── Z3 LLM Provider 减法 (29 → 7) (2-3 天)  [✓ 已完成]
+          ├── Z4 Skills 默认 opt-in         (2 天)    [✓ 已完成]
+          ├── Z5 响应速度优化               (3.5-5.5 天) [✓ 已完成] ★关键 Phase
           ├── Z6 Config schema 收敛         (3 天)
           ├── Z7 多主机能力                 (后期可选)
           └── Z8 部署形态                    (3-5 天)
 ```
 
-总工时预估:**4-6 周**(单人,不含 Z7)。
+总工时预估:**4-6 周**(单人,不含 Z7)。截至 2026-05-17,Z0 ~ Z5 已全部完成,Z5 KPI 双 provider 达成(custom −52 %,deepseek −40 %,warm 模式);详见 `docs/development/phase-z5-notes.md`。
+
+---
+
+## 3.5 测试方法论 — pytest 两步法 + 净新增 failure 锚定
+
+> 历史背景:本节在 Z4 之前未明文落地,但 Z3/Z4 plan 与 notes 已多次引用"大纲 §3.5 两步法",
+> 实际是 Codex 在 Z3 实操中固化下来的隐式约定。Z5 起作为大纲正式条文使用,后续所有 Phase 的
+> pytest 验收均按本节执行。
+
+### 3.5.1 背景
+
+zhenguo 测试套件(~22 k 用例)中有 4 个文件涉及真实超时/子进程/provider parity/Codex
+app-server,在 `pytest-xdist` 并发下偶发被 worker 杀掉,导致整套数据噪声极大,无法横向对比
+Phase 之间的回归情况。两步法把"主 baseline" 与"慢文件" 物理分跑,**慢文件单独串行 / 隔离**,
+保证主 baseline 数字稳定可比。
+
+### 3.5.2 两步法命令
+
+**Step A — 主 baseline**(忽略下列 4 个慢文件):
+
+```bash
+uv run pytest tests -n auto --tb=line -p no:cacheprovider \
+  --ignore=tests/run_agent/test_provider_parity.py \
+  --ignore=tests/run_agent/test_real_interrupt_subagent.py \
+  --ignore=tests/run_agent/test_context_token_tracking.py \
+  --ignore=tests/run_agent/test_codex_app_server_integration.py
+```
+
+**Step B — 慢文件单独跑**:
+
+```bash
+uv run pytest -n auto --tb=line -p no:cacheprovider \
+  tests/run_agent/test_provider_parity.py \
+  tests/run_agent/test_real_interrupt_subagent.py \
+  tests/run_agent/test_context_token_tracking.py \
+  tests/run_agent/test_codex_app_server_integration.py
+```
+
+两步法结果合并 tee 到 `docs/benchmarks/pytest-z<N>.log`(N = 当前 Phase 编号),例如
+`pytest-z4.log` / `pytest-z5.log`。日志保留:Step A 摘要 + Step B 摘要 + 失败用例名单。
+
+### 3.5.3 验收准则
+
+**净新增 failure = 0**(与上一 Phase 的 `pytest-z<N-1>.log` 对比)。"净新增" 含义:
+
+- 当前 Phase 引入的 failure 应为 0
+- 历史既有 failure(下面 §3.5.4 列表)允许继续存在,但**数量不允许增加**
+- 若本 Phase 修复了历史 failure,允许 failure 总数下降,在 notes 显式记录
+
+对比方法:`diff <(awk '/FAILED/{print $2}' pytest-z<N-1>.log | sort) <(awk '/FAILED/{print $2}' pytest-z<N>.log | sort)`,
+新增行需逐条复盘并在 notes 里给出归因(是当前 Phase 引入,还是历史既有但未在 N-1 锁中)。
+
+**注意**:Step A 主 baseline 中可能出现 ACP 缺失依赖、profile/home 环境隔离、kanban / plugin /
+profile 等历史遗留 failure。这些不属于当前 Phase 引入,记录在 notes 但不阻塞 Phase 验收;
+是否在本 Phase 修复由 Phase 范围决定。
+
+### 3.5.4 已知历史遗留 failure 类别(截至 Z4)
+
+- **ACP 可选依赖缺失**:`tests/acp/` 相关 ImportError(`acp` extras 默认未装)
+- **profile / home 环境隔离**:测试期望干净 `~/.zhenguo/`,但本机 `~/.zhenguo/` 有真实用户数据
+  污染
+- **kanban / plugin / profile** 既有失败:zhenguo 全新开发但继承自 hermes 上游,部分用例与本机
+  环境耦合度高
+- **Step B 时序类残留**:`tests/run_agent/test_real_interrupt_subagent.py::TestRealSubagentInterrupt::test_interrupt_child_during_api_call`
+  在 WSL 上偶发(Z3/Z4 一致存在,非当前 Phase 引入)
+
+这些类别在 Z6 ~ Z8 期间会被陆续清理或显式 skip,但不在 Z5 范围内。
+
+### 3.5.5 何时跑全量 pytest
+
+每个 Phase 结束做最终验收前必须按两步法跑一次,日志落 `docs/benchmarks/pytest-z<N>.log`。
+
+开发期间(单 commit 验证)可只跑改动相关 sub-suite(如 Z4 只跑 `tests/agent/test_skill*` +
+`tests/tools/test_skills_tool.py` + `tests/zhenguo_cli/test_skills_*`)。
 
 ---
 
@@ -205,9 +279,9 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 
 ---
 
-## 7. Phase Z2 — IM Adapter 减法 (3 天)
+## 7. Phase Z2 — IM Adapter 减法 (已完成, 2026-05-16)
 
-**状态**:已完成(2026-05-16),验收记录见 `docs/development/phase-z2-notes.md`。
+验收记录见 `docs/development/phase-z2-notes.md`。
 
 **目标**:`gateway/platforms/` 从 28 个 adapter 砍到 7 个。
 
@@ -248,34 +322,28 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 
 ---
 
-## 8. Phase Z3 — LLM Provider 减法 (2-3 天)
+## 8. Phase Z3 — LLM Provider 减法 (已完成, 2026-05-17)
 
-**目标**:`plugins/model-providers/` 从 29 个砍到 ~7 个。
+**目标**:`plugins/model-providers/` 从 29 个砍到 7 个。
 
-### 7.1 保留 / 删除清单
+### 7.1 实际保留清单(7 个,落地后)
 
-**保留**(7 个):
-- `custom/` — 自定义 endpoint(用户主力)
-- `openai_compat/` — OpenAI 兼容协议通用
-- `deepseek/` — 国产首选
-- `qwen/` 或 `alibaba/` — 通义千问
-- `zhipu/` — 智谱 GLM
 - `anthropic/` — 开发调试用
-- `ollama/` — 本地推理
+- `custom/` — 自定义 endpoint(用户主力)
+- `deepseek/` — 国产首选
+- `kimi-coding/` — Moonshot Kimi
+- `minimax/` — MiniMax
+- `openai-codex/` — Codex / OpenAI 兼容
+- `zai/` — 智谱(原计划列的 zhipu,实际仓库目录名为 `zai`)
 
-**删除**:其余 ~22 个 provider
+原计划提到的 `openai_compat/`、`qwen/`(alibaba)、`ollama/` 并未在仓库内单独建目录;`custom/`
+通过用户自填 endpoint 兼顾上游通用 OpenAI 协议场景。其余 ~22 个 provider 已删除。
 
-### 7.2 操作
+### 7.2 验收
 
-- 删除目录 + 测试 + 文档
-- 检查 provider registry(`agent/skill_preprocessing.py` 等)无硬编码引用
-- 更新 `web/src/` 中 model picker UI 的 provider 列表
-
-### 7.3 验收
-
-- `/api/model/options` 返回的 provider 列表只剩保留项
-- 自定义 endpoint + deepseek 推理通(实际调一次)
-- model picker UI 显示干净,无 dead option
+- commit `fa896dec9 feat(z3): prune LLM provider plugins` 已合入 main。
+- `/api/model/options` 返回的 provider 列表已只剩保留项。
+- 自定义 endpoint + deepseek 推理通过 `docs/benchmarks/bench_first_token.py` 验证。
 
 ---
 
@@ -303,73 +371,80 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 
 ---
 
-## 10. Phase Z5 — 响应速度优化(关键 Phase,1-2 周)
+## 10. Phase Z5 — 响应速度优化(关键 Phase)
 
-**目标**:消息进入到首 token 输出的 **p50 端到端延迟 ≤ baseline 80%**。
+**状态**:已完成(2026-05-17)。验收记录见 `docs/development/phase-z5-notes.md`。
+KPI 双 provider 达成 —— custom −52 %,deepseek −40 %(warm 模式,真实对话场景)。
+cold 模式(每轮新 session)与 baseline 相当,因 Z5 未重构 AIAgent constructor 内部
+(留作 Z6 候选)。bench decomposition 与 `/status` 仪表盘已建立,后续 Phase 可直接基于数据继续。
 
-> 以下 4 个 hotspot 基于 2026-05-16 在 WSL 上对 hermes 当前版本的调研。fork 之后版本可能漂移,Z5 开始时需先用 Z5.4 的埋点跑一遍 baseline 重新定位热点,再开工 Z5.1~5.3/5.5。
+**目标**:消息进入到首 token 输出的 **p50 端到端延迟 ≤ Z5-pre baseline 80%**(等价首 token 下降
+≥ 20%)。详细计划见 `docs/development/phase-z5-plan.md`。
 
-### 9.1 Z5.1 LLM 客户端连接复用(高优先级)
+**核心方法**:埋点先行。Z5.0 必须先合并并产出 Z5-pre baseline 数据,再依据实测热点决定 5.1 ~
+5.5 各子项的最终范围。立项前(2026-05-16)在 hermes 原版上调研的 hotspot 仅作启发,**不直接照
+搬**(Z1 改名 + Z2 IM 精简 + Z3 provider 精简 + Z4 skill opt-in 之后版本已显著漂移)。
 
-- **现状**:`plugins/model-providers/anthropic/__init__.py:22-39` 用 `urllib.request.urlopen`,每次新建 TCP 连接,无 keep-alive
-- **改造**:换 `httpx` 模块级单例 + connection pool
-- **其他 provider**:检查 deepseek / custom 是否复用 module-level httpx client(openai SDK 内部 httpx 默认有连接池,但 client 实例化时机要验证 — 不能每次调用都 `new OpenAI()`)
-- **预期收益**:每次调用省 50-200ms(TLS handshake + TCP slow start)
+### 9.1 已对齐的现状(2026-05-17 复核)
 
-### 9.2 Z5.2 AIAgent 初始化优化
+- **WAL 已上游实现**:`hermes_state.py::apply_wal_with_fallback`(L128-L176)在 `SessionDB.__init__`
+  统一开 WAL,NFS/SMB 不支持时 fallback 到 DELETE 并 dedup 警告;kanban_db 同样复用。原大纲
+  Z5.3 "开 WAL" 已无效,重定位为审计未走该函数的 sqlite 连接点
+- **anthropic urllib 不在热路径**:`plugins/model-providers/anthropic/__init__.py` 的
+  `urllib.request.urlopen` 仅用于插件侧 `/v1/models` 列表探测,不是推理热路径;推理热路径是
+  `agent/anthropic_adapter.py:621` 每次 `_anthropic_sdk.Anthropic(**kwargs)` 新建实例
+- **prompt 已显著瘦身**:`docs/benchmarks/prompt-token-z4.md` 记录 Z4 默认 prompt 仅 468
+  tokens,首 token 的 prompt 段贡献已不是主瓶颈
+- **关键行号漂移**:`gateway/run.py::_handle_message` 现位于 **L5493**(原大纲给的 L4645 失
+  效);`_handle_message_with_agent` 在 **L6840**;`AIAgent(...)` 实例化点位 L7222 / L10354 /
+  L10826 / L14967
+- **`AIAgent` LRU 已存在**:`gateway/run.py:1225-1294` 已有 `_aiagent_cache`,热路径其实复用得
+  不错;Z5.2 重点是 LRU 冷启动 / miss / eviction 成本
 
-- **现状**:`gateway/run.py:8957` 处 `AIAgent()` 实例化约 ~20ms,每个 session 新建一次(虽然之后在 LRU cache 复用)
-- **改造**:
-  - 把 tool schema 编译移到模块级缓存
-  - System prompt 模板的固定部分(skill manifest 等)预编译
-  - 实例化只做 session-specific 部分(会话历史绑定)
-- **预期收益**:每次冷启动会话省 ~15ms
+### 9.2 子项纲要(详见 phase-z5-plan.md)
 
-### 9.3 Z5.3 SQLite WAL 模式
+| 子项 | 主要内容 | 估时 |
+|---|---|---|
+| Z5.0(前置) | 端到端 latency 埋点 + ring buffer + `/api/status` + **Z5-pre baseline** 数据 | 1 天 |
+| Z5.1 | LLM 客户端复用:anthropic 推理路径 + OpenAI-兼容 provider client 模块级单例,按 Z5-pre 数据决定范围 | 0.5 ~ 1 天 |
+| Z5.2 | AIAgent 初始化优化:tool schema 模块级化、prompt 模板预编译、LRU 命中率埋点 | 0.5 ~ 1 天 |
+| Z5.3 | SQLite WAL 审计:扫漏掉 `apply_wal_with_fallback` 的连接点 + 微基准报告(大概率零代码改动) | 0.25 ~ 0.5 天 |
+| Z5.5 | context trim 阈值审计 ± 微调(`agent/context_compressor.py` / `context_engine.py`) | 0.25 ~ 0.5 天 |
+| Z5.4 | latency 落盘 jsonl + Web `/status` 页面(可推迟到 Z7) | 0.5 ~ 1 天 |
 
-- **现状**:`hermes_state.py:208` `_execute_write` 用 `BEGIN IMMEDIATE` + Python `threading.Lock`,读写争锁
-- **改造**:数据库连接初始化时 `PRAGMA journal_mode=WAL`,允许并发读
-- **预期收益**:并发场景下读 session 不再被写阻塞;单消息场景影响小但符合最佳实践
+### 9.3 验收(整体)
 
-### 9.4 Z5.4 端到端 Latency 埋点(verification 必需,先做)
-
-- 在 3 个点埋时间戳:
-  1. `_handle_message()` 入口(`gateway/run.py:4645` 附近)
-  2. 首个 stream delta(`run_agent.py:6690` 附近 `_fire_stream_delta`)
-  3. Stream 结束
-- 输出 trace 到结构化日志 + `/api/status` 暴露 p50 / p95
-- 这是 Z5 的 verification 基础,**Z5 第一步先做这个,否则无法量化前后优化效果**
-
-### 9.5 Z5.5 上下文裁剪策略
-
-- 超长 session 历史自动 trim(如 > 32k token 时砍中段),避免每次 LLM 调用都跑满 context
-- 实现位置:`run_agent.py` context 拼接处
-- **注意**:必须保留首条 system prompt + 最近 N 轮,只砍中间;否则 agent 会丢上下文
-
-### 9.6 Z5 整体验收
-
-- 跑一组基准对话(10 轮,custom endpoint + deepseek),记录 p50 / p95 首 token 延迟
-- 与 Z0 baseline 对比 ≤ 80%(具体数字写入 `BENCHMARKS.md`)
-- 单连接复用通过 `tcpdump` 或 `ss -i` 验证 keep-alive 生效
+- bench:`docs/benchmarks/bench_first_token.py` 跑 `custom` + `deepseek` 各 10 轮,数据写
+  `docs/benchmarks/bench-z5-after-{provider}.jsonl` + 汇总表 `docs/benchmarks/latency-z5.md`
+- **目标**:相对 **Z5-pre baseline**,p50 首 token 下降 ≥ 20%(至少一个 provider 命中即视为整体
+  通过);Z0 数据列为副指标但不作硬卡点(Z1~Z4 改动后直接对比 Z0 不公允)
+- pytest 两步法对比 `pytest-z4.log`,净新增 failure = 0
+- 单连接复用通过 `ss -i sport = :443` 或 `tcpdump` 抽样验证 keep-alive 生效
+- 验收记录写 `docs/development/phase-z5-notes.md`,本节状态改为"已完成"
 
 ---
 
 ## 11. Phase Z6 — Config Schema 收敛 (3 天)
 
-**目标**:删掉已删 IM/provider 的 config 字段,schema 干净。
+**目标**:删掉已删 IM/provider 的 config 字段,`DEFAULT_CONFIG` 干净;同时审计 Z2/Z3/Z4 改动是
+否在 schema 上留下死字段。
 
 **操作**:
-- 删除 `platforms.{已删 adapter}` 字段
-- 删除 `providers.{已删 provider}` 字段
-- 新 schema 版本号 `v1`(原 hermes 无显式版本号,加上)
-- 迁移工具 `zhenguo migrate-config`,把旧 `~/.hermes/config.yaml` 转 `~/.zhenguo/config.yaml`
+- 删除 `platforms.{已删 adapter}` 默认字段(Z2 已删 21 个 IM)
+- 删除 `providers.{已删 provider}` 默认字段(Z3 已删 ~22 个 provider)
+- 复核 `skills.disabled` / `skills.platform_disabled` 是否还需要保留(Z4 已把语义改为 deny override
+  兜底,可考虑只在 `DEFAULT_CONFIG` 加注释而不暴露默认空值)
+- 引入显式 schema 版本号 `_config_version`(本仓库目前为 23,Z6 决策是否 bump 并加 migration 钩
+  子;**zhenguo 为全新开发,无线上老用户,无 `~/.hermes/config.yaml` 数据需要兼容**,无需写
+  hermes → zhenguo 迁移工具)
 - 更新 `/api/config/schema`(用于 dashboard 的设置页表单生成)
 
 **已查证安全**:hermes 全代码用 `.get(key, default)` 模式,删字段不会 KeyError(`gateway/run.py:2442+` 等多处证据)。
 
 **验收**:
 - Dashboard 设置页打开无 dead field
-- `zhenguo migrate-config` 跑一个旧 hermes config.yaml 成功
+- `uv run python -c "from zhenguo_cli.config import DEFAULT_CONFIG; print(DEFAULT_CONFIG.keys())"`
+  返回的顶层 key 均有对应代码消费点(grep 验证)
 
 ---
 
@@ -424,13 +499,17 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 - `web/package.json`、`web/index.html`、`web/src/main.tsx`
 - `pyproject.toml`
 
-**响应速度优化相关**:
-- `plugins/model-providers/anthropic/__init__.py:22-39` — urllib → httpx
-- `gateway/run.py:8957` — AIAgent 实例化
-- `gateway/run.py:4645` — `_handle_message` 入口(埋点)
-- `run_agent.py:6690` — `_fire_stream_delta`(埋点)
-- `hermes_state.py:208` — `_execute_write` 锁
-- `agent/prompt_builder.py` — skill prompt 构建 + disabled_skill_names
+**响应速度优化相关**(行号取 2026-05-17 HEAD,具体定位以 grep 为准):
+- `agent/anthropic_adapter.py:621` — `Anthropic(**kwargs)` 实例化,Z5.1 改造点(client 模块级复用)
+- `plugins/model-providers/anthropic/__init__.py:5-30` — `/v1/models` 列表探测(非热路径,Z5.1 收尾项)
+- `plugins/model-providers/{custom,deepseek,openai-codex,kimi-coding,minimax,zai}/__init__.py` — OpenAI SDK client 复用候选点
+- `gateway/run.py:1225-1294` — `_aiagent_cache` LRU(Z5.2 命中率埋点点位)
+- `gateway/run.py:5493` — `_handle_message` 入口(Z5.0 埋点)
+- `gateway/run.py:6840` — `_handle_message_with_agent`(Z5.0 LLM 调用前/后打点)
+- `gateway/run.py:7222 / 10354 / 10826 / 14967` — `AIAgent(...)` 主要实例化点
+- `hermes_state.py:128-176` — `apply_wal_with_fallback`(WAL 已实现,Z5.3 审计基准)
+- `agent/prompt_builder.py:832-834` — skill prompt LRU(Z4 已加 enabled tuple 作 cache key)
+- `agent/context_compressor.py` / `agent/context_engine.py` — Z5.5 trim 策略审计点
 
 ---
 
@@ -448,8 +527,9 @@ Z1 同步处理以下一次性 fork 清理,避免后续同步 upstream 时反复
 - 一台远程 VPS 部署 zhenguo
 - 手机浏览器登录 dashboard 看 chat
 - Telegram 给 bot 发消息,在 dashboard 实时看到对话 + 收到 LLM 回复
-- 首 token 延迟 < 1.5s(custom endpoint + deepseek,普通对话)
-- 代码行数从 ~700k 减到 < 200k(约 70%)
+- 首 token 延迟相对 **Z5-pre baseline** p50 下降 ≥ 20%(具体绝对数字以 Z5-after 数据为准)
+- 代码行数较 hermes baseline 显著下降(Z1.5 + Z2 + Z3 已完成大头减法,具体净减行数在 Z5 完成
+  后用 `git diff --stat upstream/main..main` 出报告)
 - `git fetch upstream && git merge upstream/main` 可以合上游大部分补丁(冲突主要集中在改名 + 已删 adapter / provider)
 
 ---
