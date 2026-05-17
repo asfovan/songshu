@@ -2048,7 +2048,7 @@ def _remap_path_for_user(path: str, target_home_dir: str) -> str:
     If *path* lives under ``Path.home()`` the corresponding prefix is swapped
     to *target_home_dir*; otherwise the path is returned unchanged.
 
-      /root/.zhenguo/hermes-agent  -> /home/alice/.zhenguo/hermes-agent
+      /root/.zhenguo/zhenguo  -> /home/alice/.zhenguo/zhenguo
       /opt/hermes                 -> /opt/hermes  (kept as-is)
 
     Note: this function intentionally does NOT resolve symlinks. A venv's

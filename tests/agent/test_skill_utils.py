@@ -98,10 +98,10 @@ def test_get_enabled_skill_names_platform_override(tmp_path, monkeypatch):
 
 def test_resolve_skill_visibility_always_on_wins():
     assert resolve_skill_visibility(
-        "hermes-agent",
+        "zhenguo-agent",
         None,
         enabled_set=set(),
-        disabled_set={"hermes-agent"},
+        disabled_set={"zhenguo-agent"},
     )
 
 

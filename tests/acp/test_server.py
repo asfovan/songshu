@@ -69,7 +69,7 @@ class TestInitialize:
         resp = await agent.initialize(protocol_version=1)
         assert resp.agent_info is not None
         assert isinstance(resp.agent_info, Implementation)
-        assert resp.agent_info.name == "hermes-agent"
+        assert resp.agent_info.name == "zhenguo-agent"
         assert resp.agent_info.version == HERMES_VERSION
 
     @pytest.mark.asyncio
@@ -120,11 +120,11 @@ class TestInitialize:
             {
                 "args": ["--setup"],
                 "description": (
-                    "Open Hermes' interactive model/provider setup in a terminal. "
-                    "Use this when Hermes has not been configured on this machine yet."
+                    "Open zhenguo's interactive model/provider setup in a terminal. "
+                    "Use this when zhenguo has not been configured on this machine yet."
                 ),
                 "id": TERMINAL_SETUP_AUTH_METHOD_ID,
-                "name": "Configure Hermes provider",
+                "name": "Configure zhenguo provider",
                 "type": "terminal",
             }
         ]
@@ -998,6 +998,7 @@ class TestSlashCommands:
         state = self._make_state(mock_manager)
         result = agent._handle_slash_command("/version", state)
         assert HERMES_VERSION in result
+        assert result.startswith("zhenguo v")
 
     def test_compact_compresses_context(self, agent, mock_manager):
         state = self._make_state(mock_manager)

@@ -1333,34 +1333,34 @@ def test_migrate_add_optional_columns_tolerates_concurrent_migration(kanban_home
 
 
 # ---------------------------------------------------------------------------
-# Dispatcher spawn invocation — _resolve_hermes_argv()
+# Dispatcher spawn invocation — _resolve_zhenguo_argv()
 #
-# Workers spawned by the dispatcher must use a `hermes` invocation that does
+# Workers spawned by the dispatcher must use a `zhenguo` invocation that does
 # not depend on PATH being set up correctly. cron jobs, systemd User= services,
 # launchd jobs, and other detached processes routinely run with a stripped
-# $PATH that doesn't include the venv's bin/, so a bare `["hermes", ...]`
+# $PATH that doesn't include the venv's bin/, so a bare `["zhenguo", ...]`
 # spawn fails with FileNotFoundError and the task gets stuck. The resolver
 # prefers the PATH shim (familiar `ps` output) but falls back to the module
 # form so the spawn keeps working when PATH is missing the shim.
 # ---------------------------------------------------------------------------
 
 
-def test_resolve_hermes_argv_prefers_path_shim(monkeypatch):
-    """When `hermes` is on PATH, use the shim — preserves familiar ps output."""
+def test_resolve_zhenguo_argv_prefers_path_shim(monkeypatch):
+    """When `zhenguo` is on PATH, use the shim — preserves familiar ps output."""
     import shutil
     import zhenguo_cli.kanban_db as kb
 
-    monkeypatch.setattr(shutil, "which", lambda name: "/usr/local/bin/hermes")
-    argv = kb._resolve_hermes_argv()
-    assert argv == ["/usr/local/bin/hermes"]
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/local/bin/zhenguo")
+    argv = kb._resolve_zhenguo_argv()
+    assert argv == ["/usr/local/bin/zhenguo"]
 
 
-def test_resolve_hermes_argv_falls_back_to_module_form_when_no_path_shim(monkeypatch):
+def test_resolve_zhenguo_argv_falls_back_to_module_form_when_no_path_shim(monkeypatch):
     """When the shim is not on PATH, fall back to `python -m zhenguo_cli.main`.
 
-    Pins the correct module name (NOT `hermes` — there is no top-level
-    `hermes` package). Regression for #23198: the original PR shipped
-    `python -m hermes` which fails with `No module named hermes` on every
+    Pins the correct module name (NOT `zhenguo` — there is no top-level
+    `zhenguo` package). Regression for #23198: the original PR shipped
+    `python -m zhenguo` which fails with `No module named zhenguo` on every
     invocation.
     """
     import shutil
@@ -1368,11 +1368,11 @@ def test_resolve_hermes_argv_falls_back_to_module_form_when_no_path_shim(monkeyp
     import zhenguo_cli.kanban_db as kb
 
     monkeypatch.setattr(shutil, "which", lambda name: None)
-    argv = kb._resolve_hermes_argv()
+    argv = kb._resolve_zhenguo_argv()
     assert argv == [sys.executable, "-m", "zhenguo_cli.main"]
 
 
-def test_resolve_hermes_argv_module_actually_runs():
+def test_resolve_zhenguo_argv_module_actually_runs():
     """The fallback module name must be importable + runnable.
 
     A unit test that pins the literal string is necessary but not
@@ -1388,7 +1388,7 @@ def test_resolve_hermes_argv_module_actually_runs():
     import unittest.mock as mock
 
     with mock.patch.object(shutil, "which", return_value=None):
-        argv = kb._resolve_hermes_argv()
+        argv = kb._resolve_zhenguo_argv()
     r = subprocess.run(argv + ["--version"], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, (
         f"`{' '.join(argv)} --version` failed (rc={r.returncode}); "

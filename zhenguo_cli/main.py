@@ -5371,6 +5371,8 @@ def _print_curator_first_run_notice() -> None:
     )
     print("  Preview now:  zhenguo curator run --dry-run")
     print("  Pause it:     zhenguo curator pause")
+    # TODO(Z8): replace upstream nousresearch docs URL with zhenguo docs site
+    # once deployment phase publishes the zhenguo doc tree.
     print(
         "  Docs:         https://hermes-agent.nousresearch.com/docs/user-guide/features/curator"
     )
@@ -6850,8 +6852,8 @@ def _ensure_fhs_path_guard() -> None:
     except AttributeError:
         return
     # Only act when this is actually an FHS-layout install (command link at
-    # /usr/local/bin/hermes, code at /usr/local/lib/hermes-agent).
-    fhs_link = Path("/usr/local/bin/hermes")
+    # /usr/local/bin/zhenguo, code at /usr/local/lib/zhenguo).
+    fhs_link = Path("/usr/local/bin/zhenguo")
     if not fhs_link.is_symlink() and not fhs_link.exists():
         return
 

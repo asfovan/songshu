@@ -1,7 +1,7 @@
 # Phase H 系列 — Hermes 残留清理（大纲级）
 
 > 起草日：2026-05-17
-> 状态：H0/H1/H2/H3 ✅ 完成，H4 待启动
+> 状态：H0/H1/H2/H3 ✅ 已合并，H4 ✅ 分支验证完成
 > 大纲位置建议：插在 Z6 与 Z7 之间，整体把 Z8 部署形态延后到本系列完成之后
 > 工时预估：5-9 天
 
@@ -12,8 +12,8 @@
 | H0 | ✅ 完成 (2026-05-17) | — | baseline 表见 `phase-h0-notes.md` |
 | H1 | ✅ 完成 (2026-05-17) | `ad20995e0` (merge) / `03007a243` (feat) | 实际范围吸收了 H3 的 `hermes_cli/` + `hermes_agent.egg-info/` 与 H4 的 `hermes-already-has-routines.md`；详情见 §3 H1 段尾 "实际完成范围" |
 | H2 | ✅ 完成 (2026-05-17) | `f6b99855f` (merge) / `658dd12a5` (feat) | 删除 `HERMES_HOME` / `HERMES_HOME_MODE` / `~/.hermes` fallback；日志见 `phase-h2-notes.md` 与 `pytest-h2-step{A,B}.log` |
-| H3 | ✅ 完成 (2026-05-18) | 待合并（分支 `codex/phase-h3-cleanup`） | 5 个根模块 `git mv hermes_*.py → zhenguo_*.py` + 217 文件 import 切换 + helper API (`get_default_hermes_root` → `get_default_zhenguo_root` 等) 同步切；日志见 `phase-h3-notes.md` 与 `pytest-h3-step{A,B}.log` |
-| H4 | 待启动 | — | scope 已缩减（见下） |
+| H3 | ✅ 完成 (2026-05-18) | `a2b2eb780` (merge) / `01a9e6d43` (feat) | 5 个根模块 `git mv hermes_*.py → zhenguo_*.py` + 217 文件 import 切换 + helper API (`get_default_hermes_root` → `get_default_zhenguo_root` 等) 同步切；日志见 `phase-h3-notes.md` 与 `pytest-h3-step{A,B}.log` |
+| H4 | ✅ 分支验证完成 (2026-05-18) | 待合并（分支 `codex/phase-h4-cleanup`） | always-on `hermes-agent` skill 改为 `zhenguo-agent`，skills/ 与杂项 `hermes_*` 锚点收尾；日志见 `phase-h4-notes.md` 与 `pytest-h4-step{A,B}.log` |
 
 ---
 
@@ -63,7 +63,7 @@ Z1 全局改名时为了上游同步顺滑保留了一批 hermes 向后兼容层
 | Web 前端 hermes 字眼 | zhenguo 自家代码仅 `web/src/lib/api.ts` 一处；node_modules 里的 `hermes-parser` / `hermes-estree` 是第三方包，与 hermes-agent 无关 | H1 ✅ |
 | skills 内 `autonomous-ai-agents/hermes-agent/SKILL.md` | 描述 hermes 上游 agent 的 skill | H4（决策保留或重命名） |
 | ~~根目录 `hermes-already-has-routines.md`~~ | ~~历史调研文档~~ | H1 ✅（已删） |
-| `docs/hermes-local-setup.md` | 旧 hermes 本地 setup 文档 | H4 |
+| `docs/hermes-local-setup.md` | 用户已删除/当前不存在；无需处理 | H4 ✅ |
 | README 顶部 upstream attribution | "zhenguo is a fork of hermes-agent" 等 | **保留**（fork attribution 是 OSS 规范） |
 | historical phase docs / notes / benchmarks logs | 已归档 | **保留** |
 
@@ -283,6 +283,36 @@ attribution 与历史文档的去留。
   正常注入（用 `--debug-prompt` 或抓取 latency trace 验证）
 - `grep -RIn "[Hh]ermes" --include="*.md" . | grep -v "fork of hermes\|upstream hermes\|hermes-agent](https" | grep -v "/docs/development/phase-\|/docs/benchmarks/"`
   返回行数 ≤ 5（剩下的应都是 LICENSE / UPSTREAM.md 内容）
+
+**实际完成范围（2026-05-18，分支 `codex/phase-h4-cleanup`，尚未提交）**：
+
+- `skills/autonomous-ai-agents/hermes-agent/` → `skills/autonomous-ai-agents/zhenguo-agent/`；
+  `SKILL.md` 已按 zhenguo 当前保留平台、7 个 provider、opt-in skills、Z5 latency
+  结果和 `~/.zhenguo` 数据目录重写。
+- 同步切换 always-on 注入锚点：`agent/skill_utils.py`、`agent/prompt_builder.py`、
+  `run_agent.py`、`agent/copilot_acp_client.py` 均指向 `zhenguo-agent`。
+- 其它 H4 结构名收尾：
+  - `skills/software-development/hermes-agent-skill-authoring/` →
+    `skills/software-development/zhenguo-agent-skill-authoring/`
+  - `skills/software-development/debugging-hermes-tui-commands/` →
+    `skills/software-development/debugging-zhenguo-tui-commands/`
+  - `skills/productivity/google-workspace/scripts/_hermes_home.py` →
+    `_zhenguo_home.py`
+  - `agent/transports/hermes_tools_mcp_server.py` →
+    `agent/transports/zhenguo_tools_mcp_server.py`
+- 标识符收尾：`hermes_tools_mcp_server`、`hermes_xai_user_agent`、
+  `hermes_lsp_bin_dir`、`_HERMES_USER_AGENT` 已改为 zhenguo 命名。
+- API server 默认模型/平台名、capabilities object、Email IMAP ID、profile/backup
+  repo 排除名、Windows stdio PATH prefill、gateway update/restart 二进制解析已切到
+  zhenguo 命名。
+- `README.md` / `README.zh-CN.md`、生产代码 docstring、skills/ 非 optional 内容完成
+  非 attribution 文案清理；`hermes-agent.nousresearch.com` 上游 docs URL 保留并加
+  `TODO(Z8)` 注释。
+- `docs/hermes-local-setup.md` 当前不存在，无需删除。
+- 验证结果：focused regression 216 passed；doctor/model UA regression 46 passed,
+  3 skipped；dashboard `/api/status` HTTP 200；Step A 剩余失败均归类为本机
+  `/tmp/.git`、xdist home/env 污染、Z2 后 Discord kanban 历史断言或既有外部环境分支；
+  Step B 保留既有 WSL flaky。
 
 **为什么 H4 排在最后**：
 

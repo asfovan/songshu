@@ -521,8 +521,8 @@ class CopilotACPClient:
                         }
                     },
                     "clientInfo": {
-                        "name": "hermes-agent",
-                        "title": "Hermes Agent",
+                        "name": "zhenguo-agent",
+                        "title": "zhenguo",
                         "version": "0.0.0",
                     },
                 },

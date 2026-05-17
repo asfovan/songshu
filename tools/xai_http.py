@@ -6,9 +6,9 @@ import os
 from typing import Dict
 
 try:
-    from zhenguo_cli.config import get_env_value as _hermes_get_env_value
+    from zhenguo_cli.config import get_env_value as _zhenguo_get_env_value
 except Exception:
-    _hermes_get_env_value = None
+    _zhenguo_get_env_value = None
 
 
 def get_env_value(name: str, default=None):
@@ -18,28 +18,28 @@ def get_env_value(name: str, default=None):
     ``tools.xai_http.get_env_value`` to inject dotenv-only secrets into the
     xAI credential resolver.
     """
-    if _hermes_get_env_value is not None:
-        value = _hermes_get_env_value(name)
+    if _zhenguo_get_env_value is not None:
+        value = _zhenguo_get_env_value(name)
         if value is not None:
             return value
     return os.environ.get(name, default)
 
 
-def hermes_xai_user_agent() -> str:
-    """Return a stable Hermes-specific User-Agent for xAI HTTP calls."""
+def zhenguo_xai_user_agent() -> str:
+    """Return a stable zhenguo-specific User-Agent for xAI HTTP calls."""
     try:
         from zhenguo_cli import __version__
     except Exception:
         __version__ = "unknown"
-    return f"Hermes-Agent/{__version__}"
+    return f"zhenguo/{__version__}"
 
 
 def resolve_xai_http_credentials() -> Dict[str, str]:
     """Resolve bearer credentials for direct xAI HTTP endpoints.
 
-    Prefers Hermes-managed xAI OAuth credentials when available, then falls back
+    Prefers zhenguo-managed xAI OAuth credentials when available, then falls back
     to ``XAI_API_KEY`` resolved via ``zhenguo_cli.config.get_env_value`` so keys
-    stored in ``~/.zhenguo/.env`` (the standard Hermes location) are honored —
+    stored in ``~/.zhenguo/.env`` (the standard zhenguo location) are honored -
     not just ones already exported into ``os.environ``. This keeps direct xAI
     endpoints (images, TTS, STT, etc.) aligned with the main runtime auth model
     and preserves the regression contract from PR #17140 / #17163.

@@ -121,7 +121,7 @@ DEFAULT_BOARD = "default"
 
 # Slug validator: lowercase alphanumerics, digits, hyphens; 1–64 chars.
 # Strict enough to stop traversal (`..`) and embedded path separators, loose
-# enough that kebab-case names like ``atm10-server`` or ``hermes-agent``
+# enough that kebab-case names like ``atm10-server`` or ``zhenguo-agent``
 # pass without fuss. Board names with display formatting (spaces, emoji)
 # live in ``board.json``; the slug is just the directory name.
 _BOARD_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9\-_]{0,63}$")
@@ -3873,29 +3873,29 @@ def _rotate_worker_log(log_path: Path, max_bytes: int) -> None:
         pass
 
 
-def _resolve_hermes_argv() -> list[str]:
+def _resolve_zhenguo_argv() -> list[str]:
     """Resolve the ``zhenguo`` invocation as argv parts for ``Popen``.
 
     Tries in order:
 
-    1. ``shutil.which("hermes")`` — the console-script shim, the same form
+    1. ``shutil.which("zhenguo")`` — the console-script shim, the same form
        that shows up in ``ps`` output and existing logs. Preferred so live
        systems' diagnostics stay familiar.
     2. ``sys.executable -m zhenguo_cli.main`` — fallback for setups where
-       Hermes is launched from a venv and the ``zhenguo`` shim is not on
+       zhenguo is launched from a venv and the ``zhenguo`` shim is not on
        the dispatcher's ``$PATH`` (cron, systemd ``User=`` services,
        launchd jobs, detached processes, etc.). Goes through the running
        interpreter so the result is independent of ``$PATH``.
 
-    Mirrors ``gateway.run._resolve_hermes_bin`` for the same reason. Kept
+    Mirrors ``gateway.run._resolve_zhenguo_bin`` for the same reason. Kept
     local (not imported from gateway) because ``zhenguo_cli`` sits below
     ``gateway`` in the dependency order.
     """
     import shutil
 
-    hermes_bin = shutil.which("hermes")
-    if hermes_bin:
-        return [hermes_bin]
+    zhenguo_bin = shutil.which("zhenguo")
+    if zhenguo_bin:
+        return [zhenguo_bin]
     # Fallback to the module form. ``zhenguo_cli.main`` is the actual
     # console-script target declared in pyproject.toml, NOT a top-level
     # ``zhenguo`` package — there is no ``zhenguo`` package to import.
@@ -3977,7 +3977,7 @@ def _default_spawn(
     env["HERMES_PROFILE"] = profile_arg
 
     cmd = [
-        *_resolve_hermes_argv(),
+        *_resolve_zhenguo_argv(),
         "-p", profile_arg,
         # Auto-load the kanban-worker skill so every dispatched worker
         # has the pattern library (good summary/metadata shapes, retry

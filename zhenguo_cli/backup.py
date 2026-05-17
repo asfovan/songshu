@@ -33,7 +33,6 @@ logger = logging.getLogger(__name__)
 # Directory names to skip entirely (matched against each path component)
 _EXCLUDED_DIRS = {
     "zhenguo",          # the codebase repo — re-clone instead
-    "hermes-agent",     # legacy codebase repo name
     "__pycache__",      # bytecode caches — regenerated on import
     ".git",             # nested git dirs (profiles shouldn't have these, but safety)
     "node_modules",     # js deps if website/ somehow leaks in
