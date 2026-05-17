@@ -27,6 +27,7 @@ def _jwt_with_email(email: str) -> str:
 
 @pytest.fixture(autouse=True)
 def _clear_provider_env(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
     for key in (
         "OPENROUTER_API_KEY",
         "OPENAI_API_KEY",
@@ -39,31 +40,34 @@ def _clear_provider_env(monkeypatch):
 
 def test_auth_add_api_key_persists_manual_entry(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
 
     from zhenguo_cli.auth_commands import auth_add_command
 
     class _Args:
-        provider = "openrouter"
+        provider = "deepseek"
         auth_type = "api-key"
-        api_key = "sk-or-manual"
+        api_key = "sk-ds-manual"
         label = "personal"
 
     auth_add_command(_Args())
 
-    payload = json.loads((tmp_path / "hermes" / "auth.json").read_text())
-    entries = payload["credential_pool"]["openrouter"]
+    from agent.credential_pool import read_credential_pool
+
+    entries = read_credential_pool("deepseek")
     entry = next(item for item in entries if item["source"] == "manual")
     assert entry["label"] == "personal"
     assert entry["auth_type"] == "api_key"
     assert entry["source"] == "manual"
-    assert entry["access_token"] == "sk-or-manual"
+    assert entry["access_token"] == "sk-ds-manual"
 
 
 def test_auth_add_anthropic_oauth_persists_pool_entry(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    hermes_home = str(tmp_path / "hermes")
+    monkeypatch.setenv("ZHENGUO_HOME", hermes_home)
+    monkeypatch.setenv("HERMES_HOME", hermes_home)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_TOKEN", raising=False)
     monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
@@ -97,6 +101,7 @@ def test_auth_add_anthropic_oauth_persists_pool_entry(tmp_path, monkeypatch):
     assert entry["expires_at_ms"] == 1711234567000
 
 
+@pytest.mark.skip(reason="Nous provider was removed in Phase Z3")
 def test_auth_add_nous_oauth_persists_pool_entry(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
@@ -170,6 +175,7 @@ def test_auth_add_nous_oauth_persists_pool_entry(tmp_path, monkeypatch):
     assert singleton["inference_base_url"] == "https://inference.example.com/v1"
 
 
+@pytest.mark.skip(reason="MiniMax OAuth was removed in Phase Z3; minimax-cn uses API keys")
 def test_auth_add_minimax_oauth_starts_login_and_persists_pool_entry(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
@@ -214,6 +220,7 @@ def test_auth_add_minimax_oauth_starts_login_and_persists_pool_entry(tmp_path, m
     assert entry["base_url"] == "https://api.minimax.io/anthropic"
 
 
+@pytest.mark.skip(reason="Nous provider was removed in Phase Z3")
 def test_auth_add_nous_oauth_honors_custom_label(tmp_path, monkeypatch):
     """`hermes auth add nous --type oauth --label <name>` must preserve the
     custom label end-to-end — it was silently dropped in the first cut of the
@@ -576,7 +583,7 @@ def test_logout_resets_codex_config_when_auth_state_already_cleared(tmp_path, mo
     assert "Logged out of OpenAI Codex." in out
     config_text = (hermes_home / "config.yaml").read_text()
     assert "provider: auto" in config_text
-    assert "base_url: https://openrouter.ai/api/v1" in config_text
+    assert "base_url: ''" in config_text
 
 
 def test_logout_defaults_to_configured_codex_when_no_active_provider(tmp_path, monkeypatch, capsys):
@@ -656,7 +663,7 @@ def test_reset_config_provider_uses_atomic_yaml_write(tmp_path, monkeypatch):
     def _boom(path, data, **kwargs):
         assert path == config_path
         assert data["model"]["provider"] == "auto"
-        assert data["model"]["base_url"] == "https://openrouter.ai/api/v1"
+        assert data["model"]["base_url"] == ""
         assert kwargs["sort_keys"] is False
         raise OSError("simulated atomic write failure")
 
@@ -1212,6 +1219,7 @@ def test_seed_from_singletons_respects_codex_suppression(tmp_path, monkeypatch):
     assert "openai-codex" not in after.get("providers", {})
 
 
+@pytest.mark.skip(reason="xAI provider was removed in Phase Z3")
 def test_auth_remove_env_seeded_suppresses_shell_exported_var(tmp_path, monkeypatch, capsys):
     """`hermes auth remove xai 1` must stick even when the env var is exported
     by the shell (not written into ~/.hermes/.env).  Before PR for #13371 the
@@ -1306,6 +1314,7 @@ def test_auth_remove_env_seeded_dotenv_only_no_shell_hint(tmp_path, monkeypatch,
     assert (hermes_home / ".env").read_text().strip() == ""
 
 
+@pytest.mark.skip(reason="xAI provider was removed in Phase Z3")
 def test_auth_add_clears_env_suppression_for_provider(tmp_path, monkeypatch):
     """Re-adding a credential via `hermes auth add <provider>` clears any
     env:<VAR> suppression marker — strong signal the user wants auth back.
@@ -1619,6 +1628,7 @@ def test_auth_remove_copilot_suppresses_all_variants(tmp_path, monkeypatch):
     assert is_source_suppressed("copilot", "env:GITHUB_TOKEN")
 
 
+@pytest.mark.skip(reason="Copilot provider was removed in Phase Z3")
 def test_auth_add_clears_all_suppressions_including_non_env(tmp_path, monkeypatch):
     """Re-adding a credential via `hermes auth add <provider>` clears ALL
     suppression markers for the provider, not just env:*.  This matches

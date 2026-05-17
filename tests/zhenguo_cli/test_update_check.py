@@ -10,6 +10,11 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _isolate_zhenguo_home(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+
+
 def test_version_string_no_v_prefix():
     """__version__ should be bare semver without a 'v' prefix."""
     from zhenguo_cli import __version__

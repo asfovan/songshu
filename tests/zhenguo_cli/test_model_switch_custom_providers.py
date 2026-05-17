@@ -5,6 +5,8 @@ shared slash-command pipeline (`/model` in CLI/gateway/Telegram) historically
 only looked at `providers:`.
 """
 
+import pytest
+
 import zhenguo_cli.providers as providers_mod
 from zhenguo_cli.model_switch import list_authenticated_providers, switch_model
 from zhenguo_cli.providers import resolve_provider_full
@@ -427,6 +429,7 @@ def test_list_authenticated_providers_total_models_reflects_grouped_count(monkey
     assert sorted(group["models"]) == sorted(f"model-{i}" for i in range(6))
 
 
+@pytest.mark.skip(reason="LM Studio built-in provider was removed in Phase Z3; use custom endpoints")
 def test_lmstudio_picker_probes_active_config_base_url(monkeypatch):
     """When `provider: lmstudio` is saved with a remote base_url and no
     LM_BASE_URL env var, the picker must probe the saved base_url — not
@@ -456,6 +459,7 @@ def test_lmstudio_picker_probes_active_config_base_url(monkeypatch):
     assert captured["base_url"] == "http://192.168.1.10:1234/v1"
 
 
+@pytest.mark.skip(reason="LM Studio built-in provider was removed in Phase Z3; use custom endpoints")
 def test_lmstudio_picker_lm_base_url_env_wins_over_active_config(monkeypatch):
     """LM_BASE_URL env var must still take precedence over the saved
     base_url so users can temporarily redirect the picker without editing
@@ -482,6 +486,7 @@ def test_lmstudio_picker_lm_base_url_env_wins_over_active_config(monkeypatch):
     assert captured["base_url"] == "http://override.local:9999/v1"
 
 
+@pytest.mark.skip(reason="LM Studio built-in provider was removed in Phase Z3; use custom endpoints")
 def test_lmstudio_picker_skips_probe_when_not_configured(monkeypatch):
     """If the user has never configured LM Studio (no LM_API_KEY / LM_BASE_URL
     and not on lmstudio), the picker must not pay the localhost probe cost

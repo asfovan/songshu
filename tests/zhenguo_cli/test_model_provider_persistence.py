@@ -131,6 +131,7 @@ class TestProviderPersistsAfterModelSave:
         )
         assert model.get("default") == "kimi-k2.5"
 
+    @pytest.mark.skip(reason="Copilot provider was removed in Phase Z3")
     def test_copilot_provider_saved_when_selected(self, config_home):
         """_model_flow_copilot should persist provider/base_url/model together."""
         from zhenguo_cli.main import _model_flow_copilot
@@ -214,6 +215,7 @@ class TestProviderPersistsAfterModelSave:
         assert model.get("base_url") == "https://packy.example.com/v1"
         assert model.get("api_mode") == "codex_responses"
 
+    @pytest.mark.skip(reason="Copilot ACP provider was removed in Phase Z3")
     def test_copilot_acp_provider_saved_when_selected(self, config_home):
         """_model_flow_copilot_acp should persist provider/base_url/model together."""
         from zhenguo_cli.main import _model_flow_copilot_acp
@@ -276,6 +278,7 @@ class TestProviderPersistsAfterModelSave:
         assert model.get("default") == "gpt-5.4"
         assert model.get("api_mode") == "chat_completions"
 
+    @pytest.mark.skip(reason="OpenCode provider was removed in Phase Z3")
     def test_opencode_go_models_are_selectable_and_persist_normalized(self, config_home, monkeypatch):
         from zhenguo_cli.main import _model_flow_api_key_provider
         from zhenguo_cli.config import load_config
@@ -296,6 +299,7 @@ class TestProviderPersistsAfterModelSave:
         assert model.get("default") == "kimi-k2.5"
         assert model.get("api_mode") == "chat_completions"
 
+    @pytest.mark.skip(reason="OpenCode provider was removed in Phase Z3")
     def test_opencode_go_same_provider_switch_recomputes_api_mode(self, config_home, monkeypatch):
         from zhenguo_cli.main import _model_flow_api_key_provider
         from zhenguo_cli.config import load_config

@@ -2,9 +2,6 @@
 
 from types import SimpleNamespace
 
-from zhenguo_cli.nous_subscription import NousFeatureState, NousSubscriptionFeatures
-
-
 def _patch_common_status_deps(monkeypatch, status_mod, tmp_path, *, openai_base_url=""):
     import zhenguo_cli.auth as auth_mod
 
@@ -53,7 +50,7 @@ def test_show_status_displays_legacy_string_model_and_custom_endpoint(monkeypatc
     _patch_common_status_deps(monkeypatch, status_mod, tmp_path, openai_base_url="http://localhost:8080/v1")
     monkeypatch.setattr(status_mod, "load_config", lambda: {"model": "qwen3:latest"}, raising=False)
     monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "auto", raising=False)
-    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "openrouter", raising=False)
+    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "custom", raising=False)
     monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Custom endpoint" if provider == "custom" else provider, raising=False)
 
     status_mod.show_status(SimpleNamespace(all=False, deep=False))
@@ -63,65 +60,6 @@ def test_show_status_displays_legacy_string_model_and_custom_endpoint(monkeypatc
     assert "Provider:     Custom endpoint" in out
 
 
-def test_show_status_reports_managed_nous_features(monkeypatch, capsys, tmp_path):
-    monkeypatch.setattr("zhenguo_cli.status.managed_nous_tools_enabled", lambda: True)
-    from zhenguo_cli import status as status_mod
-
-    _patch_common_status_deps(monkeypatch, status_mod, tmp_path)
-    monkeypatch.setattr(
-        status_mod,
-        "load_config",
-        lambda: {"model": {"default": "claude-opus-4-6", "provider": "nous"}},
-        raising=False,
-    )
-    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "nous", raising=False)
-    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "nous", raising=False)
-    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Nous Portal", raising=False)
-    monkeypatch.setattr(
-        status_mod,
-        "get_nous_subscription_features",
-        lambda config: NousSubscriptionFeatures(
-            subscribed=True,
-            nous_auth_present=True,
-            provider_is_nous=True,
-            features={
-                "web": NousFeatureState("web", "Web tools", True, True, True, True, False, True, "firecrawl"),
-                "image_gen": NousFeatureState("image_gen", "Image generation", True, True, True, True, False, True, "Nous Subscription"),
-                "tts": NousFeatureState("tts", "OpenAI TTS", True, True, True, True, False, True, "OpenAI TTS"),
-                "browser": NousFeatureState("browser", "Browser automation", True, True, True, True, False, True, "Browser Use"),
-                "modal": NousFeatureState("modal", "Modal execution", False, True, False, False, False, True, "local"),
-            },
-        ),
-        raising=False,
-    )
-
-    status_mod.show_status(SimpleNamespace(all=False, deep=False))
-
-    out = capsys.readouterr().out
-    assert "Nous Tool Gateway" in out
-    assert "Browser automation" in out
-    assert "active via Nous subscription" in out
-
-
-def test_show_status_hides_nous_subscription_section_when_feature_flag_is_off(monkeypatch, capsys, tmp_path):
-    monkeypatch.setattr("zhenguo_cli.status.managed_nous_tools_enabled", lambda: False)
-    from zhenguo_cli import status as status_mod
-
-    _patch_common_status_deps(monkeypatch, status_mod, tmp_path)
-    monkeypatch.setattr(
-        status_mod,
-        "load_config",
-        lambda: {"model": {"default": "claude-opus-4-6", "provider": "nous"}},
-        raising=False,
-    )
-    monkeypatch.setattr(status_mod, "resolve_requested_provider", lambda requested=None: "nous", raising=False)
-    monkeypatch.setattr(status_mod, "resolve_provider", lambda requested=None, **kwargs: "nous", raising=False)
-    monkeypatch.setattr(status_mod, "provider_label", lambda provider: "Nous Portal", raising=False)
-
-    status_mod.show_status(SimpleNamespace(all=False, deep=False))
-
-    out = capsys.readouterr().out
-    assert "Nous Tool Gateway" not in out
 
 
 def test_show_status_reports_empty_lmstudio_listing_as_reachable(monkeypatch, capsys, tmp_path):

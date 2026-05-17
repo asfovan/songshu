@@ -8,10 +8,11 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _isolate(tmp_path, monkeypatch):
-    """Redirect HERMES_HOME and clear module caches."""
+    """Redirect config home and clear module caches."""
     hermes_home = tmp_path / ".hermes"
     hermes_home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
     # Write a minimal config so load_config doesn't fail
     (hermes_home / "config.yaml").write_text("model:\n  default: test-model\n")
 
@@ -34,12 +35,12 @@ class TestNormalizeVisionProvider:
         from agent.auxiliary_client import _normalize_vision_provider
         assert _normalize_vision_provider("main") == "custom:beans"
 
-    def test_main_resolves_to_openrouter(self, tmp_path):
+    def test_main_resolves_to_anthropic(self, tmp_path):
         _write_config(tmp_path, {
-            "model": {"default": "anthropic/claude-sonnet-4", "provider": "openrouter"},
+            "model": {"default": "claude-sonnet-4", "provider": "anthropic"},
         })
         from agent.auxiliary_client import _normalize_vision_provider
-        assert _normalize_vision_provider("main") == "openrouter"
+        assert _normalize_vision_provider("main") == "anthropic"
 
     def test_main_resolves_to_deepseek(self, tmp_path):
         _write_config(tmp_path, {
@@ -99,27 +100,6 @@ class TestResolveProviderClientMainAlias:
         client, model = resolve_provider_client("main", "test")
         assert client is not None
         assert "beans.local" in str(client.base_url)
-
-    def test_main_resolves_github_copilot_alias(self, tmp_path):
-        _write_config(tmp_path, {
-            "model": {"default": "gpt-5.4", "provider": "github-copilot"},
-        })
-        with (
-            patch("zhenguo_cli.auth.resolve_api_key_provider_credentials", return_value={
-                "api_key": "ghu_test_token",
-                "base_url": "https://api.githubcopilot.com",
-            }),
-            patch("agent.auxiliary_client.OpenAI") as mock_openai,
-        ):
-            mock_openai.return_value = MagicMock()
-            from agent.auxiliary_client import resolve_provider_client
-
-            client, model = resolve_provider_client("main", "gpt-5.4")
-
-        assert client is not None
-        assert model == "gpt-5.4"
-        assert mock_openai.called
-
 
 class TestResolveProviderClientNamedCustom:
     """resolve_provider_client should resolve named custom providers directly."""
@@ -216,20 +196,6 @@ class TestResolveProviderClientModelNormalization:
         assert client is not None
         assert model == "google/gemini-2.5-pro"
 
-    def test_aggregator_vendor_slug_is_preserved(self, monkeypatch):
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
-        with patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            mock_openai.return_value = MagicMock()
-            from agent.auxiliary_client import resolve_provider_client
-
-            client, model = resolve_provider_client(
-                "openrouter", "anthropic/claude-sonnet-4.6"
-            )
-
-        assert client is not None
-        assert model == "anthropic/claude-sonnet-4.6"
-
-
 class TestResolveVisionProviderClientModelNormalization:
     """Vision auto-routing should reuse the same provider-specific normalization."""
 
@@ -238,7 +204,6 @@ class TestResolveVisionProviderClientModelNormalization:
             "model": {"default": "zai/glm-5.1", "provider": "zai"},
         })
         with (
-            patch("agent.auxiliary_client._read_nous_auth", return_value=None),
             patch("zhenguo_cli.auth.resolve_api_key_provider_credentials", return_value={
                 "api_key": "glm-key",
                 "base_url": "https://api.z.ai/api/paas/v4",
@@ -391,7 +356,7 @@ class TestProvidersDictApiModeAnthropicMessages:
                     "model": "claude-sonnet-4.6",
                 },
             },
-            "model": {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.6"},
+            "model": {"provider": "deepseek", "default": "deepseek-chat"},
         })
         from agent.auxiliary_client import (
             get_async_text_auxiliary_client,
@@ -441,7 +406,7 @@ class TestCustomProviderAliasCollision:
 
     def test_custom_named_kimi_wins_over_builtin_alias(self, tmp_path):
         _write_config(tmp_path, {
-            "model": {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.6"},
+            "model": {"provider": "deepseek", "default": "deepseek-chat"},
             "custom_providers": [
                 {
                     "name": "kimi",
@@ -463,7 +428,7 @@ class TestCustomProviderAliasCollision:
         """Regression guard: bare 'kimi' with no custom entry must still
         reach the built-in kimi-coding provider."""
         _write_config(tmp_path, {
-            "model": {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.6"},
+            "model": {"provider": "deepseek", "default": "deepseek-chat"},
         })
         monkeypatch.setenv("KIMI_API_KEY", "builtin-kimi-key")
         from agent.auxiliary_client import resolve_provider_client
@@ -479,7 +444,7 @@ class TestCustomProviderAliasCollision:
         _try_activate_fallback to route a fallback through a built-in
         provider name but targeting a user-supplied endpoint."""
         _write_config(tmp_path, {
-            "model": {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.6"},
+            "model": {"provider": "deepseek", "default": "deepseek-chat"},
         })
         monkeypatch.setenv("KIMI_API_KEY", "builtin-kimi-key")
         from agent.auxiliary_client import resolve_provider_client

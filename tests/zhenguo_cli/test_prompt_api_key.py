@@ -128,6 +128,7 @@ def test_ctrl_c_at_choice_prompt_keeps(profile_env):
 
 # LM Studio no-auth placeholder ────────────────────────────────────────────────
 
+@pytest.mark.skip(reason="LM Studio built-in provider was removed in Phase Z3; use custom endpoints")
 def test_lmstudio_first_time_empty_uses_placeholder(profile_env):
     from zhenguo_cli.auth import LMSTUDIO_NOAUTH_PLACEHOLDER
     from zhenguo_cli.config import get_env_value
@@ -141,6 +142,7 @@ def test_lmstudio_first_time_empty_uses_placeholder(profile_env):
     assert get_env_value("LM_API_KEY") == LMSTUDIO_NOAUTH_PLACEHOLDER
 
 
+@pytest.mark.skip(reason="LM Studio built-in provider was removed in Phase Z3; use custom endpoints")
 def test_lmstudio_replace_empty_does_not_overwrite_with_placeholder(profile_env):
     """On REPLACE with empty input, preserve the user's existing key — do NOT
     silently substitute the placeholder.  The placeholder path only fires for

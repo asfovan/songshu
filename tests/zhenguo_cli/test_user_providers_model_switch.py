@@ -246,58 +246,6 @@ def test_list_authenticated_providers_dict_models_dedupe_with_default(monkeypatc
     assert user_prov["models"].count("model-a") == 1
 
 
-def test_openai_native_curated_catalog_is_non_empty():
-    """Regression: built-in openai must have a static catalog for picker totals."""
-    from zhenguo_cli.models import _PROVIDER_MODELS
-
-    assert _PROVIDER_MODELS.get("openai")
-    assert len(_PROVIDER_MODELS["openai"]) >= 4
-
-
-def test_list_authenticated_providers_openai_built_in_nonzero_total(monkeypatch):
-    """Built-in openai row must not report total_models=0 when creds exist."""
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-    monkeypatch.setattr(
-        "agent.models_dev.fetch_models_dev",
-        lambda: {"openai": {"env": ["OPENAI_API_KEY"]}},
-    )
-    monkeypatch.setattr("zhenguo_cli.providers.HERMES_OVERLAYS", {})
-
-    providers = list_authenticated_providers(
-        current_provider="",
-        current_base_url="",
-        user_providers={},
-        custom_providers=[],
-        max_models=50,
-    )
-    row = next((p for p in providers if p.get("slug") == "openai"), None)
-    assert row is not None
-    assert row["total_models"] > 0
-
-
-def test_list_authenticated_providers_user_openai_official_url_fallback(monkeypatch):
-    """User providers: api.openai.com with no models list uses native curated fallback."""
-    monkeypatch.setattr("agent.models_dev.fetch_models_dev", lambda: {})
-    monkeypatch.setattr("zhenguo_cli.providers.HERMES_OVERLAYS", {})
-
-    user_providers = {
-        "openai-direct": {
-            "name": "OpenAI Direct",
-            "api": "https://api.openai.com/v1",
-        }
-    }
-    providers = list_authenticated_providers(
-        current_provider="",
-        current_base_url="",
-        user_providers=user_providers,
-        custom_providers=[],
-        max_models=50,
-    )
-    row = next((p for p in providers if p.get("slug") == "openai-direct"), None)
-    assert row is not None
-    assert row["total_models"] > 0
-
-
 def test_list_authenticated_providers_fallback_to_default_only(monkeypatch):
     """When no models array is provided, should fall back to default_model."""
     monkeypatch.setattr("agent.models_dev.fetch_models_dev", lambda: {})
@@ -458,18 +406,18 @@ def test_list_authenticated_providers_hides_custom_shadowing_builtin_endpoint(mo
     provider's endpoint should be hidden. The built-in row already represents
     that endpoint with its canonical slug, curated model list, and auth wiring.
 
-    Repro: user sets ``DASHSCOPE_API_KEY`` (triggers the built-in ``alibaba``
+    Repro: user sets ``DEEPSEEK_API_KEY`` (triggers the built-in ``deepseek``
     row pointing at the static ``inference_base_url``) AND defines a
-    ``my-alibaba`` custom provider pointing at the same URL. Before the fix,
+    ``deepseek-shadow`` custom provider pointing at the same URL. Before the fix,
     the picker showed both rows for one endpoint.
     """
-    monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-test")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
     monkeypatch.setattr(
         "agent.models_dev.fetch_models_dev",
         lambda: {
-            "alibaba": {
-                "name": "Alibaba Cloud (DashScope)",
-                "env": ["DASHSCOPE_API_KEY"],
+            "deepseek": {
+                "name": "DeepSeek",
+                "env": ["DEEPSEEK_API_KEY"],
             }
         },
     )
@@ -477,31 +425,31 @@ def test_list_authenticated_providers_hides_custom_shadowing_builtin_endpoint(mo
 
     custom_providers = [
         {
-            "name": "my-alibaba",
-            # Matches PROVIDER_REGISTRY['alibaba'].inference_base_url exactly.
-            "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+            "name": "deepseek-shadow",
+            # Matches PROVIDER_REGISTRY['deepseek'].inference_base_url exactly.
+            "base_url": "https://api.deepseek.com/v1",
             "api_key": "sk-sp-test",
-            "model": "qwen3.6-plus",
-            "models": {"qwen3.6-plus": {"context_length": 500000}},
+            "model": "deepseek-chat",
+            "models": {"deepseek-chat": {"context_length": 500000}},
         }
     ]
 
     providers = list_authenticated_providers(
-        current_provider="my-alibaba",
+        current_provider="deepseek-shadow",
         user_providers={},
         custom_providers=custom_providers,
         max_models=50,
     )
 
     slugs = [p["slug"] for p in providers]
-    # Built-in alibaba row should be present.
-    assert "alibaba" in slugs, (
-        f"Expected built-in alibaba row, got slugs: {slugs}"
+    # Built-in deepseek row should be present.
+    assert "deepseek" in slugs, (
+        f"Expected built-in deepseek row, got slugs: {slugs}"
     )
     # Custom shadow row should be hidden — its base_url matches the built-in's.
-    assert not any("my-alibaba" in s for s in slugs), (
-        f"Custom my-alibaba should have been dedup'd against the built-in "
-        f"alibaba endpoint, got slugs: {slugs}"
+    assert not any("deepseek-shadow" in s for s in slugs), (
+        f"Custom deepseek-shadow should have been dedup'd against the built-in "
+        f"deepseek endpoint, got slugs: {slugs}"
     )
 
 
@@ -509,13 +457,13 @@ def test_list_authenticated_providers_keeps_custom_with_distinct_endpoint(monkey
     """Dedup must only apply when the endpoint matches a built-in. A custom
     provider on a genuinely distinct endpoint stays visible even if a
     built-in is also authenticated."""
-    monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-test")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
     monkeypatch.setattr(
         "agent.models_dev.fetch_models_dev",
         lambda: {
-            "alibaba": {
-                "name": "Alibaba Cloud (DashScope)",
-                "env": ["DASHSCOPE_API_KEY"],
+            "deepseek": {
+                "name": "DeepSeek",
+                "env": ["DEEPSEEK_API_KEY"],
             }
         },
     )
@@ -526,8 +474,8 @@ def test_list_authenticated_providers_keeps_custom_with_distinct_endpoint(monkey
             "name": "my-private-relay",
             "base_url": "https://relay.example.internal/v1",
             "api_key": "sk-relay-test",
-            "model": "qwen3.6-plus",
-            "models": {"qwen3.6-plus": {}},
+            "model": "deepseek-chat",
+            "models": {"deepseek-chat": {}},
         }
     ]
 
@@ -545,21 +493,21 @@ def test_list_authenticated_providers_keeps_custom_with_distinct_endpoint(monkey
 
 
 def test_list_authenticated_providers_dedup_honors_base_url_env_override(monkeypatch):
-    """The dedup must track the EFFECTIVE endpoint — if DASHSCOPE_BASE_URL
+    """The dedup must track the EFFECTIVE endpoint — if DEEPSEEK_BASE_URL
     overrides the static inference_base_url, a custom provider pointing at
     the overridden URL (not the static one) should still be recognized as
     a duplicate."""
-    monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-test")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
     monkeypatch.setenv(
-        "DASHSCOPE_BASE_URL",
-        "https://custom-dashscope.example.com/v1",
+        "DEEPSEEK_BASE_URL",
+        "https://custom-deepseek.example.com/v1",
     )
     monkeypatch.setattr(
         "agent.models_dev.fetch_models_dev",
         lambda: {
-            "alibaba": {
-                "name": "Alibaba Cloud (DashScope)",
-                "env": ["DASHSCOPE_API_KEY"],
+            "deepseek": {
+                "name": "DeepSeek",
+                "env": ["DEEPSEEK_API_KEY"],
             }
         },
     )
@@ -567,23 +515,23 @@ def test_list_authenticated_providers_dedup_honors_base_url_env_override(monkeyp
 
     custom_providers = [
         {
-            "name": "my-dashscope-override",
-            # Same URL as DASHSCOPE_BASE_URL env override above.
-            "base_url": "https://custom-dashscope.example.com/v1",
+            "name": "deepseek-override",
+            # Same URL as DEEPSEEK_BASE_URL env override above.
+            "base_url": "https://custom-deepseek.example.com/v1",
             "api_key": "sk-test",
-            "model": "qwen3.6-plus",
+            "model": "deepseek-chat",
         }
     ]
 
     providers = list_authenticated_providers(
-        current_provider="alibaba",
+        current_provider="deepseek",
         user_providers={},
         custom_providers=custom_providers,
         max_models=50,
     )
 
     slugs = [p["slug"] for p in providers]
-    assert not any("my-dashscope-override" in s for s in slugs), (
+    assert not any("deepseek-override" in s for s in slugs), (
         f"Custom entry matching env-overridden built-in endpoint should be "
         f"dedup'd, got: {slugs}"
     )

@@ -4,12 +4,10 @@ Auxiliary clients must pick the correct wire protocol (OpenAI
 chat.completions vs native Anthropic Messages) based on the endpoint,
 regardless of which resolve_provider_client branch built them.
 
-Regression target (April 2026): Kimi Coding Plan's ``api.kimi.com/coding``
-endpoint only speaks Anthropic Messages — sending ``kimi-for-coding`` over
-chat.completions returns 404 "resource_not_found_error".  The named
-``kimi-coding`` provider branch in resolve_provider_client used to build a
-plain OpenAI client, so title generation / vision / compression /
-web_extract all failed on Kimi Coding Plan users.
+Regression target (April 2026): third-party endpoints may speak Anthropic
+Messages even when they are reached through OpenAI-compatible routing. Z3
+keeps Kimi on Moonshot China OpenAI-wire, while preserving URL/api_mode
+auto-detection for custom Anthropic-compatible endpoints.
 """
 
 from __future__ import annotations
@@ -23,6 +21,7 @@ import pytest
 def _clean_env(monkeypatch):
     for key in (
         "OPENAI_API_KEY", "OPENAI_BASE_URL",
+        "ZHENGUO_HOME", "HERMES_HOME",
         "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN",
         "KIMI_API_KEY", "KIMI_CODING_API_KEY", "KIMI_BASE_URL",
     ):
@@ -36,14 +35,12 @@ def _clean_env(monkeypatch):
 @pytest.mark.parametrize("url,expected,label", [
     ("https://api.kimi.com/coding/v1", True, "Kimi Coding Plan /v1"),
     ("https://api.kimi.com/coding", True, "Kimi Coding Plan no /v1"),
-    ("https://api.moonshot.ai/v1", False, "Moonshot legacy"),
+    ("https://api.moonshot.cn/v1", False, "Moonshot China"),
     ("https://api.minimax.io/anthropic", True, "MiniMax /anthropic"),
     ("https://litellm.example.com/v1/anthropic", True, "/anthropic suffix"),
     ("https://api.anthropic.com", True, "native Anthropic"),
     ("https://api.anthropic.com/v1", True, "native Anthropic /v1"),
-    ("https://openrouter.ai/api/v1", False, "OpenRouter"),
     ("https://api.openai.com/v1", False, "OpenAI"),
-    ("https://inference-api.nousresearch.com/v1", False, "Nous"),
     ("", False, "empty"),
     (None, False, "None"),
 ])
@@ -95,7 +92,7 @@ def test_maybe_wrap_anthropic_rewraps_slash_anthropic_url():
 
 
 def test_maybe_wrap_anthropic_skips_openai_wire_urls():
-    """OpenRouter / OpenAI / Moonshot-legacy stay as plain OpenAI clients."""
+    """OpenAI-wire URLs stay as plain OpenAI clients."""
     from agent.auxiliary_client import _maybe_wrap_anthropic, AnthropicAuxiliaryClient
 
     plain_client = MagicMock(name="plain_openai")
@@ -103,7 +100,7 @@ def test_maybe_wrap_anthropic_skips_openai_wire_urls():
     # we'd get an AttributeError-style failure. The point is it shouldn't.
     result = _maybe_wrap_anthropic(
         plain_client, "claude-sonnet-4.6", "sk-or-test",
-        "https://openrouter.ai/api/v1", api_mode=None,
+        "https://api.moonshot.cn/v1", api_mode=None,
     )
     assert result is plain_client
     assert not isinstance(result, AnthropicAuxiliaryClient)
@@ -210,28 +207,17 @@ def test_maybe_wrap_anthropic_sdk_missing_falls_back():
 # Integration: resolve_provider_client for named kimi-coding provider
 # ---------------------------------------------------------------------------
 
-def test_resolve_provider_client_kimi_coding_wraps_anthropic(monkeypatch, tmp_path):
+def test_resolve_provider_client_kimi_coding_uses_moonshot_cn_openai_wire(monkeypatch, tmp_path):
     """End-to-end: resolve_provider_client('kimi-coding', 'kimi-for-coding')
-    must return AnthropicAuxiliaryClient because /coding speaks Anthropic.
-
-    This is the primary regression guard: the bug that caused title
-    generation 404s on every Kimi Coding Plan user after the "main model
-    for every user" aux design shipped.
+    uses the retained Moonshot China OpenAI-wire endpoint after Z3 pruning.
     """
-    from agent.auxiliary_client import (
-        resolve_provider_client,
-        AnthropicAuxiliaryClient,
-    )
+    from agent.auxiliary_client import resolve_provider_client
 
+    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    # sk-kimi- prefix triggers /coding endpoint auto-detection
     monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-faketesttoken123")
 
     client, model = resolve_provider_client("kimi-coding", "kimi-for-coding")
     assert client is not None, "Should resolve a client"
-    assert isinstance(client, AnthropicAuxiliaryClient), (
-        "Kimi Coding Plan endpoint (api.kimi.com/coding) speaks Anthropic "
-        "Messages — aux client MUST be AnthropicAuxiliaryClient, got "
-        f"{type(client).__name__}"
-    )
-    assert "kimi.com/coding" in str(client.base_url)
+    assert client.__class__.__name__ == "OpenAI"
+    assert "api.moonshot.cn" in str(client.base_url)

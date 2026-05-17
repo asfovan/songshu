@@ -21,6 +21,7 @@ def _write_auth_store(tmp_path, payload: dict) -> None:
 @pytest.fixture(autouse=True)
 def _clean_anthropic_env(monkeypatch):
     """Strip Anthropic env vars so CI secrets don't leak into tests."""
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
     for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(key, raising=False)
 

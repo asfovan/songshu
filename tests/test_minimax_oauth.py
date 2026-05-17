@@ -473,26 +473,9 @@ def test_resolve_credentials_requires_login():
 # 12. test_provider_registry_contains_minimax_oauth
 # ---------------------------------------------------------------------------
 
-def test_provider_registry_contains_minimax_oauth():
-    assert "minimax-oauth" in PROVIDER_REGISTRY
-    pconfig = PROVIDER_REGISTRY["minimax-oauth"]
-    assert pconfig.auth_type == "oauth_minimax"
-    assert pconfig.client_id == MINIMAX_OAUTH_CLIENT_ID
-    assert MINIMAX_OAUTH_GLOBAL_BASE in pconfig.portal_base_url
-    assert MINIMAX_OAUTH_GLOBAL_INFERENCE in pconfig.inference_base_url
-    assert "cn_portal_base_url" in pconfig.extra
-    assert "cn_inference_base_url" in pconfig.extra
-
-
-# ---------------------------------------------------------------------------
-# 13. test_minimax_oauth_alias_resolves
-# ---------------------------------------------------------------------------
-
-def test_minimax_oauth_alias_resolves():
-    from zhenguo_cli.auth import resolve_provider
-    # Only test that minimax-oauth itself resolves (alias resolution is tested in models)
-    result = resolve_provider("minimax-oauth")
-    assert result == "minimax-oauth"
+# Z3: minimax-oauth provider removed (CN-only collapse).
+# test_provider_registry_contains_minimax_oauth and test_minimax_oauth_alias_resolves
+# deleted; the helpers themselves remain orphan code pending follow-up cleanup.
 
 
 # ---------------------------------------------------------------------------
@@ -525,16 +508,5 @@ def test_get_minimax_oauth_auth_status_logged_in():
     assert status["region"] == "global"
 
 
-def test_generic_auth_status_dispatches_minimax_oauth():
-    state = {
-        "access_token": "tok",
-        "expires_at": _future_iso(3600),
-        "region": "global",
-    }
-
-    with patch("zhenguo_cli.auth.get_provider_auth_state", return_value=state):
-        status = get_auth_status("minimax-oauth")
-
-    assert status["logged_in"] is True
-    assert status["provider"] == "minimax-oauth"
-    assert status["region"] == "global"
+# Z3: test_generic_auth_status_dispatches_minimax_oauth deleted — minimax-oauth
+# is no longer in PROVIDER_REGISTRY, so get_auth_status no longer dispatches it.

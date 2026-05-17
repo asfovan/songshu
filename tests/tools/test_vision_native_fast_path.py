@@ -37,12 +37,6 @@ class TestSupportsMediaInToolResults:
     def test_anthropic_native_yes(self):
         assert _supports_media_in_tool_results("anthropic", "claude-opus-4-6") is True
 
-    def test_openrouter_yes(self):
-        assert _supports_media_in_tool_results("openrouter", "anthropic/claude-opus-4.6") is True
-
-    def test_nous_yes(self):
-        assert _supports_media_in_tool_results("nous", "anthropic/claude-sonnet-4.6") is True
-
     def test_openai_chat_yes(self):
         assert _supports_media_in_tool_results("openai", "gpt-5.4") is True
 
@@ -153,9 +147,9 @@ class TestHandleVisionAnalyzeFastPath:
         img = tmp_path / "x.png"
         img.write_bytes(_TINY_PNG)
 
-        # Set runtime override so the handler thinks we're on opus@openrouter
+        # Set runtime override so the handler thinks we're on claude@anthropic
         from agent.auxiliary_client import set_runtime_main, clear_runtime_main
-        set_runtime_main("openrouter", "anthropic/claude-opus-4.6")
+        set_runtime_main("anthropic", "claude-opus-4-6")
         try:
             # Mock decide_image_input_mode to always return "native" so the
             # fast path fires regardless of model-catalog state in CI.
@@ -181,7 +175,7 @@ class TestHandleVisionAnalyzeFastPath:
             return '{"sentinel": "aux-path"}'
 
         from agent.auxiliary_client import set_runtime_main, clear_runtime_main
-        set_runtime_main("openrouter", "qwen/qwen3-coder")
+        set_runtime_main("custom", "qwen/qwen3-coder")
         try:
             with patch("tools.vision_tools.vision_analyze_tool", side_effect=_aux_sentinel):
                 coro = _handle_vision_analyze({"image_url": str(img), "question": "?"})

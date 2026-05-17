@@ -1,11 +1,4 @@
-"""Kimi / Moonshot provider profiles.
-
-Kimi has dual endpoints:
-  - sk-kimi-* keys → api.kimi.com/coding (Anthropic Messages API)
-  - legacy keys → api.moonshot.ai/v1 (OpenAI chat completions)
-
-This module covers the chat_completions path (/v1 endpoint).
-"""
+"""Kimi / Moonshot China provider profile."""
 
 from typing import Any
 
@@ -47,19 +40,8 @@ class KimiProfile(ProviderProfile):
 
 kimi = KimiProfile(
     name="kimi-coding",
-    aliases=("kimi", "moonshot", "kimi-for-coding"),
-    env_vars=("KIMI_API_KEY", "KIMI_CODING_API_KEY"),
-    base_url="https://api.moonshot.ai/v1",
-    fixed_temperature=OMIT_TEMPERATURE,
-    default_max_tokens=32000,
-    default_headers={"User-Agent": "hermes-agent/1.0"},
-    default_aux_model="kimi-k2-turbo-preview",
-)
-
-kimi_cn = KimiProfile(
-    name="kimi-coding-cn",
-    aliases=("kimi-cn", "moonshot-cn"),
-    env_vars=("KIMI_CN_API_KEY",),
+    aliases=("kimi", "moonshot", "kimi-for-coding", "kimi-cn", "moonshot-cn"),
+    env_vars=("KIMI_API_KEY", "KIMI_CN_API_KEY", "KIMI_CODING_API_KEY"),
     base_url="https://api.moonshot.cn/v1",
     fixed_temperature=OMIT_TEMPERATURE,
     default_max_tokens=32000,
@@ -68,4 +50,3 @@ kimi_cn = KimiProfile(
 )
 
 register_provider(kimi)
-register_provider(kimi_cn)

@@ -17,6 +17,11 @@ from pathlib import Path
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _clear_zhenguo_home(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+
+
 def _make_auth_store(pool: dict | None = None, providers: dict | None = None) -> dict:
     store: dict = {"version": 1}
     if pool is not None:
@@ -42,6 +47,7 @@ def profile_env(tmp_path, monkeypatch):
     global_root.mkdir()
     profile_dir = global_root / "profiles" / "coder"
     profile_dir.mkdir(parents=True)
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
     monkeypatch.setenv("HERMES_HOME", str(profile_dir))
     return {"global": global_root, "profile": profile_dir}
 
@@ -60,22 +66,22 @@ def test_profile_with_zero_entries_falls_back_to_global(profile_env):
     from zhenguo_cli.auth import read_credential_pool
 
     _write(profile_env["global"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
+        "deepseek": [{
             "id": "glob-1",
             "label": "global-key",
             "auth_type": "api_key",
             "priority": 0,
             "source": "manual",
-            "access_token": "sk-or-global",
+            "access_token": "sk-ds-global",
         }],
     }))
-    # Profile auth.json: exists but has no openrouter entries.
+    # Profile auth.json: exists but has no deepseek entries.
     _write(profile_env["profile"] / "auth.json", _make_auth_store(pool={}))
 
-    entries = read_credential_pool("openrouter")
+    entries = read_credential_pool("deepseek")
     assert len(entries) == 1
     assert entries[0]["id"] == "glob-1"
-    assert entries[0]["access_token"] == "sk-or-global"
+    assert entries[0]["access_token"] == "sk-ds-global"
 
 
 def test_profile_with_entries_fully_shadows_global(profile_env):
@@ -83,30 +89,30 @@ def test_profile_with_entries_fully_shadows_global(profile_env):
     from zhenguo_cli.auth import read_credential_pool
 
     _write(profile_env["global"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
+        "deepseek": [{
             "id": "glob-1",
             "label": "global-key",
             "auth_type": "api_key",
             "priority": 0,
             "source": "manual",
-            "access_token": "sk-or-global",
+            "access_token": "sk-ds-global",
         }],
     }))
     _write(profile_env["profile"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
+        "deepseek": [{
             "id": "prof-1",
             "label": "profile-key",
             "auth_type": "api_key",
             "priority": 0,
             "source": "manual",
-            "access_token": "sk-or-profile",
+            "access_token": "sk-ds-profile",
         }],
     }))
 
-    entries = read_credential_pool("openrouter")
+    entries = read_credential_pool("deepseek")
     assert len(entries) == 1
     assert entries[0]["id"] == "prof-1"
-    assert entries[0]["access_token"] == "sk-or-profile"
+    assert entries[0]["access_token"] == "sk-ds-profile"
 
 
 def test_per_provider_shadowing_is_independent(profile_env):
@@ -114,13 +120,13 @@ def test_per_provider_shadowing_is_independent(profile_env):
     from zhenguo_cli.auth import read_credential_pool
 
     _write(profile_env["global"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
-            "id": "glob-or",
-            "label": "global-or",
+        "deepseek": [{
+            "id": "glob-ds",
+            "label": "global-ds",
             "auth_type": "api_key",
             "priority": 0,
             "source": "manual",
-            "access_token": "sk-or-global",
+            "access_token": "sk-ds-global",
         }],
         "anthropic": [{
             "id": "glob-ant",
@@ -132,20 +138,20 @@ def test_per_provider_shadowing_is_independent(profile_env):
         }],
     }))
     _write(profile_env["profile"] / "auth.json", _make_auth_store(pool={
-        # Profile has openrouter only — anthropic should still fall back.
-        "openrouter": [{
-            "id": "prof-or",
+        # Profile has deepseek only — anthropic should still fall back.
+        "deepseek": [{
+            "id": "prof-ds",
             "label": "profile-or",
             "auth_type": "api_key",
             "priority": 0,
             "source": "manual",
-            "access_token": "sk-or-profile",
+            "access_token": "sk-ds-profile",
         }],
     }))
 
-    or_entries = read_credential_pool("openrouter")
+    deepseek_entries = read_credential_pool("deepseek")
     ant_entries = read_credential_pool("anthropic")
-    assert [e["id"] for e in or_entries] == ["prof-or"]
+    assert [e["id"] for e in deepseek_entries] == ["prof-ds"]
     assert [e["id"] for e in ant_entries] == ["glob-ant"]
 
 
@@ -155,7 +161,7 @@ def test_missing_global_auth_file_is_safe(profile_env):
 
     # No global auth.json written at all.
     _write(profile_env["profile"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
+        "deepseek": [{
             "id": "prof-1",
             "label": "profile",
             "auth_type": "api_key",
@@ -165,14 +171,14 @@ def test_missing_global_auth_file_is_safe(profile_env):
         }],
     }))
 
-    assert read_credential_pool("openrouter")[0]["id"] == "prof-1"
+    assert read_credential_pool("deepseek")[0]["id"] == "prof-1"
     assert read_credential_pool("anthropic") == []
 
 
 def test_malformed_global_auth_file_does_not_break_profile_read(profile_env):
     (profile_env["global"] / "auth.json").write_text("{not valid json")
     _write(profile_env["profile"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
+        "deepseek": [{
             "id": "prof-1",
             "label": "profile",
             "auth_type": "api_key",
@@ -185,7 +191,7 @@ def test_malformed_global_auth_file_does_not_break_profile_read(profile_env):
     from zhenguo_cli.auth import read_credential_pool
 
     # Profile reads still work; malformed global is silently ignored.
-    assert read_credential_pool("openrouter")[0]["id"] == "prof-1"
+    assert read_credential_pool("deepseek")[0]["id"] == "prof-1"
     # And no fallback for anthropic since global is unreadable.
     assert read_credential_pool("anthropic") == []
 
@@ -199,13 +205,13 @@ def test_whole_pool_merges_global_providers_when_missing_locally(profile_env):
     from zhenguo_cli.auth import read_credential_pool
 
     _write(profile_env["global"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
-            "id": "glob-or",
-            "label": "global-or",
+        "deepseek": [{
+            "id": "glob-ds",
+            "label": "global-ds",
             "auth_type": "api_key",
             "priority": 0,
             "source": "manual",
-            "access_token": "sk-or-global",
+            "access_token": "sk-ds-global",
         }],
         "anthropic": [{
             "id": "glob-ant",
@@ -217,19 +223,19 @@ def test_whole_pool_merges_global_providers_when_missing_locally(profile_env):
         }],
     }))
     _write(profile_env["profile"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
-            "id": "prof-or",
+        "deepseek": [{
+            "id": "prof-ds",
             "label": "profile-or",
             "auth_type": "api_key",
             "priority": 0,
             "source": "manual",
-            "access_token": "sk-or-profile",
+            "access_token": "sk-ds-profile",
         }],
     }))
 
     pool = read_credential_pool(None)
-    # Profile wins for openrouter, global fills in anthropic.
-    assert [e["id"] for e in pool["openrouter"]] == ["prof-or"]
+    # Profile wins for deepseek, global fills in anthropic.
+    assert [e["id"] for e in pool["deepseek"]] == ["prof-ds"]
     assert [e["id"] for e in pool["anthropic"]] == ["glob-ant"]
 
 
@@ -297,7 +303,7 @@ def test_classic_mode_does_not_double_read_same_file(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
     _write(hermes_home / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
+        "deepseek": [{
             "id": "only",
             "label": "classic",
             "auth_type": "api_key",
@@ -315,7 +321,7 @@ def test_classic_mode_does_not_double_read_same_file(tmp_path, monkeypatch):
     # and the helper correctly returns None (no fallback).
     assert _global_auth_file_path() is None
     # And the read should return exactly one entry (not two).
-    entries = read_credential_pool("openrouter")
+    entries = read_credential_pool("deepseek")
     assert len(entries) == 1
     assert entries[0]["id"] == "only"
 
@@ -329,7 +335,7 @@ def test_write_credential_pool_targets_profile_not_global(profile_env):
     from zhenguo_cli.auth import read_credential_pool, write_credential_pool
 
     _write(profile_env["global"] / "auth.json", _make_auth_store(pool={
-        "openrouter": [{
+        "deepseek": [{
             "id": "glob-1",
             "label": "global",
             "auth_type": "api_key",
@@ -339,7 +345,7 @@ def test_write_credential_pool_targets_profile_not_global(profile_env):
         }],
     }))
 
-    write_credential_pool("openrouter", [{
+    write_credential_pool("deepseek", [{
         "id": "prof-new",
         "label": "profile-new",
         "auth_type": "api_key",
@@ -350,11 +356,11 @@ def test_write_credential_pool_targets_profile_not_global(profile_env):
 
     # Global auth.json unchanged.
     global_data = json.loads((profile_env["global"] / "auth.json").read_text())
-    assert global_data["credential_pool"]["openrouter"][0]["id"] == "glob-1"
+    assert global_data["credential_pool"]["deepseek"][0]["id"] == "glob-1"
 
     # Profile auth.json holds the new entry.
     profile_data = json.loads((profile_env["profile"] / "auth.json").read_text())
-    assert profile_data["credential_pool"]["openrouter"][0]["id"] == "prof-new"
+    assert profile_data["credential_pool"]["deepseek"][0]["id"] == "prof-new"
 
     # Subsequent read returns profile (shadows global).
-    assert [e["id"] for e in read_credential_pool("openrouter")] == ["prof-new"]
+    assert [e["id"] for e in read_credential_pool("deepseek")] == ["prof-new"]

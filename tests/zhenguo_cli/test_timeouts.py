@@ -2,10 +2,17 @@ from __future__ import annotations
 
 import textwrap
 
+import pytest
+
 from zhenguo_cli.timeouts import (
     get_provider_request_timeout,
     get_provider_stale_timeout,
 )
+
+
+@pytest.fixture(autouse=True)
+def _clear_zhenguo_home(monkeypatch):
+    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
 
 
 def _write_config(tmp_path, body: str) -> None:
@@ -158,20 +165,20 @@ def test_resolved_api_call_timeout_priority(monkeypatch, tmp_path):
     # Case A: config wins over env var
     _write_config(tmp_path, """\
         providers:
-          openrouter:
+          custom:
             request_timeout_seconds: 77
             models:
-              openai/gpt-4o-mini:
+              custom-model:
                 timeout_seconds: 42
         """)
     monkeypatch.setenv("HERMES_API_TIMEOUT", "999")
 
     from run_agent import AIAgent
     agent = AIAgent(
-        model="openai/gpt-4o-mini",
-        provider="openrouter",
+        model="custom-model",
+        provider="custom",
         api_key="sk-dummy",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="http://localhost:8080/v1",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,
@@ -197,9 +204,9 @@ def test_resolved_api_call_timeout_priority(monkeypatch, tmp_path):
 
     agent2 = ra_mod.AIAgent(
         model="some/model",
-        provider="openrouter",
+        provider="custom",
         api_key="sk-dummy",
-        base_url="https://openrouter.ai/api/v1",
+        base_url="http://localhost:8080/v1",
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,

@@ -1421,41 +1421,12 @@ _OAUTH_PROVIDER_CATALOG: tuple[Dict[str, Any], ...] = (
         "status_fn": _claude_code_only_status,
     },
     {
-        "id": "nous",
-        "name": "Nous Portal",
-        "flow": "device_code",
-        "cli_command": "zhenguo auth add nous",
-        "docs_url": "https://portal.nousresearch.com",
-        "status_fn": None,  # dispatched via auth.get_nous_auth_status
-    },
-    {
         "id": "openai-codex",
         "name": "OpenAI Codex (ChatGPT)",
         "flow": "device_code",
         "cli_command": "zhenguo auth add openai-codex",
         "docs_url": "https://platform.openai.com/docs",
         "status_fn": None,  # dispatched via auth.get_codex_auth_status
-    },
-    {
-        "id": "qwen-oauth",
-        "name": "Qwen (via Qwen CLI)",
-        "flow": "external",
-        "cli_command": "zhenguo auth add qwen-oauth",
-        "docs_url": "https://github.com/QwenLM/qwen-code",
-        "status_fn": None,  # dispatched via auth.get_qwen_auth_status
-    },
-    {
-        "id": "minimax-oauth",
-        "name": "MiniMax (OAuth)",
-        # MiniMax's flow is structurally device-code (verification URI +
-        # user code, backend polls the token endpoint) with a PKCE
-        # extension for code-binding. The dashboard renders the same UX
-        # as Nous's device-code flow; the PKCE bit is a security
-        # extension that doesn't change the operator experience.
-        "flow": "device_code",
-        "cli_command": "zhenguo auth add minimax-oauth",
-        "docs_url": "https://www.minimax.io",
-        "status_fn": None,  # dispatched via auth.get_minimax_oauth_auth_status
     },
 )
 
@@ -1469,16 +1440,6 @@ def _resolve_provider_status(provider_id: str, status_fn) -> Dict[str, Any]:
             return {"logged_in": False, "error": str(e)}
     try:
         from zhenguo_cli import auth as hauth
-        if provider_id == "nous":
-            raw = hauth.get_nous_auth_status()
-            return {
-                "logged_in": bool(raw.get("logged_in")),
-                "source": "nous_portal",
-                "source_label": raw.get("portal_base_url") or "Nous Portal",
-                "token_preview": _truncate_token(raw.get("access_token")),
-                "expires_at": raw.get("access_expires_at"),
-                "has_refresh_token": bool(raw.get("has_refresh_token")),
-            }
         if provider_id == "openai-codex":
             raw = hauth.get_codex_auth_status()
             return {
@@ -1489,26 +1450,6 @@ def _resolve_provider_status(provider_id: str, status_fn) -> Dict[str, Any]:
                 "expires_at": None,
                 "has_refresh_token": False,
                 "last_refresh": raw.get("last_refresh"),
-            }
-        if provider_id == "qwen-oauth":
-            raw = hauth.get_qwen_auth_status()
-            return {
-                "logged_in": bool(raw.get("logged_in")),
-                "source": "qwen_cli",
-                "source_label": raw.get("auth_store_path") or "Qwen CLI",
-                "token_preview": _truncate_token(raw.get("access_token")),
-                "expires_at": raw.get("expires_at"),
-                "has_refresh_token": bool(raw.get("has_refresh_token")),
-            }
-        if provider_id == "minimax-oauth":
-            raw = hauth.get_minimax_oauth_auth_status()
-            return {
-                "logged_in": bool(raw.get("logged_in")),
-                "source": "minimax_oauth",
-                "source_label": f"MiniMax ({raw.get('region', 'global')})",
-                "token_preview": None,
-                "expires_at": raw.get("expires_at"),
-                "has_refresh_token": True,
             }
     except Exception as e:
         return {"logged_in": False, "error": str(e)}
@@ -1815,50 +1756,12 @@ def _submit_anthropic_pkce(session_id: str, code_input: str) -> Dict[str, Any]:
 
 
 async def _start_device_code_flow(provider_id: str) -> Dict[str, Any]:
-    """Initiate a device-code flow (Nous, OpenAI Codex, or MiniMax).
+    """Initiate a device-code flow for OpenAI Codex.
 
     Calls the provider's device-auth endpoint via the existing CLI helpers,
     then spawns a background poller. Returns the user-facing display fields
     so the UI can render the verification page link + user code.
     """
-    if provider_id == "nous":
-        from zhenguo_cli.auth import _request_device_code, PROVIDER_REGISTRY
-        import httpx
-        pconfig = PROVIDER_REGISTRY["nous"]
-        portal_base_url = (
-            _zhenguo_env("PORTAL_BASE_URL")
-            or os.getenv("NOUS_PORTAL_BASE_URL")
-            or pconfig.portal_base_url
-        ).rstrip("/")
-        client_id = pconfig.client_id
-        scope = pconfig.scope
-        def _do_nous_device_request():
-            with httpx.Client(timeout=httpx.Timeout(15.0), headers={"Accept": "application/json"}) as client:
-                return _request_device_code(
-                    client=client,
-                    portal_base_url=portal_base_url,
-                    client_id=client_id,
-                    scope=scope,
-                )
-        device_data = await asyncio.get_running_loop().run_in_executor(None, _do_nous_device_request)
-        sid, sess = _new_oauth_session("nous", "device_code")
-        sess["device_code"] = str(device_data["device_code"])
-        sess["interval"] = int(device_data["interval"])
-        sess["expires_at"] = time.time() + int(device_data["expires_in"])
-        sess["portal_base_url"] = portal_base_url
-        sess["client_id"] = client_id
-        threading.Thread(
-            target=_nous_poller, args=(sid,), daemon=True, name=f"oauth-poll-{sid[:6]}"
-        ).start()
-        return {
-            "session_id": sid,
-            "flow": "device_code",
-            "user_code": str(device_data["user_code"]),
-            "verification_url": str(device_data["verification_uri_complete"]),
-            "expires_in": int(device_data["expires_in"]),
-            "poll_interval": int(device_data["interval"]),
-        }
-
     if provider_id == "openai-codex":
         # Codex uses fixed OpenAI device-auth endpoints; reuse the helper.
         sid, _ = _new_oauth_session("openai-codex", "device_code")
@@ -1892,82 +1795,6 @@ async def _start_device_code_flow(provider_id: str) -> Dict[str, Any]:
             "verification_url": s["verification_url"],
             "expires_in": int(s.get("expires_in") or 900),
             "poll_interval": int(s.get("interval") or 5),
-        }
-
-    if provider_id == "minimax-oauth":
-        # MiniMax uses a device-code-style flow (verification URI + user
-        # code + background poll) with a PKCE extension on top. From the
-        # operator's perspective it's identical to Nous's device-code
-        # flow; the PKCE bit (verifier + challenge from
-        # _minimax_pkce_pair) is a security extension that binds the
-        # token exchange to the original session.
-        from zhenguo_cli.auth import (
-            _minimax_pkce_pair,
-            _minimax_request_user_code,
-            MINIMAX_OAUTH_CLIENT_ID,
-            MINIMAX_OAUTH_GLOBAL_BASE,
-        )
-        import httpx
-        verifier, challenge, state = _minimax_pkce_pair()
-        portal_base_url = (
-            os.getenv("MINIMAX_PORTAL_BASE_URL") or MINIMAX_OAUTH_GLOBAL_BASE
-        ).rstrip("/")
-        def _do_minimax_request():
-            with httpx.Client(
-                timeout=httpx.Timeout(15.0),
-                headers={"Accept": "application/json"},
-                follow_redirects=True,
-            ) as client:
-                return _minimax_request_user_code(
-                    client=client,
-                    portal_base_url=portal_base_url,
-                    client_id=MINIMAX_OAUTH_CLIENT_ID,
-                    code_challenge=challenge,
-                    state=state,
-                )
-        device_data = await asyncio.get_event_loop().run_in_executor(
-            None, _do_minimax_request
-        )
-        sid, sess = _new_oauth_session("minimax-oauth", "device_code")
-        # The CLI flow names this `interval_ms` because MiniMax's
-        # `interval` field is in milliseconds (defensive default 2000ms
-        # in _minimax_poll_token).
-        interval_raw = device_data.get("interval")
-        sess["interval_ms"] = (
-            int(interval_raw) if interval_raw is not None else None
-        )
-        sess["user_code"] = str(device_data["user_code"])
-        sess["code_verifier"] = verifier
-        sess["state"] = state
-        sess["portal_base_url"] = portal_base_url
-        sess["client_id"] = MINIMAX_OAUTH_CLIENT_ID
-        sess["region"] = "global"
-        # `expired_in` from MiniMax is overloaded — could be a unix-ms
-        # timestamp OR a seconds-from-now duration. Mirror the heuristic
-        # in _minimax_poll_token. Stash the raw value for the poller;
-        # compute a derived expires_at + UI-friendly expires_in seconds.
-        expired_in_raw = int(device_data["expired_in"])
-        sess["expired_in_raw"] = expired_in_raw
-        if expired_in_raw > 1_000_000_000_000:  # likely unix-ms
-            expires_at_ts = expired_in_raw / 1000.0
-            expires_in_seconds = max(0, int(expires_at_ts - time.time()))
-        else:
-            expires_at_ts = time.time() + expired_in_raw
-            expires_in_seconds = expired_in_raw
-        sess["expires_at"] = expires_at_ts
-        threading.Thread(
-            target=_minimax_poller,
-            args=(sid,),
-            daemon=True,
-            name=f"oauth-poll-{sid[:6]}",
-        ).start()
-        return {
-            "session_id": sid,
-            "flow": "device_code",
-            "user_code": str(device_data["user_code"]),
-            "verification_url": str(device_data["verification_uri"]),
-            "expires_in": expires_in_seconds,
-            "poll_interval": max(2, (sess["interval_ms"] or 2000) // 1000),
         }
 
     raise HTTPException(status_code=400, detail=f"Provider {provider_id} does not support device-code flow")

@@ -38,29 +38,30 @@ def test_bundled_plugins_discovered():
     plugins_dir = REPO_ROOT / "plugins" / "model-providers"
     assert plugins_dir.is_dir(), f"Missing {plugins_dir}"
 
-    child_dirs = [c for c in plugins_dir.iterdir() if c.is_dir()]
-    assert len(child_dirs) >= 28, f"Expected at least 28 provider plugins, found {len(child_dirs)}"
+    child_dirs = [c for c in plugins_dir.iterdir() if c.is_dir() and c.name != "__pycache__"]
+    # Z3: reduced retained set is 7 provider plugins.
+    assert len(child_dirs) == 7, f"Expected 7 provider plugins, found {len(child_dirs)}: {[c.name for c in child_dirs]}"
 
     for child in child_dirs:
         assert (child / "__init__.py").exists(), f"{child.name} missing __init__.py"
         assert (child / "plugin.yaml").exists(), f"{child.name} missing plugin.yaml"
 
 
-def test_all_34_profiles_register():
-    """After discovery, the registry must contain exactly 34 distinct profiles."""
+def test_all_retained_profiles_register():
+    """After discovery, the registry must contain the Z3 retained profiles."""
     _clear_provider_caches()
     from providers import list_providers
 
     profiles = list_providers()
     names = sorted(p.name for p in profiles)
-    assert len(names) == 34, f"Expected 34 profiles, got {len(names)}: {names}"
 
-    # Spot-check representative providers from different categories
+    # Spot-check retained providers (Z3: anthropic / openai-codex / deepseek /
+    # kimi-coding / minimax-cn / zai / custom).
     for required in (
-        "openrouter", "anthropic", "custom", "bedrock", "openai-codex",
-        "minimax-oauth", "gmi", "xiaomi", "alibaba-coding-plan",
+        "anthropic", "openai-codex", "deepseek",
+        "kimi-coding", "minimax-cn", "zai", "custom",
     ):
-        assert required in names, f"Missing profile: {required}"
+        assert required in names, f"Missing retained profile: {required}"
 
 
 def test_user_plugin_overrides_bundled(tmp_path, monkeypatch):
@@ -72,24 +73,24 @@ def test_user_plugin_overrides_bundled(tmp_path, monkeypatch):
     # get_hermes_home() may be module-cached depending on codebase; ensure the
     # env var is the source of truth. Most code paths re-read it each call.
 
-    # Drop a user plugin that replaces 'gmi'
-    user_gmi = hermes_home / "plugins" / "model-providers" / "gmi"
-    user_gmi.mkdir(parents=True)
-    (user_gmi / "__init__.py").write_text(
+    # Drop a user plugin that replaces 'deepseek' (retained provider in Z3)
+    user_deepseek = hermes_home / "plugins" / "model-providers" / "deepseek"
+    user_deepseek.mkdir(parents=True)
+    (user_deepseek / "__init__.py").write_text(
         "from providers import register_provider\n"
         "from providers.base import ProviderProfile\n"
         "\n"
-        "custom_gmi = ProviderProfile(\n"
-        '    name="gmi",\n'
-        '    aliases=("gmi-user-override-test",),\n'
-        '    env_vars=("GMI_API_KEY",),\n'
+        "custom_deepseek = ProviderProfile(\n"
+        '    name="deepseek",\n'
+        '    aliases=("deepseek-user-override-test",),\n'
+        '    env_vars=("DEEPSEEK_API_KEY",),\n'
         '    base_url="https://user-override.example.com/v1",\n'
         '    auth_type="api_key",\n'
         ")\n"
-        "register_provider(custom_gmi)\n"
+        "register_provider(custom_deepseek)\n"
     )
-    (user_gmi / "plugin.yaml").write_text(
-        "name: gmi-user-override\n"
+    (user_deepseek / "plugin.yaml").write_text(
+        "name: deepseek-user-override\n"
         "kind: model-provider\n"
         "version: 0.0.1\n"
         "description: Test user override\n"
@@ -98,12 +99,12 @@ def test_user_plugin_overrides_bundled(tmp_path, monkeypatch):
     _clear_provider_caches()
     from providers import get_provider_profile
 
-    gmi = get_provider_profile("gmi")
-    assert gmi is not None
-    assert gmi.base_url == "https://user-override.example.com/v1", (
-        f"User override not applied; got base_url={gmi.base_url!r}"
+    deepseek = get_provider_profile("deepseek")
+    assert deepseek is not None
+    assert deepseek.base_url == "https://user-override.example.com/v1", (
+        f"User override not applied; got base_url={deepseek.base_url!r}"
     )
-    assert "gmi-user-override-test" in gmi.aliases
+    assert "deepseek-user-override-test" in deepseek.aliases
 
     # Clean up: reset discovery state so other tests see the bundled version
     _clear_provider_caches()

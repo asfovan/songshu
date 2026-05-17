@@ -4,6 +4,8 @@ from argparse import Namespace
 from types import ModuleType
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from zhenguo_cli import setup as setup_mod
 
 
@@ -456,14 +458,14 @@ class TestGetSectionConfigSummary:
             )
         assert result == "glm-5"
 
-    def test_model_recognises_minimax_api_key(self):
-        """MINIMAX_API_KEY should count as configured."""
+    def test_model_recognises_minimax_cn_api_key(self):
+        """MINIMAX_CN_API_KEY should count as configured."""
         def env_side(key):
-            return "minimax-key" if key == "MINIMAX_API_KEY" else ""
+            return "minimax-key" if key == "MINIMAX_CN_API_KEY" else ""
 
         with patch.object(setup_mod, "get_env_value", side_effect=env_side):
             result = setup_mod._get_section_config_summary(
-                {"model": {"provider": "minimax", "default": "MiniMax-M1"}},
+                {"model": {"provider": "minimax-cn", "default": "MiniMax-M1"}},
                 "model",
             )
         assert result == "MiniMax-M1"
@@ -523,6 +525,7 @@ class TestGetSectionConfigSummary:
             result = setup_mod._get_section_config_summary({}, "model")
         assert result is None
 
+    @pytest.mark.skip(reason="Copilot provider was removed in Phase Z3")
     def test_model_copilot_recognised_when_explicitly_chosen(self):
         """If the user picked copilot in config, GH_TOKEN *does* count —
         only the auto-detect path excludes it."""

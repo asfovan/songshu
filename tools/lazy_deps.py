@@ -76,11 +76,8 @@ logger = logging.getLogger(__name__)
 
 LAZY_DEPS: dict[str, tuple[str, ...]] = {
     # ─── Inference providers ───────────────────────────────────────────────
-    # Native Anthropic SDK — needed when provider=anthropic (not via
-    # OpenRouter / aggregators which use the openai SDK).
+    # Native Anthropic SDK — needed when provider=anthropic.
     "provider.anthropic": ("anthropic==0.86.0",),
-    # AWS Bedrock provider
-    "provider.bedrock": ("boto3==1.42.89",),
 
     # ─── Web search backends ───────────────────────────────────────────────
     "search.exa": ("exa-py==2.10.2",),

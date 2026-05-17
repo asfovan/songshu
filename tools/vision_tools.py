@@ -422,9 +422,9 @@ def _supports_media_in_tool_results(provider: str, model: str) -> bool:
 
     Providers covered today (per spec docs verified Apr-2026):
 
-      * Anthropic Messages API (``anthropic`` provider, plus aggregators that
-        proxy Claude — ``openrouter``, ``nous``, ``vertex``, ``bedrock``):
-        ``tool_result`` blocks accept ``image`` content blocks.
+      * Anthropic Messages API (``anthropic`` provider and compatible CN
+        endpoints such as MiniMax): ``tool_result`` blocks accept ``image``
+        content blocks.
       * OpenAI Chat Completions: tool messages accept array content with
         ``image_url`` parts.
       * OpenAI Responses (``openai-codex``): ``function_call_output.output``
@@ -440,17 +440,6 @@ def _supports_media_in_tool_results(provider: str, model: str) -> bool:
     p = provider.strip().lower()
     if not p:
         return False
-
-    # Aggregators that route to multiple vendors — assume support since
-    # users on these aggregators are typically using vision-capable
-    # frontier models. Falling back to text would be a regression for
-    # them.
-    _AGGREGATORS = {
-        "openrouter", "nous", "vertex", "bedrock", "anthropic-vertex",
-        "google-vertex",
-    }
-    if p in _AGGREGATORS:
-        return True
 
     # Native Anthropic
     if p in {"anthropic", "claude", "anthropic-direct"}:

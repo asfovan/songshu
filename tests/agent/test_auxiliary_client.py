@@ -26,7 +26,6 @@ from agent.auxiliary_client import (
     _normalize_aux_provider,
     _try_payment_fallback,
     _resolve_auto,
-    _resolve_xai_oauth_for_aux,
     _CodexCompletionsAdapter,
 )
 
@@ -35,8 +34,9 @@ from agent.auxiliary_client import (
 def _clean_env(monkeypatch):
     """Strip provider env vars so each test starts clean."""
     for key in (
-        "OPENROUTER_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_KEY",
-        "OPENAI_MODEL", "LLM_MODEL", "NOUS_INFERENCE_BASE_URL",
+        "ZHENGUO_HOME", "HERMES_HOME",
+        "OPENAI_BASE_URL", "OPENAI_API_KEY",
+        "OPENAI_MODEL", "LLM_MODEL",
         "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN",
     ):
         monkeypatch.delenv(key, raising=False)
@@ -62,26 +62,25 @@ def codex_auth_dir(tmp_path, monkeypatch):
 
 
 class TestAuxiliaryMaxTokensParam:
-    def test_uses_max_completion_tokens_for_github_copilot_custom_base(self):
-        with patch("agent.auxiliary_client._resolve_custom_runtime", return_value=("https://api.githubcopilot.com", "key", None)), \
-             patch("agent.auxiliary_client._read_nous_auth", return_value=None):
+    def test_uses_max_completion_tokens_for_openai_custom_base(self):
+        with patch("agent.auxiliary_client._resolve_custom_runtime", return_value=("https://api.openai.com/v1", "key", None)):
             assert auxiliary_max_tokens_param(2048) == {"max_completion_tokens": 2048}
 
-    def test_uses_max_completion_tokens_for_github_copilot_custom_base_path(self):
-        with patch("agent.auxiliary_client._resolve_custom_runtime", return_value=("https://api.githubcopilot.com/chat/completions", "key", None)), \
-             patch("agent.auxiliary_client._read_nous_auth", return_value=None):
-            assert auxiliary_max_tokens_param(2048) == {"max_completion_tokens": 2048}
+    def test_uses_max_tokens_for_local_custom_base(self):
+        with patch("agent.auxiliary_client._resolve_custom_runtime", return_value=("http://localhost:11434/v1", "key", None)):
+            assert auxiliary_max_tokens_param(2048) == {"max_tokens": 2048}
 
 
 class TestNormalizeAuxProvider:
-    def test_maps_github_copilot_aliases(self):
-        assert _normalize_aux_provider("github") == "copilot"
-        assert _normalize_aux_provider("github-copilot") == "copilot"
-        assert _normalize_aux_provider("github-models") == "copilot"
+    def test_maps_retained_provider_aliases(self):
+        assert _normalize_aux_provider("glm") == "zai"
+        assert _normalize_aux_provider("zhipu") == "zai"
+        assert _normalize_aux_provider("kimi") == "kimi-coding"
+        assert _normalize_aux_provider("moonshot") == "kimi-coding"
+        assert _normalize_aux_provider("minimax-china") == "minimax-cn"
 
-    def test_maps_github_copilot_acp_aliases(self):
-        assert _normalize_aux_provider("github-copilot-acp") == "copilot-acp"
-        assert _normalize_aux_provider("copilot-acp-agent") == "copilot-acp"
+    def test_maps_codex_alias(self):
+        assert _normalize_aux_provider("codex") == "openai-codex"
 
 
 class TestReadCodexAccessToken:
@@ -220,77 +219,6 @@ class TestReadCodexAccessToken:
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
         result = _read_codex_access_token()
         assert result == "plain-token-no-jwt"
-
-
-class TestResolveXaiOAuthForAux:
-    def test_uses_pool_backed_credentials_without_singleton(self, tmp_path, monkeypatch):
-        """Auxiliary xAI OAuth must see pool-only credentials.
-
-        ``hermes auth status`` already reports these as logged in; compression
-        should not fall through to "no auxiliary provider configured" just
-        because the singleton auth-store entry is absent.
-        """
-        from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-        from zhenguo_cli.auth import DEFAULT_XAI_OAUTH_BASE_URL
-
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir(parents=True, exist_ok=True)
-        (hermes_home / "auth.json").write_text(json.dumps({
-            "version": 1,
-            "providers": {},
-        }))
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
-        monkeypatch.delenv("XAI_BASE_URL", raising=False)
-
-        pool = load_pool("xai-oauth")
-        pool.add_entry(PooledCredential(
-            provider="xai-oauth",
-            id="xai123",
-            label="pool-only",
-            auth_type=AUTH_TYPE_OAUTH,
-            priority=0,
-            source="manual:xai_pkce",
-            access_token="pool-access-token",
-            refresh_token="pool-refresh-token",
-            base_url=DEFAULT_XAI_OAUTH_BASE_URL,
-        ))
-
-        assert _resolve_xai_oauth_for_aux() == (
-            "pool-access-token",
-            DEFAULT_XAI_OAUTH_BASE_URL,
-        )
-
-    def test_pool_backed_credentials_honor_base_url_env_override(self, tmp_path, monkeypatch):
-        from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
-        from zhenguo_cli.auth import DEFAULT_XAI_OAUTH_BASE_URL
-
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir(parents=True, exist_ok=True)
-        (hermes_home / "auth.json").write_text(json.dumps({
-            "version": 1,
-            "providers": {},
-        }))
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.setenv("HERMES_XAI_BASE_URL", "https://example.x.ai/v1/")
-
-        pool = load_pool("xai-oauth")
-        pool.add_entry(PooledCredential(
-            provider="xai-oauth",
-            id="xai456",
-            label="pool-only",
-            auth_type=AUTH_TYPE_OAUTH,
-            priority=0,
-            source="manual:xai_pkce",
-            access_token="pool-access-token",
-            refresh_token="pool-refresh-token",
-            base_url=DEFAULT_XAI_OAUTH_BASE_URL,
-        ))
-
-        assert _resolve_xai_oauth_for_aux() == (
-            "pool-access-token",
-            "https://example.x.ai/v1",
-        )
 
 
 class TestAnthropicOAuthFlag:
@@ -456,39 +384,8 @@ class TestExpiredCodexFallback:
             assert not isinstance(client, type(None)), "Should find a provider after expired Codex"
 
 
-    def test_expired_codex_openrouter_wins(self, tmp_path, monkeypatch):
-        """With expired Codex + OpenRouter key, OpenRouter should win (1st in chain)."""
-        import base64
-        import time as _time
-
-        header = base64.urlsafe_b64encode(b'{"alg":"RS256","typ":"JWT"}').rstrip(b"=").decode()
-        payload_data = json.dumps({"exp": int(_time.time()) - 3600}).encode()
-        payload = base64.urlsafe_b64encode(payload_data).rstrip(b"=").decode()
-        expired_jwt = f"{header}.{payload}.fakesig"
-
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir(parents=True, exist_ok=True)
-        (hermes_home / "auth.json").write_text(json.dumps({
-            "version": 1,
-            "providers": {
-                "openai-codex": {
-                    "tokens": {"access_token": expired_jwt, "refresh_token": "r"},
-                },
-            },
-        }))
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-test-key")
-
-        with patch("agent.auxiliary_client.OpenAI") as mock_openai:
-            mock_openai.return_value = MagicMock()
-            from agent.auxiliary_client import _resolve_auto
-            client, model = _resolve_auto()
-            assert client is not None
-            # OpenRouter is 1st in chain, should win
-            mock_openai.assert_called()
-
     def test_expired_codex_custom_endpoint_wins(self, tmp_path, monkeypatch):
-        """With expired Codex + custom endpoint (Ollama), custom should win (3rd in chain)."""
+        """With expired Codex + custom endpoint (Ollama), custom should win."""
         import base64
         import time as _time
 
@@ -602,34 +499,6 @@ class TestExplicitProviderRouting:
             adapter = client.chat.completions
             assert adapter._is_oauth is False
 
-    def test_explicit_openrouter_pool_exhausted_logs_precise_warning(self, monkeypatch, caplog):
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-        with patch("agent.auxiliary_client._select_pool_entry", return_value=(True, None)):
-            with caplog.at_level(logging.WARNING, logger="agent.auxiliary_client"):
-                client, model = resolve_provider_client("openrouter")
-        assert client is None
-        assert model is None
-        assert any(
-            "credential pool has no usable entries" in record.message
-            for record in caplog.records
-        )
-        assert not any(
-            "OPENROUTER_API_KEY not set" in record.message
-            for record in caplog.records
-        )
-
-    def test_explicit_openrouter_missing_env_keeps_not_set_warning(self, monkeypatch, caplog):
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-        with patch("agent.auxiliary_client._select_pool_entry", return_value=(False, None)):
-            with caplog.at_level(logging.WARNING, logger="agent.auxiliary_client"):
-                client, model = resolve_provider_client("openrouter")
-        assert client is None
-        assert model is None
-        assert any(
-            "OPENROUTER_API_KEY not set" in record.message
-            for record in caplog.records
-        )
-
 class TestGetTextAuxiliaryClient:
     """Test the full resolution chain for get_text_auxiliary_client."""
 
@@ -662,9 +531,8 @@ class TestGetTextAuxiliaryClient:
     def test_returns_none_when_nothing_available(self, monkeypatch):
         monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-        monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-        with patch("agent.auxiliary_client._read_nous_auth", return_value=None), \
-             patch("agent.auxiliary_client._read_codex_access_token", return_value=None), \
+        with patch("agent.auxiliary_client._read_codex_access_token", return_value=None), \
+             patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
              patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)):
             client, model = get_text_auxiliary_client()
         assert client is None
@@ -691,7 +559,6 @@ class TestVisionClientFallback:
         """Active provider appears in available backends when credentials exist."""
         monkeypatch.setenv("ANTHROPIC_API_KEY", "***")
         with (
-            patch("agent.auxiliary_client._read_nous_auth", return_value=None),
             patch("agent.auxiliary_client._read_main_provider", return_value="anthropic"),
             patch("agent.auxiliary_client._read_main_model", return_value="claude-sonnet-4"),
             patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
@@ -704,7 +571,6 @@ class TestVisionClientFallback:
     def test_resolve_provider_client_returns_native_anthropic_wrapper(self, monkeypatch):
         monkeypatch.setenv("ANTHROPIC_API_KEY", "***")
         with (
-            patch("agent.auxiliary_client._read_nous_auth", return_value=None),
             patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()),
             patch("agent.anthropic_adapter.resolve_anthropic_token", return_value="***"),
         ):
@@ -713,174 +579,6 @@ class TestVisionClientFallback:
         assert client is not None
         assert client.__class__.__name__ == "AnthropicAuxiliaryClient"
         assert model == "claude-haiku-4-5-20251001"
-
-
-class TestAuxiliaryPoolAwareness:
-    def test_try_nous_uses_pool_entry(self):
-        class _Entry:
-            access_token = "pooled-access-token"
-            agent_key = "pooled-agent-key"
-            inference_base_url = "https://inference.pool.example/v1"
-
-        class _Pool:
-            def has_credentials(self):
-                return True
-
-            def select(self):
-                return _Entry()
-
-        with (
-            patch("agent.auxiliary_client.load_pool", return_value=_Pool()),
-            patch("agent.auxiliary_client.OpenAI") as mock_openai,
-            patch("zhenguo_cli.models.get_nous_recommended_aux_model", return_value=None),
-        ):
-            from agent.auxiliary_client import _try_nous
-
-            client, model = _try_nous()
-
-        assert client is not None
-        assert model == "google/gemini-3-flash-preview"
-        assert mock_openai.call_args.kwargs["api_key"] == "pooled-agent-key"
-        assert mock_openai.call_args.kwargs["base_url"] == "https://inference.pool.example/v1"
-
-    def test_try_nous_uses_portal_recommendation_for_text(self):
-        """When the Portal recommends a compaction model, _try_nous honors it."""
-        fresh_base = "https://inference-api.nousresearch.com/v1"
-        with (
-            patch("agent.auxiliary_client._read_nous_auth", return_value={"access_token": "***"}),
-            patch("agent.auxiliary_client._resolve_nous_runtime_api", return_value=("fresh-agent-key", fresh_base)),
-            patch("zhenguo_cli.models.get_nous_recommended_aux_model", return_value="minimax/minimax-m2.7") as mock_rec,
-            patch("agent.auxiliary_client.OpenAI") as mock_openai,
-        ):
-            from agent.auxiliary_client import _try_nous
-
-            mock_openai.return_value = MagicMock()
-            client, model = _try_nous(vision=False)
-
-        assert client is not None
-        assert model == "minimax/minimax-m2.7"
-        assert mock_rec.call_args.kwargs["vision"] is False
-
-    def test_try_nous_uses_portal_recommendation_for_vision(self):
-        """Vision tasks should ask for the vision-specific recommendation."""
-        fresh_base = "https://inference-api.nousresearch.com/v1"
-        with (
-            patch("agent.auxiliary_client._read_nous_auth", return_value={"access_token": "***"}),
-            patch("agent.auxiliary_client._resolve_nous_runtime_api", return_value=("fresh-agent-key", fresh_base)),
-            patch("zhenguo_cli.models.get_nous_recommended_aux_model", return_value="google/gemini-3-flash-preview") as mock_rec,
-            patch("agent.auxiliary_client.OpenAI"),
-        ):
-            from agent.auxiliary_client import _try_nous
-            client, model = _try_nous(vision=True)
-
-        assert client is not None
-        assert model == "google/gemini-3-flash-preview"
-        assert mock_rec.call_args.kwargs["vision"] is True
-
-    def test_try_nous_falls_back_when_recommendation_lookup_raises(self):
-        """If the Portal lookup throws, we must still return a usable model."""
-        fresh_base = "https://inference-api.nousresearch.com/v1"
-        with (
-            patch("agent.auxiliary_client._read_nous_auth", return_value={"access_token": "***"}),
-            patch("agent.auxiliary_client._resolve_nous_runtime_api", return_value=("fresh-agent-key", fresh_base)),
-            patch("zhenguo_cli.models.get_nous_recommended_aux_model", side_effect=RuntimeError("portal down")),
-            patch("agent.auxiliary_client.OpenAI"),
-        ):
-            from agent.auxiliary_client import _try_nous
-            client, model = _try_nous()
-
-        assert client is not None
-        assert model == "google/gemini-3-flash-preview"
-
-    def test_call_llm_retries_nous_after_401(self):
-        class _Auth401(Exception):
-            status_code = 401
-
-        stale_client = MagicMock()
-        stale_client.base_url = "https://inference-api.nousresearch.com/v1"
-        stale_client.chat.completions.create.side_effect = _Auth401("stale nous key")
-
-        fresh_client = MagicMock()
-        fresh_client.base_url = "https://inference-api.nousresearch.com/v1"
-        fresh_client.chat.completions.create.return_value = {"ok": True}
-
-        with (
-            patch("agent.auxiliary_client._resolve_task_provider_model", return_value=("nous", "nous-model", None, None, None)),
-            patch("agent.auxiliary_client._get_cached_client", return_value=(stale_client, "nous-model")),
-            patch("agent.auxiliary_client.OpenAI", return_value=fresh_client),
-            patch("agent.auxiliary_client._validate_llm_response", side_effect=lambda resp, _task: resp),
-            patch("agent.auxiliary_client._resolve_nous_runtime_api", return_value=("fresh-agent-key", "https://inference-api.nousresearch.com/v1")),
-        ):
-            result = call_llm(
-                task="compression",
-                messages=[{"role": "user", "content": "hi"}],
-            )
-
-        assert result == {"ok": True}
-        assert stale_client.chat.completions.create.call_count == 1
-        assert fresh_client.chat.completions.create.call_count == 1
-
-    @pytest.mark.asyncio
-    async def test_async_call_llm_retries_nous_after_401(self):
-        class _Auth401(Exception):
-            status_code = 401
-
-        stale_client = MagicMock()
-        stale_client.base_url = "https://inference-api.nousresearch.com/v1"
-        stale_client.chat.completions.create = AsyncMock(side_effect=_Auth401("stale nous key"))
-
-        fresh_async_client = MagicMock()
-        fresh_async_client.base_url = "https://inference-api.nousresearch.com/v1"
-        fresh_async_client.chat.completions.create = AsyncMock(return_value={"ok": True})
-
-        with (
-            patch("agent.auxiliary_client._resolve_task_provider_model", return_value=("nous", "nous-model", None, None, None)),
-            patch("agent.auxiliary_client._get_cached_client", return_value=(stale_client, "nous-model")),
-            patch("agent.auxiliary_client._to_async_client", return_value=(fresh_async_client, "nous-model")),
-            patch("agent.auxiliary_client._validate_llm_response", side_effect=lambda resp, _task: resp),
-            patch("agent.auxiliary_client._resolve_nous_runtime_api", return_value=("fresh-agent-key", "https://inference-api.nousresearch.com/v1")),
-        ):
-            result = await async_call_llm(
-                task="session_search",
-                messages=[{"role": "user", "content": "hi"}],
-            )
-
-        assert result == {"ok": True}
-        assert stale_client.chat.completions.create.await_count == 1
-        assert fresh_async_client.chat.completions.create.await_count == 1
-
-    def test_cached_gmi_client_keeps_explicit_slash_model_override(self):
-        import agent.auxiliary_client as aux
-
-        fake_client = MagicMock()
-
-        with patch(
-            "agent.auxiliary_client.resolve_provider_client",
-            return_value=(fake_client, "google/gemini-3.1-flash-lite-preview"),
-        ) as mock_resolve:
-            aux.shutdown_cached_clients()
-            try:
-                client, model = aux._get_cached_client(
-                    "gmi",
-                    "google/gemini-3.1-flash-lite-preview",
-                    base_url="https://api.gmi-serving.com/v1",
-                    api_key="gmi-key",
-                )
-                assert client is fake_client
-                assert model == "google/gemini-3.1-flash-lite-preview"
-
-                client, model = aux._get_cached_client(
-                    "gmi",
-                    "openai/gpt-5.4-mini",
-                    base_url="https://api.gmi-serving.com/v1",
-                    api_key="gmi-key",
-                )
-            finally:
-                aux.shutdown_cached_clients()
-
-        assert client is fake_client
-        assert model == "openai/gpt-5.4-mini"
-        assert mock_resolve.call_count == 1
 
 
 # ── Payment / credit exhaustion fallback ─────────────────────────────────
@@ -986,11 +684,10 @@ class TestIsRateLimitError:
 class TestGetProviderChain:
     """_get_provider_chain() resolves functions at call time (testable)."""
 
-    def test_returns_four_entries(self):
+    def test_returns_retained_entries(self):
         chain = _get_provider_chain()
-        assert len(chain) == 4
         labels = [label for label, _ in chain]
-        assert labels == ["openrouter", "nous", "local/custom", "api-key"]
+        assert labels == ["local/custom", "api-key"]
         # Codex is deliberately NOT in this chain — see _get_provider_chain
         # docstring. ChatGPT-account Codex has a shifting model allow-list;
         # guessing a model to fall back on breaks more often than it helps.
@@ -999,9 +696,9 @@ class TestGetProviderChain:
     def test_picks_up_patched_functions(self):
         """Patches on _try_* functions must be visible in the chain."""
         sentinel = lambda: ("patched", "model")
-        with patch("agent.auxiliary_client._try_openrouter", sentinel):
+        with patch("agent.auxiliary_client._try_custom_endpoint", sentinel):
             chain = _get_provider_chain()
-        assert chain[0] == ("openrouter", sentinel)
+        assert chain[0] == ("local/custom", sentinel)
 
 
 class TestTryPaymentFallback:
@@ -1009,45 +706,41 @@ class TestTryPaymentFallback:
 
     def test_skips_failed_provider(self):
         mock_client = MagicMock()
-        with patch("agent.auxiliary_client._try_openrouter", return_value=(None, None)), \
-             patch("agent.auxiliary_client._try_nous", return_value=(mock_client, "nous-model")), \
-             patch("agent.auxiliary_client._read_main_provider", return_value="openrouter"):
-            client, model, label = _try_payment_fallback("openrouter", task="compression")
+        with patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
+             patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(mock_client, "deepseek-chat")), \
+             patch("agent.auxiliary_client._read_main_provider", return_value="custom"):
+            client, model, label = _try_payment_fallback("custom", task="compression")
         assert client is mock_client
-        assert model == "nous-model"
-        assert label == "nous"
+        assert model == "deepseek-chat"
+        assert label == "api-key"
 
     def test_returns_none_when_no_fallback(self):
-        with patch("agent.auxiliary_client._try_openrouter", return_value=(None, None)), \
-             patch("agent.auxiliary_client._try_nous", return_value=(None, None)), \
-             patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
+        with patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
              patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)), \
-             patch("agent.auxiliary_client._read_main_provider", return_value="openrouter"):
-            client, model, label = _try_payment_fallback("openrouter")
+             patch("agent.auxiliary_client._read_main_provider", return_value="custom"):
+            client, model, label = _try_payment_fallback("custom")
         assert client is None
         assert label == ""
 
     def test_codex_alias_maps_to_chain_label(self):
         """'codex' should map to 'openai-codex' in the skip set."""
         mock_client = MagicMock()
-        with patch("agent.auxiliary_client._try_openrouter", return_value=(mock_client, "or-model")), \
+        with patch("agent.auxiliary_client._try_custom_endpoint", return_value=(mock_client, "local-model")), \
              patch("agent.auxiliary_client._read_main_provider", return_value="openai-codex"):
             client, model, label = _try_payment_fallback("openai-codex", task="vision")
         assert client is mock_client
-        assert label == "openrouter"
+        assert label == "local/custom"
 
     def test_codex_not_in_fallback_chain(self):
         """Codex is deliberately NOT a fallback rung (shifting model allow-list).
 
-        When OR/Nous/custom/api-key all fail, payment-fallback returns None —
+        When custom/api-key all fail, payment-fallback returns None —
         Codex is never tried with a guessed model.
         """
-        with patch("agent.auxiliary_client._try_openrouter", return_value=(None, None)), \
-             patch("agent.auxiliary_client._try_nous", return_value=(None, None)), \
-             patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
+        with patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
              patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)), \
-             patch("agent.auxiliary_client._read_main_provider", return_value="openrouter"):
-            client, model, label = _try_payment_fallback("openrouter")
+             patch("agent.auxiliary_client._read_main_provider", return_value="custom"):
+            client, model, label = _try_payment_fallback("custom")
         assert client is None
         assert model is None
         assert label == ""
@@ -1068,17 +761,15 @@ class TestCallLlmPaymentFallback:
 
     def test_non_payment_error_not_caught(self, monkeypatch):
         """Non-payment/non-connection errors (500) should NOT trigger fallback."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
-
         primary_client = MagicMock()
         server_err = Exception("Internal Server Error")
         server_err.status_code = 500
         primary_client.chat.completions.create.side_effect = server_err
 
         with patch("agent.auxiliary_client._get_cached_client",
-                    return_value=(primary_client, "google/gemini-3-flash-preview")), \
+                    return_value=(primary_client, "deepseek-chat")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                    return_value=("auto", "google/gemini-3-flash-preview", None, None, None)):
+                    return_value=("auto", "deepseek-chat", None, None, None)):
             with pytest.raises(Exception, match="Internal Server Error"):
                 call_llm(
                     task="compression",
@@ -1087,8 +778,6 @@ class TestCallLlmPaymentFallback:
 
     def test_429_rate_limit_triggers_fallback(self, monkeypatch):
         """429 rate-limit errors should trigger fallback to next provider."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
-
         primary_client = MagicMock()
         rate_err = self._make_429_rate_limit_error()
         primary_client.chat.completions.create.side_effect = rate_err
@@ -1099,11 +788,11 @@ class TestCallLlmPaymentFallback:
         ])
 
         with patch("agent.auxiliary_client._get_cached_client",
-                    return_value=(primary_client, "xiaomi/mimo-v2-pro")), \
+                    return_value=(primary_client, "deepseek-chat")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                    return_value=("auto", "xiaomi/mimo-v2-pro", None, None, None)), \
+                    return_value=("auto", "deepseek-chat", None, None, None)), \
              patch("agent.auxiliary_client._try_payment_fallback",
-                    return_value=(fallback_client, "fallback-model", "openrouter")):
+                    return_value=(fallback_client, "fallback-model", "api-key")):
             result = call_llm(
                 task="session_search",
                 messages=[{"role": "user", "content": "hello"}],
@@ -1311,7 +1000,7 @@ class TestKimiTemperatureOmitted:
         from agent.auxiliary_client import _build_call_kwargs
 
         kwargs = _build_call_kwargs(
-            provider="openrouter",
+            provider="deepseek",
             model=model,
             messages=[{"role": "user", "content": "hello"}],
             temperature=0.3,
@@ -1356,10 +1045,8 @@ class TestStaleBaseUrlWarning:
         # Reset the module-level flag so the warning fires
         monkeypatch.setattr(mod, "_stale_base_url_warned", False)
         monkeypatch.setenv("OPENAI_BASE_URL", "http://localhost:11434/v1")
-        monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
-
-        with patch("agent.auxiliary_client._read_main_provider", return_value="openrouter"), \
-             patch("agent.auxiliary_client._read_main_model", return_value="google/gemini-flash"), \
+        with patch("agent.auxiliary_client._read_main_provider", return_value="deepseek"), \
+             patch("agent.auxiliary_client._read_main_model", return_value="deepseek-chat"), \
              caplog.at_level(logging.WARNING, logger="agent.auxiliary_client"):
             _resolve_auto()
 
@@ -1472,10 +1159,8 @@ class TestAuxiliaryTaskExtraBody:
         import agent.auxiliary_client as mod
         monkeypatch.setattr(mod, "_stale_base_url_warned", False)
         monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
-        monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
-
-        with patch("agent.auxiliary_client._read_main_provider", return_value="openrouter"), \
-             patch("agent.auxiliary_client._read_main_model", return_value="google/gemini-flash"), \
+        with patch("agent.auxiliary_client._read_main_provider", return_value="deepseek"), \
+             patch("agent.auxiliary_client._read_main_model", return_value="deepseek-chat"), \
              caplog.at_level(logging.WARNING, logger="agent.auxiliary_client"):
             _resolve_auto()
 
@@ -1494,9 +1179,9 @@ class TestAnthropicCompatImageConversion:
         assert _is_anthropic_compat_endpoint("minimax", "")
         assert _is_anthropic_compat_endpoint("minimax-cn", "")
 
-    def test_openrouter_not_detected(self):
+    def test_plain_custom_not_detected(self):
         from agent.auxiliary_client import _is_anthropic_compat_endpoint
-        assert not _is_anthropic_compat_endpoint("openrouter", "")
+        assert not _is_anthropic_compat_endpoint("custom", "")
         assert not _is_anthropic_compat_endpoint("anthropic", "")
 
     def test_url_based_detection(self):
@@ -2017,13 +1702,13 @@ class TestCodexAdapterReasoningTranslation:
 class TestVisionAutoSkipsKimiCoding:
     """_resolve_auto vision branch skips providers that have no vision on
     their main endpoint (e.g. Kimi Coding Plan /coding) and falls through
-    to the aggregator chain instead of handing back a client that will 404
+    to retained vision backends instead of handing back a client that will 404
     on every request (#17076).
     """
 
-    def test_kimi_coding_skipped_falls_through_to_openrouter(self, monkeypatch):
-        """kimi-coding as main + vision auto → OpenRouter (not kimi)."""
-        fake_or_client = MagicMock(name="openrouter_client")
+    def test_kimi_coding_skipped_falls_through_to_anthropic(self, monkeypatch):
+        """kimi-coding as main + vision auto → Anthropic fallback (not kimi)."""
+        fake_anthropic_client = MagicMock(name="anthropic_client")
 
         monkeypatch.setattr(
             "agent.auxiliary_client._read_main_provider", lambda: "kimi-coding",
@@ -2042,9 +1727,9 @@ class TestVisionAutoSkipsKimiCoding:
         )
 
         def fake_strict(provider, model=None):
-            if provider == "openrouter":
-                return fake_or_client, "google/gemini-3-flash-preview"
-            if provider == "nous":
+            if provider == "anthropic":
+                return fake_anthropic_client, "claude-haiku-4-5-20251001"
+            if provider == "custom":
                 return None, None
             raise AssertionError(
                 f"strict vision backend should not be called for {provider!r} "
@@ -2056,13 +1741,13 @@ class TestVisionAutoSkipsKimiCoding:
         )
 
         provider, client, model = resolve_vision_provider_client()
-        assert provider == "openrouter"
-        assert client is fake_or_client
-        assert model == "google/gemini-3-flash-preview"
+        assert provider == "anthropic"
+        assert client is fake_anthropic_client
+        assert model == "claude-haiku-4-5-20251001"
 
     def test_kimi_coding_cn_skipped_too(self, monkeypatch):
         """Same skip applies to the CN variant."""
-        fake_or_client = MagicMock(name="openrouter_client")
+        fake_custom_client = MagicMock(name="custom_client")
 
         monkeypatch.setattr(
             "agent.auxiliary_client._read_main_provider", lambda: "kimi-coding-cn",
@@ -2077,14 +1762,14 @@ class TestVisionAutoSkipsKimiCoding:
         )
         monkeypatch.setattr(
             "agent.auxiliary_client._resolve_strict_vision_backend",
-            lambda p, m=None: (fake_or_client, "gemini")
-            if p == "openrouter"
+            lambda p, m=None: (fake_custom_client, "llava")
+            if p == "custom"
             else (None, None),
         )
 
         provider, client, _ = resolve_vision_provider_client()
-        assert provider == "openrouter"
-        assert client is fake_or_client
+        assert provider == "custom"
+        assert client is fake_custom_client
 
     def test_explicit_override_to_kimi_coding_still_honored(self, monkeypatch):
         """When a user *explicitly* requests kimi-coding for vision (e.g.
@@ -2093,7 +1778,7 @@ class TestVisionAutoSkipsKimiCoding:
         routes to kimi-coding — only the auto branch applies the skip.
         """
         monkeypatch.setattr(
-            "agent.auxiliary_client._read_main_provider", lambda: "openrouter",
+            "agent.auxiliary_client._read_main_provider", lambda: "deepseek",
         )
         fake_kimi_client = MagicMock(name="kimi_client")
         gcc_mock = MagicMock(return_value=(fake_kimi_client, "kimi-code"))
@@ -2218,11 +1903,11 @@ class TestAuxiliaryClientPoisonedCacheEviction:
         other = MagicMock(name="other_client")
         with _client_cache_lock:
             _client_cache.clear()
-            _client_cache[("openrouter", False, None, None, None)] = (target, "x", None)
+            _client_cache[("custom", False, None, None, None)] = (target, "x", None)
             _client_cache[("anthropic", False, None, None, None)] = (other, "y", None)
         try:
             assert _evict_cached_client_instance(target) is True
-            assert ("openrouter", False, None, None, None) not in _client_cache
+            assert ("custom", False, None, None, None) not in _client_cache
             assert ("anthropic", False, None, None, None) in _client_cache
         finally:
             with _client_cache_lock:
@@ -2459,7 +2144,7 @@ class TestBuildCallKwargsToolDedup:
             self._make_tool("lcm_describe"),  # duplicate
         ]
         kwargs = _build_call_kwargs(
-            provider="google", model="gemini-2.5-pro", messages=[], tools=tools,
+            provider="deepseek", model="deepseek-chat", messages=[], tools=tools,
         )
         result_tools = kwargs["tools"]
         names = [t["function"]["name"] for t in result_tools]
@@ -2481,129 +2166,11 @@ class TestBuildCallKwargsToolDedup:
         )
         assert "tools" not in kwargs
 
-
-@pytest.fixture(autouse=True)
-def _clean_env(monkeypatch):
-    """Strip provider env vars so each test starts clean."""
-    for key in (
-        "OPENROUTER_API_KEY", "OPENAI_BASE_URL", "OPENAI_API_KEY",
-        "NVIDIA_API_KEY", "NVIDIA_BASE_URL",
-    ):
-        monkeypatch.delenv(key, raising=False)
-
-
-class TestNvidiaBillingHeaders:
-    """NVIDIA NIM billing-origin headers are scoped to NVIDIA cloud."""
-
-    def test_resolve_provider_client_cloud_adds_billing_origin_header(self, monkeypatch):
-        monkeypatch.setenv("NVIDIA_API_KEY", "nvidia-key")
-        monkeypatch.delenv("NVIDIA_BASE_URL", raising=False)
-        mock_openai = MagicMock()
-        mock_openai.return_value = MagicMock(name="nvidia-client")
-
-        with patch("agent.auxiliary_client.OpenAI", mock_openai):
-            client, model = resolve_provider_client(
-                provider="nvidia",
-                model="nvidia/test-model",
-            )
-
-        assert client is not None
-        assert model == "nvidia/test-model"
-        call_kwargs = mock_openai.call_args[1]
-        headers = call_kwargs["default_headers"]
-        assert headers["X-BILLING-INVOKE-ORIGIN"] == "HermesAgent"
-
-    def test_resolve_provider_client_local_nim_skips_billing_origin_header(self, monkeypatch):
-        monkeypatch.setenv("NVIDIA_API_KEY", "nvidia-key")
-        monkeypatch.setenv("NVIDIA_BASE_URL", "http://localhost:8000/v1")
-        mock_openai = MagicMock()
-        mock_openai.return_value = MagicMock(name="nvidia-local-client")
-
-        with patch("agent.auxiliary_client.OpenAI", mock_openai):
-            client, model = resolve_provider_client(
-                provider="nvidia",
-                model="nvidia/test-model",
-            )
-
-        assert client is not None
-        assert model == "nvidia/test-model"
-        call_kwargs = mock_openai.call_args[1]
-        headers = call_kwargs.get("default_headers", {})
-        assert "X-BILLING-INVOKE-ORIGIN" not in headers
-
-
-class TestOpenRouterExplicitApiKey:
-    """Test that explicit_api_key is correctly propagated to _try_openrouter()."""
-
-    def test_resolve_provider_client_passes_explicit_api_key_to_openrouter(
-        self, monkeypatch
-    ):
-        """
-        When resolve_provider_client() is called with explicit_api_key for OpenRouter,
-        the explicit key should be passed to the OpenAI client instead of falling back
-        to OPENROUTER_API_KEY env var.
-        """
-        # Set up env var as fallback (should NOT be used when explicit_api_key is provided)
-        monkeypatch.setenv("OPENROUTER_API_KEY", "env-fallback-key")
-
-        # Mock OpenAI to capture the api_key used
-        mock_openai = MagicMock()
-        mock_openai.return_value = MagicMock(name="openrouter-client")
-
-        with patch("agent.auxiliary_client.OpenAI", mock_openai):
-            client, model = resolve_provider_client(
-                provider="openrouter",
-                explicit_api_key="explicit-pool-key",
-            )
-
-            # Verify a client was created
-            assert client is not None
-            # Verify the explicit key was used, not the env var fallback
-            mock_openai.assert_called_once()
-            call_kwargs = mock_openai.call_args[1]
-            assert call_kwargs["api_key"] == "explicit-pool-key", (
-                f"Expected explicit_api_key to be passed, got: {call_kwargs['api_key']}"
-            )
-            assert call_kwargs["api_key"] != "env-fallback-key", (
-                "Should NOT fall back to OPENROUTER_API_KEY when explicit_api_key is provided"
-            )
-
-    def test_resolve_provider_client_without_explicit_api_key_falls_back_to_env(
-        self, monkeypatch
-    ):
-        """
-        When resolve_provider_client() is called WITHOUT explicit_api_key for OpenRouter,
-        it should fall back to OPENROUTER_API_KEY env var.
-        """
-        # Set up env var as fallback (should be used when explicit_api_key is NOT provided)
-        monkeypatch.setenv("OPENROUTER_API_KEY", "env-fallback-key")
-
-        # Mock OpenAI to capture the api_key used
-        mock_openai = MagicMock()
-        mock_openai.return_value = MagicMock(name="openrouter-client")
-
-        with patch("agent.auxiliary_client.OpenAI", mock_openai):
-            client, model = resolve_provider_client(
-                provider="openrouter",
-                explicit_api_key=None,
-            )
-
-            # Verify a client was created
-            assert client is not None
-            # Verify the env var fallback was used
-            mock_openai.assert_called_once()
-            call_kwargs = mock_openai.call_args[1]
-            assert call_kwargs["api_key"] == "env-fallback-key", (
-                f"Expected env fallback key to be used when explicit_api_key is None, got: {call_kwargs['api_key']}"
-            )
-
-
 class TestAnthropicExplicitApiKey:
     """Test that explicit_api_key is correctly propagated to _try_anthropic().
 
-    Parity with the OpenRouter fix in #18768: resolve_provider_client() passes
-    explicit_api_key to _try_openrouter(), but the anthropic branch was not
-    updated — _try_anthropic() always fell back to resolve_anthropic_token()
+    resolve_provider_client() must pass explicit_api_key to the Anthropic
+    branch instead of always falling back to resolve_anthropic_token()
     even when an explicit key was supplied (e.g. from a fallback_model entry).
     """
 
@@ -2655,9 +2222,9 @@ class TestAuxUnhealthyCache:
     """Recently-402'd providers are skipped on subsequent aux calls.
 
     Without this, every compression / title-gen / session-search call on a
-    long session retries a depleted OpenRouter (~1 RTT to 402) before
-    falling back to the next provider. The TTL cache hides the unhealthy
-    provider for ``_AUX_UNHEALTHY_TTL_SECONDS`` so the chain skips it.
+    long session retries a depleted provider (~1 RTT to 402) before falling
+    back to the next provider. The TTL cache hides the unhealthy provider
+    for ``_AUX_UNHEALTHY_TTL_SECONDS`` so the chain skips it.
     """
 
     def setup_method(self):
@@ -2673,9 +2240,9 @@ class TestAuxUnhealthyCache:
             _mark_provider_unhealthy,
             _is_provider_unhealthy,
         )
-        assert _is_provider_unhealthy("openrouter") is False
-        _mark_provider_unhealthy("openrouter")
-        assert _is_provider_unhealthy("openrouter") is True
+        assert _is_provider_unhealthy("custom") is False
+        _mark_provider_unhealthy("custom")
+        assert _is_provider_unhealthy("local/custom") is True
 
     def test_ttl_expiry_evicts(self):
         from agent.auxiliary_client import (
@@ -2683,13 +2250,13 @@ class TestAuxUnhealthyCache:
             _is_provider_unhealthy,
             _aux_unhealthy_until,
         )
-        _mark_provider_unhealthy("openrouter", ttl=0.01)
-        assert _is_provider_unhealthy("openrouter") is True
+        _mark_provider_unhealthy("custom", ttl=0.01)
+        assert _is_provider_unhealthy("local/custom") is True
         import time
         time.sleep(0.02)
         # Lazy eviction: first lookup after expiry returns False AND removes the entry.
-        assert _is_provider_unhealthy("openrouter") is False
-        assert "openrouter" not in _aux_unhealthy_until
+        assert _is_provider_unhealthy("local/custom") is False
+        assert "local/custom" not in _aux_unhealthy_until
 
     def test_alias_normalization(self):
         """'codex' should normalize to 'openai-codex' so the cache lookup
@@ -2707,20 +2274,17 @@ class TestAuxUnhealthyCache:
             _resolve_auto,
             _mark_provider_unhealthy,
         )
-        nous_client = MagicMock()
-        # Mark OpenRouter unhealthy → chain should skip it and pick nous.
-        _mark_provider_unhealthy("openrouter")
+        api_key_client = MagicMock()
+        _mark_provider_unhealthy("custom")
         with patch("agent.auxiliary_client._read_main_provider", return_value=""), \
              patch("agent.auxiliary_client._read_main_model", return_value=""), \
-             patch("agent.auxiliary_client._try_openrouter") as or_try, \
-             patch("agent.auxiliary_client._try_nous", return_value=(nous_client, "nous-model")), \
-             patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
-             patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)):
+             patch("agent.auxiliary_client._try_custom_endpoint") as custom_try, \
+             patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(api_key_client, "deepseek-chat")):
             client, model = _resolve_auto()
-        assert client is nous_client
-        assert model == "nous-model"
+        assert client is api_key_client
+        assert model == "deepseek-chat"
         # The skipped provider's _try_* should NOT have been called at all.
-        or_try.assert_not_called()
+        custom_try.assert_not_called()
 
     def test_resolve_auto_skips_unhealthy_main_in_step1(self):
         """Step-1 also consults the unhealthy cache so a depleted main
@@ -2730,44 +2294,34 @@ class TestAuxUnhealthyCache:
             _resolve_auto,
             _mark_provider_unhealthy,
         )
-        nous_client = MagicMock()
-        _mark_provider_unhealthy("openrouter")
-        with patch("agent.auxiliary_client._read_main_provider", return_value="openrouter"), \
-             patch("agent.auxiliary_client._read_main_model", return_value="anthropic/claude-sonnet-4.6"), \
+        api_key_client = MagicMock()
+        _mark_provider_unhealthy("deepseek")
+        with patch("agent.auxiliary_client._read_main_provider", return_value="deepseek"), \
+             patch("agent.auxiliary_client._read_main_model", return_value="deepseek-chat"), \
              patch("agent.auxiliary_client.resolve_provider_client") as step1, \
-             patch("agent.auxiliary_client._try_openrouter") as or_try, \
-             patch("agent.auxiliary_client._try_nous", return_value=(nous_client, "n-model")), \
              patch("agent.auxiliary_client._try_custom_endpoint", return_value=(None, None)), \
-             patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)):
+             patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(api_key_client, "deepseek-chat")):
             client, model = _resolve_auto()
         # Step-1 was bypassed — resolve_provider_client never invoked
         step1.assert_not_called()
-        # Step-2 also skipped openrouter and landed on nous
-        or_try.assert_not_called()
-        assert client is nous_client
+        assert client is api_key_client
 
     def test_payment_fallback_skips_unhealthy(self):
         """_try_payment_fallback also consults the unhealthy cache so a 402
-        on OpenRouter doesn't cause a second OR call within the same chain
+        on custom doesn't cause a second custom call within the same chain
         iteration if it gets re-entered."""
         from agent.auxiliary_client import (
             _try_payment_fallback,
             _mark_provider_unhealthy,
         )
-        nous_client = MagicMock()
-        # Mark BOTH the failed provider (openrouter) and a sibling (custom)
-        # unhealthy. The chain should still find nous.
+        api_key_client = MagicMock()
         _mark_provider_unhealthy("local/custom")
-        with patch("agent.auxiliary_client._read_main_provider", return_value="openrouter"), \
-             patch("agent.auxiliary_client._try_openrouter") as or_try, \
-             patch("agent.auxiliary_client._try_nous", return_value=(nous_client, "n-model")), \
+        with patch("agent.auxiliary_client._read_main_provider", return_value="custom"), \
              patch("agent.auxiliary_client._try_custom_endpoint") as custom_try, \
-             patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)):
-            client, model, label = _try_payment_fallback("openrouter", task="compression")
-        assert client is nous_client
-        assert label == "nous"
-        # OR is skipped via skip_chain_labels (failed provider), custom via unhealthy cache.
-        or_try.assert_not_called()
+             patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(api_key_client, "deepseek-chat")):
+            client, model, label = _try_payment_fallback("custom", task="compression")
+        assert client is api_key_client
+        assert label == "api-key"
         custom_try.assert_not_called()
 
     def test_call_llm_marks_provider_unhealthy_on_402(self, monkeypatch):
@@ -2778,33 +2332,31 @@ class TestAuxUnhealthyCache:
             call_llm,
             _is_provider_unhealthy,
         )
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
-
         primary_client = MagicMock()
-        # base_url tells _recoverable_pool_provider() that this is OpenRouter
+        # base_url tells _recoverable_pool_provider() that this is DeepSeek
         # (resolved_provider="auto" doesn't carry that information by itself).
-        primary_client.base_url = "https://openrouter.ai/api/v1/"
+        primary_client.base_url = "https://api.deepseek.com/v1"
         err = Exception("Payment Required: insufficient credits")
         err.status_code = 402
         primary_client.chat.completions.create.side_effect = err
 
-        nous_client = MagicMock()
-        nous_resp = MagicMock()
-        nous_resp.choices = [MagicMock(message=MagicMock(content="ok"))]
-        nous_client.chat.completions.create.return_value = nous_resp
+        fallback_client = MagicMock()
+        fallback_resp = MagicMock()
+        fallback_resp.choices = [MagicMock(message=MagicMock(content="ok"))]
+        fallback_client.chat.completions.create.return_value = fallback_resp
 
         with patch("agent.auxiliary_client._get_cached_client",
-                    return_value=(primary_client, "google/gemini-3-flash-preview")), \
+                    return_value=(primary_client, "deepseek-chat")), \
              patch("agent.auxiliary_client._resolve_task_provider_model",
-                    return_value=("auto", "google/gemini-3-flash-preview", None, None, None)), \
+                    return_value=("auto", "deepseek-chat", None, None, None)), \
              patch("agent.auxiliary_client._try_payment_fallback",
-                    return_value=(nous_client, "n-model", "nous")), \
+                    return_value=(fallback_client, "fallback-model", "api-key")), \
              patch("agent.auxiliary_client._build_call_kwargs",
-                    return_value={"model": "n-model", "messages": [{"role": "user", "content": "hi"}]}):
-            assert _is_provider_unhealthy("openrouter") is False
+                    return_value={"model": "fallback-model", "messages": [{"role": "user", "content": "hi"}]}):
+            assert _is_provider_unhealthy("deepseek") is False
             call_llm(
                 task="compression",
                 messages=[{"role": "user", "content": "hi"}],
             )
-            # After the 402, OpenRouter is in the unhealthy cache.
-            assert _is_provider_unhealthy("openrouter") is True
+            # After the 402, DeepSeek is in the unhealthy cache.
+            assert _is_provider_unhealthy("deepseek") is True

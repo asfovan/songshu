@@ -33,7 +33,7 @@ FAKE_API_MODELS = [
 ]
 
 
-def _validate(model, provider="openrouter", api_models=FAKE_API_MODELS, **kw):
+def _validate(model, provider="anthropic", api_models=FAKE_API_MODELS, **kw):
     """Shortcut: call validate_requested_model with mocked API."""
     probe_payload = {
         "models": api_models,
@@ -51,77 +51,67 @@ def _validate(model, provider="openrouter", api_models=FAKE_API_MODELS, **kw):
 
 class TestParseModelInput:
     def test_plain_model_keeps_current_provider(self):
-        provider, model = parse_model_input("anthropic/claude-sonnet-4.5", "openrouter")
-        assert provider == "openrouter"
+        provider, model = parse_model_input("anthropic/claude-sonnet-4.5", "custom")
+        assert provider == "custom"
         assert model == "anthropic/claude-sonnet-4.5"
 
     def test_provider_colon_model_switches_provider(self):
-        provider, model = parse_model_input("openrouter:anthropic/claude-sonnet-4.5", "nous")
-        assert provider == "openrouter"
-        assert model == "anthropic/claude-sonnet-4.5"
+        provider, model = parse_model_input("anthropic:claude-sonnet-4-6", "custom")
+        assert provider == "anthropic"
+        assert model == "claude-sonnet-4-6"
 
     def test_provider_alias_resolved(self):
-        provider, model = parse_model_input("glm:glm-5", "openrouter")
+        provider, model = parse_model_input("glm:glm-5", "custom")
         assert provider == "zai"
         assert model == "glm-5"
 
-    def test_stepfun_alias_resolved(self):
-        provider, model = parse_model_input("step:step-3.5-flash", "openrouter")
-        assert provider == "stepfun"
-        assert model == "step-3.5-flash"
-
     def test_no_slash_no_colon_keeps_provider(self):
-        provider, model = parse_model_input("gpt-5.4", "openrouter")
-        assert provider == "openrouter"
+        provider, model = parse_model_input("gpt-5.4", "custom")
+        assert provider == "custom"
         assert model == "gpt-5.4"
 
-    def test_nous_provider_switch(self):
-        provider, model = parse_model_input("nous:hermes-3", "openrouter")
-        assert provider == "nous"
-        assert model == "hermes-3"
-
     def test_empty_model_after_colon_keeps_current(self):
-        provider, model = parse_model_input("openrouter:", "nous")
-        assert provider == "nous"
-        assert model == "openrouter:"
+        provider, model = parse_model_input("anthropic:", "custom")
+        assert provider == "custom"
+        assert model == "anthropic:"
 
     def test_colon_at_start_keeps_current(self):
-        provider, model = parse_model_input(":something", "openrouter")
-        assert provider == "openrouter"
+        provider, model = parse_model_input(":something", "custom")
+        assert provider == "custom"
         assert model == ":something"
 
     def test_unknown_prefix_colon_not_treated_as_provider(self):
         """Colons are only provider delimiters if the left side is a known provider."""
-        provider, model = parse_model_input("anthropic/claude-3.5-sonnet:beta", "openrouter")
-        assert provider == "openrouter"
+        provider, model = parse_model_input("anthropic/claude-3.5-sonnet:beta", "custom")
+        assert provider == "custom"
         assert model == "anthropic/claude-3.5-sonnet:beta"
 
     def test_http_url_not_treated_as_provider(self):
-        provider, model = parse_model_input("http://localhost:8080/model", "openrouter")
-        assert provider == "openrouter"
+        provider, model = parse_model_input("http://localhost:8080/model", "custom")
+        assert provider == "custom"
         assert model == "http://localhost:8080/model"
 
     def test_custom_colon_model_single(self):
         """custom:model-name → anonymous custom provider."""
-        provider, model = parse_model_input("custom:qwen-2.5", "openrouter")
+        provider, model = parse_model_input("custom:qwen-2.5", "custom")
         assert provider == "custom"
         assert model == "qwen-2.5"
 
     def test_custom_triple_syntax(self):
         """custom:name:model → named custom provider."""
-        provider, model = parse_model_input("custom:local-server:qwen-2.5", "openrouter")
+        provider, model = parse_model_input("custom:local-server:qwen-2.5", "custom")
         assert provider == "custom:local-server"
         assert model == "qwen-2.5"
 
     def test_custom_triple_spaces(self):
         """Triple syntax should handle whitespace."""
-        provider, model = parse_model_input("custom: my-server : my-model ", "openrouter")
+        provider, model = parse_model_input("custom: my-server : my-model ", "custom")
         assert provider == "custom:my-server"
         assert model == "my-model"
 
     def test_custom_triple_empty_model_falls_back(self):
         """custom:name: with no model → treated as custom:name (bare)."""
-        provider, model = parse_model_input("custom:name:", "openrouter")
+        provider, model = parse_model_input("custom:name:", "custom")
         # Empty model after second colon → no triple match, falls through
         assert provider == "custom"
         assert model == "name:"
@@ -130,15 +120,8 @@ class TestParseModelInput:
 # -- curated_models_for_provider ---------------------------------------------
 
 class TestCuratedModelsForProvider:
-    def test_openrouter_returns_curated_list(self):
-        with patch(
-            "zhenguo_cli.models.fetch_openrouter_models",
-            return_value=[
-                ("anthropic/claude-opus-4.6", "recommended"),
-                ("qwen/qwen3.6-plus", ""),
-            ],
-        ):
-            models = curated_models_for_provider("openrouter")
+    def test_anthropic_returns_curated_list(self):
+        models = curated_models_for_provider("anthropic")
         assert len(models) > 0
         assert any("claude" in m[0] for m in models)
 
@@ -153,28 +136,25 @@ class TestCuratedModelsForProvider:
 # -- normalize_provider ------------------------------------------------------
 
 class TestNormalizeProvider:
-    def test_defaults_to_openrouter(self):
-        assert normalize_provider(None) == "openrouter"
-        assert normalize_provider("") == "openrouter"
+    def test_defaults_to_custom(self):
+        assert normalize_provider(None) == "custom"
+        assert normalize_provider("") == "custom"
 
     def test_known_aliases(self):
         assert normalize_provider("glm") == "zai"
         assert normalize_provider("kimi") == "kimi-coding"
         assert normalize_provider("moonshot") == "kimi-coding"
-        assert normalize_provider("step") == "stepfun"
-        assert normalize_provider("github-copilot") == "copilot"
+        assert normalize_provider("minimax") == "minimax-cn"
 
     def test_case_insensitive(self):
-        assert normalize_provider("OpenRouter") == "openrouter"
+        assert normalize_provider("AnThRoPiC") == "anthropic"
 
 
 class TestProviderLabel:
     def test_known_labels_and_auto(self):
         assert provider_label("anthropic") == "Anthropic"
-        assert provider_label("kimi") == "Kimi / Kimi Coding Plan"
-        assert provider_label("stepfun") == "StepFun Step Plan"
-        assert provider_label("copilot") == "GitHub Copilot"
-        assert provider_label("copilot-acp") == "GitHub Copilot ACP"
+        assert provider_label("kimi") == "Kimi / Moonshot (China)"
+        assert provider_label("minimax") == "MiniMax (China)"
         assert provider_label("auto") == "Auto"
 
     def test_unknown_provider_preserves_original_name(self):
@@ -184,17 +164,10 @@ class TestProviderLabel:
 # -- provider_model_ids ------------------------------------------------------
 
 class TestProviderModelIds:
-    def test_openrouter_returns_curated_list(self):
-        with patch(
-            "zhenguo_cli.models.fetch_openrouter_models",
-            return_value=[
-                ("anthropic/claude-opus-4.6", "recommended"),
-                ("qwen/qwen3.6-plus", ""),
-            ],
-        ):
-            ids = provider_model_ids("openrouter")
+    def test_anthropic_returns_curated_list(self):
+        ids = provider_model_ids("anthropic")
         assert len(ids) > 0
-        assert all("/" in mid for mid in ids)
+        assert any("claude" in mid for mid in ids)
 
     def test_unknown_provider_returns_empty(self):
         assert provider_model_ids("some-unknown-provider") == []
@@ -202,50 +175,6 @@ class TestProviderModelIds:
     def test_zai_returns_glm_models(self):
         assert "glm-5" in provider_model_ids("zai")
 
-    def test_stepfun_prefers_live_catalog(self):
-        with patch(
-            "zhenguo_cli.auth.resolve_api_key_provider_credentials",
-            return_value={"api_key": "***", "base_url": "https://api.stepfun.com/step_plan/v1"},
-        ), patch(
-            "zhenguo_cli.models.fetch_api_models",
-            return_value=["step-3.5-flash", "step-3-agent-lite"],
-        ):
-            assert provider_model_ids("stepfun") == ["step-3.5-flash", "step-3-agent-lite"]
-
-    def test_copilot_prefers_live_catalog(self):
-        with patch("zhenguo_cli.auth.resolve_api_key_provider_credentials", return_value={"api_key": "gh-token"}), \
-             patch("zhenguo_cli.models._fetch_github_models", return_value=["gpt-5.4", "claude-sonnet-4.6"]):
-            assert provider_model_ids("copilot") == ["gpt-5.4", "claude-sonnet-4.6"]
-
-    def test_copilot_acp_reuses_copilot_catalog(self):
-        with patch("zhenguo_cli.auth.resolve_api_key_provider_credentials", return_value={"api_key": "gh-token"}), \
-             patch("zhenguo_cli.models._fetch_github_models", return_value=["gpt-5.4", "claude-sonnet-4.6"]):
-            assert provider_model_ids("copilot-acp") == ["gpt-5.4", "claude-sonnet-4.6"]
-
-    def test_copilot_falls_back_to_curated_defaults_without_stale_opus(self):
-        with patch("zhenguo_cli.models._resolve_copilot_catalog_api_key", return_value="gh-token"), \
-             patch("zhenguo_cli.models._fetch_github_models", return_value=None):
-            ids = provider_model_ids("copilot")
-
-        assert "gpt-5.4" in ids
-        assert "claude-sonnet-4.6" in ids
-        assert "claude-sonnet-4" in ids
-        assert "claude-sonnet-4.5" in ids
-        assert "claude-haiku-4.5" in ids
-        assert "gemini-3.1-pro-preview" in ids
-        assert "claude-opus-4.6" not in ids
-
-    def test_copilot_acp_falls_back_to_copilot_defaults(self):
-        with patch("zhenguo_cli.models._resolve_copilot_catalog_api_key", return_value="gh-token"), \
-             patch("zhenguo_cli.models._fetch_github_models", return_value=None):
-            ids = provider_model_ids("copilot-acp")
-
-        assert "gpt-5.4" in ids
-        assert "claude-sonnet-4.6" in ids
-        assert "claude-sonnet-4" in ids
-        assert "gemini-3.1-pro-preview" in ids
-        assert "copilot-acp" not in ids
-        assert "claude-opus-4.6" not in ids
 
 
 # -- fetch_api_models --------------------------------------------------------
@@ -518,7 +447,7 @@ class TestValidateApiFound:
 
     def test_model_found_for_custom_endpoint(self):
         result = _validate(
-            "my-model", provider="openrouter",
+            "my-model", provider="custom",
             api_models=["my-model"], base_url="http://localhost:11434/v1",
         )
         assert result["accepted"] is True

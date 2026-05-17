@@ -1,81 +1,14 @@
-"""Regression tests for the ``auto`` → main-model-first policy.
-
-Prior to this change, aggregator users (OpenRouter / Nous Portal) had aux
-tasks routed through a cheap provider-side default (Gemini Flash) while
-non-aggregator users got their main model.  This made behavior inconsistent
-and surprising — users picked Claude but got Gemini Flash summaries.
-
-The current policy: ``auto`` means "use my main chat model" for every user,
-regardless of provider type.  Explicit per-task overrides in ``config.yaml``
-(``auxiliary.<task>.provider``) still win.  The cheap fallback chain only
-runs when the main provider has no working client.
-"""
+"""Regression tests for the ``auto`` -> main-model-first policy."""
 
 from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-import pytest
-
-
-# ── Text aux tasks — _resolve_auto ──────────────────────────────────────────
-
 
 class TestResolveAutoMainFirst:
-    """_resolve_auto() must prefer main provider + main model for every user."""
+    """_resolve_auto() must prefer the configured main provider and model."""
 
-    def test_openrouter_main_uses_main_model_for_aux(self, monkeypatch):
-        """OpenRouter main user → aux uses their picked OR model, not Gemini Flash."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-test-key")
-
-        with patch(
-            "agent.auxiliary_client._read_main_provider",
-            return_value="openrouter",
-        ), patch(
-            "agent.auxiliary_client._read_main_model",
-            return_value="anthropic/claude-sonnet-4.6",
-        ), patch(
-            "agent.auxiliary_client.resolve_provider_client"
-        ) as mock_resolve:
-            mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "anthropic/claude-sonnet-4.6")
-
-            from agent.auxiliary_client import _resolve_auto
-
-            client, model = _resolve_auto()
-
-        assert client is mock_client
-        assert model == "anthropic/claude-sonnet-4.6"
-        # Verify it asked resolve_provider_client for the MAIN provider+model,
-        # not a fallback-chain provider
-        mock_resolve.assert_called_once()
-        assert mock_resolve.call_args.args[0] == "openrouter"
-        assert mock_resolve.call_args.args[1] == "anthropic/claude-sonnet-4.6"
-
-    def test_nous_main_uses_main_model_for_aux(self, monkeypatch):
-        """Nous Portal main user → aux uses their picked Nous model, not free-tier MiMo."""
-        # No OPENROUTER_API_KEY → ensures if main failed we'd fall to chain
-        with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="nous",
-        ), patch(
-            "agent.auxiliary_client._read_main_model",
-            return_value="anthropic/claude-opus-4.6",
-        ), patch(
-            "agent.auxiliary_client.resolve_provider_client"
-        ) as mock_resolve:
-            mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "anthropic/claude-opus-4.6")
-
-            from agent.auxiliary_client import _resolve_auto
-
-            client, model = _resolve_auto()
-
-        assert client is mock_client
-        assert model == "anthropic/claude-opus-4.6"
-        assert mock_resolve.call_args.args[0] == "nous"
-
-    def test_non_aggregator_main_still_uses_main(self, monkeypatch):
-        """Non-aggregator main (DeepSeek) → unchanged behavior, main model used."""
+    def test_deepseek_main_uses_main_model_for_aux(self, monkeypatch):
         monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-test")
 
         with patch(
@@ -94,12 +27,11 @@ class TestResolveAutoMainFirst:
 
         assert client is mock_client
         assert model == "deepseek-chat"
+        mock_resolve.assert_called_once()
         assert mock_resolve.call_args.args[0] == "deepseek"
+        assert mock_resolve.call_args.args[1] == "deepseek-chat"
 
-    def test_main_unavailable_falls_through_to_chain(self, monkeypatch):
-        """Main provider with no working client → fall back to aux chain."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
-
+    def test_main_unavailable_falls_through_to_retained_chain(self):
         chain_client = MagicMock()
         with patch(
             "agent.auxiliary_client._read_main_provider", return_value="anthropic",
@@ -107,40 +39,39 @@ class TestResolveAutoMainFirst:
             "agent.auxiliary_client._read_main_model", return_value="claude-opus",
         ), patch(
             "agent.auxiliary_client.resolve_provider_client",
-            return_value=(None, None),  # main provider has no client
+            return_value=(None, None),
         ), patch(
-            "agent.auxiliary_client._try_openrouter",
-            return_value=(chain_client, "google/gemini-3-flash-preview"),
+            "agent.auxiliary_client._try_custom_endpoint",
+            return_value=(chain_client, "local-model"),
         ):
             from agent.auxiliary_client import _resolve_auto
 
             client, model = _resolve_auto()
 
         assert client is chain_client
-        assert model == "google/gemini-3-flash-preview"
+        assert model == "local-model"
 
     def test_no_main_config_uses_chain_directly(self):
-        """No main provider configured → skip step 1, use chain (no regression)."""
         chain_client = MagicMock()
         with patch(
             "agent.auxiliary_client._read_main_provider", return_value="",
         ), patch(
             "agent.auxiliary_client._read_main_model", return_value="",
         ), patch(
-            "agent.auxiliary_client._try_openrouter",
-            return_value=(chain_client, "google/gemini-3-flash-preview"),
+            "agent.auxiliary_client._try_custom_endpoint",
+            return_value=(chain_client, "local-model"),
         ):
             from agent.auxiliary_client import _resolve_auto
 
             client, model = _resolve_auto()
 
         assert client is chain_client
+        assert model == "local-model"
 
-    def test_runtime_override_wins_over_config(self, monkeypatch):
-        """main_runtime kwarg overrides config-read main provider/model."""
+    def test_runtime_override_wins_over_config(self):
         with patch(
             "agent.auxiliary_client._read_main_provider",
-            return_value="openrouter",
+            return_value="deepseek",
         ), patch(
             "agent.auxiliary_client._read_main_model", return_value="config-model",
         ), patch(
@@ -158,26 +89,19 @@ class TestResolveAutoMainFirst:
                 "api_mode": "",
             })
 
-        # Runtime override wins
         assert mock_resolve.call_args.args[0] == "anthropic"
         assert mock_resolve.call_args.args[1] == "runtime-model"
 
 
-# ── Vision — resolve_vision_provider_client ─────────────────────────────────
-
-
 class TestResolveVisionMainFirst:
-    """Vision auto-detection prefers the main provider first."""
+    """Vision auto-detection prefers retained main providers first."""
 
-    def test_openrouter_main_vision_uses_main_model(self, monkeypatch):
-        """OpenRouter main with vision-capable model → aux vision uses main model."""
-        monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
-
+    def test_anthropic_main_vision_uses_main_model(self):
         with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="openrouter",
+            "agent.auxiliary_client._read_main_provider", return_value="anthropic",
         ), patch(
             "agent.auxiliary_client._read_main_model",
-            return_value="anthropic/claude-sonnet-4.6",
+            return_value="claude-sonnet-4.6",
         ), patch(
             "agent.auxiliary_client.resolve_provider_client"
         ) as mock_resolve, patch(
@@ -185,172 +109,43 @@ class TestResolveVisionMainFirst:
             return_value=("auto", None, None, None, None),
         ):
             mock_client = MagicMock()
-            mock_resolve.return_value = (mock_client, "anthropic/claude-sonnet-4.6")
+            mock_resolve.return_value = (mock_client, "claude-sonnet-4.6")
 
             from agent.auxiliary_client import resolve_vision_provider_client
 
             provider, client, model = resolve_vision_provider_client()
 
-        assert provider == "openrouter"
+        assert provider == "anthropic"
         assert client is mock_client
-        assert model == "anthropic/claude-sonnet-4.6"
-        # Verify it did NOT call the strict vision backend for OpenRouter
-        # (which would have used a cheap gemini-flash-preview default)
-        mock_resolve.assert_called_once()
-        assert mock_resolve.call_args.args[0] == "openrouter"
-        assert mock_resolve.call_args.args[1] == "anthropic/claude-sonnet-4.6"
+        assert model == "claude-sonnet-4.6"
+        assert mock_resolve.call_args.args[0] == "anthropic"
+        assert mock_resolve.call_args.args[1] == "claude-sonnet-4.6"
         assert mock_resolve.call_args.kwargs.get("is_vision") is True
 
-    def test_nous_main_vision_uses_paid_nous_vision_backend(self):
-        """Paid Nous main → aux vision uses the dedicated Nous vision backend."""
+    def test_zai_vision_override_preserved(self):
         with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="nous",
+            "agent.auxiliary_client._read_main_provider", return_value="zai",
         ), patch(
             "agent.auxiliary_client._read_main_model",
-            return_value="openai/gpt-5",
-        ), patch(
-            "agent.auxiliary_client._resolve_task_provider_model",
-            return_value=("auto", None, None, None, None),
-        ), patch(
-            "agent.auxiliary_client._resolve_strict_vision_backend",
-            return_value=(MagicMock(), "google/gemini-3-flash-preview"),
-        ):
-            from agent.auxiliary_client import resolve_vision_provider_client
-
-            provider, client, model = resolve_vision_provider_client()
-
-        assert provider == "nous"
-        assert client is not None
-        assert model == "google/gemini-3-flash-preview"
-
-    def test_nous_main_vision_uses_free_tier_nous_vision_backend(self):
-        """Free-tier Nous main → aux vision uses MiMo omni, not the text main model."""
-        with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="nous",
-        ), patch(
-            "agent.auxiliary_client._read_main_model",
-            return_value="xiaomi/mimo-v2-pro",
-        ), patch(
-            "agent.auxiliary_client._resolve_task_provider_model",
-            return_value=("auto", None, None, None, None),
-        ), patch(
-            "agent.auxiliary_client._resolve_strict_vision_backend",
-            return_value=(MagicMock(), "xiaomi/mimo-v2-omni"),
-        ):
-            from agent.auxiliary_client import resolve_vision_provider_client
-
-            provider, client, model = resolve_vision_provider_client()
-
-        assert provider == "nous"
-        assert client is not None
-        assert model == "xiaomi/mimo-v2-omni"
-
-    def test_exotic_provider_with_vision_override_preserved(self):
-        """xiaomi → mimo-v2.5 override still wins over main_model."""
-        with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="xiaomi",
-        ), patch(
-            "agent.auxiliary_client._read_main_model",
-            return_value="mimo-v2-pro",  # text model
+            return_value="glm-5.1",
         ), patch(
             "agent.auxiliary_client.resolve_provider_client"
         ) as mock_resolve, patch(
             "agent.auxiliary_client._resolve_task_provider_model",
             return_value=("auto", None, None, None, None),
         ):
-            mock_resolve.return_value = (MagicMock(), "mimo-v2.5")
+            mock_resolve.return_value = (MagicMock(), "glm-5v-turbo")
 
             from agent.auxiliary_client import resolve_vision_provider_client
 
             provider, client, model = resolve_vision_provider_client()
 
-        assert provider == "xiaomi"
-        # Should use mimo-v2.5 (vision override), not mimo-v2-pro (text main)
-        assert mock_resolve.call_args.args[1] == "mimo-v2.5"
+        assert provider == "zai"
+        assert client is not None
+        assert mock_resolve.call_args.args[1] == "glm-5v-turbo"
         assert mock_resolve.call_args.kwargs.get("is_vision") is True
 
-    def test_copilot_vision_sets_vision_header(self, monkeypatch):
-        """Copilot vision requests include the header required for vision routing."""
-        monkeypatch.setenv("COPILOT_GITHUB_TOKEN", "ghu_test-token")
-
-        captured = {}
-
-        def fake_headers(*, is_agent_turn=False, is_vision=False):
-            captured["is_agent_turn"] = is_agent_turn
-            captured["is_vision"] = is_vision
-            return {"Copilot-Vision-Request": "true"} if is_vision else {}
-
-        with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="copilot",
-        ), patch(
-            "agent.auxiliary_client._read_main_model", return_value="configured-copilot-model",
-        ), patch(
-            "agent.auxiliary_client._resolve_task_provider_model",
-            return_value=("auto", None, None, None, None),
-        ), patch(
-            "agent.auxiliary_client.OpenAI",
-        ) as mock_openai, patch(
-            "zhenguo_cli.auth.resolve_api_key_provider_credentials",
-            return_value={
-                "provider": "copilot",
-                "api_key": "copilot-api-token",
-                "base_url": "https://api.githubcopilot.com",
-            },
-        ), patch(
-            "zhenguo_cli.copilot_auth.copilot_request_headers",
-            side_effect=fake_headers,
-        ):
-            mock_client = MagicMock()
-            mock_openai.return_value = mock_client
-
-            from agent.auxiliary_client import resolve_vision_provider_client
-
-            provider, client, model = resolve_vision_provider_client()
-
-        assert provider == "copilot"
-        assert client is mock_client
-        assert model == "configured-copilot-model"
-        assert captured == {"is_agent_turn": True, "is_vision": True}
-        assert mock_openai.call_args.kwargs["default_headers"]["Copilot-Vision-Request"] == "true"
-
-    def test_text_copilot_does_not_set_vision_header(self, monkeypatch):
-        """Text Copilot requests keep the vision-only header off."""
-        monkeypatch.setenv("COPILOT_GITHUB_TOKEN", "ghu_test-token")
-
-        captured = {}
-
-        def fake_headers(*, is_agent_turn=False, is_vision=False):
-            captured["is_agent_turn"] = is_agent_turn
-            captured["is_vision"] = is_vision
-            return {"Copilot-Vision-Request": "true"} if is_vision else {}
-
-        with patch(
-            "agent.auxiliary_client.OpenAI",
-        ) as mock_openai, patch(
-            "zhenguo_cli.auth.resolve_api_key_provider_credentials",
-            return_value={
-                "provider": "copilot",
-                "api_key": "copilot-api-token",
-                "base_url": "https://api.githubcopilot.com",
-            },
-        ), patch(
-            "zhenguo_cli.copilot_auth.copilot_request_headers",
-            side_effect=fake_headers,
-        ):
-            mock_client = MagicMock()
-            mock_openai.return_value = mock_client
-
-            from agent.auxiliary_client import resolve_provider_client
-
-            client, model = resolve_provider_client("copilot", "gpt-5-mini")
-
-        assert client is mock_client
-        assert model == "gpt-5-mini"
-        assert captured == {"is_agent_turn": True, "is_vision": False}
-        assert "default_headers" not in mock_openai.call_args.kwargs
-
-    def test_main_unavailable_vision_falls_through_to_aggregators(self):
-        """Main provider fails → fall back to OpenRouter/Nous strict backends."""
+    def test_main_unavailable_vision_falls_through_to_retained_backends(self):
         fallback_client = MagicMock()
         with patch(
             "agent.auxiliary_client._read_main_provider", return_value="deepseek",
@@ -361,7 +156,7 @@ class TestResolveVisionMainFirst:
             return_value=(None, None),
         ), patch(
             "agent.auxiliary_client._resolve_strict_vision_backend",
-            return_value=(fallback_client, "google/gemini-3-flash-preview"),
+            return_value=(fallback_client, "claude-haiku-4-5-20251001"),
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
             return_value=("auto", None, None, None, None),
@@ -370,45 +165,35 @@ class TestResolveVisionMainFirst:
 
             provider, client, model = resolve_vision_provider_client()
 
+        assert provider == "anthropic"
         assert client is fallback_client
-        assert provider in ("openrouter", "nous")
+        assert model == "claude-haiku-4-5-20251001"
 
     def test_explicit_provider_override_still_wins(self):
-        """Explicit config override bypasses main-first policy."""
         with patch(
-            "agent.auxiliary_client._read_main_provider", return_value="openrouter",
+            "agent.auxiliary_client._read_main_provider", return_value="deepseek",
         ), patch(
             "agent.auxiliary_client._read_main_model",
-            return_value="anthropic/claude-opus-4.6",
+            return_value="deepseek-chat",
         ), patch(
             "agent.auxiliary_client._resolve_task_provider_model",
-            return_value=("nous", None, None, None, None),  # explicit override
+            return_value=("anthropic", None, None, None, None),
         ), patch(
             "agent.auxiliary_client._resolve_strict_vision_backend"
         ) as mock_strict:
-            mock_strict.return_value = (MagicMock(), "nous-default-model")
+            mock_strict.return_value = (MagicMock(), "claude-haiku-4-5-20251001")
 
             from agent.auxiliary_client import resolve_vision_provider_client
 
             provider, client, model = resolve_vision_provider_client()
 
-        # Explicit "nous" override → uses strict backend, NOT main model path
-        assert provider == "nous"
-        mock_strict.assert_called_once_with("nous", None)
-
-
-# ── Constant cleanup ────────────────────────────────────────────────────────
+        assert provider == "anthropic"
+        assert client is not None
+        assert model == "claude-haiku-4-5-20251001"
+        mock_strict.assert_called_once_with("anthropic", None)
 
 
 def test_aggregator_providers_constant_removed():
-    """The dead _AGGREGATOR_PROVIDERS constant should no longer live in the module.
-
-    Removed when the main-first policy made the aggregator-skip guard obsolete.
-    """
     import agent.auxiliary_client as aux_mod
 
-    assert not hasattr(aux_mod, "_AGGREGATOR_PROVIDERS"), (
-        "_AGGREGATOR_PROVIDERS was removed when _resolve_auto stopped "
-        "treating aggregators specially. If you re-added it, the main-first "
-        "policy may have regressed."
-    )
+    assert not hasattr(aux_mod, "_AGGREGATOR_PROVIDERS")
