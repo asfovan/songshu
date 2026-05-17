@@ -2,6 +2,8 @@
 
 > **本文档是 zhenguo 项目当前唯一权威开发大纲**。
 > 立项日:2026-05-16。
+> 最近更新:2026-05-17。当前 `main` 最新进度为 `91cf5a13b`
+> (`merge: phase z6 config schema pruning`),Z0 ~ Z6 已完成并合并。
 
 ---
 
@@ -94,14 +96,23 @@ hermes (upstream)
           └── Z8 部署形态                    (3-5 天)
 ```
 
-总工时预估:**4-6 周**(单人,不含 Z7)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6,
-最新完成项为 **Z6 Config schema 收敛**(`_config_version` 23 → 24,
-删除 `DEFAULT_CONFIG.bedrock` 死区块,IRC 平台 env 改由 plugin manifest 注入,
-移除 Bedrock 专用 AWS env 提示与 fallback 注释残留,
-两步法净新增 failure = 0)。Z5 KPI 在 warm 真实对话场景下双 provider 达成:
-custom `gpt-5.5` p50 首 token **−52.0%**,deepseek `deepseek-chat` **−39.7%**。
-Z6 详见 `docs/development/phase-z6-notes.md`,Z5 详见
-`docs/development/phase-z5-notes.md` 与 `docs/benchmarks/latency-z5.md`。
+总工时预估:**4-6 周**(单人,不含 Z7)。截至 2026-05-17,`main` 已合并 Z0 ~ Z6。
+
+**当前状态快照**:
+- 最新合并:`91cf5a13b merge: phase z6 config schema pruning`
+- 最新功能提交:`da94c281f feat: complete phase z6 config schema pruning`
+- 已完成范围:Z0 Fork 基线、Z1 全局改名、Z1.5 Docker 拆除、Z2 IM adapter 减法、
+  Z3 LLM provider 减法、Z4 Skills opt-in、Z5 响应速度优化、Z6 Config schema 收敛
+- 最新完成项:**Z6 Config schema 收敛**(`_config_version` 23 → 24,删除
+  `DEFAULT_CONFIG.bedrock` 死区块,IRC 平台 env 改由 plugin manifest 注入,
+  移除 Bedrock 专用 AWS env 提示与 fallback 注释残留,两步法净新增 failure = 0)
+- 下一阶段建议:若目标是可上线,直接进入 **Z8 部署形态**;若先继续打磨 schema,
+  可插入 Z6.1 做 `OPTIONAL_ENV_VARS` 二次瘦身;Z7 多主机仍保持后期可选
+
+Z5 KPI 在 warm 真实对话场景下双 provider 达成:custom `gpt-5.5` p50 首 token
+**−52.0%**,deepseek `deepseek-chat` **−39.7%**。Z6 详见
+`docs/development/phase-z6-notes.md`,Z5 详见 `docs/development/phase-z5-notes.md`
+与 `docs/benchmarks/latency-z5.md`。
 
 ---
 
@@ -158,7 +169,7 @@ uv run pytest -n auto --tb=line -p no:cacheprovider \
 profile 等历史遗留 failure。这些不属于当前 Phase 引入,记录在 notes 但不阻塞 Phase 验收;
 是否在本 Phase 修复由 Phase 范围决定。
 
-### 3.5.4 已知历史遗留 failure 类别(截至 Z5)
+### 3.5.4 已知历史遗留 failure 类别(截至 Z6)
 
 - **ACP 可选依赖缺失**:`tests/acp/` 相关 ImportError(`acp` extras 默认未装)
 - **profile / home 环境隔离**:测试期望干净 `~/.zhenguo/`,但本机 `~/.zhenguo/` 有真实用户数据
@@ -168,7 +179,7 @@ profile 等历史遗留 failure。这些不属于当前 Phase 引入,记录在 n
 - **Step B 时序类残留**:`tests/run_agent/test_real_interrupt_subagent.py::TestRealSubagentInterrupt::test_interrupt_child_during_api_call`
   在 WSL 上偶发(Z3/Z4 一致存在,非当前 Phase 引入)
 
-这些类别在 Z6 ~ Z8 期间会被陆续清理或显式 skip,但不在 Z5 范围内。
+这些类别在后续 Phase 会被陆续清理或显式 skip,但不在 Z6 范围内。
 
 **Z5 验收快照(2026-05-17)**:
 - Step A:18,648 passed / 32 failed / 9 errors。失败归类为历史并行隔离 / cwd 环境噪声,
@@ -176,6 +187,14 @@ profile 等历史遗留 failure。这些不属于当前 Phase 引入,记录在 n
 - Step B:92 passed / 1 failed(`test_interrupt_child_during_api_call`,Z3 起既有 flaky)。
 - Z5 后续定向回归:491 passed,覆盖 latency trace、OpenAI client cache、API server agent cache、
   streaming/codex responses、dashboard status API 与 provider model switch。
+
+**Z6 验收快照(2026-05-17)**:
+- Step A:18,663 passed / 27 failed / 9 errors。相对 Z5 baseline 净新增 failure = 0,
+  失败仍归类为 ACP 可选依赖、profile/home 隔离、kanban/plugin/profile 环境耦合等历史项。
+- Step B:92 passed / 1 failed(`test_interrupt_child_during_api_call`,Z3 起既有 WSL flaky)。
+- Z6 定向回归:`tests/zhenguo_cli/test_phase_z6_config_pruning.py` 11 passed。
+- Z6 邻近回归:config/env 79 passed,web server 145 passed,IRC setup + adapter 52 passed,
+  doctor dedicated provider skip 2 passed。
 
 ### 3.5.5 何时跑全量 pytest
 
@@ -446,6 +465,8 @@ cold 模式(每轮新 session)与 baseline 相当,因 Z5 未重构 AIAgent const
 ## 11. Phase Z6 — Config Schema 收敛 (已完成, 2026-05-17)
 
 **状态**:已完成。验收记录见 `docs/development/phase-z6-notes.md`。
+功能提交 `da94c281f`,已通过 `91cf5a13b merge: phase z6 config schema pruning`
+合并到 `main`。
 两步法净新增 failure = 0;Step A 18,663 passed / 27 failed (历史 flake) /
 9 errors,Step B 92 passed / 1 failed (`test_interrupt_child_during_api_call`
 Z3 起既有 WSL flake)。
@@ -464,7 +485,7 @@ Z3 起既有 WSL flake)。
   `bedrock` 顶层 key
 - `tests/zhenguo_cli/test_phase_z6_config_pruning.py` 新增 11 个回归用例
 
-**未在 Z6 范围内的候选**(留 Z6.1 / Z7):
+**未在 Z6 范围内的候选**(留 Z6.1 / Z7 / Z8 前整理):
 - 21 个真正零生产引用的 LLM provider env(如 `NOUS_BASE_URL` / `HF_BASE_URL`
   / `AZURE_FOUNDRY_*` / `OPENCODE_*_BASE_URL` / `STEPFUN_BASE_URL` /
   `ARCEE_BASE_URL` / `GMI_BASE_URL` / `XIAOMI_*`)二次瘦身;保守留下
@@ -541,26 +562,33 @@ Z3 起既有 WSL flake)。
 - `docs/benchmarks/latency-z5.md` / `docs/development/phase-z5-notes.md` — Z5 验收与后续 Z6
   冷路径候选(AIAgent constructor 拆解)的主要数据来源。
 
+**Config schema 收敛相关**(Z6 已落地):
+- `zhenguo_cli/config.py` — `DEFAULT_CONFIG`、`OPTIONAL_ENV_VARS`、`_EXTRA_ENV_KEYS`、
+  `_config_version` 与 `migrate_config()`。
+- `plugins/platforms/irc/plugin.yaml` — IRC env 由 plugin manifest 单源声明。
+- `tests/zhenguo_cli/test_phase_z6_config_pruning.py` — Z6 回归测试。
+- `docs/development/phase-z6-plan.md` / `docs/development/phase-z6-notes.md` — Z6 决策与验收记录。
+
 ---
 
 ## 15. 端到端验收(每个 Phase 结束 + 最终)
 
-### 14.1 每个 Phase 结束跑
+### 15.1 每个 Phase 结束跑
 
 1. `pytest` 全套
 2. `zhenguo dashboard` 启动,浏览器访问 9119,登录、看 sessions、改 config 都通
 3. `zhenguo gateway run` 启动,从 telegram 发消息 → agent 回复 → 流式输出正常
 4. 若当前 Phase 涉及响应速度:跑 latency 基准脚本,p50/p95 写入 `docs/benchmarks/` 对应报告
 
-### 14.2 整体最终验收
+### 15.2 整体最终验收
 
 - 一台远程 VPS 部署 zhenguo
 - 手机浏览器登录 dashboard 看 chat
 - Telegram 给 bot 发消息,在 dashboard 实时看到对话 + 收到 LLM 回复
 - 首 token 延迟相对 **Z5-pre baseline** p50 下降 ≥ 20%(Z5 已在 warm 模式达成:custom −52.0%,
   deepseek −39.7%;冷路径优化留给后续 Phase)
-- 代码行数较 hermes baseline 显著下降(Z1.5 + Z2 + Z3 已完成大头减法,具体净减行数在 Z5 完成
-  后用 `git diff --stat upstream/main..main` 出报告)
+- 代码行数较 hermes baseline 显著下降(Z1.5 + Z2 + Z3 已完成大头减法,具体净减行数在最终发布前
+  用 `git diff --stat upstream/main..main` 出报告)
 - `git fetch upstream && git merge upstream/main` 可以合上游大部分补丁(冲突主要集中在改名 + 已删 adapter / provider)
 
 ---
