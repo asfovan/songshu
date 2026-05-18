@@ -1,0 +1,27 @@
+[Unit]
+Description=@DESCRIPTION@
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+@IDENTITY_BLOCK@ExecStart=@CMD_PATH@ -m zhenguo_cli.main@PROFILE_ARG@ gateway run --replace
+WorkingDirectory=@INSTALL_DIR@
+@SYSTEM_ENV_BLOCK@Environment="PATH=@PATH@"
+Environment="VIRTUAL_ENV=@VIRTUAL_ENV@"
+Environment="ZHENGUO_HOME=@ZHENGUO_HOME@"
+Restart=always
+RestartSec=5
+RestartMaxDelaySec=300
+RestartSteps=5
+RestartForceExitStatus=@RESTART_FORCE_EXIT_STATUS@
+KillMode=mixed
+KillSignal=SIGTERM
+ExecReload=/bin/kill -USR1 $MAINPID
+TimeoutStopSec=@TIMEOUT_STOP_SEC@
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=@WANTED_BY@

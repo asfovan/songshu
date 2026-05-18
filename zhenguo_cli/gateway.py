@@ -37,6 +37,7 @@ from zhenguo_cli.setup import (
     prompt, prompt_choice, prompt_yes_no,
 )
 from zhenguo_cli.colors import Colors, color
+from zhenguo_cli import _systemd as systemd_utils
 
 
 # =============================================================================
@@ -1310,40 +1311,11 @@ def get_service_name() -> str:
 
 
 def get_systemd_unit_path(system: bool = False) -> Path:
-    name = get_service_name()
-    if system:
-        return Path("/etc/systemd/system") / f"{name}.service"
-    return Path.home() / ".config" / "systemd" / "user" / f"{name}.service"
+    return systemd_utils.get_systemd_unit_path(get_service_name(), system=system)
 
 
-class UserSystemdUnavailableError(RuntimeError):
-    """Raised when ``systemctl --user`` cannot reach the user D-Bus session.
-
-    Typically hit on fresh RHEL/Debian SSH sessions where linger is disabled
-    and no user@.service is running, so ``/run/user/$UID/bus`` never exists.
-    Carries a user-facing remediation message in ``args[0]``.
-    """
-
-
-class SystemScopeRequiresRootError(RuntimeError):
-    """Raised when a system-scope gateway operation is attempted as non-root.
-
-    System-scope units live in ``/etc/systemd/system/`` and require root for
-    install / uninstall / start / stop / restart via ``systemctl``. The
-    previous behavior was ``sys.exit(1)`` which blew past the wizard's
-    ``except Exception`` guards and dumped the user at a bare shell prompt
-    with no guidance. Raising a typed exception lets callers that can
-    recover (the setup wizard) print actionable remediation instead, while
-    ``gateway_command`` still exits 1 with the same message for the direct
-    CLI path.
-
-    ``args[0]`` carries the user-facing message, ``args[1]`` the action name.
-    ``str(e)`` returns only the message (not the tuple repr) so format
-    strings like ``f"Failed: {e}"`` render cleanly.
-    """
-
-    def __str__(self) -> str:
-        return self.args[0] if self.args else ""
+UserSystemdUnavailableError = systemd_utils.UserSystemdUnavailableError
+SystemScopeRequiresRootError = systemd_utils.SystemScopeRequiresRootError
 
 
 def _user_dbus_socket_path() -> Path:
@@ -1527,16 +1499,16 @@ def _run_systemctl(args: list[str], *, system: bool = False, **kwargs) -> subpro
     but this ensures any future caller that bypasses the gate still gets a
     clear error instead of a raw ``FileNotFoundError`` traceback.
     """
-    try:
-        return subprocess.run(_systemctl_cmd(system) + args, **kwargs)
-    except FileNotFoundError:
-        raise RuntimeError(
-            "systemctl is not available on this system"
-        ) from None
+    return systemd_utils.run_systemctl(
+        args,
+        system=system,
+        runner=subprocess.run,
+        **kwargs,
+    )
 
 
 def _service_scope_label(system: bool = False) -> str:
-    return "system" if system else "user"
+    return systemd_utils.service_scope_label(system)
 
 
 def get_installed_systemd_scopes() -> list[str]:
@@ -1767,52 +1739,19 @@ def print_systemd_scope_conflict_warning() -> None:
 
 
 def _require_root_for_system_service(action: str) -> None:
-    if os.geteuid() != 0:  # windows-footgun: ok — POSIX systemd helper, never invoked on Windows
-        raise SystemScopeRequiresRootError(
-            f"System gateway {action} requires root. Re-run with sudo.",
-            action,
-        )
+    systemd_utils.require_root_for_system_service("gateway", action)
 
 
 def _system_service_identity(run_as_user: str | None = None) -> tuple[str, str, str]:
-    import getpass
-    import grp
-    import pwd
-
-    username = (run_as_user or os.getenv("SUDO_USER") or os.getenv("USER") or os.getenv("LOGNAME") or getpass.getuser()).strip()
-    if not username:
-        raise ValueError("Could not determine which user the gateway service should run as")
-    if username == "root" and not run_as_user:
-        raise ValueError("Refusing to install the gateway system service as root; pass --run-as-user root to override (e.g. in LXC containers)")
-    if username == "root":
-        print_warning("Installing gateway service to run as root.")
-        print_info("  This is fine for LXC/container environments but not recommended on bare-metal hosts.")
-
-    try:
-        user_info = pwd.getpwnam(username)
-    except KeyError as e:
-        raise ValueError(f"Unknown user: {username}") from e
-
-    group_name = grp.getgrgid(user_info.pw_gid).gr_name
-    return username, group_name, user_info.pw_dir
+    return systemd_utils.system_service_identity("gateway", run_as_user)
 
 
 def _read_systemd_user_from_unit(unit_path: Path) -> str | None:
-    if not unit_path.exists():
-        return None
-
-    for line in unit_path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("User="):
-            value = line.split("=", 1)[1].strip()
-            return value or None
-    return None
+    return systemd_utils.read_systemd_user_from_unit(unit_path)
 
 
 def _default_system_service_user() -> str | None:
-    for candidate in (os.getenv("SUDO_USER"), os.getenv("USER"), os.getenv("LOGNAME")):
-        if candidate and candidate.strip() and candidate.strip() != "root":
-            return candidate.strip()
-    return None
+    return systemd_utils.default_system_service_user()
 
 
 def prompt_linux_gateway_install_scope() -> str | None:
@@ -2130,6 +2069,80 @@ def _build_service_path_dirs(project_root: Path | None = None) -> list[str]:
     return candidates
 
 
+_GATEWAY_SYSTEMD_TEMPLATE = """[Unit]
+Description=@DESCRIPTION@
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+@IDENTITY_BLOCK@ExecStart=@CMD_PATH@ -m zhenguo_cli.main@PROFILE_ARG@ gateway run --replace
+WorkingDirectory=@INSTALL_DIR@
+@SYSTEM_ENV_BLOCK@Environment="PATH=@PATH@"
+Environment="VIRTUAL_ENV=@VIRTUAL_ENV@"
+Environment="ZHENGUO_HOME=@ZHENGUO_HOME@"
+Restart=always
+RestartSec=5
+RestartMaxDelaySec=300
+RestartSteps=5
+RestartForceExitStatus=@RESTART_FORCE_EXIT_STATUS@
+KillMode=mixed
+KillSignal=SIGTERM
+ExecReload=/bin/kill -USR1 $MAINPID
+TimeoutStopSec=@TIMEOUT_STOP_SEC@
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=@WANTED_BY@
+"""
+
+
+def _render_gateway_systemd_unit(
+    *,
+    python_path: str,
+    profile_arg: str,
+    working_dir: str,
+    venv_dir: str,
+    zhenguo_home: str,
+    path: str,
+    restart_timeout: int,
+    wanted_by: str,
+    username: str | None = None,
+    group_name: str | None = None,
+    home_dir: str | None = None,
+) -> str:
+    identity_block = ""
+    system_env_block = ""
+    if username and group_name and home_dir:
+        identity_block = f"User={username}\nGroup={group_name}\n"
+        system_env_block = (
+            f'Environment="HOME={home_dir}"\n'
+            f'Environment="USER={username}"\n'
+            f'Environment="LOGNAME={username}"\n'
+        )
+
+    return systemd_utils.render_unit_template(
+        "zhenguo-gateway.service.template",
+        {
+            "DESCRIPTION": SERVICE_DESCRIPTION,
+            "IDENTITY_BLOCK": identity_block,
+            "CMD_PATH": python_path,
+            "PROFILE_ARG": f" {profile_arg}" if profile_arg else "",
+            "INSTALL_DIR": working_dir,
+            "SYSTEM_ENV_BLOCK": system_env_block,
+            "PATH": path,
+            "VIRTUAL_ENV": venv_dir,
+            "ZHENGUO_HOME": zhenguo_home,
+            "RESTART_FORCE_EXIT_STATUS": str(GATEWAY_SERVICE_RESTART_EXIT_CODE),
+            "TIMEOUT_STOP_SEC": str(restart_timeout),
+            "WANTED_BY": wanted_by,
+        },
+        fallback_template=_GATEWAY_SYSTEMD_TEMPLATE,
+    )
+
+
 def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) -> str:
     python_path = get_python_path()
     working_dir = str(PROJECT_ROOT)
@@ -2168,40 +2181,19 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
         path_entries.extend(_build_wsl_interop_paths(path_entries))
         path_entries.extend(common_bin_paths)
         sane_path = ":".join(path_entries)
-        return f"""[Unit]
-Description={SERVICE_DESCRIPTION}
-After=network-online.target
-Wants=network-online.target
-StartLimitIntervalSec=0
-
-[Service]
-Type=simple
-User={username}
-Group={group_name}
-ExecStart={python_path} -m zhenguo_cli.main{f" {profile_arg}" if profile_arg else ""} gateway run --replace
-WorkingDirectory={working_dir}
-Environment="HOME={home_dir}"
-Environment="USER={username}"
-Environment="LOGNAME={username}"
-Environment="PATH={sane_path}"
-Environment="VIRTUAL_ENV={venv_dir}"
-Environment="ZHENGUO_HOME={hermes_home}"
-Environment="ZHENGUO_HOME={hermes_home}"
-Restart=always
-RestartSec=5
-RestartMaxDelaySec=300
-RestartSteps=5
-RestartForceExitStatus={GATEWAY_SERVICE_RESTART_EXIT_CODE}
-KillMode=mixed
-KillSignal=SIGTERM
-ExecReload=/bin/kill -USR1 $MAINPID
-TimeoutStopSec={restart_timeout}
-StandardOutput=journal
-StandardError=journal
-
-[Install]
-WantedBy=multi-user.target
-"""
+        return _render_gateway_systemd_unit(
+            python_path=python_path,
+            profile_arg=profile_arg,
+            working_dir=working_dir,
+            venv_dir=venv_dir,
+            zhenguo_home=hermes_home,
+            path=sane_path,
+            restart_timeout=restart_timeout,
+            wanted_by="multi-user.target",
+            username=username,
+            group_name=group_name,
+            home_dir=home_dir,
+        )
 
     hermes_home = str(get_zhenguo_home().resolve())
     profile_arg = _profile_arg(hermes_home)
@@ -2209,38 +2201,19 @@ WantedBy=multi-user.target
     path_entries.extend(_build_wsl_interop_paths(path_entries))
     path_entries.extend(common_bin_paths)
     sane_path = ":".join(path_entries)
-    return f"""[Unit]
-Description={SERVICE_DESCRIPTION}
-After=network-online.target
-Wants=network-online.target
-StartLimitIntervalSec=0
-
-[Service]
-Type=simple
-ExecStart={python_path} -m zhenguo_cli.main{f" {profile_arg}" if profile_arg else ""} gateway run --replace
-WorkingDirectory={working_dir}
-Environment="PATH={sane_path}"
-Environment="VIRTUAL_ENV={venv_dir}"
-Environment="ZHENGUO_HOME={hermes_home}"
-Environment="ZHENGUO_HOME={hermes_home}"
-Restart=always
-RestartSec=5
-RestartMaxDelaySec=300
-RestartSteps=5
-RestartForceExitStatus={GATEWAY_SERVICE_RESTART_EXIT_CODE}
-KillMode=mixed
-KillSignal=SIGTERM
-ExecReload=/bin/kill -USR1 $MAINPID
-TimeoutStopSec={restart_timeout}
-StandardOutput=journal
-StandardError=journal
-
-[Install]
-WantedBy=default.target
-"""
+    return _render_gateway_systemd_unit(
+        python_path=python_path,
+        profile_arg=profile_arg,
+        working_dir=working_dir,
+        venv_dir=venv_dir,
+        zhenguo_home=hermes_home,
+        path=sane_path,
+        restart_timeout=restart_timeout,
+        wanted_by="default.target",
+    )
 
 def _normalize_service_definition(text: str) -> str:
-    return "\n".join(line.rstrip() for line in text.strip().splitlines())
+    return systemd_utils.normalize_service_definition(text)
 
 
 def _normalize_launchd_plist_for_comparison(text: str) -> str:
@@ -2829,8 +2802,6 @@ def generate_launchd_plist() -> str:
         <string>{sane_path}</string>
         <key>VIRTUAL_ENV</key>
         <string>{venv_dir}</string>
-        <key>ZHENGUO_HOME</key>
-        <string>{hermes_home}</string>
         <key>ZHENGUO_HOME</key>
         <string>{hermes_home}</string>
     </dict>

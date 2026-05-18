@@ -6,6 +6,8 @@ Provides subcommands for:
 - zhenguo gateway       - Run gateway in foreground
 - zhenguo gateway start - Start gateway service
 - zhenguo gateway stop  - Stop gateway service
+- zhenguo dashboard     - Run dashboard in foreground
+- zhenguo dashboard start - Start dashboard service
 - zhenguo setup         - Interactive setup wizard
 - zhenguo status        - Show status of all components
 - zhenguo cron          - Manage cron jobs

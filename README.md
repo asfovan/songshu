@@ -4,7 +4,7 @@
 
 zhenguo is an always-on LLM agent platform for Linux/WSL/VPS deployments. It starts from the upstream hermes-agent baseline recorded in [UPSTREAM.md](./UPSTREAM.md), then narrows the surface area around the features this fork actually needs: messaging gateway, browser dashboard, OpenAI-compatible API server, selected model providers, selected skills, and response-latency work.
 
-The current repository has completed the core Z-series reduction work and is now cleaning up leftover compatibility surfaces before deployment work.
+The current repository has completed the core Z-series reduction work and is now adding the single-host deployment shape.
 
 ## Current Scope
 
@@ -27,7 +27,9 @@ Useful commands:
 ```bash
 uv run zhenguo --version
 uv run zhenguo dashboard --port 9119
+uv run zhenguo dashboard install
 uv run zhenguo gateway run
+uv run zhenguo gateway install
 uv run pytest
 ```
 
@@ -46,7 +48,7 @@ https://github.com/asfovan/zhenguo.git
 
 ## Documentation
 
-The old public Docusaurus site was removed from this fork. Current development notes live under [docs/development/](./docs/development/), and repository-level rules live in [AGENTS.md](./AGENTS.md).
+The old public Docusaurus site was removed from this fork. Deployment notes live in [docs/deploy.md](./docs/deploy.md), current development notes live under [docs/development/](./docs/development/), and repository-level rules live in [AGENTS.md](./AGENTS.md).
 
 ## License
 

@@ -1807,6 +1807,40 @@ maybe_start_gateway() {
     fi
 }
 
+maybe_start_dashboard() {
+    echo ""
+    log_info "Web dashboard can run as a background service on port 9119."
+
+    if ! prompt_yes_no "Would you like to expose the web dashboard as a background service?" "yes"; then
+        log_info "Skipped. Start the dashboard later with: zhenguo dashboard --port 9119"
+        return 0
+    fi
+
+    ZHENGUO_CMD="$(get_zhenguo_command_path)"
+    mkdir -p "$ZHENGUO_HOME/logs"
+
+    if [ "$DISTRO" != "termux" ] && command -v systemctl &> /dev/null; then
+        log_info "Installing dashboard systemd service..."
+        if $ZHENGUO_CMD dashboard install 2>/dev/null; then
+            log_success "Dashboard service installed"
+            if $ZHENGUO_CMD dashboard start 2>/dev/null; then
+                log_success "Dashboard started at http://127.0.0.1:9119"
+            else
+                log_warn "Service installed but failed to start. Try: zhenguo dashboard start"
+            fi
+            return 0
+        fi
+        log_warn "Dashboard systemd install failed. Falling back to background process."
+    else
+        log_info "systemd not available — starting dashboard in background..."
+    fi
+
+    nohup $ZHENGUO_CMD dashboard --port 9119 --host 127.0.0.1 --no-open > "$ZHENGUO_HOME/logs/dashboard.log" 2>&1 &
+    DASHBOARD_PID=$!
+    log_success "Dashboard started (PID $DASHBOARD_PID). Logs: ~/.zhenguo/logs/dashboard.log"
+    log_info "To stop: kill $DASHBOARD_PID"
+}
+
 print_success() {
     echo ""
     echo -e "${GREEN}${BOLD}"
@@ -1834,7 +1868,12 @@ print_success() {
     echo -e "   ${GREEN}zhenguo config${NC}       View/edit configuration"
     echo -e "   ${GREEN}zhenguo config edit${NC}  Open config in editor"
     echo -e "   ${GREEN}zhenguo gateway install${NC} Install gateway service (messaging + cron)"
+    echo -e "   ${GREEN}zhenguo dashboard install${NC} Install dashboard service (web UI)"
     echo -e "   ${GREEN}zhenguo update${NC}       Update to latest version"
+    echo ""
+    echo -e "   ${YELLOW}Dashboard URL:${NC} http://127.0.0.1:9119"
+    echo -e "   ${YELLOW}Dashboard token:${NC} $ZHENGUO_HOME/dashboard_token"
+    echo -e "   ${YELLOW}First HTTPS login:${NC} https://<your-domain>/?token=\$(cat $ZHENGUO_HOME/dashboard_token)"
     echo ""
 
     echo -e "${CYAN}─────────────────────────────────────────────────────────${NC}"
@@ -1994,6 +2033,7 @@ main() {
     copy_config_templates
     run_setup_wizard
     maybe_start_gateway
+    maybe_start_dashboard
 
     print_success
 }

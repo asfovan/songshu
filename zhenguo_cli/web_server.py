@@ -87,11 +87,43 @@ app = FastAPI(title="ZhenGuo", version=__version__)
 
 # ---------------------------------------------------------------------------
 # Session token for protecting sensitive endpoints (reveal).
-# Generated fresh on every server start — dies when the process exits.
-# Injected into the SPA HTML so only the legitimate web UI can use it.
+# Persisted under ZHENGUO_HOME so headless systemd installs can show the token
+# to the operator and keep browser sessions stable across service restarts.
 # ---------------------------------------------------------------------------
-_SESSION_TOKEN = secrets.token_urlsafe(32)
+
+
+def get_dashboard_token_path() -> Path:
+    return get_zhenguo_home() / "dashboard_token"
+
+
+def _load_or_create_session_token() -> str:
+    env_token = os.environ.get("ZHENGUO_DASHBOARD_TOKEN", "").strip()
+    if env_token:
+        return env_token
+
+    token_path = get_dashboard_token_path()
+    try:
+        if token_path.exists():
+            existing = token_path.read_text(encoding="utf-8").strip()
+            if existing:
+                return existing
+        token_path.parent.mkdir(parents=True, exist_ok=True)
+        token = secrets.token_urlsafe(32)
+        token_path.write_text(token + "\n", encoding="utf-8")
+        try:
+            os.chmod(token_path, 0o600)
+        except OSError:
+            pass
+        return token
+    except OSError:
+        # Last-resort fallback keeps the dashboard usable even if the home
+        # directory is temporarily read-only.
+        return secrets.token_urlsafe(32)
+
+
+_SESSION_TOKEN = _load_or_create_session_token()
 _SESSION_HEADER_NAME = "X-Zhenguo-Session-Token"
+_DASHBOARD_AUTH_COOKIE = "zhenguo_dashboard_token"
 
 # In-browser Chat tab (/chat, /api/pty, …).  Off unless ``zhenguo dashboard --tui``
 # or ZHENGUO_DASHBOARD_TUI=1.  Set from :func:`start_server`.
@@ -3448,7 +3480,32 @@ def mount_spa(application: FastAPI):
 
     _index_path = WEB_DIST / "index.html"
 
-    def _serve_index(prefix: str = ""):
+    def _dashboard_requires_token() -> bool:
+        return os.environ.get("ZHENGUO_DASHBOARD_REQUIRE_TOKEN", "").strip().lower() in {
+            "1", "true", "yes", "on",
+        }
+
+    def _request_has_dashboard_access(request: Request) -> bool:
+        supplied = (
+            request.query_params.get("token")
+            or request.cookies.get(_DASHBOARD_AUTH_COOKIE)
+            or ""
+        )
+        return bool(supplied) and hmac.compare_digest(supplied.encode(), _SESSION_TOKEN.encode())
+
+    def _dashboard_auth_required_response() -> HTMLResponse:
+        return HTMLResponse(
+            "<!doctype html><title>ZhenGuo</title>"
+            "<main style='font-family:system-ui;margin:3rem;max-width:42rem'>"
+            "<h1>ZhenGuo dashboard token required</h1>"
+            "<p>Open this dashboard with the token from "
+            "<code>~/.zhenguo/dashboard_token</code>.</p>"
+            "</main>",
+            status_code=401,
+            headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+        )
+
+    def _serve_index(prefix: str = "", request: Request | None = None):
         """Return index.html with the session token + base-path injected.
 
         ``prefix`` is the normalised ``X-Forwarded-Prefix`` (e.g. ``/zhenguo``)
@@ -3471,10 +3528,21 @@ def mount_spa(application: FastAPI):
             html = html.replace('href="/ds-assets/', f'href="{prefix}/ds-assets/')
             html = html.replace('src="/ds-assets/', f'src="{prefix}/ds-assets/')
         html = html.replace("</head>", f"{token_script}</head>", 1)
-        return HTMLResponse(
+        response = HTMLResponse(
             html,
             headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
         )
+        if request is not None and _dashboard_requires_token():
+            forwarded_proto = request.headers.get("x-forwarded-proto", "").lower()
+            secure_cookie = request.url.scheme == "https" or forwarded_proto == "https"
+            response.set_cookie(
+                _DASHBOARD_AUTH_COOKIE,
+                _SESSION_TOKEN,
+                httponly=True,
+                secure=secure_cookie,
+                samesite="lax",
+            )
+        return response
 
     # When served behind a path-prefix proxy, the built CSS contains
     # absolute ``url(/fonts/...)`` and ``url(/ds-assets/...)`` references.
@@ -3513,7 +3581,9 @@ def mount_spa(application: FastAPI):
             and file_path.is_file()
         ):
             return FileResponse(file_path)
-        return _serve_index(prefix)
+        if _dashboard_requires_token() and not _request_has_dashboard_access(request):
+            return _dashboard_auth_required_response()
+        return _serve_index(prefix, request=request)
 
 
 # ---------------------------------------------------------------------------
@@ -4348,4 +4418,6 @@ def start_server(
             )
 
     print(f"  ZhenGuo Web UI -> http://{host}:{port}")
+    print(f"  Dashboard token -> {_SESSION_TOKEN}")
+    print(f"  Dashboard token file -> {get_dashboard_token_path()}")
     uvicorn.run(app, host=host, port=port, log_level="warning")
