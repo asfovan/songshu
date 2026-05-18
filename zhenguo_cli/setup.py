@@ -2065,9 +2065,35 @@ def _setup_webhooks():
     print_info("   Open config in your editor:  zhenguo config edit")
 
 
+def setup_network(config: dict):
+    """Configure HTTP/HTTPS proxy for the messaging gateway.
+
+    The systemd-launched gateway daemon doesn't inherit shell env, so a
+    proxy that works for ``zhenguo gateway`` (foreground from bash) has
+    to be persisted to .env to also work for ``zhenguo gateway start``.
+    """
+    from zhenguo_cli import proxy_setup
+
+    print_header("Network & Proxy")
+    print_info(
+        "Configure HTTP/HTTPS proxy for messaging platforms (Telegram, Discord…)."
+    )
+    print_info(
+        "Values here are written to ~/.zhenguo/.env so the gateway daemon"
+    )
+    print_info("reads them on every boot, regardless of how it was launched.")
+    proxy_setup.prompt_proxy_menu()
+
+
 def setup_gateway(config: dict):
     """Configure messaging platform integrations."""
     from zhenguo_cli.gateway import _all_platforms, _platform_status, _configure_platform
+    from zhenguo_cli import proxy_setup
+
+    # If the user's shell has a proxy but .env doesn't, offer to persist
+    # it before we go further — otherwise platform-validation calls (and
+    # later, the daemon) will time out trying to reach api.telegram.org.
+    proxy_setup.maybe_autodetect_prompt()
 
     print_header("Messaging Platforms")
     print_info("Connect to messaging platforms to chat with ZhenGuo from anywhere.")
@@ -2705,6 +2731,7 @@ SETUP_SECTIONS = [
     ("model", "Model & Provider", setup_model_provider),
     ("tts", "Text-to-Speech", setup_tts),
     ("terminal", "Terminal Backend", setup_terminal_backend),
+    ("network", "Network & Proxy", setup_network),
     ("gateway", "Messaging Platforms (Gateway)", setup_gateway),
     ("tools", "Tools", setup_tools),
     ("agent", "Agent Settings", setup_agent_settings),
@@ -2914,11 +2941,16 @@ def run_setup_wizard(args):
     if not (migration_ran and _skip_configured_section(config, "agent", "Agent Settings")):
         setup_agent_settings(config)
 
-    # Section 4: Messaging Platforms
+    # Section 4: Network & Proxy — must run before gateway so platform
+    # validation (and the daemon itself) can reach Telegram/Discord/etc.
+    if not (migration_ran and _skip_configured_section(config, "network", "Network & Proxy")):
+        setup_network(config)
+
+    # Section 5: Messaging Platforms
     if not (migration_ran and _skip_configured_section(config, "gateway", "Messaging Platforms")):
         setup_gateway(config)
 
-    # Section 5: Tools
+    # Section 6: Tools
     if not (migration_ran and _skip_configured_section(config, "tools", "Tools")):
         setup_tools(config, first_install=not is_existing)
 
@@ -2960,8 +2992,18 @@ def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool):
     )
 
     if gateway_choice == 0:
+        # setup_gateway() also calls maybe_autodetect_prompt() internally,
+        # so this branch is fully covered. The branch below (user skipped
+        # gateway) is the one that still needs an explicit autodetect.
         setup_gateway(config)
         save_config(config)
+    else:
+        # User skipped the gateway setup but their shell still has a
+        # proxy — offer to save it anyway, since they'll likely turn the
+        # gateway on later and we don't want them hitting the same
+        # "daemon can't reach Telegram" wall.
+        from zhenguo_cli import proxy_setup
+        proxy_setup.maybe_autodetect_prompt()
 
     print()
     print_success("Setup complete! You're ready to go.")

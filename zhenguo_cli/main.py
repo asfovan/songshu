@@ -217,6 +217,10 @@ _apply_profile_override()
 from zhenguo_cli.config import get_zhenguo_home
 from zhenguo_cli.env_loader import load_hermes_dotenv
 
+# Snapshot os.environ BEFORE dotenv mutates it. The setup wizard relies on
+# this to tell shell-set HTTPS_PROXY apart from .env-loaded HTTPS_PROXY.
+from zhenguo_cli import _initial_env  # noqa: F401
+
 load_hermes_dotenv(project_env=PROJECT_ROOT / ".env")
 
 # Back-compat: legacy HERMES_REDACT_SECRETS in user .env files transparently
