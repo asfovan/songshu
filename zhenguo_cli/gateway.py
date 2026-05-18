@@ -3996,6 +3996,13 @@ def gateway_setup():
     print(color("│  Press Ctrl+C at any time to exit.                     │", Colors.MAGENTA))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.MAGENTA))
 
+    # Auto-detect: if the calling shell has a proxy and .env doesn't,
+    # offer to persist it before we go any further. Without this, the
+    # daemon (which doesn't inherit shell env) silently can't reach
+    # api.telegram.org and the user thinks platform setup is broken.
+    from zhenguo_cli import proxy_setup
+    proxy_setup.maybe_autodetect_prompt()
+
     # ── Gateway service status ──
     print()
     service_installed = _is_service_installed()
