@@ -75,27 +75,25 @@ HERMES_AGENT_LOGO = """[bold #FFD700]███████╗██╗  ██�
 [#CD7F32]╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝  ╚═════╝ [/]
 [#B8860B]always-on agent platform[/]"""
 
-# ZHENGUO_HAZELNUT — single-stroke hazelnut (榛果) line-art mirroring the
-# logo.png reference: small stem at top, wide rounded cap with outward
-# "ear" tips and a horizontal separator, teardrop nut body tapering to a
-# point at the bottom, with one curved highlight inside the lower-right
-# of the shell. Drawn in #A0522D (sienna) to match the source's uniform
-# brown stroke. 30 cells wide × 15 lines tall — keeps the hero footprint.
-ZHENGUO_HAZELNUT = """[#A0522D]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⠴⠖⠋⠉⠉⠳⠶⢤⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⠀⠀⢀⡴⠞⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⠳⢦⡀⠀⠀⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⠀⡰⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠹⡄⠀⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⡰⠓⠦⢤⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⠤⠴⠻⡄⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⠘⠦⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠴⠃⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⢀⡴⠋⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠙⠳⡄⠀⠀⠀[/]
-[#A0522D]⠀⠀⢠⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡠⠊⠀⠀⠹⡄⠀⠀[/]
-[#A0522D]⠀⠀⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠊⠀⠀⠀⠀⠀⡇⠀⠀[/]
-[#A0522D]⠀⠀⢳⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠎⠀⠀⠀⠀⠀⠀⢀⡏⠀⠀[/]
-[#A0522D]⠀⠀⠀⠹⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡜⠀⠀⠀⠀⠀⠀⠀⢀⡾⠁⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⠘⢦⡀⠀⠀⠀⠀⠀⠀⠀⠀⡜⠀⠀⠀⠀⠀⠀⠀⢀⡴⠋⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⠀⠀⠳⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠞⠁⠀⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⠀⠀⠀⠈⠳⢦⣀⡀⠀⠀⠀⠀⠀⠀⠀⢀⣠⡴⠞⠁⠀⠀⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠶⠦⢤⣤⣤⠴⠶⠟⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
+# ZHENGUO_HAZELNUT — solid-fill hazelnut hero in the same style as the
+# skin_engine.py heroes (ares/poseidon/charizard): mirror-symmetric on a
+# 28-cell × 14-line canvas, multi-color gradient (cap shadow → cap
+# highlight → divider → lit nut crown → sienna body → bottom shadow →
+# base dim) for a 3-D shaded look in Rich markup terminals.
+ZHENGUO_HAZELNUT = """[#7A3F1A]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#5C3317]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⣾⣿⣿⣷⣦⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#5C3317]⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#7A3F1A]⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#7A3F1A]⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀[/]
+[#3A1F0A]⠀⠀⠀⠀⠀⠀⠀⠘⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠃⠀⠀⠀⠀⠀⠀⠀[/]
+[#D4A574]⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀[/]
+[#D4A574]⠀⠀⠀⠀⢀⣾⣿⣿⣿⣿⡿⠛⠉⠉⠉⠉⠛⢿⣿⣿⣿⣿⣷⡀⠀⠀⠀⠀[/]
+[#A0522D]⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⡟⠉⠉⠉⠉⠉⠉⢻⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀[/]
+[#A0522D]⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀[/]
+[#A0522D]⠀⠀⠹⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⠏⠀⠀[/]
+[#6B3410]⠀⠀⠀⠹⣿⣿⣿⣿⣿⣿⣷⣄⠀⠀⠀⠀⣀⣾⣿⣿⣿⣿⣿⣿⠏⠀⠀⠀[/]
+[#6B3410]⠀⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⣶⣶⣶⣶⣶⣶⣿⣿⣿⣿⣿⠟⠁⠀⠀⠀⠀[/]
+[dim #3A1F0A]⠀⠀⠀⠀⠀⠀⠀⠈⠙⠻⠿⣿⣿⣿⣿⣿⣿⠿⠟⠋⠁⠀⠀⠀⠀⠀⠀⠀[/]"""
 
 # Back-compat alias for any external consumer that imports the old name.
 HERMES_CADUCEUS = ZHENGUO_HAZELNUT
