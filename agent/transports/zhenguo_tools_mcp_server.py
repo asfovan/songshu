@@ -208,7 +208,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     # Quiet mode: keep zhenguo's own banners off stdout (which is the MCP wire).
     os.environ.setdefault("HERMES_QUIET", "1")
-    os.environ.setdefault("HERMES_REDACT_SECRETS", "true")
+    os.environ.setdefault("ZHENGUO_REDACT_SECRETS", "true")
 
     try:
         server = _build_server()
