@@ -2296,6 +2296,58 @@ def _set_nested(config, dotted_key: str, value):
         current[last] = value
 
 
+def _remove_yaml_value(dotted_key: str) -> bool:
+    """Remove a key from the user's config.yaml. Returns True when the
+    key existed and was removed, False otherwise.
+
+    Supports the same dotted-path navigation as ``_set_nested`` for
+    nested keys (e.g. ``terminal.modal_mode``). Empty intermediate dicts
+    are intentionally left in place — pruning them risks deleting parent
+    structures that other settings depend on.
+    """
+    config_path = get_config_path()
+    if not config_path.exists():
+        return False
+    try:
+        with open(config_path, encoding="utf-8") as f:
+            user_config = yaml.safe_load(f) or {}
+    except Exception:
+        return False
+
+    parts = dotted_key.split(".")
+    current = user_config
+    for part in parts[:-1]:
+        if isinstance(current, dict) and part in current:
+            current = current[part]
+        elif isinstance(current, list):
+            try:
+                current = current[int(part)]
+            except (ValueError, IndexError):
+                return False
+        else:
+            return False
+
+    last = parts[-1]
+    removed = False
+    if isinstance(current, dict) and last in current:
+        del current[last]
+        removed = True
+    elif isinstance(current, list):
+        try:
+            del current[int(last)]
+            removed = True
+        except (ValueError, IndexError):
+            return False
+
+    if not removed:
+        return False
+
+    ensure_hermes_home()
+    from utils import atomic_yaml_write
+    atomic_yaml_write(config_path, user_config, sort_keys=False)
+    return True
+
+
 def get_missing_config_fields() -> List[Dict[str, Any]]:
     """
     Check which config fields are missing or outdated (recursive).
@@ -4547,7 +4599,10 @@ def set_config_value(key: str, value: str):
     if is_managed():
         managed_error("set configuration values")
         return
-    # Check if it's an API key (goes to .env)
+    # Check if it's a known .env-only key (API keys, secrets, proxy URLs).
+    # config.yaml is for behavior; .env is for credentials + ambient env that
+    # the gateway daemon needs at boot (dotenv loads .env into os.environ;
+    # config.yaml is not exposed as env vars).
     api_keys = [
         'OPENROUTER_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'VOICE_TOOLS_OPENAI_KEY',
         'EXA_API_KEY', 'PARALLEL_API_KEY', 'FIRECRAWL_API_KEY', 'FIRECRAWL_API_URL',
@@ -4558,9 +4613,13 @@ def set_config_value(key: str, value: str):
         'TERMINAL_SSH_HOST', 'TERMINAL_SSH_USER', 'TERMINAL_SSH_KEY',
         'SUDO_PASSWORD', 'WECOM_BOT_ID', 'WECOM_SECRET',
         'GITHUB_TOKEN', 'HONCHO_API_KEY',
+        # Proxy env consumed by gateway daemon — must live in .env so dotenv
+        # injects it on every boot. Setting these in config.yaml is silent
+        # no-op (the gateway never reads config.yaml for proxy).
+        'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'ALL_PROXY', 'TELEGRAM_PROXY',
     ]
-    
-    if key.upper() in api_keys or key.upper().endswith(('_API_KEY', '_TOKEN')) or key.upper().startswith('TERMINAL_SSH'):
+
+    if key.upper() in api_keys or key.upper().endswith(('_API_KEY', '_TOKEN', '_PROXY')) or key.upper().startswith('TERMINAL_SSH'):
         save_env_value(key.upper(), value)
         print(f"✓ Set {key} in {get_env_path()}")
         return
@@ -4660,14 +4719,22 @@ def config_command(args):
             print("Examples:")
             print("  zhenguo config unset HTTPS_PROXY")
             print("  zhenguo config unset TELEGRAM_BOT_TOKEN")
+            print("  zhenguo config unset terminal.modal_mode")
             sys.exit(1)
-        try:
-            removed = remove_env_value(key)
-        except ValueError as exc:
-            print(f"Error: {exc}", file=sys.stderr)
-            sys.exit(1)
-        if removed:
+        # Try .env first (covers API keys, secrets, proxy). Fall back to
+        # config.yaml so `set` and `unset` are symmetric — whatever path
+        # `set` took, `unset` undoes.
+        env_removed = False
+        if _ENV_VAR_NAME_RE.match(key):
+            try:
+                env_removed = remove_env_value(key)
+            except ValueError:
+                env_removed = False
+        yaml_removed = _remove_yaml_value(key) if not env_removed else False
+        if env_removed:
             print(f"✓ Removed {key} from {get_env_path()}")
+        elif yaml_removed:
+            print(f"✓ Removed {key} from {get_config_path()}")
         else:
             print(f"  {key} was not set — nothing to remove.")
 
