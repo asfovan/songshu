@@ -941,6 +941,7 @@ def _recover_pending_systemd_restart(system: bool = False, previous_pid: int | N
             system=system,
             check=False,
             timeout=30,
+            stderr=subprocess.DEVNULL,
         )
         _run_systemctl(
             ["start", svc],
@@ -2557,6 +2558,7 @@ def systemd_restart(system: bool = False):
                 system=system,
                 check=False,
                 timeout=30,
+                stderr=subprocess.DEVNULL,
             )
             _run_systemctl(
                 ["restart", svc],
@@ -2578,6 +2580,7 @@ def systemd_restart(system: bool = False):
             system=system,
             check=False,
             timeout=30,
+            stderr=subprocess.DEVNULL,
         )
         try:
             _run_systemctl(["restart", svc], system=system, check=True, timeout=90)
@@ -2604,6 +2607,7 @@ def systemd_restart(system: bool = False):
         system=system,
         check=False,
         timeout=30,
+        stderr=subprocess.DEVNULL,
     )
     try:
         _run_systemctl(["restart", get_service_name()], system=system, check=True, timeout=90)
