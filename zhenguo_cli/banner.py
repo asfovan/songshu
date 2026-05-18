@@ -75,25 +75,17 @@ HERMES_AGENT_LOGO = """[bold #FFD700]███████╗██╗  ██�
 [#CD7F32]╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝  ╚═════╝ [/]
 [#B8860B]always-on agent platform[/]"""
 
-# ZHENGUO_HAZELNUT — solid-fill hazelnut hero in the same style as the
-# skin_engine.py heroes (ares/poseidon/charizard): mirror-symmetric on a
-# 28-cell × 14-line canvas, multi-color gradient (cap shadow → cap
-# highlight → divider → lit nut crown → sienna body → bottom shadow →
-# base dim) for a 3-D shaded look in Rich markup terminals.
-ZHENGUO_HAZELNUT = """[#7A3F1A]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#5C3317]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⣾⣿⣿⣷⣦⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#5C3317]⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#7A3F1A]⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#7A3F1A]⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀[/]
-[#3A1F0A]⠀⠀⠀⠀⠀⠀⠀⠘⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠃⠀⠀⠀⠀⠀⠀⠀[/]
-[#D4A574]⠀⠀⠀⠀⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀⠀⠀⠀⠀[/]
-[#D4A574]⠀⠀⠀⠀⢀⣾⣿⣿⣿⣿⡿⠛⠉⠉⠉⠉⠛⢿⣿⣿⣿⣿⣷⡀⠀⠀⠀⠀[/]
-[#A0522D]⠀⠀⣰⣿⣿⣿⣿⣿⣿⣿⡟⠉⠉⠉⠉⠉⠉⢻⣿⣿⣿⣿⣿⣿⣿⣆⠀⠀[/]
-[#A0522D]⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀[/]
-[#A0522D]⠀⠀⠹⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⣿⣿⣿⠏⠀⠀[/]
-[#6B3410]⠀⠀⠀⠹⣿⣿⣿⣿⣿⣿⣷⣄⠀⠀⠀⠀⣀⣾⣿⣿⣿⣿⣿⣿⠏⠀⠀⠀[/]
-[#6B3410]⠀⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⣶⣶⣶⣶⣶⣶⣿⣿⣿⣿⣿⠟⠁⠀⠀⠀⠀[/]
-[dim #3A1F0A]⠀⠀⠀⠀⠀⠀⠀⠈⠙⠻⠿⣿⣿⣿⣿⣿⣿⠿⠟⠋⠁⠀⠀⠀⠀⠀⠀⠀[/]"""
+# ZHENGUO_HAZELNUT — figlet-style "ZG" wordmark hero with sienna gradient
+# (light tan #D4A574 → dark brown #5C3317, 6 stops top→bottom). Six rows
+# of CP437/Unicode block characters, centered in a 28-cell band so it
+# sits flush with the other skin heroes. Constant name kept for back-
+# compat — `HERMES_CADUCEUS` alias still re-exports it.
+ZHENGUO_HAZELNUT = """[bold #D4A574]     ███████╗  ██████╗      [/]
+[bold #C19A6B]     ╚══███╔╝ ██╔════╝      [/]
+[bold #A0522D]       ███╔╝  ██║  ███╗     [/]
+[bold #8B4513]      ███╔╝   ██║   ██║     [/]
+[bold #6B3410]     ███████╗ ╚██████╔╝     [/]
+[bold #5C3317]     ╚══════╝  ╚═════╝      [/]"""
 
 # Back-compat alias for any external consumer that imports the old name.
 HERMES_CADUCEUS = ZHENGUO_HAZELNUT
