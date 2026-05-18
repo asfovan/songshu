@@ -6608,6 +6608,15 @@ def _update_node_dependencies() -> None:
         if stderr:
             print(f"    {stderr.splitlines()[-1]}")
 
+    # Rebuild the dashboard web UI if web/ sources changed.  The systemd
+    # dashboard unit runs with --skip-build, so a stale web_dist/ would be
+    # served indefinitely after an update that touched the frontend — until
+    # someone reinstalls or manually rebuilds.  _build_web_ui is idempotent
+    # (no-op when dist is fresh) and emits its own progress lines.
+    web_dir = PROJECT_ROOT / "web"
+    if (web_dir / "package.json").exists() and _web_ui_build_needed(web_dir):
+        _build_web_ui(web_dir, fatal=False)
+
 
 class _UpdateOutputStream:
     """Stream wrapper used during ``zhenguo update`` to survive terminal loss.
