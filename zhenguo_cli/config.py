@@ -4651,7 +4651,26 @@ def config_command(args):
             print("  zhenguo config set OPENROUTER_API_KEY sk-or-...")
             sys.exit(1)
         set_config_value(key, value)
-    
+
+    elif subcmd == "unset":
+        key = getattr(args, 'key', None)
+        if not key:
+            print("Usage: zhenguo config unset <KEY>")
+            print()
+            print("Examples:")
+            print("  zhenguo config unset HTTPS_PROXY")
+            print("  zhenguo config unset TELEGRAM_BOT_TOKEN")
+            sys.exit(1)
+        try:
+            removed = remove_env_value(key)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
+        if removed:
+            print(f"✓ Removed {key} from {get_env_path()}")
+        else:
+            print(f"  {key} was not set — nothing to remove.")
+
     elif subcmd == "path":
         print(get_config_path())
     

@@ -10070,6 +10070,14 @@ Examples:
     )
     config_set.add_argument("value", nargs="?", help="Value to set")
 
+    # config unset — clear an .env key
+    config_unset = config_subparsers.add_parser(
+        "unset", help="Remove a key from ~/.zhenguo/.env"
+    )
+    config_unset.add_argument(
+        "key", nargs="?", help="Env var name to remove (e.g., HTTPS_PROXY)"
+    )
+
     # config path
     config_subparsers.add_parser("path", help="Print config file path")
 
