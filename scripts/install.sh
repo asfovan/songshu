@@ -73,6 +73,7 @@ SKIP_BROWSER=false
 BRANCH="main"
 ENSURE_DEPS=""
 POSTINSTALL_MODE=false
+CN_MIRROR=false
 
 # Detect non-interactive mode (e.g. curl | bash)
 # When stdin is not a terminal, read -p will fail with EOF,
@@ -119,6 +120,10 @@ while [[ $# -gt 0 ]]; do
             POSTINSTALL_MODE=true
             shift
             ;;
+        --cn-mirror)
+            CN_MIRROR=true
+            shift
+            ;;
         -h|--help)
             echo "ZhenGuo Installer"
             echo ""
@@ -133,6 +138,8 @@ while [[ $# -gt 0 ]]; do
             echo "                   default (non-root):  ~/.zhenguo/zhenguo"
             echo "                   default (root, Linux): /usr/local/lib/zhenguo"
             echo "  --zhenguo-home PATH  Data directory (default: ~/.zhenguo, or \$ZHENGUO_HOME)"
+            echo "  --cn-mirror    Switch apt sources to mirrors.tuna.tsinghua.edu.cn"
+            echo "                   (Ubuntu/Debian only; backs up original to *.bak-pre-zhenguo-cn-mirror)"
             echo "  -h, --help     Show this help"
             echo ""
             echo "Notes:"
@@ -228,6 +235,64 @@ prompt_yes_no() {
 
 is_termux() {
     [ -n "${TERMUX_VERSION:-}" ] || [[ "${PREFIX:-}" == *"com.termux/files/usr"* ]]
+}
+
+apply_cn_mirror() {
+    # --cn-mirror: rewrite apt sources to mirrors.tuna.tsinghua.edu.cn.
+    # Original config is preserved as *.bak-pre-zhenguo-cn-mirror so the
+    # change is easy to roll back.  No-op on non-Ubuntu/Debian or when
+    # sudo is unavailable.
+
+    if [ "$OS" != "linux" ]; then
+        log_warn "--cn-mirror only applies to Linux; ignoring on $OS"
+        return 0
+    fi
+    if [ "$DISTRO" != "ubuntu" ] && [ "$DISTRO" != "debian" ]; then
+        log_warn "--cn-mirror only supports Ubuntu/Debian; ignoring on $DISTRO"
+        return 0
+    fi
+    if ! command -v sudo &>/dev/null; then
+        log_warn "--cn-mirror needs sudo; sudo not found, skipping"
+        return 0
+    fi
+
+    log_info "Switching apt sources to mirrors.tuna.tsinghua.edu.cn..."
+
+    local deb822="/etc/apt/sources.list.d/ubuntu.sources"
+    local classic="/etc/apt/sources.list"
+    local suffix=".bak-pre-zhenguo-cn-mirror"
+    local touched=false
+
+    # Modern Ubuntu 24.04 deb822 format
+    if [ -f "$deb822" ] && grep -qE "^URIs:" "$deb822"; then
+        if [ ! -f "${deb822}${suffix}" ]; then
+            sudo cp "$deb822" "${deb822}${suffix}"
+        fi
+        sudo sed -i -E \
+            "s#^(URIs:[[:space:]]*)https?://[a-zA-Z0-9.-]+/ubuntu/?#\\1https://mirrors.tuna.tsinghua.edu.cn/ubuntu/#" \
+            "$deb822"
+        log_success "Updated $deb822 (backup: ${deb822}${suffix})"
+        touched=true
+    fi
+
+    # Classic sources.list (deb http://archive.ubuntu.com/ubuntu noble main)
+    if [ -f "$classic" ] && grep -qE "^[[:space:]]*deb[a-z-]*[[:space:]]+https?://[^[:space:]]+/ubuntu" "$classic"; then
+        if [ ! -f "${classic}${suffix}" ]; then
+            sudo cp "$classic" "${classic}${suffix}"
+        fi
+        sudo sed -i -E \
+            "s#https?://[a-zA-Z0-9.-]+/ubuntu/?#https://mirrors.tuna.tsinghua.edu.cn/ubuntu/#g" \
+            "$classic"
+        log_success "Updated $classic (backup: ${classic}${suffix})"
+        touched=true
+    fi
+
+    if [ "$touched" = false ]; then
+        log_warn "No recognizable apt source file found; skipping mirror swap"
+        return 0
+    fi
+
+    log_info "To roll back: sudo mv <file>${suffix} <file>"
 }
 
 # Decide where the repo checkout + venv live, and where the `zhenguo` command
@@ -2017,6 +2082,7 @@ main() {
     print_banner
 
     detect_os
+    [ "$CN_MIRROR" = true ] && apply_cn_mirror
     resolve_install_layout
     install_uv
     check_python

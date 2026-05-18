@@ -20,6 +20,12 @@ WSL2 冒烟可先不用域名，用自签证书和 `https://localhost/` 验证�
 curl -fsSL https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.sh | bash
 ```
 
+中国大陆 VPS 如果默认 apt 源（archive.ubuntu.com 或某些 aliyun POP）连不通,加 `--cn-mirror` 把 apt 源换成清华 tuna,原配置自动备份到 `*.bak-pre-zhenguo-cn-mirror`：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.sh | bash -s -- --cn-mirror
+```
+
 安装脚本会完成仓库拉取、Python / Node 依赖安装、配置初始化，并询问是否安装两个后台服务：
 
 ```bash
