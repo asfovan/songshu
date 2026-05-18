@@ -1896,6 +1896,23 @@ maybe_start_dashboard() {
     ZHENGUO_CMD="$(get_zhenguo_command_path)"
     mkdir -p "$ZHENGUO_HOME/logs"
 
+    # The generated systemd unit runs `dashboard --skip-build`, which requires
+    # zhenguo_cli/web_dist/ to already exist.  Build it here so we surface any
+    # build failure during install (and not as a silent crashloop later).
+    # `dashboard install` re-checks this as a safety net.
+    if [ -f "$INSTALL_DIR/web/package.json" ] && [ ! -f "$INSTALL_DIR/zhenguo_cli/web_dist/index.html" ]; then
+        if command -v npm &> /dev/null; then
+            log_info "Building web UI (one-time, ~30s)..."
+            (
+                cd "$INSTALL_DIR/web" \
+                && npm install --silent --no-audit --no-fund \
+                && npm run build
+            ) || log_warn "Web UI build failed — dashboard install will retry, see errors above"
+        else
+            log_warn "npm not found — skipping web UI build; dashboard install may fail"
+        fi
+    fi
+
     if [ "$DISTRO" != "termux" ] && command -v systemctl &> /dev/null; then
         log_info "Installing dashboard systemd service..."
         if $ZHENGUO_CMD dashboard install; then

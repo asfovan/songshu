@@ -265,9 +265,47 @@ def refresh_systemd_unit_if_needed(system: bool = False) -> bool:
     return True
 
 
+def _ensure_web_dist_built() -> bool:
+    """Make sure ``zhenguo_cli/web_dist/`` is populated before installing the unit.
+
+    The generated systemd unit hardcodes ``--skip-build`` (so each restart
+    doesn't redo a Vite build).  If the dist is missing when systemd first
+    starts the unit, the service crashloops with ``status=1/FAILURE`` and no
+    obvious cause unless the user reads journalctl.  Building once at
+    ``install`` time turns that silent failure into either a working install
+    or a loud error before the unit is even written.
+
+    Lazy-imports ``_build_web_ui`` from ``main`` to avoid a circular import.
+    """
+    dist_index = PROJECT_ROOT / "zhenguo_cli" / "web_dist" / "index.html"
+    if dist_index.exists():
+        return True
+
+    web_dir = PROJECT_ROOT / "web"
+    if not (web_dir / "package.json").exists():
+        # Packaged install with no source tree: dist should have shipped with
+        # the package.  If we get here something is genuinely wrong — let
+        # the caller print the error path.
+        return False
+
+    from zhenguo_cli.main import _build_web_ui  # noqa: PLC0415 — break cycle
+
+    return _build_web_ui(web_dir, fatal=True)
+
+
 def systemd_install(force: bool = False, system: bool = False, run_as_user: str | None = None) -> None:
     if system:
         _require_root_for_system_service("install")
+
+    # The unit we are about to write uses --skip-build for fast restarts; that
+    # only works if the dist already exists.  Build it now so the user sees a
+    # build error here instead of an infinite restart loop later.
+    if not _ensure_web_dist_built():
+        web_dir = PROJECT_ROOT / "web"
+        dist_dir = PROJECT_ROOT / "zhenguo_cli" / "web_dist"
+        print(f"✗ Cannot install dashboard service: web UI dist missing at {dist_dir}")
+        print(f"  Build it manually:  cd {web_dir} && npm install && npm run build")
+        sys.exit(1)
 
     unit_path = get_systemd_unit_path(system=system)
     scope_flag = " --system" if system else ""
