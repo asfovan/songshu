@@ -1898,9 +1898,9 @@ maybe_start_dashboard() {
 
     if [ "$DISTRO" != "termux" ] && command -v systemctl &> /dev/null; then
         log_info "Installing dashboard systemd service..."
-        if $ZHENGUO_CMD dashboard install 2>/dev/null; then
+        if $ZHENGUO_CMD dashboard install; then
             log_success "Dashboard service installed"
-            if $ZHENGUO_CMD dashboard start 2>/dev/null; then
+            if $ZHENGUO_CMD dashboard start; then
                 log_success "Dashboard started at http://127.0.0.1:9119"
             else
                 log_warn "Service installed but failed to start. Try: zhenguo dashboard start"
