@@ -1854,9 +1854,9 @@ maybe_start_gateway() {
 
         if [ "$DISTRO" != "termux" ] && command -v systemctl &> /dev/null; then
             log_info "Installing systemd service..."
-            if $ZHENGUO_CMD gateway install 2>/dev/null; then
+            if $ZHENGUO_CMD gateway install; then
                 log_success "Gateway service installed"
-                if $ZHENGUO_CMD gateway start 2>/dev/null; then
+                if $ZHENGUO_CMD gateway start; then
                     log_success "Gateway started! Your bot is now online."
                 else
                     log_warn "Service installed but failed to start. Try: zhenguo gateway start"
