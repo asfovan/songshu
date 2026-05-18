@@ -4598,23 +4598,12 @@ class HermesCLI:
                     "[dim]   Fix: Set model.context_length in config.yaml, or increase your server's context setting[/]"
                 )
 
-        # Warn if the configured model is a Nous Hermes LLM (not agentic)
-        from zhenguo_cli.model_switch import is_nous_hermes_non_agentic
-
-        model_name = getattr(self, "model", "") or ""
-        if is_nous_hermes_non_agentic(model_name):
-            self._console_print()
-            self._console_print(
-                "[bold yellow]⚠  Nous Research Hermes 3 & 4 models are NOT agentic and are not "
-                "designed for use with ZhenGuo.[/]"
-            )
-            self._console_print(
-                "[dim]   They lack tool-calling capabilities required for agent workflows. "
-                "Consider using an agentic model (Claude, GPT, Gemini, DeepSeek, etc.).[/]"
-            )
-            self._console_print(
-                "[dim]   Switch with: /model sonnet  or  /model gpt5[/]"
-            )
+        # Note: the upstream Nous Hermes 3/4 non-agentic LLM warning was
+        # removed during the Z-series provider reduction — none of the
+        # canonical providers (Anthropic / Codex / DeepSeek / Z.AI / Kimi /
+        # MiniMax) expose those models, so the warning was dead. Custom-
+        # endpoint users on niche backends shipping Hermes 3/4 chat models
+        # will see capability errors from the agent loop itself.
 
         self._console_print()
 
