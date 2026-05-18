@@ -74,6 +74,7 @@ BRANCH="main"
 ENSURE_DEPS=""
 POSTINSTALL_MODE=false
 CN_MIRROR=false
+ZHENGUO_HOME_EXPLICIT=false
 
 # Detect non-interactive mode (e.g. curl | bash)
 # When stdin is not a terminal, read -p will fail with EOF,
@@ -110,6 +111,7 @@ while [[ $# -gt 0 ]]; do
             ;;
         --zhenguo-home)
             ZHENGUO_HOME="$2"
+            ZHENGUO_HOME_EXPLICIT=true
             shift 2
             ;;
         --ensure)
@@ -1360,11 +1362,21 @@ setup_path() {
     # the rm, `cat >` follows the symlink and overwrites the venv pip entry
     # point with this shim — making `exec "$ZHENGUO_BIN"` self-recurse. (#21454)
     rm -f "$command_link_dir/zhenguo"
+
+    # When the install was pinned to a non-default ZHENGUO_HOME via
+    # --zhenguo-home, bake that path into the wrapper so future `zhenguo`
+    # invocations honor the install-time choice instead of falling back to
+    # ~/.zhenguo.  Uses ${VAR:=default} so a runtime override still wins.
+    local zhenguo_home_block=""
+    if [ "$ZHENGUO_HOME_EXPLICIT" = true ]; then
+        zhenguo_home_block=$': "${ZHENGUO_HOME:='"$ZHENGUO_HOME"$'}"\nexport ZHENGUO_HOME\n'
+    fi
+
     cat > "$command_link_dir/zhenguo" <<EOF
 #!/usr/bin/env bash
 unset PYTHONPATH
 unset PYTHONHOME
-exec "$ZHENGUO_BIN" "\$@"
+${zhenguo_home_block}exec "$ZHENGUO_BIN" "\$@"
 EOF
     chmod +x "$command_link_dir/zhenguo"
     log_success "Installed zhenguo launcher → $command_link_display_dir/zhenguo"
