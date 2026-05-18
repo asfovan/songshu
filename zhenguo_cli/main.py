@@ -1393,7 +1393,30 @@ def cmd_proxy(args):
 
 def cmd_setup(args):
     """Interactive setup wizard."""
-    from zhenguo_cli.setup import run_setup_wizard
+    from zhenguo_cli.setup import run_setup_wizard, SETUP_SECTIONS
+
+    # Cross-check argparse's hardcoded choices against the real wizard
+    # sections. Drift here means someone added a section to setup.py but
+    # forgot to update _setup_section_keys above (or vice-versa).
+    section_keys = {key for key, _, _ in SETUP_SECTIONS}
+    expected = {"model", "tts", "terminal", "network", "gateway", "tools", "agent"}
+    if section_keys != expected:
+        missing = section_keys - expected
+        extra = expected - section_keys
+        msg = []
+        if missing:
+            msg.append(
+                f"argparse list missing: {sorted(missing)} — add them to "
+                "_setup_section_keys in main.py."
+            )
+        if extra:
+            msg.append(
+                f"argparse list has stale entries: {sorted(extra)} — remove "
+                "them from _setup_section_keys in main.py."
+            )
+        print("Warning: setup section list drift detected:", file=sys.stderr)
+        for line in msg:
+            print(f"  {line}", file=sys.stderr)
 
     run_setup_wizard(args)
 
@@ -9354,16 +9377,23 @@ def main():
     # =========================================================================
     # setup command
     # =========================================================================
+    # Keep this list in sync with zhenguo_cli/setup.py::SETUP_SECTIONS.
+    # We can't auto-derive (importing setup.py at parser-build time would
+    # eagerly pull tools / curses deps for every CLI invocation). Drift
+    # surfaces loudly as "invalid choice" — see cmd_setup for the runtime
+    # cross-check that fires on actual `zhenguo setup <section>` use.
+    _setup_section_keys = ["model", "tts", "terminal", "network", "gateway", "tools", "agent"]
+
     setup_parser = subparsers.add_parser(
         "setup",
         help="Interactive setup wizard",
         description="Configure ZhenGuo with an interactive wizard. "
-        "Run a specific section: zhenguo setup model|tts|terminal|gateway|tools|agent",
+        f"Run a specific section: zhenguo setup {'|'.join(_setup_section_keys)}",
     )
     setup_parser.add_argument(
         "section",
         nargs="?",
-        choices=["model", "tts", "terminal", "gateway", "tools", "agent"],
+        choices=_setup_section_keys,
         default=None,
         help="Run a specific setup section instead of the full wizard",
     )
