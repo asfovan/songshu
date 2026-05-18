@@ -48,6 +48,41 @@
   ```
 - **不要做**：不要在 WSL 内安装 / 配置 Git Credential Manager；不要让 git 走 HTTPS 远端；不要把私钥写进任何仓库内文件或 commit
 
+### 安装态副本同步
+
+本机 WSL 上保留了一份 install.sh 装出来的运行时副本：
+
+- 代码 + editable venv：`~/zhenguo-agent/zhenguo/`
+- ZHENGUO_HOME 数据（.env / config.yaml / sessions 等）：`~/zhenguo-agent/`
+- 用户敲 `zhenguo`（`~/.local/bin/zhenguo` wrapper）默认走的是这份副本，**不是 dev repo `/home/asfos/zhenguo`**
+
+**约定**：Codex 每次将代码合并进 main 并 push 之后，如果 `~/zhenguo-agent/zhenguo` 存在，必须执行同步动作；否则用户敲 `zhenguo` 看到的是旧版本，开发反馈失真。
+
+同步动作：
+
+```bash
+[ -d ~/zhenguo-agent/zhenguo ] && (
+  cd ~/zhenguo-agent/zhenguo
+  git pull --ff-only origin main
+  # 仅当本次 pull 触及 pyproject.toml / uv.lock 时才重装 deps
+  if git diff --name-only ORIG_HEAD HEAD | grep -qE '^(pyproject\.toml|uv\.lock)$'; then
+    VIRTUAL_ENV="$(pwd)/venv" uv pip install -e .
+  fi
+  # 仅当本次 pull 触及 web/ 时才重建前端
+  if git diff --name-only ORIG_HEAD HEAD | grep -q '^web/'; then
+    (cd web && npm install && npm run build)
+  fi
+  # service 在跑时按需重启：zhenguo dashboard restart && zhenguo gateway restart
+)
+```
+
+要点：
+
+- editable install（`__editable__.zhenguo-*.pth`），纯 Python 改动 `git pull` 后即时生效，不需 reinstall
+- install.sh 用的目录名是 `venv/`（不带点），不是 dev repo 的 `.venv/`；`uv pip install` 必须显式 `VIRTUAL_ENV=$(pwd)/venv`，否则会在旁边新建一个 `.venv` 孤儿
+- 副本 remote 应该是 SSH（`git@github.com:asfovan/zhenguo.git`），如发现是 HTTPS（install.sh 历史上走过 fallback），按 GitHub SSH 认证段 `git remote set-url origin git@github.com:asfovan/zhenguo.git`
+- 副本不存在（用户没在本机装运行时）则整个同步动作跳过
+
 ## 核心开发规则
 
 ### 项目当前状态：zhenguo (fork hermes)
