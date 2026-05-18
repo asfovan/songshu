@@ -598,7 +598,7 @@ def _build_zhenguo_tools_mcp_entry() -> dict:
         env["PYTHONPATH"] = pythonpath
     # Quiet mode + redaction defaults so the MCP wire stays clean.
     env["HERMES_QUIET"] = "1"
-    env["HERMES_REDACT_SECRETS"] = env.get("HERMES_REDACT_SECRETS", "true")
+    env["ZHENGUO_REDACT_SECRETS"] = env.get("ZHENGUO_REDACT_SECRETS", "true")
 
     out: dict[str, Any] = {
         "command": sys.executable,

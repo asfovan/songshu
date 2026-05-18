@@ -177,7 +177,7 @@ print_banner() {
     echo "┌─────────────────────────────────────────────────────────┐"
     echo "│             ⚕ ZhenGuo Installer                    │"
     echo "├─────────────────────────────────────────────────────────┤"
-    echo "│  An open source AI agent by Nous Research.              │"
+    echo "│  An open source AI agent by ZhenGuo.ai.                          │"
     echo "└─────────────────────────────────────────────────────────┘"
     echo -e "${NC}"
 }

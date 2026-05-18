@@ -219,13 +219,19 @@ from zhenguo_cli.env_loader import load_hermes_dotenv
 
 load_hermes_dotenv(project_env=PROJECT_ROOT / ".env")
 
-# Bridge security.redact_secrets from config.yaml → HERMES_REDACT_SECRETS env
+# Back-compat: legacy HERMES_REDACT_SECRETS in user .env files transparently
+# aliases to ZHENGUO_REDACT_SECRETS. Do this BEFORE the config bridge below
+# so the bridge's "is the env var already set?" check sees the legacy value.
+if "ZHENGUO_REDACT_SECRETS" not in os.environ and "HERMES_REDACT_SECRETS" in os.environ:
+    os.environ["ZHENGUO_REDACT_SECRETS"] = os.environ["HERMES_REDACT_SECRETS"]
+
+# Bridge security.redact_secrets from config.yaml → ZHENGUO_REDACT_SECRETS env
 # var BEFORE zhenguo_logging imports agent.redact (which snapshots the flag at
 # module-import time). Without this, config.yaml's toggle is ignored because
 # the setup_logging() call below imports agent.redact, which reads the env var
 # exactly once. Env var in .env still wins — this is config.yaml fallback only.
 try:
-    if "HERMES_REDACT_SECRETS" not in os.environ:
+    if "ZHENGUO_REDACT_SECRETS" not in os.environ:
         import yaml as _yaml_early
 
         _cfg_path = get_zhenguo_home() / "config.yaml"
@@ -235,7 +241,7 @@ try:
             if isinstance(_early_sec_cfg, dict):
                 _early_redact = _early_sec_cfg.get("redact_secrets")
                 if _early_redact is not None:
-                    os.environ["HERMES_REDACT_SECRETS"] = str(_early_redact).lower()
+                    os.environ["ZHENGUO_REDACT_SECRETS"] = str(_early_redact).lower()
             del _early_sec_cfg
         del _cfg_path
 except Exception:
