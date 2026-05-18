@@ -166,16 +166,31 @@ def prompt_proxy_menu() -> None:
                 "(not yet saved)."
             )
 
-    # Build choices based on current state.
+    # Build choices based on current state. Each label is self-describing
+    # — the user shouldn't need to scan back to the print_info block above
+    # to know what choosing "Keep" actually keeps. Long URLs get truncated
+    # so a stray auth-in-URL proxy doesn't blow past the terminal width.
+    def _shorten(url: str, limit: int = 50) -> str:
+        if len(url) <= limit:
+            return url
+        return url[: limit - 1] + "…"
+
     choices: list[str] = []
     actions: list[str] = []  # parallel list of action codes
 
     if shell and not persisted:
-        choices.append(f"Enable — use shell value ({shell.get('HTTPS_PROXY','')})")
+        shell_https = shell.get("HTTPS_PROXY", "")
+        choices.append(f"Enable — use shell value ({_shorten(shell_https)})")
         actions.append("enable_shell")
 
     if persisted:
-        choices.append("Keep current settings")
+        persisted_https = persisted.get("HTTPS_PROXY") or persisted.get("HTTP_PROXY") or ""
+        keep_label = (
+            f"Keep current — HTTPS_PROXY={_shorten(persisted_https)}"
+            if persisted_https
+            else "Keep current settings"
+        )
+        choices.append(keep_label)
         actions.append("keep")
         choices.append("Change proxy URL")
         actions.append("change")
@@ -184,7 +199,7 @@ def prompt_proxy_menu() -> None:
     else:
         choices.append("Enter a proxy URL manually")
         actions.append("change")
-        choices.append("Skip — no proxy")
+        choices.append("Keep current — no proxy")
         actions.append("keep")
 
     idx = prompt_choice("What would you like to do?", choices, 0)
