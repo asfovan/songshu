@@ -14,19 +14,129 @@
 
 WSL2 冒烟可先不用域名，用自签证书和 `https://localhost/` 验证。
 
-## 2. 一行安装
+### 1.1 GitHub SSH 私钥(必须 —— 仓库是 private)
+
+zhenguo 仓库是私有仓库，**不能匿名 clone**。VPS 上必须先配好可访问该仓库的 SSH 私钥，否则后面 install.sh 内部的 `git clone` 会失败（或 fallback 到 HTTPS 然后卡在交互式 username/password 提示）。
+
+#### 1.1.1 在 VPS 上生成新的 SSH key
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.sh | bash
+# 在 VPS 上以目标安装用户身份执行（不要 sudo）
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N "" -C "$(whoami)@$(hostname)"
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/id_ed25519
+chmod 644 ~/.ssh/id_ed25519.pub
 ```
 
-中国大陆 VPS 如果默认 apt 源（archive.ubuntu.com 或某些 aliyun POP）连不通,加 `--cn-mirror` 把 apt 源换成清华 tuna,原配置自动备份到 `*.bak-pre-zhenguo-cn-mirror`：
+`-N ""` 表示不设密码（部署机器上的 daemon 不能交互输入 passphrase）。如果机器只跑 zhenguo 这一个服务，这种 no-passphrase key 是常规做法。
+
+#### 1.1.2 将公钥挂到 GitHub
+
+打印公钥：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.sh | bash -s -- --cn-mirror
+cat ~/.ssh/id_ed25519.pub
 ```
 
-安装脚本会完成仓库拉取、Python / Node 依赖安装、配置初始化，并询问是否安装两个后台服务：
+选其中一种方式挂上去：
+
+| 方式 | 适用 | 操作 |
+|---|---|---|
+| **个人 SSH key** | 你自己的 VPS、长期使用 | https://github.com/settings/keys → New SSH key，粘贴公钥 |
+| **仓库 deploy key**（推荐） | 多 VPS 部署、只授权这个仓库 | https://github.com/asfovan/zhenguo/settings/keys → Add deploy key，粘贴公钥；`Allow write access` **不要勾**（部署机只需读） |
+
+#### 1.1.3 写 SSH config 并验证
+
+```bash
+# 追加到 ~/.ssh/config（首次没有就直接创建）
+cat >> ~/.ssh/config <<'EOF'
+
+Host github.com
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+EOF
+chmod 600 ~/.ssh/config
+```
+
+验证：
+
+```bash
+ssh -T git@github.com
+```
+
+成功应返回类似：
+
+```
+Hi asfovan! You've successfully authenticated, but GitHub does not provide shell access.
+```
+
+或者（如果用的是 deploy key）：
+
+```
+Hi asfovan/zhenguo! You've successfully authenticated, but GitHub does not provide shell access.
+```
+
+只有看到这一行，才能继续 §2。
+
+#### 1.1.4 国内 VPS 的额外动作
+
+国内云厂商（阿里云大陆 region、腾讯云大陆 region 等）直连 `github.com:22` 经常被限速到几十 KB/s，clone 会龟速 / 中断。在国内 VPS 上：
+
+- 先在 VPS 装一个翻墙客户端（Clash / V2Ray / Hysteria 都行），监听本地 SOCKS5 端口（假设 `127.0.0.1:7890`）
+- 给 `~/.ssh/config` 的 `Host github.com` 段追加一行 `ProxyCommand`：
+
+```
+  ProxyCommand nc -X 5 -x 127.0.0.1:7890 %h %p
+```
+
+需要 `nc`（OpenBSD netcat，Ubuntu 包名 `netcat-openbsd`）。
+
+再次跑 `ssh -T git@github.com` 应该秒回。
+
+**⚠ 海外 VPS 不需要 ProxyCommand**，加了反而会失败（VPS 本机没 7890 监听）。
+
+### 1.2 网络代理（messaging 平台需要时）
+
+如果要把 zhenguo 接入 Telegram / Discord 等被墙的服务，gateway daemon 自身也需要 HTTPS 代理。这部分**不影响 git clone**，是后置步骤，看 §5。
+
+## 2. 安装
+
+zhenguo 仓库私有，不支持 `curl ... | bash` 一行流（GitHub 对未认证请求返回 404）。标准两步：
+
+```bash
+# 1. clone（用 §1.1 配好的 SSH key）
+git clone git@github.com:asfovan/zhenguo.git /tmp/zhenguo-bootstrap
+
+# 2. 跑 install.sh
+bash /tmp/zhenguo-bootstrap/scripts/install.sh
+
+# 3. 清掉 bootstrap 目录（install.sh 会把代码 clone 到 ~/.zhenguo/zhenguo/，
+#    bootstrap 副本无用了）
+rm -rf /tmp/zhenguo-bootstrap
+```
+
+`install.sh` 会完成仓库重新拉取、Python / Node 依赖安装、配置初始化，并询问是否安装两个后台服务。
+
+### 2.1 常用 flag
+
+| flag | 默认 | 用途 |
+|---|---|---|
+| `--cn-mirror` | off | 国内 VPS apt 源换成清华 tuna（原配置备份到 `*.bak-pre-zhenguo-cn-mirror`）。仅在默认 `archive.ubuntu.com` / aliyun POP 连不通时加 |
+| `--zhenguo-home <dir>` | `$HOME/.zhenguo` | 自定义 ZHENGUO_HOME 路径（数据 + 代码副本都跟着走） |
+| `--dir <path>` | 跟随 `--zhenguo-home` | 单独指定代码安装目录 |
+| `--skip-browser` | off | 不下载 Playwright Chromium（浏览器工具不可用，但安装快） |
+
+例：国内 VPS：
+
+```bash
+bash /tmp/zhenguo-bootstrap/scripts/install.sh --cn-mirror
+```
+
+### 2.2 服务安装
+
+安装脚本默认会询问是否把 gateway 和 dashboard 装成 systemd user service。回答 yes 后会执行：
 
 ```bash
 zhenguo gateway install
@@ -47,6 +157,12 @@ sudo zhenguo gateway install --system --run-as-user "$USER"
 sudo zhenguo dashboard install --system --run-as-user "$USER"
 sudo zhenguo gateway start --system
 sudo zhenguo dashboard start --system
+```
+
+User service 需要 linger（否则用户登出后服务停）：
+
+```bash
+sudo loginctl enable-linger $USER
 ```
 
 ## 3. Dashboard Token
@@ -107,7 +223,26 @@ zhenguo config set model.api_key sk-REPLACE_WITH_YOUR_KEY
 zhenguo setup
 ```
 
-## 5. 配置 Telegram
+## 5. 配置 messaging 平台
+
+### 5.1 网络代理（被墙服务必须）
+
+Telegram / Discord 等在国内被墙，gateway daemon 需要 HTTPS 代理才能连上。**daemon 不继承 shell env**，必须把代理持久化到 `~/.zhenguo/.env`：
+
+```bash
+# 交互式（推荐）—— 检测到 shell 有 HTTPS_PROXY 时默认 yes 持久化
+zhenguo setup network
+
+# 或脚本式
+zhenguo config set HTTPS_PROXY http://127.0.0.1:7890
+zhenguo config set HTTP_PROXY  http://127.0.0.1:7890
+# 取消
+zhenguo config unset HTTPS_PROXY
+```
+
+海外 VPS 不需要这一步。
+
+### 5.2 Telegram
 
 1. 在 Telegram 找到 `@BotFather`
 2. 发送 `/newbot` 创建 bot，保存 bot token
@@ -223,7 +358,17 @@ cd /usr/local/lib/zhenguo
 
 ## 9. 常见问题
 
-从旧 hermes / H2 前环境升级：
+### git clone 失败
+
+最常见两种：
+
+| 表现 | 原因 | 修复 |
+|---|---|---|
+| `Permission denied (publickey)` | SSH 公钥没挂到 GitHub，或挂错账户 | 重新执行 §1.1.2 / §1.1.3 |
+| `SSH failed, trying HTTPS...` 然后卡在 `Username for 'https://github.com':` | 私有仓库 HTTPS fallback 拿不到凭证 | Ctrl+C 中断，按 §1.1 重新配 SSH，再跑 install.sh |
+| clone 很慢、`fatal: early EOF` | 国内 VPS 直连 GitHub 被限速 / 抖动 | 走 §1.1.4 的 SOCKS ProxyCommand 方案 |
+
+### 从旧 hermes / H2 前环境升级
 
 ```bash
 unset HERMES_HOME HERMES_HOME_MODE
@@ -234,7 +379,7 @@ if [ -d ~/.hermes ] && [ ! -e ~/.zhenguo ]; then mv ~/.hermes ~/.zhenguo; fi
 如果 shell profile、systemd unit、launchd service 或镜像里仍设置了
 `HERMES_HOME` / `HERMES_HOME_MODE`，改成 `ZHENGUO_HOME` / `ZHENGUO_HOME_MODE`。
 
-token 丢了：
+### token 丢了
 
 ```bash
 rm ~/.zhenguo/dashboard_token
@@ -242,21 +387,23 @@ systemctl --user restart zhenguo-dashboard
 cat ~/.zhenguo/dashboard_token
 ```
 
-gateway 起不来：
+### gateway 起不来
 
 ```bash
 journalctl --user -u zhenguo-gateway -n 100 --no-pager
 zhenguo gateway status --deep
 ```
 
-dashboard 起不来：
+常见原因：messaging 平台连接超时 → 90% 是缺代理（§5.1）。
+
+### dashboard 起不来
 
 ```bash
 journalctl --user -u zhenguo-dashboard -n 100 --no-pager
 zhenguo dashboard status --deep
 ```
 
-LLM 首 token 变慢：
+### LLM 首 token 变慢
 
 ```bash
 zhenguo dashboard --port 9119 --host 127.0.0.1
@@ -267,12 +414,14 @@ zhenguo dashboard --port 9119 --host 127.0.0.1
 
 ## 10. 端到端验收 Checklist
 
+- `ssh -T git@github.com` 返回 `Hi asfovan!` 或 `Hi asfovan/zhenguo!`
 - `zhenguo --version` 可执行
 - `~/.zhenguo/config.yaml` 存在
 - `~/.zhenguo/.env` 存在
 - `~/.zhenguo/dashboard_token` 存在且权限不宽于用户可读写
 - `systemctl --user status zhenguo-gateway` 为 active
 - `systemctl --user status zhenguo-dashboard` 为 active
+- 国内 VPS：`zhenguo config show | grep -i proxy` 能看到持久化的 HTTPS_PROXY
 - `https://zhenguo.example.com/` 可在桌面浏览器打开
 - 手机浏览器可打开同一 HTTPS 地址
 - Telegram bot 发消息后 dashboard sessions 出现新会话
