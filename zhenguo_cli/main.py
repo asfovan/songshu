@@ -1398,7 +1398,7 @@ def cmd_postinstall(args):
     """One-shot bootstrap for pip users: install non-Python deps + run setup."""
     from zhenguo_cli.dep_ensure import ensure_dependency
 
-    print("⚕ ZhenGuo post-install bootstrap")
+    print("🌰 ZhenGuo post-install bootstrap")
     print()
 
     for dep in ("node", "browser", "ripgrep", "ffmpeg"):
@@ -6772,7 +6772,7 @@ def _cmd_update_check():
         elif result == 0:
             print("✓ Already up to date.")
         else:
-            print("⚕ Update available on PyPI.")
+            print("🌰 Update available on PyPI.")
             print(f"  Run '{recommended_update_command()}' to install.")
         return
 
@@ -6833,7 +6833,7 @@ def _cmd_update_check():
         print("✓ Already up to date.")
     else:
         commits_word = "commit" if behind == 1 else "commits"
-        print(f"⚕ Update available: {behind} {commits_word} behind {compare_branch}.")
+        print(f"🌰 Update available: {behind} {commits_word} behind {compare_branch}.")
         from zhenguo_cli.config import recommended_update_command
 
         print(f"  Run '{recommended_update_command()}' to install.")
@@ -7086,7 +7086,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
     )
     assume_yes = bool(getattr(args, "yes", False))
 
-    print("⚕ Updating ZhenGuo...")
+    print("🌰 Updating ZhenGuo...")
     print()
 
     # Pre-update backup — runs before any git/file mutation so users can
