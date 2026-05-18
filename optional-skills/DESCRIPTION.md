@@ -1,6 +1,6 @@
 # Optional Skills
 
-Official skills maintained by Nous Research that are **not activated by default**.
+Official skills maintained by ZhenGuo.ai that are **not activated by default**.
 
 These skills ship with the zhenguo repository but are not copied to
 `~/.zhenguo/skills/` during setup. They are discoverable via the Skills Hub:
