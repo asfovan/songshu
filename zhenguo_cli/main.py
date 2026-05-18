@@ -11,6 +11,11 @@ Usage:
     zhenguo gateway status      # Show gateway status
     zhenguo gateway install     # Install gateway service
     zhenguo gateway uninstall   # Uninstall gateway service
+    zhenguo dashboard           # Run dashboard in foreground
+    zhenguo dashboard start     # Start dashboard service
+    zhenguo dashboard status    # Show dashboard service status
+    zhenguo dashboard install   # Install dashboard service
+    zhenguo dashboard uninstall # Uninstall dashboard service
     zhenguo setup               # Interactive setup wizard
     zhenguo logout             # Clear stored authentication
     zhenguo status              # Show status of all components
@@ -8804,6 +8809,12 @@ def _report_dashboard_status() -> int:
 
 def cmd_dashboard(args):
     """Start the web UI server, or (with --stop/--status) manage running ones."""
+    if getattr(args, "dashboard_command", None):
+        from zhenguo_cli.dashboard_service import dashboard_service_command
+
+        dashboard_service_command(args)
+        return
+
     # --status: report running dashboards and exit, no deps needed.
     if getattr(args, "status", False):
         count = _report_dashboard_status()
@@ -11432,6 +11443,74 @@ Examples:
         "--status",
         action="store_true",
         help="List running zhenguo dashboard processes and exit",
+    )
+    dashboard_subparsers = dashboard_parser.add_subparsers(dest="dashboard_command")
+
+    dashboard_start = dashboard_subparsers.add_parser(
+        "start", help="Start the installed systemd background service"
+    )
+    dashboard_start.add_argument(
+        "--system",
+        action="store_true",
+        help="Target the Linux system-level dashboard service",
+    )
+
+    dashboard_stop = dashboard_subparsers.add_parser(
+        "stop", help="Stop the dashboard service"
+    )
+    dashboard_stop.add_argument(
+        "--system",
+        action="store_true",
+        help="Target the Linux system-level dashboard service",
+    )
+
+    dashboard_restart = dashboard_subparsers.add_parser(
+        "restart", help="Restart the dashboard service"
+    )
+    dashboard_restart.add_argument(
+        "--system",
+        action="store_true",
+        help="Target the Linux system-level dashboard service",
+    )
+
+    dashboard_status = dashboard_subparsers.add_parser(
+        "status", help="Show dashboard service status"
+    )
+    dashboard_status.add_argument("--deep", action="store_true", help="Deep status check")
+    dashboard_status.add_argument(
+        "-l",
+        "--full",
+        action="store_true",
+        help="Show full, untruncated service/log output where supported",
+    )
+    dashboard_status.add_argument(
+        "--system",
+        action="store_true",
+        help="Target the Linux system-level dashboard service",
+    )
+
+    dashboard_install = dashboard_subparsers.add_parser(
+        "install", help="Install dashboard as a systemd background service"
+    )
+    dashboard_install.add_argument("--force", action="store_true", help="Force reinstall")
+    dashboard_install.add_argument(
+        "--system",
+        action="store_true",
+        help="Install as a Linux system-level service (starts at boot)",
+    )
+    dashboard_install.add_argument(
+        "--run-as-user",
+        dest="run_as_user",
+        help="User account the Linux system service should run as",
+    )
+
+    dashboard_uninstall = dashboard_subparsers.add_parser(
+        "uninstall", help="Uninstall dashboard service"
+    )
+    dashboard_uninstall.add_argument(
+        "--system",
+        action="store_true",
+        help="Target the Linux system-level dashboard service",
     )
     dashboard_parser.set_defaults(func=cmd_dashboard)
 

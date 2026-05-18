@@ -4,7 +4,7 @@
 
 zhenguo 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基于 [UPSTREAM.md](./UPSTREAM.md) 记录的 upstream hermes-agent baseline 做减法和响应优化，保留消息网关、浏览器 dashboard、OpenAI 兼容 API server、精选模型 provider、精选 skills 等核心能力。
 
-当前仓库已完成 Z 系列核心减法与优化，正在部署阶段前清理剩余兼容残留。
+当前仓库已完成 Z 系列核心减法与优化，正在补齐单机部署形态。
 
 ## 当前范围
 
@@ -27,7 +27,9 @@ cd web && npm install && cd ..
 ```bash
 uv run zhenguo --version
 uv run zhenguo dashboard --port 9119
+uv run zhenguo dashboard install
 uv run zhenguo gateway run
+uv run zhenguo gateway install
 uv run pytest
 ```
 
@@ -46,7 +48,7 @@ https://github.com/asfovan/zhenguo.git
 
 ## 文档
 
-上游公开 Docusaurus 文档站已从本 fork 删除。当前开发笔记放在 [docs/development/](./docs/development/)，仓库级规则放在 [AGENTS.md](./AGENTS.md)。
+上游公开 Docusaurus 文档站已从本 fork 删除。部署说明见 [docs/deploy.md](./docs/deploy.md)，当前开发笔记放在 [docs/development/](./docs/development/)，仓库级规则放在 [AGENTS.md](./AGENTS.md)。
 
 ## 许可证
 
