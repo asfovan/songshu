@@ -5,14 +5,14 @@
  * ~/.hermes/kanban.db. Calls the plugin's backend at /api/plugins/kanban/
  * and tails task_events over a WebSocket for live updates.
  *
- * Plain IIFE, no build step. Uses window.__HERMES_PLUGIN_SDK__ for React +
+ * Plain IIFE, no build step. Uses window.__ZHENGUO_PLUGIN_SDK__ for React +
  * shadcn primitives; HTML5 drag-and-drop for card movement on desktop and
  * a pointer-based fallback for touch.
  */
 (function () {
   "use strict";
 
-  const SDK = window.__HERMES_PLUGIN_SDK__;
+  const SDK = window.__ZHENGUO_PLUGIN_SDK__;
   if (!SDK) return;
 
   const { React } = SDK;
@@ -3137,7 +3137,7 @@
   // Register
   // -------------------------------------------------------------------------
 
-  if (window.__HERMES_PLUGINS__ && typeof window.__HERMES_PLUGINS__.register === "function") {
-    window.__HERMES_PLUGINS__.register("kanban", KanbanPage);
+  if (window.__ZHENGUO_PLUGINS__ && typeof window.__ZHENGUO_PLUGINS__.register === "function") {
+    window.__ZHENGUO_PLUGINS__.register("kanban", KanbanPage);
   }
 })();
