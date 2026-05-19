@@ -212,20 +212,20 @@ class TestToolsetConsistency:
             for inc in ts["includes"]:
                 assert inc in TOOLSETS, f"{name} includes unknown toolset '{inc}'"
 
-    def test_hermes_platforms_share_core_tools(self):
-        """All hermes-* platform toolsets share the same core tools.
+    def test_zhenguo_platforms_share_core_tools(self):
+        """All zhenguo-* platform toolsets share the same core tools.
 
         Platform-specific additions (for example Feishu document tools) are allowed on top —
         the invariant is that the core set is identical across platforms.
         """
         platforms = [
-            "hermes-cli",
-            "hermes-telegram",
-            "hermes-email",
-            "hermes-feishu",
-            "hermes-wecom",
-            "hermes-wecom-callback",
-            "hermes-webhook",
+            "zhenguo-cli",
+            "zhenguo-telegram",
+            "zhenguo-email",
+            "zhenguo-feishu",
+            "zhenguo-wecom",
+            "zhenguo-wecom-callback",
+            "zhenguo-webhook",
         ]
         tool_sets = [set(TOOLSETS[p]["tools"]) for p in platforms]
         # All platforms must contain the shared core; platform-specific
@@ -256,8 +256,8 @@ class TestPluginToolsets:
 
 
 class TestDefaultPlatformWebSearchCoverage:
-    def test_hermes_telegram_toolset_includes_web_search(self):
-        assert "web_search" in resolve_toolset("hermes-telegram")
+    def test_zhenguo_telegram_toolset_includes_web_search(self):
+        assert "web_search" in resolve_toolset("zhenguo-telegram")
 
-    def test_hermes_api_server_toolset_includes_web_search(self):
-        assert "web_search" in resolve_toolset("hermes-api-server")
+    def test_zhenguo_api_server_toolset_includes_web_search(self):
+        assert "web_search" in resolve_toolset("zhenguo-api-server")
