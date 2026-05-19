@@ -39,8 +39,8 @@ def test_bundled_plugins_discovered():
     assert plugins_dir.is_dir(), f"Missing {plugins_dir}"
 
     child_dirs = [c for c in plugins_dir.iterdir() if c.is_dir() and c.name != "__pycache__"]
-    # Z3: reduced retained set is 7 provider plugins.
-    assert len(child_dirs) == 7, f"Expected 7 provider plugins, found {len(child_dirs)}: {[c.name for c in child_dirs]}"
+    # Z3 baseline 7 + zhenguo-api gateway = 8.
+    assert len(child_dirs) == 8, f"Expected 8 provider plugins, found {len(child_dirs)}: {[c.name for c in child_dirs]}"
 
     for child in child_dirs:
         assert (child / "__init__.py").exists(), f"{child.name} missing __init__.py"

@@ -202,6 +202,10 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "deepseek-chat",
         "deepseek-reasoner",
     ],
+    "zhenguo-api": [
+        "claude-opus-4-7",
+        "gpt-5.5",
+    ],
 }
 
 # ---------------------------------------------------------------------------
@@ -2006,6 +2010,28 @@ def azure_foundry_model_api_mode(model_name: Optional[str]) -> Optional[str]:
     for prefix in _AZURE_FOUNDRY_RESPONSES_PREFIXES:
         if raw.startswith(prefix):
             return "codex_responses"
+    return None
+
+
+def zhenguo_api_model_api_mode(model_name: Optional[str]) -> Optional[str]:
+    """Map a ZhenGuo gateway model name → api_mode.
+
+    The ZhenGuo gateway (https://api.zhenguo.ai) multiplexes two wire
+    protocols under one base URL + one API key:
+
+      - ``claude-*`` → ``anthropic_messages`` (POST /v1/messages, x-api-key)
+      - ``gpt-*``    → ``codex_responses``    (POST /v1/responses, Bearer)
+
+    Returns ``None`` for unrecognised models so the caller can fall back to
+    the configured / default api_mode.
+    """
+    raw = str(model_name or "").strip().lower()
+    if not raw:
+        return None
+    if raw.startswith("claude"):
+        return "anthropic_messages"
+    if raw.startswith("gpt"):
+        return "codex_responses"
     return None
 
 
