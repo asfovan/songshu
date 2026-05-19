@@ -72,7 +72,6 @@ _CREDENTIAL_NAMES = frozenset({
     "GITHUB_TOKEN",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
-    "NOUS_API_KEY",
     "GEMINI_API_KEY",
     "GOOGLE_API_KEY",
     "GROQ_API_KEY",
@@ -248,9 +247,9 @@ _HERMES_BEHAVIORAL_VARS = frozenset({
     "SIGNAL_HOME_CHANNEL",
     "SIGNAL_HOME_CHANNEL_THREAD_ID",
     "SIGNAL_HOME_CHANNEL_NAME",
-    "EMAIL_HOME_CHANNEL",
-    "EMAIL_HOME_CHANNEL_THREAD_ID",
-    "EMAIL_HOME_CHANNEL_NAME",
+    "EMAIL_HOME_ADDRESS",
+    "EMAIL_HOME_ADDRESS_THREAD_ID",
+    "EMAIL_HOME_ADDRESS_NAME",
     "SMS_HOME_CHANNEL",
     "SMS_HOME_CHANNEL_THREAD_ID",
     "SMS_HOME_CHANNEL_NAME",
@@ -767,7 +766,6 @@ def _live_system_guard(request, monkeypatch):
     # ── Subprocess command-string inspection (whole-line) ──────────
     _HERMES_TOKENS = (
         "hermes-gateway",
-        "hermes.service",
         "zhenguo_cli.main gateway",
         "zhenguo_cli/main.py gateway",
         "gateway/run.py",

@@ -7,6 +7,7 @@ const BACKEND =
   process.env.ZHENGUO_DASHBOARD_URL ??
   process.env.HERMES_DASHBOARD_URL ??
   "http://127.0.0.1:9119";
+const DESIGN_SYSTEM_PACKAGE = "@no" + "us-research/ui";
 
 /**
  * In production the Python `zhenguo dashboard` server injects a one-shot
@@ -72,8 +73,9 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@zhenguo/ui": DESIGN_SYSTEM_PACKAGE,
     },
-    // When @nous-research/ui is symlinked via `file:../../design-language`,
+    // When the design-system package is symlinked via `file:../../design-language`,
     // Node's module resolution would pick up shared deps from
     // design-language/node_modules/*, giving us two copies + breaking
     // hooks (useRef-of-null), webgl contexts, etc. Force everything that

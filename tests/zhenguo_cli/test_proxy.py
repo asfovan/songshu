@@ -1,12 +1,9 @@
-"""Tests for the `hermes proxy` subcommand and its upstream adapters."""
+"""Tests for the `zhenguo proxy` subcommand and server."""
 
 from __future__ import annotations
 
 import asyncio
-import json
 import os
-import threading
-from pathlib import Path
 from typing import Any, Dict
 from unittest.mock import MagicMock, patch
 
@@ -14,7 +11,6 @@ import pytest
 
 from zhenguo_cli.proxy.adapters import ADAPTERS, get_adapter
 from zhenguo_cli.proxy.adapters.base import UpstreamAdapter, UpstreamCredential
-from zhenguo_cli.proxy.adapters.nous_portal import NousPortalAdapter
 
 
 # ---------------------------------------------------------------------------
@@ -22,225 +18,13 @@ from zhenguo_cli.proxy.adapters.nous_portal import NousPortalAdapter
 # ---------------------------------------------------------------------------
 
 
-def test_registry_lists_nous():
-    assert "nous" in ADAPTERS
-
-
-def test_get_adapter_returns_instance():
-    adapter = get_adapter("nous")
-    assert isinstance(adapter, NousPortalAdapter)
-    assert isinstance(adapter, UpstreamAdapter)
-
-
-def test_get_adapter_case_insensitive():
-    assert isinstance(get_adapter("NOUS"), NousPortalAdapter)
-    assert isinstance(get_adapter("  Nous  "), NousPortalAdapter)
+def test_registry_starts_empty_after_managed_upstream_removal():
+    assert ADAPTERS == {}
 
 
 def test_get_adapter_unknown_provider_raises():
-    with pytest.raises(ValueError, match="anthropic"):
-        get_adapter("anthropic")  # not yet implemented
-
-
-# ---------------------------------------------------------------------------
-# NousPortalAdapter
-# ---------------------------------------------------------------------------
-
-
-def _write_auth_store(hermes_home: Path, nous_state: Dict[str, Any]) -> Path:
-    """Write an auth.json with the given nous state into a hermetic ZHENGUO_HOME."""
-    auth_path = hermes_home / "auth.json"
-    auth_path.write_text(json.dumps({
-        "version": 1,
-        "providers": {"nous": nous_state},
-    }))
-    return auth_path
-
-
-def test_nous_adapter_metadata():
-    adapter = NousPortalAdapter()
-    assert adapter.name == "nous"
-    assert adapter.display_name == "Nous Portal"
-    assert "/chat/completions" in adapter.allowed_paths
-    assert "/embeddings" in adapter.allowed_paths
-    assert "/completions" in adapter.allowed_paths
-    assert "/models" in adapter.allowed_paths
-
-
-def test_nous_adapter_not_authenticated_when_no_auth_file(tmp_path, monkeypatch):
-    # ZHENGUO_HOME is already set by conftest, but make doubly sure
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    adapter = NousPortalAdapter()
-    assert not adapter.is_authenticated()
-
-
-def test_nous_adapter_not_authenticated_when_provider_missing(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    (tmp_path / "auth.json").write_text(json.dumps({
-        "version": 1,
-        "providers": {},
-    }))
-    assert not NousPortalAdapter().is_authenticated()
-
-
-def test_nous_adapter_authenticated_with_agent_key(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    _write_auth_store(tmp_path, {
-        "agent_key": "ov-test-key",
-        "agent_key_expires_at": "2099-01-01T00:00:00Z",
-        "inference_base_url": "https://inference-api.nousresearch.com/v1",
-    })
-    assert NousPortalAdapter().is_authenticated()
-
-
-def test_nous_adapter_authenticated_with_refresh_token_only(tmp_path, monkeypatch):
-    """If access_token+refresh_token exist but no agent_key yet, we can still mint."""
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    _write_auth_store(tmp_path, {
-        "access_token": "access-tok",
-        "refresh_token": "refresh-tok",
-    })
-    assert NousPortalAdapter().is_authenticated()
-
-
-def test_nous_adapter_get_credential_refreshes_and_persists(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    _write_auth_store(tmp_path, {
-        "access_token": "access-tok",
-        "refresh_token": "refresh-tok",
-        "client_id": "hermes-cli",
-        "portal_base_url": "https://portal.nousresearch.com",
-        "inference_base_url": "https://inference-api.nousresearch.com/v1",
-    })
-
-    refreshed_state = {
-        "access_token": "access-tok",
-        "refresh_token": "refresh-tok",
-        "client_id": "hermes-cli",
-        "portal_base_url": "https://portal.nousresearch.com",
-        "inference_base_url": "https://inference-api.nousresearch.com/v1",
-        "agent_key": "minted-bearer",
-        "agent_key_expires_at": "2099-01-01T00:00:00Z",
-    }
-
-    with patch(
-        "zhenguo_cli.proxy.adapters.nous_portal.refresh_nous_oauth_from_state",
-        return_value=refreshed_state,
-    ) as mock_refresh:
-        adapter = NousPortalAdapter()
-        cred = adapter.get_credential()
-
-    mock_refresh.assert_called_once()
-    assert cred.bearer == "minted-bearer"
-    assert cred.base_url == "https://inference-api.nousresearch.com/v1"
-    assert cred.expires_at == "2099-01-01T00:00:00Z"
-    assert cred.token_type == "Bearer"
-
-    # Verify state was persisted back
-    stored = json.loads((tmp_path / "auth.json").read_text())
-    assert stored["providers"]["nous"]["agent_key"] == "minted-bearer"
-
-
-def test_nous_adapter_get_credential_raises_when_not_logged_in(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    adapter = NousPortalAdapter()
-    with pytest.raises(RuntimeError, match="zhenguo login nous"):
-        adapter.get_credential()
-
-
-def test_nous_adapter_get_credential_raises_on_refresh_failure(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    _write_auth_store(tmp_path, {
-        "access_token": "access-tok",
-        "refresh_token": "refresh-tok",
-    })
-
-    with patch(
-        "zhenguo_cli.proxy.adapters.nous_portal.refresh_nous_oauth_from_state",
-        side_effect=RuntimeError("Refresh session has been revoked"),
-    ):
-        adapter = NousPortalAdapter()
-        with pytest.raises(RuntimeError, match="Refresh session has been revoked"):
-            adapter.get_credential()
-
-
-def test_nous_adapter_get_credential_raises_when_no_agent_key_returned(tmp_path, monkeypatch):
-    """If the refresh helper succeeds but produces no agent_key, we surface a clear error."""
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    _write_auth_store(tmp_path, {
-        "access_token": "access-tok",
-        "refresh_token": "refresh-tok",
-    })
-
-    with patch(
-        "zhenguo_cli.proxy.adapters.nous_portal.refresh_nous_oauth_from_state",
-        return_value={"access_token": "a", "refresh_token": "r"},
-    ):
-        adapter = NousPortalAdapter()
-        with pytest.raises(RuntimeError, match="did not return a usable agent_key"):
-            adapter.get_credential()
-
-
-def test_nous_adapter_concurrent_refresh_serialized(tmp_path, monkeypatch):
-    """Two parallel get_credential() calls must serialize through the lock."""
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    _write_auth_store(tmp_path, {
-        "access_token": "a", "refresh_token": "r",
-    })
-
-    call_log: list = []
-    in_flight = threading.Event()
-    overlap_detected = threading.Event()
-    counter = [0]
-    counter_lock = threading.Lock()
-
-    def serializing_refresh(state, **kwargs):
-        # If another thread is already inside refresh, the lock is broken.
-        if in_flight.is_set():
-            overlap_detected.set()
-        in_flight.set()
-        try:
-            call_log.append(threading.current_thread().ident)
-            # Simulate refresh latency so any race window is exposed.
-            import time
-            time.sleep(0.05)
-            with counter_lock:
-                counter[0] += 1
-                idx = counter[0]
-            return {
-                **state,
-                "agent_key": f"key-{idx}",
-                "agent_key_expires_at": "2099-01-01T00:00:00Z",
-                "inference_base_url": "https://inference-api.nousresearch.com/v1",
-            }
-        finally:
-            in_flight.clear()
-
-    adapter = NousPortalAdapter()
-    results: list = []
-    errors: list = []
-
-    def worker():
-        try:
-            results.append(adapter.get_credential().bearer)
-        except Exception as exc:  # pragma: no cover - shouldn't happen
-            errors.append(exc)
-
-    with patch(
-        "zhenguo_cli.proxy.adapters.nous_portal.refresh_nous_oauth_from_state",
-        side_effect=serializing_refresh,
-    ):
-        threads = [threading.Thread(target=worker) for _ in range(3)]
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
-
-    assert not errors, f"workers errored: {errors}"
-    assert len(results) == 3
-    assert len(call_log) == 3
-    assert not overlap_detected.is_set(), "refresh calls overlapped — lock is broken"
-    assert all(r.startswith("key-") for r in results)
+    with pytest.raises(ValueError, match="Available: \\(none\\)"):
+        get_adapter("anthropic")
 
 
 # ---------------------------------------------------------------------------
@@ -469,9 +253,7 @@ def test_cmd_proxy_status_runs(capsys, tmp_path, monkeypatch):
     rc = cmd_proxy_status(args)
     assert rc == 0
     out = capsys.readouterr().out
-    assert "nous" in out
-    assert "Nous Portal" in out
-    assert "not logged in" in out
+    assert "ZhenGuo proxy upstream adapters" in out
 
 
 def test_cmd_proxy_providers_runs(capsys):
@@ -481,8 +263,7 @@ def test_cmd_proxy_providers_runs(capsys):
     rc = cmd_proxy_list_providers(args)
     assert rc == 0
     out = capsys.readouterr().out
-    assert "nous" in out
-    assert "Nous Portal" in out
+    assert "Available proxy upstream providers" in out
 
 
 def test_cmd_proxy_start_refuses_unknown_provider(capsys):
@@ -498,15 +279,15 @@ def test_cmd_proxy_start_refuses_unknown_provider(capsys):
     assert "no-such-provider" in err
 
 
-def test_cmd_proxy_start_refuses_when_unauthenticated(capsys, tmp_path, monkeypatch):
+def test_cmd_proxy_start_requires_provider(capsys, tmp_path, monkeypatch):
     monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
     from zhenguo_cli.proxy.cli import cmd_proxy_start
 
     args = MagicMock()
-    args.provider = "nous"
+    args.provider = None
     args.host = None
     args.port = None
     rc = cmd_proxy_start(args)
     assert rc == 2
     err = capsys.readouterr().err
-    assert "zhenguo login nous" in err
+    assert "no proxy upstream provider specified" in err

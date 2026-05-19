@@ -248,28 +248,28 @@ def test_provider_auth_state_falls_back_to_global_when_profile_has_none(profile_
     from zhenguo_cli.auth import get_provider_auth_state
 
     _write(profile_env["global"] / "auth.json", _make_auth_store(providers={
-        "nous": {"access_token": "nous-global", "refresh_token": "rt-global"},
+        "anthropic": {"access_token": "anthropic-global", "refresh_token": "rt-global"},
     }))
     _write(profile_env["profile"] / "auth.json", _make_auth_store(providers={}))
 
-    state = get_provider_auth_state("nous")
+    state = get_provider_auth_state("anthropic")
     assert state is not None
-    assert state["access_token"] == "nous-global"
+    assert state["access_token"] == "anthropic-global"
 
 
 def test_provider_auth_state_profile_wins_when_present(profile_env):
     from zhenguo_cli.auth import get_provider_auth_state
 
     _write(profile_env["global"] / "auth.json", _make_auth_store(providers={
-        "nous": {"access_token": "nous-global"},
+        "anthropic": {"access_token": "anthropic-global"},
     }))
     _write(profile_env["profile"] / "auth.json", _make_auth_store(providers={
-        "nous": {"access_token": "nous-profile"},
+        "anthropic": {"access_token": "anthropic-profile"},
     }))
 
-    state = get_provider_auth_state("nous")
+    state = get_provider_auth_state("anthropic")
     assert state is not None
-    assert state["access_token"] == "nous-profile"
+    assert state["access_token"] == "anthropic-profile"
 
 
 def test_provider_auth_state_returns_none_when_neither_has_it(profile_env):
@@ -278,7 +278,7 @@ def test_provider_auth_state_returns_none_when_neither_has_it(profile_env):
     _write(profile_env["global"] / "auth.json", _make_auth_store(providers={}))
     _write(profile_env["profile"] / "auth.json", _make_auth_store(providers={}))
 
-    assert get_provider_auth_state("nous") is None
+    assert get_provider_auth_state("anthropic") is None
 
 
 # ---------------------------------------------------------------------------

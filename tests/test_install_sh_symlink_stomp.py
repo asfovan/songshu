@@ -91,7 +91,16 @@ def test_re_running_setup_path_block_preserves_pip_entry_point(tmp_path: Path) -
 
     block = _extract_setup_path_shim_block()
     # Drive the block with the real env vars setup_path() sets.
-    script = f'set -e\nZHENGUO_BIN={pip_entry!s}\ncommand_link_dir={command_link_dir!s}\n{block}\n'
+    script = (
+        "set -e\n"
+        f"ZHENGUO_BIN={pip_entry!s}\n"
+        f"command_link_dir={command_link_dir!s}\n"
+        "ZHENGUO_HOME_EXPLICIT=false\n"
+        "run_setup_path_block() {\n"
+        f"{block}\n"
+        "}\n"
+        "run_setup_path_block\n"
+    )
     result = subprocess.run(
         ["bash", "-c", script],
         capture_output=True,

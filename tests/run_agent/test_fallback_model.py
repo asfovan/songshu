@@ -319,30 +319,30 @@ class TestTryActivateFallback:
             assert agent._try_activate_fallback() is False
             assert agent._fallback_activated is False
 
-    def test_activates_nous_fallback(self):
-        """Nous Portal fallback should use OAuth credentials and chat_completions mode."""
+    def test_activates_deepseek_fallback(self):
+        """Direct provider fallback should use resolved credentials and chat_completions mode."""
         agent = _make_agent(
-            fallback_model={"provider": "nous", "model": "nous-hermes-3"},
+            fallback_model={"provider": "deepseek", "model": "deepseek-chat"},
         )
         mock_client = _mock_resolve(
-            api_key="nous-agent-key-abc",
-            base_url="https://inference-api.nousresearch.com/v1",
+            api_key="deepseek-key-abc",
+            base_url="https://api.deepseek.com/v1",
         )
         with patch(
             "agent.auxiliary_client.resolve_provider_client",
-            return_value=(mock_client, "nous-hermes-3"),
+            return_value=(mock_client, "deepseek-chat"),
         ):
             result = agent._try_activate_fallback()
             assert result is True
-            assert agent.model == "nous-hermes-3"
-            assert agent.provider == "nous"
+            assert agent.model == "deepseek-chat"
+            assert agent.provider == "deepseek"
             assert agent.api_mode == "chat_completions"
             assert agent.client is mock_client
 
-    def test_nous_fallback_fails_gracefully_without_login(self):
-        """Nous fallback should return False if not logged in."""
+    def test_deepseek_fallback_fails_gracefully_without_credentials(self):
+        """Direct provider fallback should return False if credentials are missing."""
         agent = _make_agent(
-            fallback_model={"provider": "nous", "model": "nous-hermes-3"},
+            fallback_model={"provider": "deepseek", "model": "deepseek-chat"},
         )
         with patch(
             "agent.auxiliary_client.resolve_provider_client",

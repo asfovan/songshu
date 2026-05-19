@@ -257,35 +257,31 @@ class TestQwenAlibabaFamily:
         )
         assert agent._anthropic_prompt_cache_policy() == (False, False)
 
-    def test_qwen_on_nous_portal_caches_with_envelope_layout(self):
-        # Nous Portal Qwen takes the same envelope-layout cache_control
-        # path as Portal Claude. Without this, Portal-routed qwen3.6-plus
-        # falls through to the alibaba-family check (which only matches
-        # provider=opencode/alibaba) and serves 0% cache hits.
+    def test_qwen_on_opencode_caches_with_envelope_layout(self):
+        # OpenCode Qwen takes the envelope-layout cache_control path.
         agent = _make_agent(
-            provider="nous",
-            base_url="https://inference-api.nousresearch.com/v1",
+            provider="opencode",
+            base_url="https://api.opencode.ai/v1",
             api_mode="chat_completions",
             model="qwen3.6-plus",
         )
         assert agent._anthropic_prompt_cache_policy() == (True, False)
 
-    def test_qwen_vendored_slug_on_nous_portal_caches(self):
-        # Same path but with the vendored slug form Portal sometimes uses.
+    def test_qwen_vendored_slug_on_opencode_caches(self):
+        # Same path but with a vendored slug form.
         agent = _make_agent(
-            provider="nous",
-            base_url="https://inference-api.nousresearch.com/v1",
+            provider="opencode",
+            base_url="https://api.opencode.ai/v1",
             api_mode="chat_completions",
             model="qwen/qwen3.6-plus",
         )
         assert agent._anthropic_prompt_cache_policy() == (True, False)
 
-    def test_non_qwen_non_claude_on_nous_portal_does_not_cache(self):
-        # Portal scope is narrow: Claude OR Qwen only. Other models
-        # routed through Portal keep their existing fall-through behavior.
+    def test_non_qwen_non_claude_on_opencode_does_not_cache(self):
+        # Scope is narrow: Qwen only for this OpenAI-wire provider.
         agent = _make_agent(
-            provider="nous",
-            base_url="https://inference-api.nousresearch.com/v1",
+            provider="opencode",
+            base_url="https://api.opencode.ai/v1",
             api_mode="chat_completions",
             model="openai/gpt-5.4",
         )
@@ -329,4 +325,3 @@ class TestExplicitOverrides:
 # ─────────────────────────────────────────────────────────────────────
 # Long-lived prefix cache policy (cross-session 1h tier)
 # ─────────────────────────────────────────────────────────────────────
-

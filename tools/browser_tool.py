@@ -3,8 +3,8 @@
 Browser Tool Module
 
 This module provides browser automation tools using agent-browser CLI.  It
-supports multiple backends — **Browser Use** (cloud, default for Nous
-subscribers), **Browserbase** (cloud, direct credentials), and **local
+supports multiple backends — **Browser Use** (cloud, direct credentials),
+**Browserbase** (cloud, direct credentials), and **local
 Chromium** — with identical agent-facing behaviour.  The backend is
 auto-detected from config and available credentials.
 
@@ -453,7 +453,7 @@ def _get_cloud_provider() -> Optional[CloudBrowserProvider]:
         logger.debug("Could not read cloud_provider from config: %s", e)
 
     if resolved is None:
-        # Prefer Browser Use (managed Nous gateway or direct API key),
+        # Prefer Browser Use (direct API key),
         # fall back to Browserbase (direct credentials only).
         try:
             fallback_provider = BrowserUseProvider()

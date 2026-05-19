@@ -371,9 +371,15 @@ class TestBlockingApprovalE2E:
             "tools.approval._get_approval_config",
             return_value={"mode": "manual", "gateway_timeout": 60},
         )
+        self._tirith_patch = patch(
+            "tools.tirith_security.check_command_security",
+            return_value={"action": "allow", "findings": [], "summary": ""},
+        )
         self._approval_config_patch.start()
+        self._tirith_patch.start()
 
     def teardown_method(self):
+        self._tirith_patch.stop()
         self._approval_config_patch.stop()
         _clear_approval_state()
 

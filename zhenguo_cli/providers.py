@@ -167,7 +167,7 @@ def get_provider(name: str) -> Optional[ProviderDef]:
     """Look up a built-in provider by id or alias.
 
     Resolution order:
-      1. ZhenGuo overlays (for providers not in models.dev: nous, openai-codex, etc.)
+      1. ZhenGuo overlays (for providers not in models.dev: openai-codex, etc.)
       2. models.dev catalog + ZhenGuo overlay
 
     User-defined providers from config.yaml (``providers:`` / ``custom_providers:``)

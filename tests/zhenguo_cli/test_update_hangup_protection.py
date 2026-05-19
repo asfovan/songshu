@@ -1,8 +1,8 @@
-"""Tests for SIGHUP protection and stdout mirroring in ``hermes update``.
+"""Tests for SIGHUP protection and stdout mirroring in ``zhenguo update``.
 
 Covers ``_UpdateOutputStream``, ``_install_hangup_protection``, and
 ``_finalize_update_output`` in ``zhenguo_cli/main.py``.  These exist so
-that ``hermes update`` survives a terminal disconnect mid-install
+that ``zhenguo update`` survives a terminal disconnect mid-install
 (SSH drop, shell close) without leaving the venv half-installed.
 """
 
@@ -213,8 +213,9 @@ class TestInstallHangupProtection:
         try:
             # On Windows (no SIGHUP) we still wrap stdio and create the log.
             assert state["installed"] is True
-            assert isinstance(sys.stdout, _UpdateOutputStream)
-            assert isinstance(sys.stderr, _UpdateOutputStream)
+            stream_cls = _install_hangup_protection.__globals__["_UpdateOutputStream"]
+            assert isinstance(sys.stdout, stream_cls)
+            assert isinstance(sys.stderr, stream_cls)
             assert state["log_file"] is not None
 
             sys.stdout.write("checking mirror\n")

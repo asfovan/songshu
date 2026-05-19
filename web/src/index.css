@@ -1,9 +1,9 @@
 @import 'tailwindcss';
-@import '@nous-research/ui/styles/globals.css';
+@import '@zhenguo/ui/styles/globals.css';
 
 /* Scan the published design-system bundle so its utility classes survive
    Tailwind's JIT purge. */
-@source '../node_modules/@nous-research/ui/dist';
+@source '../node_modules/@zhenguo/ui/dist';
 
 /* ------------------------------------------------------------------ */
 /* JetBrains Mono — bundled for the embedded TUI (/chat tab).          */
@@ -36,8 +36,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* ZhenGuo — Nous DS with the LENS_0 (ZhenGuo teal) lens applied   */
-/* statically. Mirrors nousnet-web/(zhenguo)/layout.tsx so the    */
+/* ZhenGuo dashboard theme with the LENS_0 (ZhenGuo teal) lens applied */
 /* canonical ZhenGuo palette is the default — teal canvas + cream      */
 /* accent — without relying on leva/gsap at runtime.                  */
 /* ------------------------------------------------------------------ */
@@ -117,16 +116,16 @@ code, kbd, pre, samp, .font-mono, .font-mono-ui {
   overflow: hidden;
 }
 
-/* Nousnet's zhenguo layout bumps `small` and `code` to readable
+/* The dashboard layout bumps `small` and `code` to readable
    dashboard sizes. Keep in sync. */
 small { font-size: 1.0625rem; }
 code { font-size: 0.875rem; }
 
 /* Shadcn-compat tokens.
-   The dashboard's page code predates the Nous DS and uses shadcn-style
+   The dashboard's page code uses shadcn-style
    utility classes (bg-card, text-muted-foreground, border-border, etc.)
    extensively. Rather than rewrite every call site, we expose those
-   tokens on top of the Nous palette so classes continue to resolve. */
+   tokens on top of the bundled design-system palette so classes continue to resolve. */
 @theme inline {
   /* Remap foreground to midground so `text-foreground` / `bg-foreground`
      stay visible — in LENS_0, `--foreground` itself has alpha 0. */
@@ -226,4 +225,3 @@ code { font-size: 0.875rem; }
 :root[style*="--theme-asset-bg:"] .theme-default-filler {
   display: none;
 }
-
