@@ -9172,7 +9172,7 @@ class GatewayRunner:
         lines.append(t("gateway.model.provider_label", provider=provider_label))
 
         # Context: always resolve via the provider-aware chain so Codex OAuth,
-        # Copilot, and Nous-enforced caps win over the raw models.dev entry.
+        # Copilot-enforced caps win over the raw models.dev entry.
         mi = result.model_info
         from zhenguo_cli.model_switch import resolve_display_context_length
         _sw2_config_ctx = None
@@ -16603,9 +16603,7 @@ async def start_gateway(config: Optional[GatewayConfig] = None, replace: bool = 
         # taking over via --replace, it wrote a marker naming this PID
         # before sending SIGTERM. If present, treat the signal as a
         # planned shutdown and exit 0 so systemd's Restart=on-failure
-        # doesn't revive us (which would flap-fight the replacer when
-        # both services are enabled, e.g. hermes.service + hermes-
-        # gateway.service from pre-rename installs).
+        # doesn't revive us, which would flap-fight the replacer.
         planned_takeover = False
         try:
             from gateway.status import consume_takeover_marker_for_self

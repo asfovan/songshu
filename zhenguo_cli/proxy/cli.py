@@ -36,7 +36,14 @@ def cmd_proxy_start(args: Any) -> int:
         _print_aiohttp_missing()
         return 1
 
-    provider = getattr(args, "provider", None) or "nous"
+    provider = getattr(args, "provider", None)
+    if not provider:
+        available = ", ".join(sorted(ADAPTERS)) or "(none)"
+        print(
+            f"Error: no proxy upstream provider specified. Available: {available}",
+            file=sys.stderr,
+        )
+        return 2
     try:
         adapter = get_adapter(provider)
     except ValueError as exc:
@@ -46,7 +53,7 @@ def cmd_proxy_start(args: Any) -> int:
     if not adapter.is_authenticated():
         print(
             f"Not logged into {adapter.display_name}. "
-            f"Run `zhenguo login {adapter.name}` first.",
+            f"Run `zhenguo auth add {adapter.name}` first.",
             file=sys.stderr,
         )
         return 2
@@ -122,7 +129,7 @@ def cmd_proxy(args: Any) -> int:
         "OAuth-authenticated provider credentials to outbound requests.\n"
         "\n"
         "Subcommands:\n"
-        "  zhenguo proxy start [--provider nous] [--host 127.0.0.1] [--port 8645]\n"
+        "  zhenguo proxy start --provider <name> [--host 127.0.0.1] [--port 8645]\n"
         "      Run the proxy in the foreground.\n"
         "  zhenguo proxy status\n"
         "      Show which upstream adapters are ready.\n"

@@ -1,7 +1,7 @@
 # Phase Z7 — 彻底清除 Hermes/Nous 残留 计划
 
 > 起草日:2026-05-18
-> 状态:待 Codex 实施
+> 状态:已完成分支验证(2026-05-19);未提交、未合并
 > 前置:Phase Z1(改名 hermes → zhenguo)已完成。
 > 项目状态:**无 hermes 老用户**(由 fork owner 在 2026-05-18 确认),
 >            无 Nous Research 使用方,无历史 `~/.zhenguo/config.yaml` 兼容包袱以外的迁移需求。
@@ -322,13 +322,13 @@ curl -s "http://127.0.0.1:9119/api/config" -H "Cookie: zhenguo_dashboard_token=$
 
 ## 7. 验证清单(全部任务后)
 
-- [ ] `grep -rE "\bnous\b|\bNOUS\b" --include="*.py" zhenguo_cli/` 只命中 Phase Z7 注释或 phase-z7-notes.md
-- [ ] `grep -rE 'hermes\.service|_find_legacy_hermes' --include="*.py" zhenguo_cli/` 空
-- [ ] `grep -rE "['\"](hermes-cli|hermes-cron|hermes-)" --include="*.py" zhenguo_cli/` 空(migration 表本身除外)
-- [ ] `pytest -x` 全绿
-- [ ] `python -m zhenguo_cli.main --help` / `... doctor` 不报错
-- [ ] dashboard 重建 + 重启后 9119 监听,Plugins / Config 页能打开
-- [ ] 现有 `~/.zhenguo/config.yaml` 旧 key 经 migration 后能正常加载(单元测试 + 手测)
+- [x] `grep -rE "\bnous\b|\bNOUS\b" --include="*.py" zhenguo_cli/` 只命中 Phase Z7 注释或 phase-z7-notes.md
+- [x] `grep -rE 'hermes\.service|_find_legacy_hermes' --include="*.py" zhenguo_cli/` 空
+- [x] `grep -rE "['\"](hermes-cli|hermes-cron|hermes-)" --include="*.py" zhenguo_cli/` 空(migration / 兼容入口 / runtime service kind / UA 例外除外)
+- [x] `pytest -x` 全绿(`TMPDIR=/home/asfos/pytest-z7 uv run pytest -x -n0 -q`:18851 passed,159 skipped)
+- [x] `python -m zhenguo_cli.main --help` / `... doctor` 不报错
+- [x] dashboard 重建(`cd web && npm run build` 通过);未重启 9119,避免与 Hermes baseline dashboard 端口冲突
+- [x] 现有 `~/.zhenguo/config.yaml` 旧 key 经 migration 后能正常加载(单元测试覆盖)
 
 ---
 

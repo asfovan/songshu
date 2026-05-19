@@ -1127,22 +1127,26 @@ def test_create_task_probe_error_does_not_break_create(client, monkeypatch):
 #
 # Dashboard surface for per-task, per-platform notification toggles. The
 # backend endpoints read the live GatewayConfig, so tests set env vars
-# (BOT_TOKEN + HOME_CHANNEL) to simulate a user who has run /sethome on
-# telegram and discord.
+# (credentials + HOME_CHANNEL/HOME_ADDRESS) to simulate a user who has run
+# /sethome on telegram and email.
 
 
 @pytest.fixture
 def with_home_channels(monkeypatch):
-    """Simulate a user with home channels set on telegram and discord."""
+    """Simulate a user with home channels set on telegram and email."""
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "abc:fake")
     monkeypatch.setenv("TELEGRAM_HOME_CHANNEL", "1234567")
     monkeypatch.setenv("TELEGRAM_HOME_CHANNEL_THREAD_ID", "42")
     monkeypatch.setenv("TELEGRAM_HOME_CHANNEL_NAME", "Main TG")
-    monkeypatch.setenv("DISCORD_BOT_TOKEN", "disc_fake")
-    monkeypatch.setenv("DISCORD_HOME_CHANNEL", "9999999")
-    monkeypatch.setenv("DISCORD_HOME_CHANNEL_NAME", "Main Discord")
-    # Slack has a token but NO home — should be excluded from the list.
-    monkeypatch.setenv("SLACK_BOT_TOKEN", "slack_fake")
+    monkeypatch.setenv("EMAIL_ADDRESS", "bot@example.test")
+    monkeypatch.setenv("EMAIL_PASSWORD", "pw")
+    monkeypatch.setenv("EMAIL_IMAP_HOST", "imap.example.test")
+    monkeypatch.setenv("EMAIL_SMTP_HOST", "smtp.example.test")
+    monkeypatch.setenv("EMAIL_HOME_ADDRESS", "ops@example.test")
+    monkeypatch.setenv("EMAIL_HOME_ADDRESS_NAME", "Main Email")
+    # Feishu is configured but has NO home — should be excluded from the list.
+    monkeypatch.setenv("FEISHU_APP_ID", "cli_a_fake")
+    monkeypatch.setenv("FEISHU_APP_SECRET", "feishu_secret")
 
 
 def test_home_channels_lists_only_platforms_with_home(client, with_home_channels):
@@ -1151,8 +1155,8 @@ def test_home_channels_lists_only_platforms_with_home(client, with_home_channels
     r = client.get("/api/plugins/kanban/home-channels")
     assert r.status_code == 200
     platforms = {h["platform"] for h in r.json()["home_channels"]}
-    assert platforms == {"telegram", "discord"}, (
-        f"slack has a token but no home — must not appear. got {platforms}"
+    assert platforms == {"telegram", "email"}, (
+        f"feishu is configured but has no home — must not appear. got {platforms}"
     )
     for h in r.json()["home_channels"]:
         assert h["subscribed"] is False
@@ -1194,7 +1198,7 @@ def test_home_subscribe_flips_subscribed_flag_in_subsequent_get(client, with_hom
 
     r = client.get(f"/api/plugins/kanban/home-channels?task_id={t['id']}")
     flags = {h["platform"]: h["subscribed"] for h in r.json()["home_channels"]}
-    assert flags == {"telegram": True, "discord": False}
+    assert flags == {"telegram": True, "email": False}
 
 
 def test_home_subscribe_is_idempotent(client, with_home_channels):
@@ -1212,11 +1216,11 @@ def test_home_subscribe_is_idempotent(client, with_home_channels):
 
 
 def test_home_subscribe_unknown_platform_returns_404(client, with_home_channels):
-    """Platforms without a home configured (slack in the fixture) return 404."""
+    """Platforms without a home configured (feishu in the fixture) return 404."""
     t = client.post("/api/plugins/kanban/tasks", json={"title": "x"}).json()["task"]
-    r = client.post(f"/api/plugins/kanban/tasks/{t['id']}/home-subscribe/slack")
+    r = client.post(f"/api/plugins/kanban/tasks/{t['id']}/home-subscribe/feishu")
     assert r.status_code == 404
-    assert "slack" in r.json()["detail"]
+    assert "feishu" in r.json()["detail"]
 
 
 def test_home_subscribe_unknown_task_returns_404(client, with_home_channels):
@@ -1240,19 +1244,19 @@ def test_home_unsubscribe_removes_notify_sub_row(client, with_home_channels):
 
 
 def test_home_subscribe_multiple_platforms_independent(client, with_home_channels):
-    """Subscribing on telegram does not affect discord and vice versa."""
+    """Subscribing on telegram does not affect email and vice versa."""
     from zhenguo_cli import kanban_db as kb
     t = client.post("/api/plugins/kanban/tasks", json={"title": "x"}).json()["task"]
 
     client.post(f"/api/plugins/kanban/tasks/{t['id']}/home-subscribe/telegram")
-    client.post(f"/api/plugins/kanban/tasks/{t['id']}/home-subscribe/discord")
+    client.post(f"/api/plugins/kanban/tasks/{t['id']}/home-subscribe/email")
 
     conn = kb.connect()
     try:
         subs = {s["platform"]: s for s in kb.list_notify_subs(conn, t["id"])}
     finally:
         conn.close()
-    assert set(subs) == {"telegram", "discord"}
+    assert set(subs) == {"telegram", "email"}
 
     # Unsubscribe telegram only.
     client.delete(f"/api/plugins/kanban/tasks/{t['id']}/home-subscribe/telegram")
@@ -1261,7 +1265,7 @@ def test_home_subscribe_multiple_platforms_independent(client, with_home_channel
         subs = {s["platform"]: s for s in kb.list_notify_subs(conn, t["id"])}
     finally:
         conn.close()
-    assert set(subs) == {"discord"}
+    assert set(subs) == {"email"}
 
 
 def test_home_channels_empty_when_no_homes_configured(client, monkeypatch):
@@ -1269,8 +1273,9 @@ def test_home_channels_empty_when_no_homes_configured(client, monkeypatch):
     # No BOT_TOKEN env vars set → load_gateway_config().platforms is empty.
     for var in [
         "TELEGRAM_BOT_TOKEN", "TELEGRAM_HOME_CHANNEL",
-        "DISCORD_BOT_TOKEN", "DISCORD_HOME_CHANNEL",
-        "SLACK_BOT_TOKEN",
+        "EMAIL_ADDRESS", "EMAIL_PASSWORD", "EMAIL_IMAP_HOST", "EMAIL_SMTP_HOST",
+        "EMAIL_HOME_ADDRESS", "FEISHU_APP_ID", "FEISHU_APP_SECRET",
+        "FEISHU_HOME_CHANNEL",
     ]:
         monkeypatch.delenv(var, raising=False)
     r = client.get("/api/plugins/kanban/home-channels")

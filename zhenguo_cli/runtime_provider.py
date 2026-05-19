@@ -15,7 +15,6 @@ from zhenguo_cli.auth import (
     AuthError,
     DEFAULT_CODEX_BASE_URL,
     PROVIDER_REGISTRY,
-    _agent_key_is_usable,
     format_auth_error,
     resolve_provider,
     resolve_codex_runtime_credentials,
@@ -339,7 +338,7 @@ def _get_named_custom_provider(requested_provider: str) -> Optional[Dict[str, An
             # only an *alias* (``kimi`` → built-in ``kimi-coding``) is the
             # user's intended target — alias rewriting would otherwise hijack
             # the request.  We only defer to the built-in when the raw name is
-            # the canonical provider itself (``nous``, ``openrouter``, …) so
+            # the canonical provider itself (``openrouter``, ``zai``, …) so
             # accidentally shadowing a canonical provider still resolves to
             # the built-in. See tests/zhenguo_cli/test_runtime_provider_resolution.py
             # ``test_named_custom_provider_does_not_shadow_builtin_provider``.

@@ -754,9 +754,8 @@ def release_all_scoped_locks(
 # the gateway with code 1 so ``Restart=on-failure`` can revive it after
 # unexpected kills — but that also means a --replace takeover target
 # exits 1, which tricks systemd into reviving it 30 seconds later,
-# starting a flap loop against the replacer when both services are
-# enabled in the user's systemd (e.g. ``hermes.service`` + ``hermes-
-# gateway.service``).
+# starting a flap loop against the replacer when multiple services are
+# enabled in the user's systemd.
 #
 # The takeover marker breaks the loop: the replacer writes a short-lived
 # file naming the target PID + start_time BEFORE sending SIGTERM.

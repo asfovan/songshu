@@ -21,6 +21,7 @@ from zhenguo_cli.config import (
     save_env_value_secure,
     sanitize_env_file,
     _sanitize_env_lines,
+    _migrate_legacy_toolset_keys,
 )
 
 
@@ -100,6 +101,49 @@ class TestLoadConfigDefaults:
             config = load_config()
             assert config["agent"]["max_turns"] == 42
             assert "max_turns" not in config
+
+    def test_legacy_toolset_keys_migrate_on_load(self, tmp_path):
+        with patch.dict(os.environ, {"ZHENGUO_HOME": str(tmp_path)}):
+            config_path = tmp_path / "config.yaml"
+            config_path.write_text(
+                "toolsets:\n"
+                "  - hermes-cli\n"
+                "  - spotify\n"
+                "  - hermes-acp\n"
+                "  - hermes-api-server\n"
+                "  - hermes-webhook\n"
+                "  - hermes-gateway\n"
+                "  - hermes-custom-plugin\n"
+                "disabled_toolsets:\n"
+                "  - hermes-telegram\n"
+                "platform_toolsets:\n"
+                "  cli:\n"
+                "    - hermes-cli\n"
+                "    - homeassistant\n",
+                encoding="utf-8",
+            )
+
+            config = load_config()
+
+        assert config["toolsets"] == [
+            "zhenguo-cli",
+            "spotify",
+            "zhenguo-acp",
+            "zhenguo-api-server",
+            "zhenguo-webhook",
+            "zhenguo-gateway",
+            "zhenguo-custom-plugin",
+        ]
+        assert config["disabled_toolsets"] == ["zhenguo-telegram"]
+        assert config["platform_toolsets"]["cli"] == ["zhenguo-cli", "homeassistant"]
+
+    def test_migrate_legacy_toolset_keys_idempotent(self):
+        config = {"toolsets": ["zhenguo-cli"]}
+
+        once = _migrate_legacy_toolset_keys(config)
+        twice = _migrate_legacy_toolset_keys(once)
+
+        assert twice["toolsets"] == ["zhenguo-cli"]
 
 
 class TestLoadConfigParseFailure:

@@ -103,8 +103,8 @@ class TestRemovedAggregatorsUnchanged:
     def test_openrouter_not_in_preferred_set(self):
         assert "openrouter" not in _MODELS_DEV_PREFERRED
 
-    def test_nous_not_in_preferred_set(self):
-        assert "nous" not in _MODELS_DEV_PREFERRED
+    def test_retired_provider_not_in_preferred_set(self):
+        assert "retired-provider" not in _MODELS_DEV_PREFERRED
 
     def test_openrouter_does_not_call_merge(self):
         """openrouter takes its own live path — merge helper must NOT run."""

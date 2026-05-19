@@ -8,7 +8,6 @@ that the setup wizard correctly syncs config from disk after the call.
 from __future__ import annotations
 
 from zhenguo_cli.config import load_config, save_config, save_env_value
-from zhenguo_cli.nous_subscription import NousFeatureState, NousSubscriptionFeatures
 from zhenguo_cli.setup import _print_setup_summary, setup_model_provider
 
 
@@ -457,21 +456,10 @@ def test_setup_summary_marks_anthropic_auth_as_vision_available(tmp_path, monkey
 def test_setup_summary_shows_camofox_when_browser_feature_is_camofox(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
     _clear_provider_env(monkeypatch)
-    monkeypatch.setattr(
-        "zhenguo_cli.setup.get_nous_subscription_features",
-        lambda config: NousSubscriptionFeatures(
-            subscribed=False,
-            nous_auth_present=False,
-            provider_is_nous=False,
-            features={
-                "web": NousFeatureState("web", "Web tools", True, False, False, False, False, True, ""),
-                "image_gen": NousFeatureState("image_gen", "Image generation", True, False, False, False, False, True, ""),
-                "tts": NousFeatureState("tts", "OpenAI TTS", True, False, False, False, False, True, ""),
-                "browser": NousFeatureState("browser", "Browser automation", True, True, True, False, True, True, "Camofox"),
-                "modal": NousFeatureState("modal", "Modal execution", False, False, False, False, False, True, "local"),
-            },
-        ),
-    )
+    monkeypatch.setenv("CAMOFOX_URL", "http://127.0.0.1:9222")
+    config = load_config()
+    config["browser"] = {"cloud_provider": "camofox"}
+    save_config(config)
     monkeypatch.setattr("agent.auxiliary_client.get_available_vision_backends", lambda: [])
 
     _print_setup_summary(load_config(), tmp_path)
@@ -484,21 +472,9 @@ def test_setup_summary_does_not_mark_incomplete_browserbase_as_available(tmp_pat
     monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
     _clear_provider_env(monkeypatch)
     monkeypatch.setenv("BROWSERBASE_API_KEY", "bb-key")
-    monkeypatch.setattr(
-        "zhenguo_cli.setup.get_nous_subscription_features",
-        lambda config: NousSubscriptionFeatures(
-            subscribed=False,
-            nous_auth_present=False,
-            provider_is_nous=False,
-            features={
-                "web": NousFeatureState("web", "Web tools", True, False, False, False, False, True, ""),
-                "image_gen": NousFeatureState("image_gen", "Image generation", True, False, False, False, False, True, ""),
-                "tts": NousFeatureState("tts", "OpenAI TTS", True, False, False, False, False, True, ""),
-                "browser": NousFeatureState("browser", "Browser automation", True, False, False, False, False, True, "Browserbase"),
-                "modal": NousFeatureState("modal", "Modal execution", False, False, False, False, False, True, "local"),
-            },
-        ),
-    )
+    config = load_config()
+    config["browser"] = {"cloud_provider": "browserbase"}
+    save_config(config)
     monkeypatch.setattr("agent.auxiliary_client.get_available_vision_backends", lambda: [])
 
     _print_setup_summary(load_config(), tmp_path)

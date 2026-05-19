@@ -7,14 +7,12 @@ firecrawl implementation that previously lived in tools/web_tools.py:
   - :data:`Firecrawl` lazy proxy that defers the ~200ms SDK import to
     first use (re-exported by tools.web_tools for backward compat with
     existing tests that mock that name).
-  - :func:`_get_firecrawl_client` with direct + managed-gateway dual
-    mode, controlled by ``web.use_gateway`` config when both are
-    configured.
+  - :func:`_get_firecrawl_client` with direct Firecrawl cloud or self-hosted
+    config.
   - :func:`check_firecrawl_api_key` re-exported (tests + tools_config
     setup hint depend on this name living in tools.web_tools).
   - :func:`_extract_web_search_results` / :func:`_extract_scrape_payload`
-    response-shape normalizers that handle SDK / direct API / gateway
-    response variants.
+    response-shape normalizers that handle SDK / direct API response variants.
   - Per-URL extract loop with 60s timeout, redirect-aware SSRF re-check,
     website-policy gating, and format-aware content selection.
 
@@ -30,17 +28,11 @@ Config keys this provider responds to::
       search_backend: "firecrawl"     # explicit per-capability
       extract_backend: "firecrawl"    # explicit per-capability
       backend: "firecrawl"            # shared fallback (default)
-      use_gateway: false              # prefer managed gateway when both
-                                      # direct + gateway credentials exist
 
 Env vars::
 
     FIRECRAWL_API_KEY=...            # direct cloud auth
     FIRECRAWL_API_URL=...            # self-hosted Firecrawl
-    FIRECRAWL_GATEWAY_URL=...        # Nous tool-gateway (subscribers)
-    TOOL_GATEWAY_DOMAIN=...          # alternate gateway env
-    TOOL_GATEWAY_SCHEME=...
-    TOOL_GATEWAY_USER_TOKEN=...
 """
 
 from __future__ import annotations
@@ -110,7 +102,7 @@ Firecrawl = _FirecrawlProxy()
 
 
 # ---------------------------------------------------------------------------
-# Client construction (direct vs managed-gateway)
+# Client construction
 # ---------------------------------------------------------------------------
 #
 # The canonical cache slots live on :mod:`tools.web_tools` so tests that do
@@ -137,26 +129,13 @@ def _get_direct_firecrawl_config() -> Optional[tuple]:
 
 
 def _get_firecrawl_gateway_url() -> str:
-    """Return the configured Firecrawl gateway URL."""
-    import tools.web_tools as _wt
-
-    return _wt.build_vendor_gateway_url("firecrawl")
+    """Backward-compatible stub; gateway routing was removed."""
+    return ""
 
 
 def _is_tool_gateway_ready() -> bool:
-    """Return True when gateway URL + Nous Subscriber token are available.
-
-    Reads ``read_nous_access_token`` and ``resolve_managed_tool_gateway``
-    via :mod:`tools.web_tools` rather than direct imports, so unit tests
-    that ``patch("tools.web_tools._read_nous_access_token", ...)`` see
-    their patches honored. The names are re-exported on
-    :mod:`tools.web_tools` for exactly this reason.
-    """
-    import tools.web_tools as _wt
-
-    return _wt.resolve_managed_tool_gateway(
-        "firecrawl", token_reader=_wt._read_nous_access_token
-    ) is not None
+    """Backward-compatible stub; gateway routing was removed."""
+    return False
 
 
 def _has_direct_firecrawl_config() -> bool:
@@ -165,86 +144,46 @@ def _has_direct_firecrawl_config() -> bool:
 
 
 def check_firecrawl_api_key() -> bool:
-    """Return True when Firecrawl backend (direct or gateway) is usable.
+    """Return True when Firecrawl backend is usable.
 
     Re-exported by :mod:`tools.web_tools` for backward compatibility with
-    existing tests and the ``hermes tools`` setup flow.
+    existing tests and the ``zhenguo tools`` setup flow.
     """
-    return _has_direct_firecrawl_config() or _is_tool_gateway_ready()
+    return _has_direct_firecrawl_config()
 
 
 def _firecrawl_backend_help_suffix() -> str:
-    """Return optional managed-gateway guidance for Firecrawl help text."""
-    import tools.web_tools as _wt
-
-    if not _wt.managed_nous_tools_enabled():
-        return ""
-    return (
-        ", or use the Nous Tool Gateway via your subscription "
-        "(FIRECRAWL_GATEWAY_URL or TOOL_GATEWAY_DOMAIN)"
-    )
+    """Return optional Firecrawl help text suffix."""
+    return ""
 
 
 def _raise_web_backend_configuration_error() -> None:
     """Raise a clear error for unsupported web backend configuration."""
-    import tools.web_tools as _wt
-
     message = (
         "Web tools are not configured. "
         "Set FIRECRAWL_API_KEY for cloud Firecrawl or set FIRECRAWL_API_URL "
         "for a self-hosted Firecrawl instance."
     )
-    if _wt.managed_nous_tools_enabled():
-        message += (
-            " With your Nous subscription you can also use the Tool Gateway — "
-            "run `hermes tools` and select Nous Subscription as the web provider."
-        )
     raise ValueError(message)
 
 
 def _get_firecrawl_client() -> Any:
     """Get or create the cached Firecrawl client.
 
-    When ``web.use_gateway`` is set in config, the managed Tool Gateway is
-    preferred even if direct Firecrawl credentials are present. Otherwise
-    direct Firecrawl takes precedence when explicitly configured.
-
-    Raises ValueError when neither path is usable.
+    Raises ValueError when direct Firecrawl config is unavailable.
 
     The cached client is stored on :mod:`tools.web_tools` (as
     ``_firecrawl_client`` and ``_firecrawl_client_config``) rather than on
     this plugin module so that unit tests that reset the cache via
-    ``tools.web_tools._firecrawl_client = None`` keep working. Helper
-    functions (``prefers_gateway``, ``resolve_managed_tool_gateway``,
-    ``_read_nous_access_token``, ``Firecrawl``) are also looked up via
-    :mod:`tools.web_tools` for the same reason — see
-    :func:`_is_tool_gateway_ready`.
+    ``tools.web_tools._firecrawl_client = None`` keep working.
     """
     import tools.web_tools as _wt
 
     direct_config = _get_direct_firecrawl_config()
-    if direct_config is not None and not _wt.prefers_gateway("web"):
-        kwargs, client_config = direct_config
-    else:
-        managed_gateway = _wt.resolve_managed_tool_gateway(
-            "firecrawl", token_reader=_wt._read_nous_access_token
-        )
-        if managed_gateway is None:
-            logger.error(
-                "Firecrawl client initialization failed: "
-                "missing direct config and tool-gateway auth."
-            )
-            _raise_web_backend_configuration_error()
-
-        kwargs = {
-            "api_key": managed_gateway.nous_user_token,
-            "api_url": managed_gateway.gateway_origin,
-        }
-        client_config = (
-            "tool-gateway",
-            kwargs["api_url"],
-            managed_gateway.nous_user_token,
-        )
+    if direct_config is None:
+        logger.error("Firecrawl client initialization failed: missing direct config.")
+        _raise_web_backend_configuration_error()
+    kwargs, client_config = direct_config
 
     cached = getattr(_wt, "_firecrawl_client", None)
     cached_config = getattr(_wt, "_firecrawl_client_config", None)
@@ -271,7 +210,7 @@ def _reset_client_for_tests() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Response shape normalization (SDK / direct / gateway differ)
+# Response shape normalization (SDK / direct API differ)
 # ---------------------------------------------------------------------------
 
 
@@ -312,7 +251,7 @@ def _normalize_result_list(values: Any) -> List[Dict[str, Any]]:
 
 
 def _extract_web_search_results(response: Any) -> List[Dict[str, Any]]:
-    """Extract Firecrawl search results across SDK/direct/gateway response shapes."""
+    """Extract Firecrawl search results across SDK/direct response shapes."""
     response_plain = _to_plain_object(response)
 
     if isinstance(response_plain, dict):
@@ -343,7 +282,7 @@ def _extract_web_search_results(response: Any) -> List[Dict[str, Any]]:
 
 
 def _extract_scrape_payload(scrape_result: Any) -> Dict[str, Any]:
-    """Normalize Firecrawl scrape payload shape across SDK and gateway variants."""
+    """Normalize Firecrawl scrape payload shape across SDK and API variants."""
     result_plain = _to_plain_object(scrape_result)
     if not isinstance(result_plain, dict):
         return {}
@@ -372,7 +311,7 @@ class FirecrawlWebSearchProvider(WebSearchProvider):
         return "Firecrawl"
 
     def is_available(self) -> bool:
-        """Return True when direct Firecrawl OR managed-gateway path is configured."""
+        """Return True when direct Firecrawl is configured."""
         return check_firecrawl_api_key()
 
     def supports_search(self) -> bool:
@@ -388,7 +327,7 @@ class FirecrawlWebSearchProvider(WebSearchProvider):
         """Execute a Firecrawl search.
 
         Sync; matches the legacy ``_get_firecrawl_client().search(...)``
-        call directly. Normalizes the response across SDK/direct/gateway
+        call directly. Normalizes the response across SDK/direct
         shapes via :func:`_extract_web_search_results`.
 
         Pre-flight errors (``ValueError`` from configuration check,
@@ -626,14 +565,14 @@ class FirecrawlWebSearchProvider(WebSearchProvider):
             }
 
             # The SDK call is sync; run in a thread so we don't block the
-            # gateway event loop on a multi-page crawl.
+            # server event loop on a multi-page crawl.
             crawl_result = await asyncio.to_thread(
                 _get_firecrawl_client().crawl,
                 url=url,
                 **crawl_params,
             )
 
-            # CrawlJob normalization across SDK + direct + gateway shapes.
+            # CrawlJob normalization across SDK + direct API shapes.
             data_list: List[Any] = []
             if hasattr(crawl_result, "data"):
                 data_list = crawl_result.data if crawl_result.data else []
@@ -758,11 +697,8 @@ class FirecrawlWebSearchProvider(WebSearchProvider):
     def get_setup_schema(self) -> Dict[str, Any]:
         return {
             "name": "Firecrawl",
-            "badge": "paid · optional gateway",
-            "tag": (
-                "Full search + extract + crawl; supports direct API and "
-                "Nous tool-gateway routing."
-            ),
+            "badge": "paid",
+            "tag": "Full search + extract + crawl via Firecrawl cloud or self-hosted API.",
             "env_vars": [
                 {
                     "key": "FIRECRAWL_API_KEY",

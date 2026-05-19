@@ -92,11 +92,11 @@ class TestCliSkinPromptIntegration:
 
 
 class TestCompactBannerSkinIntegration:
-    # Note: the legacy "NOUS HERMES" default banner test was removed in Z1
-    # because the rebrand replaced the default banner brand string. The
-    # poseidon-skin override test below still covers skin-driven branding.
+    # The default banner brand-string test was removed in Z1 because the
+    # rebrand replaced it. The poseidon-skin override test below still covers
+    # skin-driven branding.
 
-    def test_poseidon_compact_banner_uses_skin_branding_instead_of_nous_hermes(self):
+    def test_poseidon_compact_banner_uses_skin_branding(self):
         set_active_skin("poseidon")
 
         with patch("cli.shutil.get_terminal_size", return_value=SimpleNamespace(columns=90)), \
@@ -104,7 +104,7 @@ class TestCompactBannerSkinIntegration:
             banner = _build_compact_banner()
 
         assert "Poseidon Agent" in banner
-        assert "NOUS HERMES" not in banner
+        assert "ZhenGuo" not in banner
 
     def test_poseidon_compact_banner_uses_skin_colors(self):
         set_active_skin("poseidon")

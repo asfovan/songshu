@@ -14,29 +14,6 @@ _DEFAULT_MODAL_MODE = "auto"
 _VALID_MODAL_MODES = {"auto", "direct", "managed"}
 
 
-def managed_nous_tools_enabled() -> bool:
-    """Return True when the user has an active paid Nous subscription.
-
-    The Tool Gateway is available to any Nous subscriber who is NOT on
-    the free tier.  We intentionally catch all exceptions and return
-    False — never block the agent startup path.
-    """
-    try:
-        from zhenguo_cli.auth import get_nous_auth_status
-
-        status = get_nous_auth_status()
-        if not status.get("logged_in"):
-            return False
-
-        from zhenguo_cli.models import check_nous_free_tier
-
-        if check_nous_free_tier():
-            return False  # free-tier users don't get gateway access
-        return True
-    except Exception:
-        return False
-
-
 def normalize_browser_cloud_provider(value: object | None) -> str:
     """Return a normalized browser provider key."""
     provider = str(value or _DEFAULT_BROWSER_PROVIDER).strip().lower()
@@ -79,16 +56,14 @@ def resolve_modal_backend_state(
     """
     requested_mode = coerce_modal_mode(modal_mode)
     normalized_mode = normalize_modal_mode(modal_mode)
-    managed_mode_blocked = (
-        requested_mode == "managed" and not managed_nous_tools_enabled()
-    )
+    managed_mode_blocked = requested_mode == "managed"
 
     if normalized_mode == "managed":
-        selected_backend = "managed" if managed_nous_tools_enabled() and managed_ready else None
+        selected_backend = None
     elif normalized_mode == "direct":
         selected_backend = "direct" if has_direct else None
     else:
-        selected_backend = "managed" if managed_nous_tools_enabled() and managed_ready else "direct" if has_direct else None
+        selected_backend = "direct" if has_direct else None
 
     return {
         "requested_mode": requested_mode,

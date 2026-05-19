@@ -257,7 +257,7 @@ TIPS = [
     "Custom providers: save named endpoints in config.yaml under custom_providers.",
     "HERMES_EPHEMERAL_SYSTEM_PROMPT injects a system prompt that's never persisted to history.",
     "credential_pool_strategies supports fill_first, round_robin, least_used, and random rotation.",
-    "zhenguo login supports OAuth-based auth for Nous and OpenAI Codex providers.",
+    "zhenguo auth add supports OAuth-based auth for OpenAI Codex and other supported providers.",
     "The API server supports both Chat Completions and Responses API with server-side state.",
     "tool_preview_length: 0 in config shows full file paths in the spinner's activity feed.",
     "zhenguo status --deep runs deeper diagnostic checks across all components.",
@@ -328,7 +328,7 @@ TIPS = [
     "HERMES_DEV=1 bypasses container mode detection for local development.",
     "Each MCP server gets its own toolset (mcp-servername) that can be toggled independently via zhenguo tools.",
     "MCP ${ENV_VAR} placeholders in config are resolved at server spawn — including vars from ~/.zhenguo/.env.",
-    "Skills from trusted repos (NousResearch) get a 'trusted' security level; community skills get extra scanning.",
+    "Skills from trusted repos get a 'trusted' security level; community skills get extra scanning.",
     "The skills quarantine at ~/.zhenguo/skills/.hub/quarantine/ holds skills pending security review.",
 
     # --- Advanced Slash Commands ---
@@ -364,7 +364,7 @@ TIPS = [
     # --- Credential Pools & Routing ---
     'zhenguo auth reset <provider> clears all cooldowns and exhaustion flags on a credential pool.',
     'credential_pool_strategies.<provider>: round_robin cycles keys evenly instead of the fill_first default.',
-    'use_gateway: true per-tool routes web, image, tts, or browser through your Nous subscription — no extra keys.',
+    'Per-tool backend settings let web, image, tts, and browser use direct provider credentials independently.',
     'provider_routing.data_collection: deny excludes data-storing providers on OpenRouter.',
     'provider_routing.require_parameters: true only routes to providers that support every param in your request.',
 

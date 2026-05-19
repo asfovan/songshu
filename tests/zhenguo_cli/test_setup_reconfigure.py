@@ -1,10 +1,9 @@
 """Tests for the setup wizard's returning-user behavior.
 
-On an existing install:
-- Bare `hermes setup` drops straight into the full reconfigure wizard
+- Bare `zhenguo setup` drops straight into the full reconfigure wizard
   (every prompt shows the current value as its default).
-- `hermes setup --quick` runs the narrower "fill in missing items" flow.
-- `hermes setup --reconfigure` is a backwards-compat alias for the
+- `zhenguo setup --quick` runs the narrower "fill in missing items" flow.
+- `zhenguo setup --reconfigure` is a backwards-compat alias for the
   bare-setup default.
 
 On a fresh install, all three are no-ops — fall through to first-time setup.
@@ -98,7 +97,7 @@ def _enter_fresh_install_patches(stack, **extra):
 
 
 class TestExistingInstallDefault:
-    """Bare `hermes setup` on an existing install = full reconfigure wizard."""
+    """Bare `zhenguo setup` on an existing install = full reconfigure wizard."""
 
     def test_bare_setup_runs_full_reconfigure_without_menu(self, existing_install):
         """No menu, no prompt_choice — just run every section in sequence."""
@@ -112,6 +111,7 @@ class TestExistingInstallDefault:
                 model="zhenguo_cli.setup.setup_model_provider",
                 terminal="zhenguo_cli.setup.setup_terminal_backend",
                 agent="zhenguo_cli.setup.setup_agent_settings",
+                network="zhenguo_cli.setup.setup_network",
                 gateway="zhenguo_cli.setup.setup_gateway",
                 tools="zhenguo_cli.setup.setup_tools",
             )
@@ -122,15 +122,16 @@ class TestExistingInstallDefault:
         m["prompt_choice"].assert_not_called()
         # Quick-setup path NOT taken.
         m["quick"].assert_not_called()
-        # All five sections ran.
+        # All six sections ran.
         m["model"].assert_called_once()
         m["terminal"].assert_called_once()
         m["agent"].assert_called_once()
+        m["network"].assert_called_once()
         m["gateway"].assert_called_once()
         m["tools"].assert_called_once()
 
     def test_reconfigure_flag_is_backwards_compat_noop(self, existing_install):
-        """`hermes setup --reconfigure` behaves the same as bare `hermes setup`."""
+        """`zhenguo setup --reconfigure` behaves the same as bare `zhenguo setup`."""
         args = _make_setup_args(reconfigure=True)
 
         with ExitStack() as stack:
@@ -140,6 +141,7 @@ class TestExistingInstallDefault:
                 model="zhenguo_cli.setup.setup_model_provider",
                 terminal="zhenguo_cli.setup.setup_terminal_backend",
                 agent="zhenguo_cli.setup.setup_agent_settings",
+                network="zhenguo_cli.setup.setup_network",
                 gateway="zhenguo_cli.setup.setup_gateway",
                 tools="zhenguo_cli.setup.setup_tools",
             )
@@ -150,6 +152,7 @@ class TestExistingInstallDefault:
         m["model"].assert_called_once()
         m["terminal"].assert_called_once()
         m["agent"].assert_called_once()
+        m["network"].assert_called_once()
         m["gateway"].assert_called_once()
         m["tools"].assert_called_once()
 
@@ -167,6 +170,7 @@ class TestQuickFlag:
                 model="zhenguo_cli.setup.setup_model_provider",
                 terminal="zhenguo_cli.setup.setup_terminal_backend",
                 agent="zhenguo_cli.setup.setup_agent_settings",
+                network="zhenguo_cli.setup.setup_network",
                 gateway="zhenguo_cli.setup.setup_gateway",
                 tools="zhenguo_cli.setup.setup_tools",
             )
@@ -178,6 +182,7 @@ class TestQuickFlag:
         m["model"].assert_not_called()
         m["terminal"].assert_not_called()
         m["agent"].assert_not_called()
+        m["network"].assert_not_called()
         m["gateway"].assert_not_called()
         m["tools"].assert_not_called()
 

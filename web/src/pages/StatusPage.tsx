@@ -6,9 +6,9 @@ import {
   useState,
 } from "react";
 import { Activity, Database, RefreshCw, Server } from "lucide-react";
-import { Badge } from "@nous-research/ui/ui/components/badge";
-import { Button } from "@nous-research/ui/ui/components/button";
-import { Spinner } from "@nous-research/ui/ui/components/spinner";
+import { Badge } from "@zhenguo/ui/ui/components/badge";
+import { Button } from "@zhenguo/ui/ui/components/button";
+import { Spinner } from "@zhenguo/ui/ui/components/spinner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePageHeader } from "@/contexts/usePageHeader";
 import { useI18n } from "@/i18n";

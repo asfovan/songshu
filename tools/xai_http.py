@@ -5,11 +5,6 @@ from __future__ import annotations
 import os
 from typing import Dict
 
-try:
-    from zhenguo_cli.config import get_env_value as _zhenguo_get_env_value
-except Exception:
-    _zhenguo_get_env_value = None
-
 
 def get_env_value(name: str, default=None):
     """Read ``name`` from ``~/.zhenguo/.env`` first, then ``os.environ``.
@@ -18,8 +13,12 @@ def get_env_value(name: str, default=None):
     ``tools.xai_http.get_env_value`` to inject dotenv-only secrets into the
     xAI credential resolver.
     """
-    if _zhenguo_get_env_value is not None:
-        value = _zhenguo_get_env_value(name)
+    try:
+        from zhenguo_cli.config import get_env_value as _get_env_value
+    except Exception:
+        _get_env_value = None
+    if _get_env_value is not None:
+        value = _get_env_value(name)
         if value is not None:
             return value
     return os.environ.get(name, default)
