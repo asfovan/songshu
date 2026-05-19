@@ -1654,6 +1654,13 @@ OPTIONAL_ENV_VARS = {
         "password": False,
         "category": "provider",
     },
+    "ZHENGUO_AGENT_API_KEY": {
+        "description": "ZhenGuo API gateway (榛果) — multiplexes Claude + GPT under one key",
+        "prompt": "ZhenGuo gateway API key",
+        "url": "https://api.zhenguo.ai",
+        "password": True,
+        "category": "provider",
+    },
     "DASHSCOPE_API_KEY": {
         "description": "Alibaba Cloud DashScope API key (Qwen + multi-provider models)",
         "prompt": "DashScope API Key",

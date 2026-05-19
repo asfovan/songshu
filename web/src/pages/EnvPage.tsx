@@ -45,6 +45,7 @@ import { PluginSlot } from "@/plugins";
 /** Map env-var key prefixes to a human-friendly provider name + ordering. */
 const PROVIDER_GROUPS: { prefix: string; name: string; priority: number }[] = [
   { prefix: "ANTHROPIC_", name: "Anthropic", priority: 1 },
+  { prefix: "ZHENGUO_", name: "ZhenGuo (榛果)", priority: 2 },
   { prefix: "DEEPSEEK_", name: "DeepSeek", priority: 3 },
   { prefix: "GLM_", name: "GLM / Z.AI", priority: 5 },
   { prefix: "ZAI_", name: "GLM / Z.AI", priority: 5 },
