@@ -5222,7 +5222,7 @@ def _print_curator_first_run_notice() -> None:
     print("  Preview now:  zhenguo curator run --dry-run")
     print("  Pause it:     zhenguo curator pause")
     print(
-        "  Docs:         https://github.com/<your-org>/zhenguo"
+        "  Docs:         https://github.com/asfovan/zhenguo"
     )
 
 
@@ -5428,7 +5428,7 @@ def _update_via_zip(args):
 
     branch = "main"
     # TODO(Z8): replace placeholder origin before enabling ZIP updates.
-    zip_url = f"https://github.com/<your-org>/zhenguo/archive/refs/heads/{branch}.zip"
+    zip_url = f"https://github.com/asfovan/zhenguo/archive/refs/heads/{branch}.zip"
 
     print("→ Downloading latest version...")
     try:
@@ -5591,7 +5591,7 @@ def _stash_local_changes_if_needed(git_cmd: list[str], cwd: Path) -> Optional[st
     from datetime import datetime, timezone
 
     stash_name = datetime.now(timezone.utc).strftime(
-        "hermes-update-autostash-%Y%m%d-%H%M%S"
+        "zhenguo-update-autostash-%Y%m%d-%H%M%S"
     )
     print("→ Local changes detected — stashing before update...")
     subprocess.run(
@@ -5754,12 +5754,12 @@ def _restore_stashed_changes(
 # =========================================================================
 
 OFFICIAL_REPO_URLS = {
-    "https://github.com/<your-org>/zhenguo.git",
-    "git@github.com:<your-org>/zhenguo.git",
-    "https://github.com/<your-org>/zhenguo",
-    "git@github.com:<your-org>/zhenguo",
+    "https://github.com/asfovan/zhenguo.git",
+    "git@github.com:asfovan/zhenguo.git",
+    "https://github.com/asfovan/zhenguo",
+    "git@github.com:asfovan/zhenguo",
 }
-OFFICIAL_REPO_URL = "https://github.com/<your-org>/zhenguo.git"
+OFFICIAL_REPO_URL = "https://github.com/asfovan/zhenguo.git"
 SKIP_UPSTREAM_PROMPT_FILE = ".skip_upstream_prompt"
 
 
@@ -5907,7 +5907,7 @@ def _sync_with_upstream_if_needed(git_cmd: list[str], cwd: Path) -> None:
             print("→ Adding upstream remote...")
             if _add_upstream_remote(git_cmd, cwd):
                 print(
-                    "  ✓ Added upstream: https://github.com/<your-org>/zhenguo.git"
+                    "  ✓ Added upstream: https://github.com/asfovan/zhenguo.git"
                 )
                 has_upstream = True
             else:
@@ -5915,7 +5915,7 @@ def _sync_with_upstream_if_needed(git_cmd: list[str], cwd: Path) -> None:
                 return
         else:
             print(
-                "  Skipped. Run 'git remote add upstream https://github.com/<your-org>/zhenguo.git' to add later."
+                "  Skipped. Run 'git remote add upstream https://github.com/asfovan/zhenguo.git' to add later."
             )
             _mark_skip_upstream_prompt()
             return
@@ -6955,7 +6955,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
                 return
             print("✗ Not a git repository. Please reinstall:")
             print(
-                "  curl -fsSL https://raw.githubusercontent.com/<your-org>/zhenguo/main/scripts/install.sh | bash"
+                "  curl -fsSL https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.sh | bash"
             )
             sys.exit(1)
 
@@ -8900,7 +8900,7 @@ def main():
             "Manage the fallback provider chain.  Fallback providers are tried "
             "in order when the primary model fails with rate-limit, overload, or "
             "connection errors.  See: "
-            "https://github.com/<your-org>/zhenguo"
+            "https://github.com/asfovan/zhenguo"
         ),
     )
     fallback_subparsers = fallback_parser.add_subparsers(dest="fallback_command")
