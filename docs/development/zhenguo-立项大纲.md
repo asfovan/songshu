@@ -2,9 +2,10 @@
 
 > **本文档是 zhenguo 项目当前唯一权威开发大纲**。
 > 立项日:2026-05-16。
-> 最近更新:2026-05-18。当前 `main` 最新进度为 `a2b2eb780`
+> 最近更新:2026-05-19。当前 `main` 最新进度仍为 `a2b2eb780`
 > (`merge: phase h3 root hermes_*.py module rename`),Z0 ~ Z6 与 H0 ~ H3 已完成并合并；
-> H4 已在 `codex/phase-h4-cleanup` 完成分支验证，等待用户决定是否提交/合并。
+> H4 已在 `codex/phase-h4-cleanup` 完成分支验证。Phase Z7 cleanup 已在
+> `phase-z7-cleanup` 完成分支验证，等待用户决定是否提交/合并。
 
 ---
 
@@ -99,11 +100,12 @@ hermes (upstream)
           │     ├── H2 env / 数据目录       (1-2 天)  [✓ 已完成]
           │     ├── H3 根 hermes_*.py 改名  (2-3 天)  [✓ 已完成]
           │     └── H4 文档 / skills 收尾    (1-1.5 天) [✓ 分支验证完成]
+          ├── Phase Z7 cleanup: Hermes/Nous 残留清理 [✓ 分支验证完成]
           ├── Z7 多主机能力                 (后期可选)
           └── Z8 部署形态                    (3-5 天)  ★启动条件:H 系列完成
 ```
 
-总工时预估:**5-7 周**(单人,不含 Z7;含 H 系列)。截至 2026-05-18,`main` 已合并 Z0 ~ Z6、H0、H1、H2、H3；H4 已在分支完成验证,等待用户决定是否提交/合并。
+总工时预估:**5-7 周**(单人,不含 Z7 多主机能力;含 H 系列)。截至 2026-05-19,`main` 已合并 Z0 ~ Z6、H0、H1、H2、H3；H4 与 Phase Z7 cleanup 已在分支完成验证,等待用户决定是否提交/合并。
 
 **当前状态快照**:
 - 最新合并:`a2b2eb780 merge: phase h3 root hermes_*.py module rename`
@@ -122,7 +124,11 @@ hermes (upstream)
   `/api/status` HTTP 200;Step A 剩余失败归类为 `/tmp/.git` 本机污染、xdist
   home/env 隔离、Z2 后 Discord kanban 历史断言或既有外部环境分支,不是 H4 引入的回归;
   Step B 仍为既有 `test_interrupt_child_during_api_call` flaky)
-- 下一阶段:**Z8 部署形态**。H 系列主线目标已完成,待用户确认 H4 提交/合并后即可启动
+- Phase Z7 cleanup:Hermes/Nous 残留清理已在 `phase-z7-cleanup` 完成分支验证:
+  Nous active refs 与 legacy `hermes.service` 检测 grep 清零;toolset 注册表改为
+  `zhenguo-*` 并覆盖旧 key migration;target suite 270 passed;全量串行
+  `18851 passed,159 skipped,9 deselected`。Z7 多主机能力仍保持后期可选,未标完成。
+- 下一阶段:**Z8 部署形态**。H 系列主线目标已完成,待用户确认 H4 / Z7 cleanup 提交/合并后即可启动
   deployment docs、service artifact、远程访问和发布形态收敛；Z7 多主机仍保持后期可选。
 
 Z5 KPI 在 warm 真实对话场景下双 provider 达成:custom `gpt-5.5` p50 首 token
