@@ -44,7 +44,10 @@ class TestZhenguoApiProfile:
         assert by_chinese.name == "zhenguo-api"
 
     def test_env_var_and_base_url(self, zhenguo_profile):
-        assert zhenguo_profile.env_vars == ("ZHENGUO_API_KEY",)
+        # Intentionally distinct from any other tool's "ZHENGUO_API_KEY" so
+        # users with multiple ZhenGuo-gateway clients (Codex CLI, lawyer-app,
+        # etc.) can set independent agent-side credentials.
+        assert zhenguo_profile.env_vars == ("ZHENGUO_AGENT_API_KEY",)
         assert zhenguo_profile.base_url == "https://api.zhenguo.ai"
 
     def test_fallback_models(self, zhenguo_profile):
