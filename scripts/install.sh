@@ -1644,8 +1644,13 @@ install_node_deps() {
     if [ -f "$INSTALL_DIR/package.json" ]; then
         log_info "Installing Node.js dependencies (browser tools)..."
         cd "$INSTALL_DIR"
-        npm install --silent || {
-            log_warn "npm install failed (browser tools may not work)"
+        # camoufox-js's postinstall hook pulls a ~80 MB browser binary from a
+        # GitHub release CDN. On slow/blocked networks (GFW etc.) it can hang
+        # for hours with no progress.  Bound the whole npm install to 15 min
+        # so the install fails loudly instead of stalling forever.  --silent
+        # was also dropped: real npm errors should surface to the user.
+        run_browser_install_with_timeout 900 npm install --no-audit --no-fund || {
+            log_warn "npm install failed or timed out (browser tools may not work — see errors above)"
         }
         log_success "Node.js dependencies installed"
 
@@ -1744,13 +1749,26 @@ install_node_deps() {
     if [ -f "$INSTALL_DIR/ui-tui/package.json" ]; then
         log_info "Installing TUI dependencies..."
         cd "$INSTALL_DIR/ui-tui"
-        npm install --silent || {
-            log_warn "TUI npm install failed (zhenguo --tui may not work)"
+        run_browser_install_with_timeout 300 npm install --no-audit --no-fund || {
+            log_warn "TUI npm install failed or timed out (zhenguo --tui may not work — see errors above)"
         }
         log_success "TUI dependencies installed"
     fi
 
-
+    # Build dashboard web UI (so the systemd dashboard unit's --skip-build can
+    # find zhenguo_cli/web_dist/ on first start). Doing this in install_node_deps
+    # keeps web/ symmetric with root and ui-tui — and means users who answer
+    # "no" to the dashboard prompt later can still run `zhenguo dashboard
+    # install` without falling back to the dashboard_service.py safety-net
+    # rebuild.  maybe_start_dashboard re-checks this as a safety net.
+    if [ -f "$INSTALL_DIR/web/package.json" ] && [ ! -f "$INSTALL_DIR/zhenguo_cli/web_dist/index.html" ]; then
+        log_info "Building dashboard web UI (one-time, ~30s)..."
+        (
+            cd "$INSTALL_DIR/web" \
+            && run_browser_install_with_timeout 300 npm install --no-audit --no-fund \
+            && npm run build
+        ) || log_warn "Web UI build failed (dashboard will need a rebuild — see errors above)"
+    fi
 }
 
 run_setup_wizard() {
@@ -1885,6 +1903,14 @@ maybe_start_gateway() {
 }
 
 maybe_start_dashboard() {
+    # Honor --skip-setup as "fully non-interactive": skip the dashboard prompt
+    # too. User can still run `zhenguo dashboard install` later (install_node_deps
+    # has already built web_dist by this point).
+    if [ "$RUN_SETUP" = false ]; then
+        log_info "Skipping dashboard service install (--skip-setup). Run later: zhenguo dashboard install"
+        return 0
+    fi
+
     echo ""
     log_info "Web dashboard can run as a background service on port 9119."
 
@@ -1896,16 +1922,16 @@ maybe_start_dashboard() {
     ZHENGUO_CMD="$(get_zhenguo_command_path)"
     mkdir -p "$ZHENGUO_HOME/logs"
 
-    # The generated systemd unit runs `dashboard --skip-build`, which requires
-    # zhenguo_cli/web_dist/ to already exist.  Build it here so we surface any
-    # build failure during install (and not as a silent crashloop later).
-    # `dashboard install` re-checks this as a safety net.
+    # Safety net: install_node_deps already builds web_dist. If it's still
+    # missing here (e.g. install_node_deps was skipped via --ensure or the
+    # build failed earlier), try once more before the systemd unit's
+    # --skip-build can crashloop.  --silent dropped so real npm errors show.
     if [ -f "$INSTALL_DIR/web/package.json" ] && [ ! -f "$INSTALL_DIR/zhenguo_cli/web_dist/index.html" ]; then
         if command -v npm &> /dev/null; then
             log_info "Building web UI (one-time, ~30s)..."
             (
                 cd "$INSTALL_DIR/web" \
-                && npm install --silent --no-audit --no-fund \
+                && run_browser_install_with_timeout 300 npm install --no-audit --no-fund \
                 && npm run build
             ) || log_warn "Web UI build failed — dashboard install will retry, see errors above"
         else
