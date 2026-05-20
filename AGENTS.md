@@ -7,7 +7,7 @@
 
 ## 一、项目状态
 
-- **项目名**:ZhenGuo(中文 **榛果**,hazelnut,🌰)—— **不是"真果"**。LLM 在无中文锚点时容易猜错字,代码 / 文档 / persona 出现中文时一律用 `榛果`。
+- **项目名**:ZhenGuo(中文 **榛果**,hazelnut,🐿️)—— **不是"真果"**。LLM 在无中文锚点时容易猜错字,代码 / 文档 / persona 出现中文时一律用 `榛果`。
 - **来源**:fork from `hermes`,改名为 zhenguo,后端 + `web/` 前端**单仓库**。
 - **位置**:`/home/asfos/zhenguo/`(WSL,dev repo)。所有开发 / 构建 / 测试 / 部署都在 Linux 环境。Windows 仅作 IDE 编辑入口(VS Code Remote-WSL 推荐)。
 - **主大纲**:`docs/development/zhenguo-立项大纲.md`(Phase Z0 → Z8 + A0,工时预估见文件内)。

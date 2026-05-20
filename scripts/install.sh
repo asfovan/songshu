@@ -175,7 +175,7 @@ print_banner() {
     echo ""
     echo -e "${MAGENTA}${BOLD}"
     echo "┌─────────────────────────────────────────────────────────┐"
-    echo "│             🌰 ZhenGuo Installer                        │"
+    echo "│             🐿️ ZhenGuo Installer                        │"
     echo "├─────────────────────────────────────────────────────────┤"
     echo "│  An open source AI agent by ZhenGuo.ai.                          │"
     echo "└─────────────────────────────────────────────────────────┘"

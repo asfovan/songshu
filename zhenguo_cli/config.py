@@ -4400,7 +4400,7 @@ def show_config():
     
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.CYAN))
-    print(color("│              🌰 zhenguo Configuration                   │", Colors.CYAN))
+    print(color("│              🐿️ zhenguo Configuration                   │", Colors.CYAN))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.CYAN))
     
     # Paths

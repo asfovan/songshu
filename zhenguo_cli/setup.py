@@ -175,7 +175,7 @@ def is_interactive_stdin() -> bool:
 def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
     """Print guidance for headless/non-interactive setup flows."""
     print()
-    print(color("🌰 ZhenGuo Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
+    print(color("🐿️ ZhenGuo Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
     print()
     if reason:
         print_info(reason)
@@ -2736,7 +2736,7 @@ def run_setup_wizard(args):
                         Colors.MAGENTA,
                     )
                 )
-                print(color(f"│    🌰 ZhenGuo Setup — {label:<33s} │", Colors.MAGENTA))
+                print(color(f"│    🐿️ ZhenGuo Setup — {label:<33s} │", Colors.MAGENTA))
                 print(
                     color(
                         "└─────────────────────────────────────────────────────────┘",
@@ -2772,7 +2772,7 @@ def run_setup_wizard(args):
     )
     print(
         color(
-            "│             🌰 ZhenGuo Setup Wizard                     │", Colors.MAGENTA
+            "│             🐿️ ZhenGuo Setup Wizard                     │", Colors.MAGENTA
         )
     )
     print(

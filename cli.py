@@ -2315,15 +2315,23 @@ HERMES_AGENT_LOGO = """[bold #FFD700]██╗  ██╗███████�
 [#CD7F32]██║  ██║███████╗██║  ██║██║ ╚═╝ ██║███████╗███████║      ██║  ██║╚██████╔╝███████╗██║ ╚████║   ██║[/]
 [#CD7F32]╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚══════╝      ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝[/]"""
 
-# ASCII Art - ZhenGuo "ZG" wordmark with sienna gradient. Mirrors
+# ASCII Art - ZhenGuo squirrel hero with sienna gradient. Mirrors
 # zhenguo_cli/banner.py::ZHENGUO_HAZELNUT; kept here as a local copy so
 # cli.py stays import-light at this early module-load stage.
-ZHENGUO_HAZELNUT = """[bold #D4A574]     ███████╗  ██████╗      [/]
-[bold #C19A6B]     ╚══███╔╝ ██╔════╝      [/]
-[bold #A0522D]       ███╔╝  ██║  ███╗     [/]
-[bold #8B4513]      ███╔╝   ██║   ██║     [/]
-[bold #6B3410]     ███████╗ ╚██████╔╝     [/]
-[bold #5C3317]     ╚══════╝  ╚═════╝      [/]"""
+ZHENGUO_HAZELNUT = r"""[bold #D4A574]            __                [/]
+[bold #D4A574]           .--.;_.'-.          [/]
+[bold #C19A6B]      _.,  \__.'  ;@ '.        [/]
+[bold #C19A6B]    .';  `.  ;   __..-"'o      [/]
+[bold #A0522D]   ;   ;' ;   ;_/   ._.-'      [/]
+[bold #A0522D]   '. }  :   /  `. _i/v\.      [/]
+[bold #A0522D]   ;  i',;  (  \_.' .(_)       [/]
+[bold #8B4513]  ;  ' /{ \/ '.   .r_.'        [/]
+[bold #8B4513] .'\  ;  .'  .''-';_           [/]
+[bold #8B4513] ; ''-. ;   /     '.`.         [/]
+[bold #6B3410]  \    ;    '.     ; '.        [/]
+[bold #6B3410]   '._.;   _ ;     ;  ;        [/]
+[bold #5C3317]        \.' '.__.-i   ;        [/]
+[bold #5C3317]         'wWw'    "wWw'        [/]"""
 
 # Back-compat alias for any external consumer that imports the old name.
 HERMES_CADUCEUS = ZHENGUO_HAZELNUT
@@ -2344,8 +2352,8 @@ def _build_compact_banner() -> str:
     dim_color = _skin.get_color("banner_dim", "#B8860B") if _skin else "#B8860B"
 
     if skin_name == "default":
-        line1 = "🌰 ZhenGuo - AI Agent Framework"
-        tiny_line = "🌰 ZhenGuo"
+        line1 = "🐿️ ZhenGuo - AI Agent Framework"
+        tiny_line = "🐿️ ZhenGuo"
     else:
         agent_name = _skin.get_branding("agent_name", "ZhenGuo") if _skin else "ZhenGuo"
         line1 = f"{agent_name} - AI Agent Framework"
@@ -3326,12 +3334,12 @@ class HermesCLI:
 
             yolo_active = bool(os.getenv("HERMES_YOLO_MODE"))
             if width < 52:
-                text = f"🌰 {snapshot['model_short']} · {duration_label}"
+                text = f"🐿️ {snapshot['model_short']} · {duration_label}"
                 if yolo_active:
                     text += " · ⚠ YOLO"
                 return self._trim_status_bar_text(text, width)
             if width < 76:
-                parts = [f"🌰 {snapshot['model_short']}", percent_label]
+                parts = [f"🐿️ {snapshot['model_short']}", percent_label]
                 compressions = snapshot.get("compressions", 0)
                 if compressions:
                     parts.append(f"🗜️ {compressions}")
@@ -3348,7 +3356,7 @@ class HermesCLI:
                 context_label = "ctx --"
 
             compressions = snapshot.get("compressions", 0)
-            parts = [f"🌰 {snapshot['model_short']}", context_label, percent_label]
+            parts = [f"🐿️ {snapshot['model_short']}", context_label, percent_label]
             if compressions:
                 parts.append(f"🗜️ {compressions}")
             parts.append(duration_label)
@@ -3359,7 +3367,7 @@ class HermesCLI:
                 parts.append("⚠ YOLO")
             return self._trim_status_bar_text(" │ ".join(parts), width)
         except Exception:
-            return f"🌰 {self.model if getattr(self, 'model', None) else 'ZhenGuo'}"
+            return f"🐿️ {self.model if getattr(self, 'model', None) else 'ZhenGuo'}"
 
     def _get_status_bar_fragments(self):
         if not self._status_bar_visible or getattr(self, '_model_picker_state', None):
@@ -3377,7 +3385,7 @@ class HermesCLI:
 
             if width < 52:
                 frags = [
-                    ("class:status-bar", " 🌰 "),
+                    ("class:status-bar", " 🐿️ "),
                     ("class:status-bar-strong", snapshot["model_short"]),
                     ("class:status-bar-dim", " · "),
                     ("class:status-bar-dim", duration_label),
@@ -3392,7 +3400,7 @@ class HermesCLI:
                 if width < 76:
                     compressions = snapshot.get("compressions", 0)
                     frags = [
-                        ("class:status-bar", " 🌰 "),
+                        ("class:status-bar", " 🐿️ "),
                         ("class:status-bar-strong", snapshot["model_short"]),
                         ("class:status-bar-dim", " · "),
                         (self._status_bar_context_style(percent), percent_label),
@@ -3419,7 +3427,7 @@ class HermesCLI:
                     bar_style = self._status_bar_context_style(percent)
                     compressions = snapshot.get("compressions", 0)
                     frags = [
-                        ("class:status-bar", " 🌰 "),
+                        ("class:status-bar", " 🐿️ "),
                         ("class:status-bar-strong", snapshot["model_short"]),
                         ("class:status-bar-dim", " │ "),
                         ("class:status-bar-dim", context_label),
@@ -3942,10 +3950,10 @@ class HermesCLI:
             try:
                 from zhenguo_cli.skin_engine import get_active_skin
                 _skin = get_active_skin()
-                label = _skin.get_branding("response_label", "🌰 ZhenGuo")
+                label = _skin.get_branding("response_label", "🐿️ ZhenGuo")
                 _text_hex = _skin.get_color("banner_text", "#FFF8DC")
             except Exception:
-                label = "🌰 ZhenGuo"
+                label = "🐿️ ZhenGuo"
                 _text_hex = "#FFF8DC"
             # Build a true-color ANSI escape for the response text color
             # so streamed content matches the Rich Panel appearance.
@@ -8166,11 +8174,11 @@ class HermesCLI:
                     try:
                         from zhenguo_cli.skin_engine import get_active_skin
                         _skin = get_active_skin()
-                        label = _skin.get_branding("response_label", "🌰 ZhenGuo")
+                        label = _skin.get_branding("response_label", "🐿️ ZhenGuo")
                         _resp_color = _maybe_remap_for_light_mode(_skin.get_color("response_border", "#CD7F32"))
                         _resp_text = _maybe_remap_for_light_mode(_skin.get_color("banner_text", "#FFF8DC"))
                     except Exception:
-                        label = "🌰 ZhenGuo"
+                        label = "🐿️ ZhenGuo"
                         _resp_color = "#CD7F32"
                         _resp_text = "#FFF8DC"
 
@@ -10845,7 +10853,7 @@ class HermesCLI:
                     if not _streaming_box_opened:
                         _streaming_box_opened = True
                         w = self._scrollback_box_width(getattr(self.console, "width", 80))
-                        label = " 🌰 ZhenGuo "
+                        label = " 🐿️ ZhenGuo "
                         if self.show_timestamps:
                             label = f"{label}{datetime.now().strftime('%H:%M')} "
                         fill = w - 2 - HermesCLI._status_bar_display_width(label)
@@ -11148,11 +11156,11 @@ class HermesCLI:
                 try:
                     from zhenguo_cli.skin_engine import get_active_skin
                     _skin = get_active_skin()
-                    label = _skin.get_branding("response_label", "🌰 ZhenGuo")
+                    label = _skin.get_branding("response_label", "🐿️ ZhenGuo")
                     _resp_color = _maybe_remap_for_light_mode(_skin.get_color("response_border", "#CD7F32"))
                     _resp_text = _maybe_remap_for_light_mode(_skin.get_color("banner_text", "#FFF8DC"))
                 except Exception:
-                    label = "🌰 ZhenGuo"
+                    label = "🐿️ ZhenGuo"
                     _resp_color = _maybe_remap_for_light_mode("#CD7F32")
                     _resp_text = _maybe_remap_for_light_mode("#FFF8DC")
 
@@ -11292,9 +11300,9 @@ class HermesCLI:
         else:
             try:
                 from zhenguo_cli.skin_engine import get_active_goodbye
-                goodbye = get_active_goodbye("Goodbye! 🌰")
+                goodbye = get_active_goodbye("Goodbye! 🐿️")
             except Exception:
-                goodbye = "Goodbye! 🌰"
+                goodbye = "Goodbye! 🐿️"
             print(goodbye)
 
     def _get_tui_prompt_symbols(self) -> tuple[str, str]:
@@ -11383,7 +11391,7 @@ class HermesCLI:
         if self._command_running:
             return _state_fragment("class:prompt-working", self._command_spinner_frame())
         if self._agent_running:
-            return _state_fragment("class:prompt-working", "🌰")
+            return _state_fragment("class:prompt-working", "🐿️")
         if self._voice_mode:
             return _state_fragment("class:voice-prompt", "🎤")
         return [("class:prompt", symbol)]

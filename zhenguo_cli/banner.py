@@ -75,17 +75,25 @@ HERMES_AGENT_LOGO = """[bold #FFD700]███████╗██╗  ██�
 [#CD7F32]╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝  ╚═════╝ [/]
 [#B8860B]always-on agent platform[/]"""
 
-# ZHENGUO_HAZELNUT — figlet-style "ZG" wordmark hero with sienna gradient
-# (light tan #D4A574 → dark brown #5C3317, 6 stops top→bottom). Six rows
-# of CP437/Unicode block characters, centered in a 28-cell band so it
-# sits flush with the other skin heroes. Constant name kept for back-
-# compat — `HERMES_CADUCEUS` alias still re-exports it.
-ZHENGUO_HAZELNUT = """[bold #D4A574]     ███████╗  ██████╗      [/]
-[bold #C19A6B]     ╚══███╔╝ ██╔════╝      [/]
-[bold #A0522D]       ███╔╝  ██║  ███╗     [/]
-[bold #8B4513]      ███╔╝   ██║   ██║     [/]
-[bold #6B3410]     ███████╗ ╚██████╔╝     [/]
-[bold #5C3317]     ╚══════╝  ╚═════╝      [/]"""
+# ZHENGUO_HAZELNUT — line-art squirrel hero with sienna gradient (light tan
+# #D4A574 → dark brown #5C3317, 6 stops top→bottom). Fourteen rows of
+# punctuation-based ASCII art, sized to sit inside the same hero band the
+# previous ZG wordmark used. Constant name kept for back-compat —
+# `HERMES_CADUCEUS` alias still re-exports it.
+ZHENGUO_HAZELNUT = r"""[bold #D4A574]            __                [/]
+[bold #D4A574]           .--.;_.'-.          [/]
+[bold #C19A6B]      _.,  \__.'  ;@ '.        [/]
+[bold #C19A6B]    .';  `.  ;   __..-"'o      [/]
+[bold #A0522D]   ;   ;' ;   ;_/   ._.-'      [/]
+[bold #A0522D]   '. }  :   /  `. _i/v\.      [/]
+[bold #A0522D]   ;  i',;  (  \_.' .(_)       [/]
+[bold #8B4513]  ;  ' /{ \/ '.   .r_.'        [/]
+[bold #8B4513] .'\  ;  .'  .''-';_           [/]
+[bold #8B4513] ; ''-. ;   /     '.`.         [/]
+[bold #6B3410]  \    ;    '.     ; '.        [/]
+[bold #6B3410]   '._.;   _ ;     ;  ;        [/]
+[bold #5C3317]        \.' '.__.-i   ;        [/]
+[bold #5C3317]         'wWw'    "wWw'        [/]"""
 
 # Back-compat alias for any external consumer that imports the old name.
 HERMES_CADUCEUS = ZHENGUO_HAZELNUT

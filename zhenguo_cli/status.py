@@ -88,7 +88,7 @@ def show_status(args):
 
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.CYAN))
-    print(color("│                 🌰 ZhenGuo Status                       │", Colors.CYAN))
+    print(color("│                 🐿️ ZhenGuo Status                       │", Colors.CYAN))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.CYAN))
 
     # =========================================================================
