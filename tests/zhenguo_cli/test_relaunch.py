@@ -28,9 +28,9 @@ class TestResolveHermesBin:
     def test_falls_back_to_path_which(self, monkeypatch):
         monkeypatch.setattr(sys, "argv", ["-c"])  # not a real path
         monkeypatch.setattr(
-            relaunch_mod.shutil, "which", lambda name: "/usr/bin/zhenguo" if name == "zhenguo" else None
+            relaunch_mod.shutil, "which", lambda name: "/usr/bin/songshu" if name == "songshu" else None
         )
-        assert relaunch_mod.resolve_zhenguo_bin() == "/usr/bin/zhenguo"
+        assert relaunch_mod.resolve_zhenguo_bin() == "/usr/bin/songshu"
 
     def test_returns_none_when_unresolvable(self, monkeypatch):
         monkeypatch.setattr(sys, "argv", ["-c"])
@@ -249,16 +249,16 @@ class TestResolveZhenguoBinWindowsPyGuard:
 
         monkeypatch.setattr(relaunch_mod.sys, "platform", "win32")
         monkeypatch.setattr(relaunch_mod.sys, "argv", [str(script), "chat"])
-        # Force PATH lookup to return a zhenguo.exe so the test doesn't
+        # Force PATH lookup to return a songshu.exe so the test doesn't
         # exercise the None-fallback path (that's a separate test).
         monkeypatch.setattr(
             relaunch_mod.shutil, "which",
-            lambda name: r"C:\venv\Scripts\zhenguo.exe" if name == "zhenguo" else None,
+            lambda name: r"C:\venv\Scripts\songshu.exe" if name == "songshu" else None,
         )
 
         bin_path = relaunch_mod.resolve_zhenguo_bin()
-        # Must NOT be the .py — must be the zhenguo.exe PATH entry.
-        assert bin_path == r"C:\venv\Scripts\zhenguo.exe"
+        # Must NOT be the .py — must be the songshu.exe PATH entry.
+        assert bin_path == r"C:\venv\Scripts\songshu.exe"
 
     def test_posix_still_accepts_py_argv0(self, monkeypatch, tmp_path):
         """POSIX behaviour unchanged: argv[0] pointing at an executable

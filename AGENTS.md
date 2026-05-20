@@ -18,7 +18,7 @@
 
 - 源码:`/home/asfos/hermes/`(本地用户已授权直接访问,不必走 SSH)
 - 服务:dashboard 在 `127.0.0.1:9119`、OpenAI 兼容 API 在 `127.0.0.1:8642`
-- ⚠ zhenguo dashboard 默认端口**同样是 9119** —— 同时启动会冲突,跑 zhenguo dashboard 时需先停 hermes 的(或换端口 `--port`)
+- ⚠ songshu dashboard 默认端口**同样是 9119** —— 同时启动会冲突,跑 songshu dashboard 时需先停 hermes 的(或换端口 `--port`)
 
 ---
 
@@ -56,7 +56,7 @@ Codex 每次把代码合并进 main 并 push 之后,如果 `~/.zhenguo/zhenguo` 
   if git diff --name-only ORIG_HEAD HEAD | grep -q '^web/'; then
     (cd web && npm install && npm run build)
   fi
-  # service 在跑时按需重启:zhenguo dashboard restart && zhenguo gateway restart
+  # service 在跑时按需重启:songshu dashboard restart && songshu gateway restart
 )
 ```
 
@@ -177,15 +177,15 @@ uv sync
 pytest
 
 # 开发预览(web dashboard)
-zhenguo dashboard --port 9119
+songshu dashboard --port 9119
 
-# 启动 gateway 前台(daemon 模式用 `zhenguo gateway install + start`)
-zhenguo gateway run
+# 启动 gateway 前台(daemon 模式用 `songshu gateway install + start`)
+songshu gateway run
 
 # Proxy / Network setup(messaging 平台必须的)
-zhenguo setup network        # 菜单:Enable / Change / Disable
-zhenguo config set HTTPS_PROXY http://127.0.0.1:10808   # 脚本式
-zhenguo config unset HTTPS_PROXY                         # 删
+songshu setup network        # 菜单:Enable / Change / Disable
+songshu config set HTTPS_PROXY http://127.0.0.1:10808   # 脚本式
+songshu config unset HTTPS_PROXY                         # 删
 ```
 
 ---

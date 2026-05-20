@@ -28,9 +28,9 @@ def test_agent_json_matches_official_registry_required_fields():
     data = _manifest()
 
     assert FORBIDDEN_MANIFEST_KEYS.isdisjoint(data)
-    assert data["id"] == "zhenguo"
+    assert data["id"] == "songshu"
     assert re.fullmatch(r"[a-z][a-z0-9-]*", data["id"])
-    assert data["name"] == "ZhenGuo"
+    assert data["name"] == "Songshu"
     assert data["description"]
     assert data["repository"]  # placeholder URL filled in Phase Z8
     assert data["website"]
@@ -46,8 +46,8 @@ def test_agent_json_uses_uvx_distribution_without_local_command_fields():
     # Schema allows {package, args, env}; we use {package, args}.
     assert set(uvx) <= {"package", "args", "env"}
     assert "package" in uvx
-    assert uvx["package"] == f"zhenguo[acp]=={data['version']}"
-    assert uvx["args"] == ["zhenguo-acp"]
+    assert uvx["package"] == f"songshu[acp]=={data['version']}"
+    assert uvx["args"] == ["songshu-acp"]
     # Old command-shape fields must not leak back in.
     assert "type" not in data["distribution"]
     assert "command" not in data["distribution"]
@@ -61,7 +61,7 @@ def test_agent_json_pins_uvx_package_to_pyproject_version():
     """The registry CI rejects ``@latest`` and floating pins; the manifest must
     always reference the exact PyPI version listed in pyproject.toml."""
     assert _manifest()["distribution"]["uvx"]["package"] == (
-        f"zhenguo[acp]=={_pyproject_version()}"
+        f"songshu[acp]=={_pyproject_version()}"
     )
 
 

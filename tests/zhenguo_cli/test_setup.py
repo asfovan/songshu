@@ -184,7 +184,7 @@ def test_setup_gateway_skips_service_install_when_systemctl_missing(monkeypatch,
     out = capsys.readouterr().out
     assert "Messaging platforms configured!" in out
     assert "Start the gateway to bring your bots online:" in out
-    assert "zhenguo gateway" in out
+    assert "songshu gateway" in out
 
 
 def test_setup_syncs_custom_provider_removal_from_disk(tmp_path, monkeypatch):

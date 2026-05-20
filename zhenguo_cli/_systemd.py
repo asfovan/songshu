@@ -1,4 +1,4 @@
-"""Shared systemd helpers for ZhenGuo CLI services."""
+"""Shared systemd helpers for Songshu CLI services."""
 
 from __future__ import annotations
 

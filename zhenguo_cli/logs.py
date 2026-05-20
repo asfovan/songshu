@@ -1,4 +1,4 @@
-"""``zhenguo logs`` — view and filter Hermes log files.
+"""``songshu logs`` — view and filter Hermes log files.
 
 Supports tailing, following, session filtering, level filtering,
 component filtering, and relative time ranges.  All log files live
@@ -6,15 +6,15 @@ under ``~/.zhenguo/logs/``.
 
 Usage examples::
 
-    zhenguo logs                    # last 50 lines of agent.log
-    zhenguo logs -f                 # follow agent.log in real time
-    zhenguo logs errors             # last 50 lines of errors.log
-    zhenguo logs gateway -n 100    # last 100 lines of gateway.log
-    zhenguo logs --level WARNING    # only WARNING+ lines
-    zhenguo logs --session abc123   # filter by session ID substring
-    zhenguo logs --component tools  # only tool-related lines
-    zhenguo logs --since 1h         # lines from the last hour
-    zhenguo logs --since 30m -f     # follow, starting 30 min ago
+    songshu logs                    # last 50 lines of agent.log
+    songshu logs -f                 # follow agent.log in real time
+    songshu logs errors             # last 50 lines of errors.log
+    songshu logs gateway -n 100    # last 100 lines of gateway.log
+    songshu logs --level WARNING    # only WARNING+ lines
+    songshu logs --session abc123   # filter by session ID substring
+    songshu logs --component tools  # only tool-related lines
+    songshu logs --since 1h         # lines from the last hour
+    songshu logs --since 30m -f     # follow, starting 30 min ago
 """
 
 import re
@@ -172,7 +172,7 @@ def tail_log(
     log_path = get_zhenguo_home() / "logs" / filename
     if not log_path.exists():
         print(f"Log file not found: {log_path}")
-        print(f"(Logs are created when Hermes runs — try 'zhenguo chat' first)")
+        print(f"(Logs are created when Hermes runs — try 'songshu chat' first)")
         sys.exit(1)
 
     # Parse --since into a datetime cutoff
@@ -387,4 +387,4 @@ def list_logs() -> None:
             found = True
 
     if not found:
-        print("  (no log files yet — run 'zhenguo chat' to generate logs)")
+        print("  (no log files yet — run 'songshu chat' to generate logs)")

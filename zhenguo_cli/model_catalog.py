@@ -1,6 +1,6 @@
 """Remote model catalog fetcher.
 
-The ZhenGuo docs endpoint hosts a JSON manifest of curated models for providers
+The Songshu docs endpoint hosts a JSON manifest of curated models for providers
 we want to update without shipping a release (currently OpenRouter).
 This module fetches, validates, and caches that manifest,
 falling back to the in-repo hardcoded lists when the network is unavailable.
@@ -304,7 +304,7 @@ def get_curated_openrouter_models() -> list[tuple[str, str]] | None:
 
 
 def reset_cache() -> None:
-    """Clear the in-process cache. Used by tests and ``zhenguo model --refresh``."""
+    """Clear the in-process cache. Used by tests and ``songshu model --refresh``."""
     global _catalog_cache, _catalog_cache_source_mtime
     _catalog_cache = None
     _catalog_cache_source_mtime = 0.0

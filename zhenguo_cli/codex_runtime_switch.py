@@ -194,7 +194,7 @@ def apply(
             msg_lines.append(f"codex CLI: {ver}")
         # Auto-migrate zhenguo's MCP servers + Codex's installed curated
         # plugins into ~/.codex/config.toml so the spawned codex subprocess
-        # sees the same tool surface AND can call back into zhenguo for
+        # sees the same tool surface AND can call back into songshu for
         # browser/web/delegate_task/vision/memory tools (#7 fix).
         # Failures are non-fatal — the runtime change still proceeds.
         try:
@@ -221,7 +221,7 @@ def apply(
                     f"Codex plugin discovery skipped: "
                     f"{mig_report.plugin_query_error}"
                 )
-            # Permissions + zhenguo tool callback are always-on production
+            # Permissions + songshu tool callback are always-on production
             # bits the user benefits from knowing about.
             if mig_report.wrote_permissions_default:
                 msg_lines.append(
@@ -230,14 +230,14 @@ def apply(
                 )
             if "zhenguo-tools" in mig_report.migrated:
                 msg_lines.append(
-                    "zhenguo tool callback registered: codex can now use "
+                    "songshu tool callback registered: codex can now use "
                     "web_search, web_extract, browser_*, vision_analyze, "
                     "image_generate, skill_view, skills_list, text_to_speech, "
                     "kanban_* (worker + orchestrator) via MCP."
                 )
                 msg_lines.append(
                     "  (delegate_task, memory, session_search, todo run "
-                    "only on the default zhenguo runtime — they need the "
+                    "only on the default songshu runtime — they need the "
                     "agent loop context.)"
                 )
             msg_lines.append(f"  (config: {mig_report.target_path})")
@@ -248,14 +248,14 @@ def apply(
         msg_lines.append(
             "OpenAI/Codex turns now run through `codex app-server` "
             "(terminal/file ops/patching inside Codex; "
-            "zhenguo tools available via MCP callback)."
+            "songshu tools available via MCP callback)."
         )
         msg_lines.append(
             "Effective on next session — current cached agent keeps "
             "the prior runtime to preserve prompt cache."
         )
     else:
-        msg_lines.append("OpenAI/Codex turns will use the default zhenguo runtime.")
+        msg_lines.append("OpenAI/Codex turns will use the default songshu runtime.")
         msg_lines.append("Effective on next session.")
     return CodexRuntimeStatus(
         success=True,

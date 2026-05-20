@@ -1,22 +1,22 @@
-# zhenguo 单机部署指南
+# Songshu 单机部署指南
 
 > 本文档必须与 `scripts/install.sh` 和 `deploy/` 下的 systemd / 反代模板同步维护。
 > 改动安装流程、端口、token 路径或服务名时，需要同时更新这三处。
 
 ## 1. 目标读者与前置条件
 
-本文面向把 zhenguo 部署到 Linux VPS / 裸机 / WSL2 的操作者。默认环境：
+本文面向把 Songshu 部署到 Linux VPS / 裸机 / WSL2 的操作者。默认环境：
 
 - Ubuntu 24.04 或等价 systemd Linux
 - 当前用户有 `sudo` 权限
-- 已有一个解析到服务器公网 IP 的域名，例如 `zhenguo.example.com`
+- 已有一个解析到服务器公网 IP 的域名，例如 `songshu.example.com`
 - 服务器 80 / 443 端口可对外访问
 
 WSL2 冒烟可先不用域名，用自签证书和 `https://localhost/` 验证。
 
 ### 1.1 GitHub SSH 私钥(必须 —— 仓库是 private)
 
-zhenguo 仓库是私有仓库，**不能匿名 clone**。VPS 上必须先配好可访问该仓库的 SSH 私钥，否则后面 install.sh 内部的 `git clone` 会失败（或 fallback 到 HTTPS 然后卡在交互式 username/password 提示）。
+Songshu 仓库是私有仓库，**不能匿名 clone**。VPS 上必须先配好可访问该仓库的 SSH 私钥，否则后面 install.sh 内部的 `git clone` 会失败（或 fallback 到 HTTPS 然后卡在交互式 username/password 提示）。
 
 #### 1.1.1 在 VPS 上生成新的 SSH key
 
@@ -28,7 +28,7 @@ chmod 600 ~/.ssh/id_ed25519
 chmod 644 ~/.ssh/id_ed25519.pub
 ```
 
-`-N ""` 表示不设密码（部署机器上的 daemon 不能交互输入 passphrase）。如果机器只跑 zhenguo 这一个服务，这种 no-passphrase key 是常规做法。
+`-N ""` 表示不设密码（部署机器上的 daemon 不能交互输入 passphrase）。如果机器只跑 Songshu 这一个服务，这种 no-passphrase key 是常规做法。
 
 #### 1.1.2 将公钥挂到 GitHub
 
@@ -99,22 +99,22 @@ Hi asfovan/zhenguo! You've successfully authenticated, but GitHub does not provi
 
 ### 1.2 网络代理（messaging 平台需要时）
 
-如果要把 zhenguo 接入 Telegram / Discord 等被墙的服务，gateway daemon 自身也需要 HTTPS 代理。这部分**不影响 git clone**，是后置步骤，看 §5。
+如果要把 Songshu 接入 Telegram / Discord 等被墙的服务，gateway daemon 自身也需要 HTTPS 代理。这部分**不影响 git clone**，是后置步骤，看 §5。
 
 ## 2. 安装
 
-zhenguo 仓库私有，不支持 `curl ... | bash` 一行流（GitHub 对未认证请求返回 404）。标准两步：
+Songshu 仓库私有，不支持 `curl ... | bash` 一行流（GitHub 对未认证请求返回 404）。标准两步：
 
 ```bash
 # 1. clone（用 §1.1 配好的 SSH key）
-git clone git@github.com:asfovan/zhenguo.git /tmp/zhenguo-bootstrap
+git clone git@github.com:asfovan/zhenguo.git /tmp/songshu-bootstrap
 
 # 2. 跑 install.sh
-bash /tmp/zhenguo-bootstrap/scripts/install.sh
+bash /tmp/songshu-bootstrap/scripts/install.sh
 
-# 3. 清掉 bootstrap 目录（install.sh 会把代码 clone 到 ~/.zhenguo/zhenguo/，
+# 3. 清掉 bootstrap 目录（install.sh 会把代码 clone 到 ~/.zhenguo/songshu/，
 #    bootstrap 副本无用了）
-rm -rf /tmp/zhenguo-bootstrap
+rm -rf /tmp/songshu-bootstrap
 ```
 
 `install.sh` 会完成仓库重新拉取、Python / Node 依赖安装、配置初始化，并询问是否安装两个后台服务。
@@ -123,7 +123,7 @@ rm -rf /tmp/zhenguo-bootstrap
 
 | flag | 默认 | 用途 |
 |---|---|---|
-| `--cn-mirror` | off | 国内 VPS apt 源换成清华 tuna（原配置备份到 `*.bak-pre-zhenguo-cn-mirror`）。仅在默认 `archive.ubuntu.com` / aliyun POP 连不通时加 |
+| `--cn-mirror` | off | 国内 VPS apt 源换成清华 tuna（原配置备份到 `*.bak-pre-songshu-cn-mirror`）。仅在默认 `archive.ubuntu.com` / aliyun POP 连不通时加 |
 | `--zhenguo-home <dir>` | `$HOME/.zhenguo` | 自定义 ZHENGUO_HOME 路径（数据 + 代码副本都跟着走） |
 | `--dir <path>` | 跟随 `--zhenguo-home` | 单独指定代码安装目录 |
 | `--skip-browser` | off | 不下载 Playwright Chromium（浏览器工具不可用，但安装快） |
@@ -131,7 +131,7 @@ rm -rf /tmp/zhenguo-bootstrap
 例：国内 VPS：
 
 ```bash
-bash /tmp/zhenguo-bootstrap/scripts/install.sh --cn-mirror
+bash /tmp/songshu-bootstrap/scripts/install.sh --cn-mirror
 ```
 
 ### 2.2 服务安装
@@ -139,8 +139,8 @@ bash /tmp/zhenguo-bootstrap/scripts/install.sh --cn-mirror
 安装脚本默认会询问是否把 gateway 和 dashboard 装成 systemd user service。回答 yes 后会执行：
 
 ```bash
-zhenguo gateway install
-zhenguo dashboard install
+songshu gateway install
+songshu dashboard install
 ```
 
 默认服务名：
@@ -153,10 +153,10 @@ systemctl --user status zhenguo-dashboard
 如果要安装为开机级 system service：
 
 ```bash
-sudo zhenguo gateway install --system --run-as-user "$USER"
-sudo zhenguo dashboard install --system --run-as-user "$USER"
-sudo zhenguo gateway start --system
-sudo zhenguo dashboard start --system
+sudo songshu gateway install --system --run-as-user "$USER"
+sudo songshu dashboard install --system --run-as-user "$USER"
+sudo songshu gateway start --system
+sudo songshu dashboard start --system
 ```
 
 User service 需要 linger（否则用户登出后服务停）：
@@ -188,16 +188,16 @@ journalctl --user -u zhenguo-dashboard -n 50 --no-pager | grep -i token
 浏览器第一次远程访问时，把 token 放到 URL 查询参数：
 
 ```text
-https://zhenguo.example.com/?token=PASTE_TOKEN_HERE
+https://songshu.example.com/?token=PASTE_TOKEN_HERE
 ```
 
 服务端验证通过后会设置 `zhenguo_dashboard_token` cookie；之后可直接打开：
 
 ```text
-https://zhenguo.example.com/
+https://songshu.example.com/
 ```
 
-前端页面会把同一个 token 注入到 API 请求头 `X-Zhenguo-Session-Token`。不要把
+前端页面会把同一个 token 注入到 API 请求头 `X-Songshu-Session-Token`。不要把
 `~/.zhenguo/dashboard_token` 发到公共聊天、issue 或日志系统里。
 
 ## 4. 配置 LLM Provider
@@ -205,22 +205,22 @@ https://zhenguo.example.com/
 运行交互式配置：
 
 ```bash
-zhenguo setup
+songshu setup
 ```
 
 最短路径可以先配置一个 OpenAI-compatible 自定义 endpoint，例如 DeepSeek：
 
 ```bash
-zhenguo config set model.provider custom
-zhenguo config set model.base_url https://api.deepseek.com/v1
-zhenguo config set model.default deepseek-chat
-zhenguo config set model.api_key sk-REPLACE_WITH_YOUR_KEY
+songshu config set model.provider custom
+songshu config set model.base_url https://api.deepseek.com/v1
+songshu config set model.default deepseek-chat
+songshu config set model.api_key sk-REPLACE_WITH_YOUR_KEY
 ```
 
 也可以重新进入向导切换 provider：
 
 ```bash
-zhenguo setup
+songshu setup
 ```
 
 ## 5. 配置 messaging 平台
@@ -231,13 +231,13 @@ Telegram / Discord 等在国内被墙，gateway daemon 需要 HTTPS 代理才能
 
 ```bash
 # 交互式（推荐）—— 检测到 shell 有 HTTPS_PROXY 时默认 yes 持久化
-zhenguo setup network
+songshu setup network
 
 # 或脚本式
-zhenguo config set HTTPS_PROXY http://127.0.0.1:7890
-zhenguo config set HTTP_PROXY  http://127.0.0.1:7890
+songshu config set HTTPS_PROXY http://127.0.0.1:7890
+songshu config set HTTP_PROXY  http://127.0.0.1:7890
 # 取消
-zhenguo config unset HTTPS_PROXY
+songshu config unset HTTPS_PROXY
 ```
 
 海外 VPS 不需要这一步。
@@ -249,7 +249,7 @@ zhenguo config unset HTTPS_PROXY
 3. 运行：
 
 ```bash
-zhenguo setup
+songshu setup
 ```
 
 在 IM 平台里选择 Telegram 并粘贴 bot token。完成后重启 gateway：
@@ -276,15 +276,15 @@ sudo ufw allow 80,443/tcp
 签发证书：
 
 ```bash
-sudo certbot --nginx -d zhenguo.example.com
+sudo certbot --nginx -d songshu.example.com
 ```
 
 部署示例配置：
 
 ```bash
-cd ~/.zhenguo/zhenguo
+cd ~/.zhenguo/songshu
 sudo cp deploy/nginx.conf.example /etc/nginx/conf.d/zhenguo.conf
-sudo sed -i 's/zhenguo.example.com/YOUR_DOMAIN_HERE/g' /etc/nginx/conf.d/zhenguo.conf
+sudo sed -i 's/songshu.example.com/YOUR_DOMAIN_HERE/g' /etc/nginx/conf.d/zhenguo.conf
 sudo nginx -t
 sudo systemctl reload nginx
 ```
@@ -305,9 +305,9 @@ curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --d
 curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
 sudo apt update
 sudo apt install -y caddy
-cd ~/.zhenguo/zhenguo
+cd ~/.zhenguo/songshu
 sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
-sudo sed -i 's/zhenguo.example.com/YOUR_DOMAIN_HERE/g' /etc/caddy/Caddyfile
+sudo sed -i 's/songshu.example.com/YOUR_DOMAIN_HERE/g' /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
@@ -316,7 +316,7 @@ sudo systemctl reload caddy
 手机连接外网或同一 Wi-Fi，打开：
 
 ```text
-https://zhenguo.example.com/?token=PASTE_TOKEN_HERE
+https://songshu.example.com/?token=PASTE_TOKEN_HERE
 ```
 
 验证顺序：
@@ -335,14 +335,14 @@ journalctl --user -u zhenguo-gateway -n 50 --no-pager
 升级：
 
 ```bash
-zhenguo update
+songshu update
 systemctl --user restart zhenguo-gateway zhenguo-dashboard
 ```
 
 回滚到上一个 tag：
 
 ```bash
-cd ~/.zhenguo/zhenguo
+cd ~/.zhenguo/songshu
 git fetch --tags
 git tag --sort=-creatordate | head
 git checkout TAG_NAME
@@ -353,7 +353,7 @@ systemctl --user restart zhenguo-gateway zhenguo-dashboard
 如果是 root FHS 安装，代码目录通常是：
 
 ```bash
-cd /usr/local/lib/zhenguo
+cd /usr/local/lib/songshu
 ```
 
 ## 9. 常见问题
@@ -391,7 +391,7 @@ cat ~/.zhenguo/dashboard_token
 
 ```bash
 journalctl --user -u zhenguo-gateway -n 100 --no-pager
-zhenguo gateway status --deep
+songshu gateway status --deep
 ```
 
 常见原因：messaging 平台连接超时 → 90% 是缺代理（§5.1）。
@@ -400,13 +400,13 @@ zhenguo gateway status --deep
 
 ```bash
 journalctl --user -u zhenguo-dashboard -n 100 --no-pager
-zhenguo dashboard status --deep
+songshu dashboard status --deep
 ```
 
 ### LLM 首 token 变慢
 
 ```bash
-zhenguo dashboard --port 9119 --host 127.0.0.1
+songshu dashboard --port 9119 --host 127.0.0.1
 ```
 
 打开 `/status` 页面查看 latency；历史 Z5 benchmark 见
@@ -415,14 +415,14 @@ zhenguo dashboard --port 9119 --host 127.0.0.1
 ## 10. 端到端验收 Checklist
 
 - `ssh -T git@github.com` 返回 `Hi asfovan!` 或 `Hi asfovan/zhenguo!`
-- `zhenguo --version` 可执行
+- `songshu --version` 可执行
 - `~/.zhenguo/config.yaml` 存在
 - `~/.zhenguo/.env` 存在
 - `~/.zhenguo/dashboard_token` 存在且权限不宽于用户可读写
 - `systemctl --user status zhenguo-gateway` 为 active
 - `systemctl --user status zhenguo-dashboard` 为 active
-- 国内 VPS：`zhenguo config show | grep -i proxy` 能看到持久化的 HTTPS_PROXY
-- `https://zhenguo.example.com/` 可在桌面浏览器打开
+- 国内 VPS：`songshu config show | grep -i proxy` 能看到持久化的 HTTPS_PROXY
+- `https://songshu.example.com/` 可在桌面浏览器打开
 - 手机浏览器可打开同一 HTTPS 地址
 - Telegram bot 发消息后 dashboard sessions 出现新会话
 - LLM 回复能回到 Telegram

@@ -1,5 +1,5 @@
 """
-ZhenGuo — Web UI server.
+Songshu — Web UI server.
 
 Provides a FastAPI backend serving the Vite/React frontend and REST API
 endpoints for managing configuration, environment variables, and sessions.
@@ -58,7 +58,7 @@ try:
     from pydantic import BaseModel
 except ImportError:
     # First try lazy-installing the dashboard extras. Only the user actually
-    # running `zhenguo dashboard` needs fastapi+uvicorn; lazy install keeps
+    # running `songshu dashboard` needs fastapi+uvicorn; lazy install keeps
     # them out of every other install path. After install, re-import.
     try:
         from tools.lazy_deps import ensure as _lazy_ensure
@@ -83,7 +83,7 @@ WEB_DIST = (
 )
 _log = logging.getLogger(__name__)
 
-app = FastAPI(title="ZhenGuo", version=__version__)
+app = FastAPI(title="Songshu", version=__version__)
 
 # ---------------------------------------------------------------------------
 # Session token for protecting sensitive endpoints (reveal).
@@ -122,10 +122,10 @@ def _load_or_create_session_token() -> str:
 
 
 _SESSION_TOKEN = _load_or_create_session_token()
-_SESSION_HEADER_NAME = "X-Zhenguo-Session-Token"
+_SESSION_HEADER_NAME = "X-Songshu-Session-Token"
 _DASHBOARD_AUTH_COOKIE = "zhenguo_dashboard_token"
 
-# In-browser Chat tab (/chat, /api/pty, …).  Off unless ``zhenguo dashboard --tui``
+# In-browser Chat tab (/chat, /api/pty, …).  Off unless ``songshu dashboard --tui``
 # or ZHENGUO_DASHBOARD_TUI=1.  Set from :func:`start_server`.
 _DASHBOARD_EMBEDDED_CHAT_ENABLED = False
 
@@ -818,7 +818,7 @@ def _tail_lines(path: Path, n: int) -> List[str]:
 
 @app.post("/api/gateway/restart")
 async def restart_gateway():
-    """Kick off a ``zhenguo gateway restart`` in the background."""
+    """Kick off a ``songshu gateway restart`` in the background."""
     try:
         proc = _spawn_zhenguo_action(["gateway", "restart"], "gateway-restart")
     except Exception as exc:
@@ -833,11 +833,11 @@ async def restart_gateway():
 
 @app.post("/api/zhenguo/update")
 async def update_zhenguo():
-    """Kick off ``zhenguo update`` in the background."""
+    """Kick off ``songshu update`` in the background."""
     try:
         proc = _spawn_zhenguo_action(["update"], "zhenguo-update")
     except Exception as exc:
-        _log.exception("Failed to spawn zhenguo update")
+        _log.exception("Failed to spawn songshu update")
         raise HTTPException(status_code=500, detail=f"Failed to start update: {exc}")
     return {
         "ok": True,
@@ -942,7 +942,7 @@ async def search_sessions(q: str = "", limit: int = 20):
 def _normalize_config_for_web(config: Dict[str, Any]) -> Dict[str, Any]:
     """Normalize config for the web UI.
 
-    ZhenGuo supports ``model`` as either a bare string (``"anthropic/claude-sonnet-4"``)
+    Songshu supports ``model`` as either a bare string (``"anthropic/claude-sonnet-4"``)
     or a dict (``{default: ..., provider: ..., base_url: ...}``).  The schema is built
     from DEFAULT_CONFIG where ``model`` is a string, but user configs often have the
     dict form.  Normalize to the string form so the frontend schema matches.
@@ -1380,7 +1380,7 @@ async def reveal_env_var(body: EnvVarReveal, request: Request):
 # connected, plus a disconnect button. The actual login flow (PKCE for
 # Anthropic, device-code for Codex) still runs in the CLI for now;
 # Phase 2 will add in-browser flows. For unconnected providers we return
-# the canonical ``zhenguo auth add <provider>`` command so the dashboard
+# the canonical ``songshu auth add <provider>`` command so the dashboard
 # can surface a one-click copy.
 
 
@@ -1406,8 +1406,8 @@ def _truncate_token(value: Optional[str], visible: int = 6) -> str:
 def _anthropic_oauth_status() -> Dict[str, Any]:
     """Combined status across the three Anthropic credential sources we read.
 
-    ZhenGuo resolves Anthropic creds in this order at runtime:
-    1. ``~/.zhenguo/.anthropic_oauth.json`` — ZhenGuo-managed PKCE flow
+    Songshu resolves Anthropic creds in this order at runtime:
+    1. ``~/.zhenguo/.anthropic_oauth.json`` — Songshu-managed PKCE flow
     2. ``~/.claude/.credentials.json`` — Claude Code CLI credentials (auto)
     3. ``ANTHROPIC_TOKEN`` / ``ANTHROPIC_API_KEY`` env vars
     The dashboard reports the highest-priority source that's actually present.
@@ -1433,7 +1433,7 @@ def _anthropic_oauth_status() -> Dict[str, Any]:
         return {
             "logged_in": True,
             "source": "hermes_pkce",
-            "source_label": f"ZhenGuo PKCE ({_HERMES_OAUTH_FILE})",
+            "source_label": f"Songshu PKCE ({_HERMES_OAUTH_FILE})",
             "token_preview": _truncate_token(hermes_creds.get("accessToken")),
             "expires_at": hermes_creds.get("expiresAt"),
             "has_refresh_token": bool(hermes_creds.get("refreshToken")),
@@ -1472,8 +1472,8 @@ def _claude_code_only_status() -> Dict[str, Any]:
     """Surface Claude Code CLI credentials as their own provider entry.
 
     Independent of the Anthropic entry above so users can see whether their
-    Claude Code subscription tokens are actively flowing into ZhenGuo even
-    when they also have a separate ZhenGuo-managed PKCE login.
+    Claude Code subscription tokens are actively flowing into Songshu even
+    when they also have a separate Songshu-managed PKCE login.
     """
     try:
         from agent.anthropic_adapter import read_claude_code_credentials
@@ -1504,7 +1504,7 @@ _OAUTH_PROVIDER_CATALOG: tuple[Dict[str, Any], ...] = (
         "id": "anthropic",
         "name": "Anthropic (Claude API)",
         "flow": "pkce",
-        "cli_command": "zhenguo auth add anthropic",
+        "cli_command": "songshu auth add anthropic",
         "docs_url": "https://docs.claude.com/en/api/getting-started",
         "status_fn": _anthropic_oauth_status,
     },
@@ -1520,7 +1520,7 @@ _OAUTH_PROVIDER_CATALOG: tuple[Dict[str, Any], ...] = (
         "id": "openai-codex",
         "name": "OpenAI Codex (ChatGPT)",
         "flow": "device_code",
-        "cli_command": "zhenguo auth add openai-codex",
+        "cli_command": "songshu auth add openai-codex",
         "docs_url": "https://platform.openai.com/docs",
         "status_fn": None,  # dispatched via auth.get_codex_auth_status
     },
@@ -1597,7 +1597,7 @@ async def disconnect_oauth_provider(provider_id: str, request: Request):
                    f"Available: {', '.join(sorted(valid_ids))}",
         )
 
-    # Anthropic and claude-code clear the same ZhenGuo-managed PKCE file
+    # Anthropic and claude-code clear the same Songshu-managed PKCE file
     # AND forget the Claude Code import. We don't touch ~/.claude/* directly
     # — that's owned by the Claude Code CLI; users can re-auth there if they
     # want to undo a disconnect.
@@ -1668,7 +1668,7 @@ _oauth_sessions: Dict[str, Dict[str, Any]] = {}
 _oauth_sessions_lock = threading.Lock()
 
 # Import OAuth constants from canonical source instead of duplicating.
-# Guarded so zhenguo web still starts if anthropic_adapter is unavailable;
+# Guarded so songshu web still starts if anthropic_adapter is unavailable;
 # Phase 2 endpoints will return 501 in that case.
 try:
     from agent.anthropic_adapter import (
@@ -1710,10 +1710,10 @@ def _new_oauth_session(provider_id: str, flow: str) -> tuple[str, Dict[str, Any]
 
 
 def _save_anthropic_oauth_creds(access_token: str, refresh_token: str, expires_at_ms: int) -> None:
-    """Persist Anthropic PKCE creds to both ZhenGuo file AND credential pool.
+    """Persist Anthropic PKCE creds to both Songshu file AND credential pool.
 
     Mirrors what auth_commands.add_command does so the dashboard flow leaves
-    the system in the same state as ``zhenguo auth add anthropic``.
+    the system in the same state as ``songshu auth add anthropic``.
     """
     from agent.anthropic_adapter import _HERMES_OAUTH_FILE
     payload = {
@@ -1904,7 +1904,7 @@ def _minimax_poller(session_id: str) -> None:
     auth_state dict that ``_minimax_oauth_login`` (the CLI flow) builds
     and persists via ``_minimax_save_auth_state`` — so the dashboard
     path leaves the system in the same state as
-    ``zhenguo auth add minimax-oauth``.
+    ``songshu auth add minimax-oauth``.
     """
     from zhenguo_cli.auth import (
         _minimax_poll_token,
@@ -2565,7 +2565,7 @@ def _resolve_profile_dir(name: str) -> Path:
 def _profile_setup_command(name: str) -> str:
     """Return the shell command used to configure a profile in the CLI."""
     _resolve_profile_dir(name)
-    return "zhenguo setup" if name == "default" else f"{name} setup"
+    return "songshu setup" if name == "default" else f"{name} setup"
 
 
 @app.get("/api/profiles")
@@ -3002,7 +3002,7 @@ async def get_models_analytics(days: int = 30):
 # ---------------------------------------------------------------------------
 # /api/pty — PTY-over-WebSocket bridge for the dashboard "Chat" tab.
 #
-# The endpoint spawns the same ``zhenguo --tui`` binary the CLI uses, behind
+# The endpoint spawns the same ``songshu --tui`` binary the CLI uses, behind
 # a POSIX pseudo-terminal, and forwards bytes + resize escapes across a
 # WebSocket.  The browser renders the ANSI through xterm.js (see
 # web/src/pages/ChatPage.tsx).
@@ -3071,7 +3071,7 @@ def _resolve_chat_argv(
 ) -> tuple[list[str], Optional[str], Optional[dict]]:
     """Resolve the argv + cwd + env for the chat PTY.
 
-    Default: whatever ``zhenguo --tui`` would run.  Tests monkeypatch this
+    Default: whatever ``songshu --tui`` would run.  Tests monkeypatch this
     function to inject a tiny fake command (``cat``, ``sh -c 'printf …'``)
     so nothing has to build Node or the TUI bundle.
 
@@ -3172,7 +3172,7 @@ async def pty_ws(ws: WebSocket) -> None:
         await ws.send_text(
             "\r\n\x1b[31mChat unavailable: the embedded terminal requires a "
             "POSIX PTY, which native Windows Python doesn't provide.\x1b[0m\r\n"
-            "\x1b[33mInstall ZhenGuo inside WSL2 to use the dashboard's /chat "
+            "\x1b[33mInstall Songshu inside WSL2 to use the dashboard's /chat "
             "tab — the rest of the dashboard works here.\x1b[0m\r\n"
         )
         await ws.close(code=1011)
@@ -3436,9 +3436,9 @@ def mount_spa(application: FastAPI):
 
     def _dashboard_auth_required_response() -> HTMLResponse:
         return HTMLResponse(
-            "<!doctype html><title>ZhenGuo</title>"
+            "<!doctype html><title>Songshu</title>"
             "<main style='font-family:system-ui;margin:3rem;max-width:42rem'>"
-            "<h1>ZhenGuo dashboard token required</h1>"
+            "<h1>Songshu dashboard token required</h1>"
             "<p>Open this dashboard with the token from "
             "<code>~/.zhenguo/dashboard_token</code>.</p>"
             "</main>",
@@ -3489,7 +3489,7 @@ def mount_spa(application: FastAPI):
     # absolute ``url(/fonts/...)`` and ``url(/ds-assets/...)`` references.
     # Browsers resolve those against the document origin, which means
     # under ``/zhenguo`` they'd hit ``mission-control.example.com/fonts/...``
-    # (the MC Pages app), not the ZhenGuo backend. Intercept CSS asset
+    # (the MC Pages app), not the Songshu backend. Intercept CSS asset
     # requests BEFORE the StaticFiles mount and rewrite the absolute paths
     # when a prefix is in play.
     @application.get("/assets/{filename}.css")
@@ -3534,8 +3534,8 @@ def mount_spa(application: FastAPI):
 # Built-in dashboard themes — label + description only.  The actual color
 # definitions live in the frontend (web/src/themes/presets.ts).
 _BUILTIN_DASHBOARD_THEMES = [
-    {"name": "default",       "label": "ZhenGuo Teal",         "description": "Classic dark teal — the canonical ZhenGuo look"},
-    {"name": "default-large", "label": "ZhenGuo Teal (Large)", "description": "ZhenGuo Teal with bigger fonts and roomier spacing"},
+    {"name": "default",       "label": "Songshu Teal",         "description": "Classic dark teal — the canonical Songshu look"},
+    {"name": "default-large", "label": "Songshu Teal (Large)", "description": "Songshu Teal with bigger fonts and roomier spacing"},
     {"name": "midnight",      "label": "Midnight",            "description": "Deep blue-violet with cool accents"},
     {"name": "ember",     "label": "Ember",          "description": "Warm crimson and bronze — forge vibes"},
     {"name": "mono",      "label": "Mono",           "description": "Clean grayscale — minimal and focused"},
@@ -4015,7 +4015,7 @@ def _merged_plugins_hub() -> Dict[str, Any]:
                     entry = registry.get_entry(tname)
                     if entry and entry.check_fn and not entry.check_fn():
                         auth_required = True
-                        auth_command = f"zhenguo auth {name}"
+                        auth_command = f"songshu auth {name}"
                         break
             except Exception:
                 pass
@@ -4358,7 +4358,7 @@ def start_server(
                 "(headless Linux). Pass --no-open to suppress this detection."
             )
 
-    print(f"  ZhenGuo Web UI -> http://{host}:{port}")
+    print(f"  Songshu Web UI -> http://{host}:{port}")
     print(f"  Dashboard token -> {_SESSION_TOKEN}")
     print(f"  Dashboard token file -> {get_dashboard_token_path()}")
     uvicorn.run(app, host=host, port=port, log_level="warning")

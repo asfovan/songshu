@@ -287,7 +287,7 @@ start_foreground_hint() {
 }
 
 main() {
-  require_cmd zhenguo
+  require_cmd songshu
   require_cmd curl
   require_cmd python3
 
@@ -308,11 +308,11 @@ main() {
   ensure_env_permissions
 
   log 'Restarting ZhenGuo gateway so API server settings take effect...'
-  zhenguo gateway restart >/dev/null 2>&1 || true
+  songshu gateway restart >/dev/null 2>&1 || true
   sleep 4
   if ! curl -fsS "http://${ZHENGUO_API_CONNECT_HOST}:${ZHENGUO_API_PORT}/health" >/dev/null; then
     log 'ZhenGuo API server did not answer on the first check. Trying to start gateway in the background...'
-    nohup zhenguo gateway run >/dev/null 2>&1 &
+    nohup songshu gateway run >/dev/null 2>&1 &
     sleep 6
   fi
   curl -fsS "http://${ZHENGUO_API_CONNECT_HOST}:${ZHENGUO_API_PORT}/health" >/dev/null

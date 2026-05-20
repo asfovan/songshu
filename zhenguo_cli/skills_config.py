@@ -1,6 +1,6 @@
 """
-Skills configuration for ZhenGuo.
-`zhenguo skills` enters this module.
+Skills configuration for Songshu.
+`songshu skills` enters this module.
 
 Toggle individual skills or categories on/off, globally or per-platform.
 Config stored in ~/.zhenguo/config.yaml under:
@@ -148,7 +148,7 @@ def _toggle_by_category(skills: List[dict], enabled: Set[str]) -> Set[str]:
 # ─── Entry Point ──────────────────────────────────────────────────────────────
 
 def skills_command(args=None):
-    """Entry point for `zhenguo skills`."""
+    """Entry point for `songshu skills`."""
     from zhenguo_cli.curses_ui import curses_checklist
 
     config = load_config()

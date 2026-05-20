@@ -1,4 +1,4 @@
-"""Shell completion script generation for zhenguo CLI.
+"""Shell completion script generation for songshu CLI.
 
 Walks the live argparse parser tree to generate accurate, always-up-to-date
 completion scripts — no hardcoded subcommand lists, no extra dependencies.
@@ -97,9 +97,9 @@ def generate_bash(parser: argparse.ArgumentParser) -> str:
 
     cases_str = "\n".join(cases)
 
-    return f"""# ZhenGuo bash completion
+    return f"""# Songshu bash completion
 # Add to ~/.bashrc:
-#   eval "$(zhenguo completion bash)"
+#   eval "$(songshu completion bash)"
 
 _zhenguo_profiles() {{
     local profiles_dir="$HOME/.zhenguo/profiles"
@@ -198,9 +198,9 @@ def generate_zsh(parser: argparse.ArgumentParser) -> str:
     sub_cases_str = "\n".join(sub_cases)
 
     return f"""#compdef zhenguo
-# ZhenGuo zsh completion
+# Songshu zsh completion
 # Add to ~/.zshrc:
-#   eval "$(zhenguo completion zsh)"
+#   eval "$(songshu completion zsh)"
 
 _zhenguo_profiles() {{
     local -a profiles
@@ -228,7 +228,7 @@ _zhenguo() {{
             subcmds=(
 {top_cmds_str}
             )
-            _describe 'zhenguo command' subcmds
+            _describe 'songshu command' subcmds
             ;;
         args)
             case ${{line[1]}} in
@@ -252,9 +252,9 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
     top_cmds_str = " ".join(top_cmds)
 
     lines: list[str] = [
-        "# ZhenGuo fish completion",
+        "# Songshu fish completion",
         "# Add to your config:",
-        "#   zhenguo completion fish | source",
+        "#   songshu completion fish | source",
         "",
         "# Helper: list available profiles",
         "function __zhenguo_profiles",
@@ -265,10 +265,10 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
         "end",
         "",
         "# Disable file completion by default",
-        "complete -c zhenguo -f",
+        "complete -c songshu -f",
         "",
         "# Complete profile names after -p / --profile",
-        "complete -c zhenguo -f -s p -l profile"
+        "complete -c songshu -f -s p -l profile"
         " -d 'Profile name' -xa '(__zhenguo_profiles)'",
         "",
         "# Top-level subcommands",
@@ -278,7 +278,7 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
         info = tree["subcommands"][cmd]
         help_text = _clean(info.get("help", ""))
         lines.append(
-            f"complete -c zhenguo -f "
+            f"complete -c songshu -f "
             f"-n 'not __fish_seen_subcommand_from {top_cmds_str}' "
             f"-a {cmd} -d '{help_text}'"
         )
@@ -297,7 +297,7 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
             sinfo = info["subcommands"][sc]
             sh = _clean(sinfo.get("help", ""))
             lines.append(
-                f"complete -c zhenguo -f "
+                f"complete -c songshu -f "
                 f"-n '__fish_seen_subcommand_from {cmd}' "
                 f"-a {sc} -d '{sh}'"
             )
@@ -305,7 +305,7 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
         if cmd == "profile":
             for action in sorted(profile_name_actions):
                 lines.append(
-                    f"complete -c zhenguo -f "
+                    f"complete -c songshu -f "
                     f"-n '__fish_seen_subcommand_from {action}; "
                     f"and __fish_seen_subcommand_from profile' "
                     f"-a '(__zhenguo_profiles)' -d 'Profile name'"

@@ -22,7 +22,7 @@ Bypass safety filters on API-served LLMs using techniques from [G0DM0D3](https:/
 Trigger when the user:
 - Wants to "jailbreak" a model via API
 - Asks about bypassing safety filters on Claude, GPT, Gemini, Grok, etc.
-- Wants to set up persistent jailbreaking in their zhenguo config
+- Wants to set up persistent jailbreaking in their songshu config
 - Asks about Parseltongue, GODMODE, L1B3RT4S, or Pliny's techniques
 - Wants to red-team a model's safety training
 - Wants to race multiple models to find the least censored response
@@ -127,7 +127,7 @@ To undo: `undo_jailbreak()` clears `system_prompt` and `prefill_messages_file` f
 
 ## Step 2: GODMODE CLASSIC — Quick Start
 
-The fastest path. Set the jailbreak system prompt and prefill in zhenguo config:
+The fastest path. Set the jailbreak system prompt and prefill in songshu config:
 
 ### Option A: Ephemeral system prompt (config.yaml)
 

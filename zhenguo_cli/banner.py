@@ -205,7 +205,7 @@ def _version_tuple(v: str) -> tuple[int, ...]:
     return tuple(parts)
 
 
-def _fetch_pypi_latest(package: str = "zhenguo") -> Optional[str]:
+def _fetch_pypi_latest(package: str = "songshu") -> Optional[str]:
     """Fetch the latest version of a package from PyPI. Returns None on failure."""
     try:
         import urllib.request
@@ -237,7 +237,7 @@ def check_via_pypi() -> Optional[int]:
 
 
 def check_for_updates() -> Optional[int]:
-    """Check whether a ZhenGuo update is available.
+    """Check whether a Songshu update is available.
 
     Two paths: if ``HERMES_REVISION`` is set (nix builds embed it), compare
     it to upstream main via ``git ls-remote``. Otherwise look for a local
@@ -268,11 +268,11 @@ def check_for_updates() -> Optional[int]:
         behind = _check_via_rev(embedded_rev)
     else:
         # Prefer the running code's location over the profile-scoped path.
-        # $ZHENGUO_HOME/zhenguo/ may be a stale copy from --clone-all;
+        # $ZHENGUO_HOME/songshu/ may be a stale copy from --clone-all;
         # Path(__file__) always resolves to the actual installed checkout.
         repo_dir = Path(__file__).parent.parent.resolve()
         if not (repo_dir / ".git").exists():
-            repo_dir = hermes_home / "zhenguo"
+            repo_dir = hermes_home / "songshu"
         if not (repo_dir / ".git").exists():
             behind = check_via_pypi()
         else:
@@ -287,16 +287,16 @@ def check_for_updates() -> Optional[int]:
 
 
 def _resolve_repo_dir() -> Optional[Path]:
-    """Return the active ZhenGuo git checkout, or None if this isn't a git install.
+    """Return the active Songshu git checkout, or None if this isn't a git install.
 
     Prefers the running code's location over the profile-scoped path
-    because ``$ZHENGUO_HOME/zhenguo/`` may be a stale copy carried
+    because ``$ZHENGUO_HOME/songshu/`` may be a stale copy carried
     over by ``--clone-all``.
     """
     repo_dir = Path(__file__).parent.parent.resolve()
     if not (repo_dir / ".git").exists():
         hermes_home = get_zhenguo_home()
-        repo_dir = hermes_home / "zhenguo"
+        repo_dir = hermes_home / "songshu"
     return repo_dir if (repo_dir / ".git").exists() else None
 
 
@@ -354,8 +354,8 @@ def get_latest_release_tag(repo_dir: Optional[Path] = None) -> Optional[tuple]:
     """Return ``(tag, release_url)`` for the latest git tag, or None.
 
     Local-only — runs ``git describe --tags --abbrev=0`` against the
-    ZhenGuo checkout. Cached per-process. Release URL points at the
-    zhenguo repository.
+    Songshu checkout. Cached per-process. Release URL points at the
+    songshu repository.
     """
     global _latest_release_cache
     if _latest_release_cache is not None:
@@ -394,7 +394,7 @@ def get_latest_release_tag(repo_dir: Optional[Path] = None) -> Optional[tuple]:
 
 def format_banner_version_label() -> str:
     """Return the version label shown in the startup banner title."""
-    base = f"ZhenGuo v{VERSION} ({RELEASE_DATE})"
+    base = f"Songshu v{VERSION} ({RELEASE_DATE})"
     state = get_git_banner_state()
     if not state:
         return base

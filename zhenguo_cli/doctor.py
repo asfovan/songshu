@@ -1,7 +1,7 @@
 """
-Doctor command for zhenguo CLI.
+Doctor command for songshu CLI.
 
-Diagnoses issues with ZhenGuo setup.
+Diagnoses issues with Songshu setup.
 """
 
 import os
@@ -273,7 +273,7 @@ def run_doctor(args):
     # checks (like cronjob management) should see the same context as `zhenguo`.
     os.environ.setdefault("HERMES_INTERACTIVE", "1")
 
-    # Handle `zhenguo doctor --ack <id>` as a fast path. Persist the ack and
+    # Handle `songshu doctor --ack <id>` as a fast path. Persist the ack and
     # return without running the rest of the diagnostics — the user has
     # already seen the advisory and just wants to silence it.
     if ack_target:
@@ -310,7 +310,7 @@ def run_doctor(args):
 
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.CYAN))
-    print(color("│                 🩺 ZhenGuo Doctor                       │", Colors.CYAN))
+    print(color("│                 🩺 Songshu Doctor                       │", Colors.CYAN))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.CYAN))
 
     # =========================================================================
@@ -346,7 +346,7 @@ def run_doctor(args):
                     f"Resolve security advisory {hit.advisory.id}: "
                     f"uninstall {hit.package}=={hit.installed_version} and "
                     f"rotate credentials, then run "
-                    f"`zhenguo doctor --ack {hit.advisory.id}`."
+                    f"`songshu doctor --ack {hit.advisory.id}`."
                 )
             # Acked-but-still-installed: show as informational so the user
             # knows the package is still on disk after the ack.
@@ -442,7 +442,7 @@ def run_doctor(args):
             check_ok("API key or custom endpoint configured")
         else:
             check_warn(f"No API key found in {_DHH}/.env")
-            issues.append("Run 'zhenguo setup' to configure API keys")
+            issues.append("Run 'songshu setup' to configure API keys")
     else:
         # Also check project root as fallback
         fallback_env = PROJECT_ROOT / '.env'
@@ -454,11 +454,11 @@ def run_doctor(args):
                 env_path.parent.mkdir(parents=True, exist_ok=True)
                 env_path.touch()
                 check_ok(f"Created empty {_DHH}/.env")
-                check_info("Run 'zhenguo setup' to configure API keys")
+                check_info("Run 'songshu setup' to configure API keys")
                 fixed_count += 1
             else:
-                check_info("Run 'zhenguo setup' to create one")
-                issues.append("Run 'zhenguo setup' to create .env")
+                check_info("Run 'songshu setup' to create one")
+                issues.append("Run 'songshu setup' to create .env")
     
     # Check ~/.zhenguo/config.yaml (primary) or project cli-config.yaml (fallback)
     config_path = ZHENGUO_HOME / 'config.yaml'
@@ -557,7 +557,7 @@ def run_doctor(args):
                     issues.append(
                         f"model.provider '{provider_raw}' is unknown. "
                         f"Valid providers: {known_list}. "
-                        f"Fix: run 'zhenguo config set model.provider <valid_provider>'"
+                        f"Fix: run 'songshu config set model.provider <valid_provider>'"
                     )
 
             # Warn if model is set to a provider-prefixed name on a provider that doesn't use them
@@ -601,12 +601,12 @@ def run_doctor(args):
                         if not configured:
                             check_fail(
                                 f"model.provider '{runtime_provider}' is set but no API key is configured",
-                                "(check ~/.zhenguo/.env or run 'zhenguo setup')",
+                                "(check ~/.zhenguo/.env or run 'songshu setup')",
                             )
                             issues.append(
                                 f"No credentials found for provider '{runtime_provider}'. "
-                                f"Run 'zhenguo setup' or set the provider's API key in {_DHH}/.env, "
-                                f"or switch providers with 'zhenguo config set model.provider <name>'"
+                                f"Run 'songshu setup' or set the provider's API key in {_DHH}/.env, "
+                                f"or switch providers with 'songshu config set model.provider <name>'"
                             )
                 except Exception:
                     pass
@@ -650,9 +650,9 @@ def run_doctor(args):
                         fixed_count += 1
                     except Exception as mig_err:
                         check_warn(f"Auto-migration failed: {mig_err}")
-                        issues.append("Run 'zhenguo setup' to migrate config")
+                        issues.append("Run 'songshu setup' to migrate config")
                 else:
-                    issues.append("Run 'zhenguo doctor --fix' or 'zhenguo setup' to migrate config")
+                    issues.append("Run 'songshu doctor --fix' or 'songshu setup' to migrate config")
             else:
                 check_ok(f"Config version up to date (v{current_ver})")
         except Exception:
@@ -681,7 +681,7 @@ def run_doctor(args):
                     check_ok("Migrated stale root-level keys into model section")
                     fixed_count += 1
                 else:
-                    issues.append("Stale root-level provider/base_url in config.yaml — run 'zhenguo doctor --fix'")
+                    issues.append("Stale root-level provider/base_url in config.yaml — run 'songshu doctor --fix'")
         except Exception:
             pass
 
@@ -732,7 +732,7 @@ def run_doctor(args):
         # Native OAuth uses Hermes' own device-code flow — the Codex CLI is
         # only needed if you want to import existing tokens from
         # ~/.codex/auth.json.  Downgrade to info so users running
-        # `zhenguo auth openai-codex` aren't told they're missing something.
+        # `songshu auth openai-codex` aren't told they're missing something.
         check_info(
             "codex CLI not installed "
             "(optional — only required to import tokens from an existing Codex CLI login)"
@@ -778,13 +778,13 @@ def run_doctor(args):
         else:
             check_info(f"{_DHH}/SOUL.md exists but is empty — edit it to customize personality")
     else:
-        check_warn(f"{_DHH}/SOUL.md not found", "(create it to give ZhenGuo a custom personality)")
+        check_warn(f"{_DHH}/SOUL.md not found", "(create it to give Songshu a custom personality)")
         if should_fix:
             soul_path.parent.mkdir(parents=True, exist_ok=True)
             soul_path.write_text(
-                "# ZhenGuo Persona\n\n"
-                "<!-- Edit this file to customize how ZhenGuo communicates. -->\n\n"
-                "You are ZhenGuo, a helpful AI assistant.\n",
+                "# Songshu Persona\n\n"
+                "<!-- Edit this file to customize how Songshu communicates. -->\n\n"
+                "You are Songshu, a helpful AI assistant.\n",
                 encoding="utf-8",
             )
             check_ok(f"Created {_DHH}/SOUL.md with basic template")
@@ -847,7 +847,7 @@ def run_doctor(args):
                     check_ok(f"WAL checkpoint performed ({wal_size // 1024}K → {new_size // 1024}K)")
                     fixed_count += 1
                 else:
-                    issues.append("Large WAL file — run 'zhenguo doctor --fix' to checkpoint")
+                    issues.append("Large WAL file — run 'songshu doctor --fix' to checkpoint")
             elif wal_size > 10 * 1024 * 1024:  # 10 MB
                 check_info(f"WAL file is {wal_size // (1024*1024)} MB (normal for active sessions)")
         except Exception:
@@ -856,7 +856,7 @@ def run_doctor(args):
     _check_gateway_service_linger(issues)
 
     # =========================================================================
-    # Check: Command installation (zhenguo bin symlink)
+    # Check: Command installation (songshu bin symlink)
     # =========================================================================
     if sys.platform != "win32":
         print()
@@ -884,7 +884,7 @@ def run_doctor(args):
         if _venv_bin is None:
             check_warn(
                 "Venv entry point not found",
-                "(zhenguo not in venv/bin/ or .venv/bin/ — reinstall with pip install -e '.[all]')"
+                "(songshu not in venv/bin/ or .venv/bin/ — reinstall with pip install -e '.[all]')"
             )
             manual_issues.append(
                 f"Reinstall entry point: cd {PROJECT_ROOT} && source venv/bin/activate && pip install -e '.[all]'"
@@ -909,14 +909,14 @@ def run_doctor(args):
                         check_ok(f"Fixed symlink: {_cmd_link_display}/zhenguo → {_venv_bin}")
                         fixed_count += 1
                     else:
-                        issues.append(f"Broken symlink at {_cmd_link_display}/zhenguo — run 'zhenguo doctor --fix'")
+                        issues.append(f"Broken symlink at {_cmd_link_display}/zhenguo — run 'songshu doctor --fix'")
             elif _cmd_link.exists():
                 # It's a regular file, not a symlink — possibly a wrapper script
                 check_ok(f"{_cmd_link_display}/zhenguo exists (non-symlink)")
             else:
                 check_fail(
                     f"{_cmd_link_display}/zhenguo not found",
-                    "(zhenguo command may not work outside the venv)"
+                    "(songshu command may not work outside the venv)"
                 )
                 if should_fix:
                     _cmd_link_dir.mkdir(parents=True, exist_ok=True)
@@ -933,7 +933,7 @@ def run_doctor(args):
                         )
                         manual_issues.append(f"Add {_cmd_link_display} to your PATH")
                 else:
-                    issues.append(f"Missing {_cmd_link_display}/zhenguo symlink — run 'zhenguo doctor --fix'")
+                    issues.append(f"Missing {_cmd_link_display}/zhenguo symlink — run 'songshu doctor --fix'")
 
     # =========================================================================
     # Check: External tools
@@ -1068,7 +1068,7 @@ def run_doctor(args):
         if agent_browser_ok and not _is_termux():
             try:
                 # Lazy import: browser_tool is a ~150KB module we don't want
-                # to eagerly load in every `zhenguo doctor` invocation.
+                # to eagerly load in every `songshu doctor` invocation.
                 from tools.browser_tool import (
                     _chromium_installed,
                     _is_camofox_mode,
@@ -1385,7 +1385,7 @@ def run_doctor(args):
         # Count disabled tools with API key requirements
         api_disabled = [u for u in unavailable if (u.get("missing_vars") or u.get("env_vars"))]
         if api_disabled:
-            issues.append("Run 'zhenguo setup' to configure missing API keys for full tool access")
+            issues.append("Run 'songshu setup' to configure missing API keys for full tool access")
     except Exception as e:
         check_warn("Could not check tool availability", f"({e})")
     
@@ -1412,7 +1412,7 @@ def run_doctor(args):
         if q_count > 0:
             check_warn(f"{q_count} skill(s) in quarantine", "(pending review)")
     else:
-        check_warn("Skills Hub directory not initialized", "(run: zhenguo skills list)")
+        check_warn("Skills Hub directory not initialized", "(run: songshu skills list)")
 
     from zhenguo_cli.config import get_env_value
 
@@ -1461,12 +1461,12 @@ def run_doctor(args):
             _honcho_cfg_path = resolve_config_path()
 
             if not _honcho_cfg_path.exists():
-                check_warn("Honcho config not found", "run: zhenguo memory setup")
+                check_warn("Honcho config not found", "run: songshu memory setup")
             elif not hcfg.enabled:
                 check_info(f"Honcho disabled (set enabled: true in {_honcho_cfg_path} to activate)")
             elif not (hcfg.api_key or hcfg.base_url):
-                check_fail("Honcho API key or base URL not set", "run: zhenguo memory setup")
-                issues.append("No Honcho API key — run 'zhenguo memory setup'")
+                check_fail("Honcho API key or base URL not set", "run: songshu memory setup")
+                issues.append("No Honcho API key — run 'songshu memory setup'")
             else:
                 from plugins.memory.honcho.client import get_honcho_client, reset_honcho_client
                 reset_honcho_client()
@@ -1493,7 +1493,7 @@ def run_doctor(args):
                 check_ok("Mem0 API key configured")
                 check_info(f"user_id={mem0_cfg.get('user_id', '?')}  agent_id={mem0_cfg.get('agent_id', '?')}")
             else:
-                check_fail("Mem0 API key not set", "(set MEM0_API_KEY in .env or run zhenguo memory setup)")
+                check_fail("Mem0 API key not set", "(set MEM0_API_KEY in .env or run songshu memory setup)")
                 issues.append("Mem0 is set as memory provider but API key is missing")
         except ImportError:
             check_fail("Mem0 plugin not loadable", "pip install mem0ai")
@@ -1508,9 +1508,9 @@ def run_doctor(args):
             if _provider and _provider.is_available():
                 check_ok(f"{_active_memory_provider} provider active")
             elif _provider:
-                check_warn(f"{_active_memory_provider} configured but not available", "run: zhenguo memory status")
+                check_warn(f"{_active_memory_provider} configured but not available", "run: songshu memory status")
             else:
-                check_warn(f"{_active_memory_provider} plugin not found", "run: zhenguo memory setup")
+                check_warn(f"{_active_memory_provider} plugin not found", "run: songshu memory setup")
         except Exception as _e:
             check_warn(f"{_active_memory_provider} check failed", str(_e))
 
@@ -1550,8 +1550,8 @@ def run_doctor(args):
                         continue
                     try:
                         content = wrapper.read_text()
-                        if "zhenguo -p" in content:
-                            _m = _re.search(r"zhenguo -p (\S+)", content)
+                        if "songshu -p" in content:
+                            _m = _re.search(r"songshu -p (\S+)", content)
                             if _m and not profile_exists(_m.group(1)):
                                 check_warn(f"Orphan alias: {wrapper.name} → profile '{_m.group(1)}' no longer exists")
                     except Exception:
@@ -1586,7 +1586,7 @@ def run_doctor(args):
             print(f"  {i}. {issue}")
         print()
         if not should_fix:
-            print(color("  Tip: run 'zhenguo doctor --fix' to auto-fix what's possible.", Colors.DIM))
+            print(color("  Tip: run 'songshu doctor --fix' to auto-fix what's possible.", Colors.DIM))
     else:
         print(color("─" * 60, Colors.GREEN))
         print(color("  All checks passed! 🎉", Colors.GREEN, Colors.BOLD))

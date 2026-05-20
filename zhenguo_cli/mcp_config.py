@@ -1,7 +1,7 @@
 """
-MCP Server Management CLI — ``zhenguo mcp`` subcommand.
+MCP Server Management CLI — ``songshu mcp`` subcommand.
 
-Implements ``zhenguo mcp add/remove/list/test/configure`` for interactive
+Implements ``songshu mcp add/remove/list/test/configure`` for interactive
 MCP server lifecycle management (issue #690 Phase 2).
 
 Relies on tools/mcp_tool.py for connection/discovery and keeps
@@ -221,7 +221,7 @@ def _unwrap_exception_group(exc: BaseException) -> Exception:
     return RuntimeError(str(exc))
 
 
-# ─── zhenguo mcp add ──────────────────────────────────────────────────────────
+# ─── songshu mcp add ──────────────────────────────────────────────────────────
 
 def cmd_mcp_add(args):
     """Add a new MCP server with discovery-first tool selection."""
@@ -259,9 +259,9 @@ def cmd_mcp_add(args):
     if not url and not command:
         _error("Must specify --url <endpoint>, --command <cmd>, or --preset <name>")
         _info("Examples:")
-        _info('  zhenguo mcp add ink --url "https://mcp.ml.ink/mcp"')
-        _info('  zhenguo mcp add github --command npx --args @modelcontextprotocol/server-github')
-        _info('  zhenguo mcp add myserver --preset mypreset')
+        _info('  songshu mcp add ink --url "https://mcp.ml.ink/mcp"')
+        _info('  songshu mcp add github --command npx --args @modelcontextprotocol/server-github')
+        _info('  songshu mcp add myserver --preset mypreset')
         return
 
     # Check if server already exists
@@ -346,7 +346,7 @@ def cmd_mcp_add(args):
             server_config["enabled"] = False
             _save_mcp_server(name, server_config)
             _success(f"Saved '{name}' to config (disabled)")
-            _info("Fix the issue, then: zhenguo mcp test " + name)
+            _info("Fix the issue, then: songshu mcp test " + name)
         return
 
     if not tools:
@@ -417,7 +417,7 @@ def cmd_mcp_add(args):
     _info("Start a new session to use these tools.")
 
 
-# ─── zhenguo mcp remove ───────────────────────────────────────────────────────
+# ─── songshu mcp remove ───────────────────────────────────────────────────────
 
 def cmd_mcp_remove(args):
     """Remove an MCP server from config."""
@@ -440,7 +440,7 @@ def cmd_mcp_remove(args):
 
     # Clean up OAuth tokens if they exist — route through MCPOAuthManager so
     # any provider instance cached in the current process (e.g. from an
-    # earlier `zhenguo mcp test` in the same session) is evicted too.
+    # earlier `songshu mcp test` in the same session) is evicted too.
     try:
         from tools.mcp_oauth_manager import get_manager
         get_manager().remove(name)
@@ -449,7 +449,7 @@ def cmd_mcp_remove(args):
         pass
 
 
-# ─── zhenguo mcp list ──────────────────────────────────────────────────────────
+# ─── songshu mcp list ──────────────────────────────────────────────────────────
 
 def cmd_mcp_list(args=None):
     """List all configured MCP servers."""
@@ -460,8 +460,8 @@ def cmd_mcp_list(args=None):
         _info("No MCP servers configured.")
         print()
         _info("Add one with:")
-        _info('  zhenguo mcp add <name> --url <endpoint>')
-        _info('  zhenguo mcp add <name> --command <cmd> --args <args...>')
+        _info('  songshu mcp add <name> --url <endpoint>')
+        _info('  songshu mcp add <name> --command <cmd> --args <args...>')
         print()
         return
 
@@ -518,7 +518,7 @@ def cmd_mcp_list(args=None):
     print()
 
 
-# ─── zhenguo mcp test ──────────────────────────────────────────────────────────
+# ─── songshu mcp test ──────────────────────────────────────────────────────────
 
 def cmd_mcp_test(args):
     """Test connection to an MCP server."""
@@ -582,7 +582,7 @@ def cmd_mcp_test(args):
     print()
 
 
-# ─── zhenguo mcp login ────────────────────────────────────────────────────────
+# ─── songshu mcp login ────────────────────────────────────────────────────────
 
 def cmd_mcp_login(args):
     """Force re-authentication for an OAuth-based MCP server.
@@ -613,7 +613,7 @@ def cmd_mcp_login(args):
         return
     if server_config.get("auth") != "oauth":
         _error(f"Server '{name}' is not configured for OAuth (auth={server_config.get('auth')})")
-        _info("Use `zhenguo mcp remove` + `zhenguo mcp add` to reconfigure auth.")
+        _info("Use `songshu mcp remove` + `songshu mcp add` to reconfigure auth.")
         return
 
     # Wipe both disk and in-memory cache so the next probe forces a fresh
@@ -639,13 +639,13 @@ def cmd_mcp_login(args):
         _error(f"Authentication failed: {exc}")
 
 
-# ─── zhenguo mcp configure ────────────────────────────────────────────────────
+# ─── songshu mcp configure ────────────────────────────────────────────────────
 
 def cmd_mcp_configure(args):
     """Reconfigure which tools are enabled for an existing MCP server."""
     import sys as _sys
     if not _sys.stdin.isatty():
-        print("Error: 'zhenguo mcp configure' requires an interactive terminal.", file=_sys.stderr)
+        print("Error: 'songshu mcp configure' requires an interactive terminal.", file=_sys.stderr)
         _sys.exit(1)
     name = args.name
     servers = _get_mcp_servers()
@@ -741,7 +741,7 @@ def cmd_mcp_configure(args):
 # ─── Dispatcher ───────────────────────────────────────────────────────────────
 
 def mcp_command(args):
-    """Main dispatcher for ``zhenguo mcp`` subcommands."""
+    """Main dispatcher for ``songshu mcp`` subcommands."""
     action = getattr(args, "mcp_action", None)
 
     if action == "serve":
@@ -768,13 +768,13 @@ def mcp_command(args):
         # No subcommand — show list
         cmd_mcp_list()
         print(color("  Commands:", Colors.CYAN))
-        _info("zhenguo mcp serve                              Run as MCP server")
-        _info("zhenguo mcp add <name> --url <endpoint>        Add an MCP server")
-        _info("zhenguo mcp add <name> --command <cmd>         Add a stdio server")
-        _info("zhenguo mcp add <name> --preset <preset>       Add from a known preset")
-        _info("zhenguo mcp remove <name>                      Remove a server")
-        _info("zhenguo mcp list                               List servers")
-        _info("zhenguo mcp test <name>                        Test connection")
-        _info("zhenguo mcp configure <name>                   Toggle tools")
-        _info("zhenguo mcp login <name>                       Re-authenticate OAuth")
+        _info("songshu mcp serve                              Run as MCP server")
+        _info("songshu mcp add <name> --url <endpoint>        Add an MCP server")
+        _info("songshu mcp add <name> --command <cmd>         Add a stdio server")
+        _info("songshu mcp add <name> --preset <preset>       Add from a known preset")
+        _info("songshu mcp remove <name>                      Remove a server")
+        _info("songshu mcp list                               List servers")
+        _info("songshu mcp test <name>                        Test connection")
+        _info("songshu mcp configure <name>                   Toggle tools")
+        _info("songshu mcp login <name>                       Re-authenticate OAuth")
         print()

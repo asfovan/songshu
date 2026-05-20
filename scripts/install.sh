@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# ZhenGuo Installer
+# Songshu Installer
 # ============================================================================
 # Installation script for Linux, macOS, and Android/Termux.
 # Uses uv for desktop/server installs and Python's stdlib venv + pip on Termux.
@@ -16,7 +16,7 @@
 set -e
 
 # Guard against environment leakage when the installer is launched from another
-# Python-driven tool session (e.g. ZhenGuo terminal tool). A pre-set PYTHONPATH
+# Python-driven tool session (e.g. Songshu terminal tool). A pre-set PYTHONPATH
 # can force pip/entrypoints to import a different checkout than the one being
 # installed, which makes fresh installs appear broken or stale.
 if [ -n "${PYTHONPATH:-}" ]; then
@@ -60,7 +60,7 @@ PYTHON_VERSION="3.11"
 NODE_VERSION="22"
 
 # FHS-style root install layout (set by resolve_install_layout when applicable):
-#   code at /usr/local/lib/zhenguo, command at /usr/local/bin/zhenguo,
+#   code at /usr/local/lib/songshu, command at /usr/local/bin/songshu,
 #   data still at /root/.zhenguo (ZHENGUO_HOME).  Matches Claude Code / Codex CLI
 #   and keeps Docker bind-mounted /root/ volumes lean.
 ROOT_FHS_LAYOUT=false
@@ -127,7 +127,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            echo "ZhenGuo Installer"
+            echo "Songshu Installer"
             echo ""
             echo "Usage: install.sh [OPTIONS]"
             echo ""
@@ -137,26 +137,26 @@ while [[ $# -gt 0 ]]; do
             echo "  --skip-browser Skip Playwright/Chromium install (browser tools won't work)"
             echo "  --branch NAME  Git branch to install (default: main)"
             echo "  --dir PATH     Installation directory"
-            echo "                   default (non-root):  ~/.zhenguo/zhenguo"
-            echo "                   default (root, Linux): /usr/local/lib/zhenguo"
+            echo "                   default (non-root):  ~/.zhenguo/songshu"
+            echo "                   default (root, Linux): /usr/local/lib/songshu"
             echo "  --zhenguo-home PATH  Data directory (default: ~/.zhenguo, or \$ZHENGUO_HOME)"
             echo "  --cn-mirror    Switch apt sources to mirrors.tuna.tsinghua.edu.cn"
-            echo "                   (Ubuntu/Debian only; backs up original to *.bak-pre-zhenguo-cn-mirror)"
+            echo "                   (Ubuntu/Debian only; backs up original to *.bak-pre-songshu-cn-mirror)"
             echo "  -h, --help     Show this help"
             echo ""
             echo "Notes:"
-            echo "  When running as root on Linux, ZhenGuo installs the code under"
-            echo "  /usr/local/lib/zhenguo and links the command into"
-            echo "  /usr/local/bin/zhenguo (FHS layout — matches Claude Code / Codex CLI)."
+            echo "  When running as root on Linux, Songshu installs the code under"
+            echo "  /usr/local/lib/songshu and links the command into"
+            echo "  /usr/local/bin/songshu (FHS layout — matches Claude Code / Codex CLI)."
             echo "  Data, config, sessions, and logs still live in \$ZHENGUO_HOME"
             echo "  (default /root/.zhenguo).  This keeps Docker bind-mounted volumes"
             echo "  small and ensures the command is on PATH for all shells."
-            echo "  Existing installs at \$ZHENGUO_HOME/zhenguo are preserved in-place."
+            echo "  Existing installs at \$ZHENGUO_HOME/songshu are preserved in-place."
             echo "  --ensure DEPS  Install only specified deps (comma-separated)"
             echo "                   Supported: node, browser, ripgrep, ffmpeg"
             echo "                   Does NOT clone repo or create venv"
             echo "  --postinstall  Run post-install setup only (for pip users)"
-            echo "                   Installs optional deps + runs zhenguo setup"
+            echo "                   Installs optional deps + runs songshu setup"
             echo "                   Does NOT clone repo or create venv"
             exit 0
             ;;
@@ -175,7 +175,7 @@ print_banner() {
     echo ""
     echo -e "${MAGENTA}${BOLD}"
     echo "┌─────────────────────────────────────────────────────────┐"
-    echo "│             🐿️ ZhenGuo Installer                        │"
+    echo "│             🐿️ Songshu Installer                        │"
     echo "├─────────────────────────────────────────────────────────┤"
     echo "│  An open source AI agent by ZhenGuo.ai.                          │"
     echo "└─────────────────────────────────────────────────────────┘"
@@ -241,7 +241,7 @@ is_termux() {
 
 apply_cn_mirror() {
     # --cn-mirror: rewrite apt sources to mirrors.tuna.tsinghua.edu.cn.
-    # Original config is preserved as *.bak-pre-zhenguo-cn-mirror so the
+    # Original config is preserved as *.bak-pre-songshu-cn-mirror so the
     # change is easy to roll back.  No-op on non-Ubuntu/Debian or when
     # sudo is unavailable.
 
@@ -262,7 +262,7 @@ apply_cn_mirror() {
 
     local deb822="/etc/apt/sources.list.d/ubuntu.sources"
     local classic="/etc/apt/sources.list"
-    local suffix=".bak-pre-zhenguo-cn-mirror"
+    local suffix=".bak-pre-songshu-cn-mirror"
     local touched=false
 
     # Modern Ubuntu 24.04 deb822 format
@@ -297,18 +297,18 @@ apply_cn_mirror() {
     log_info "To roll back: sudo mv <file>${suffix} <file>"
 }
 
-# Decide where the repo checkout + venv live, and where the `zhenguo` command
+# Decide where the repo checkout + venv live, and where the `songshu` command
 # symlink goes.  Called after detect_os so $OS/$DISTRO are known.
 #
 # Defaults:
-#   - Non-root, any OS:       INSTALL_DIR = $ZHENGUO_HOME/zhenguo
+#   - Non-root, any OS:       INSTALL_DIR = $ZHENGUO_HOME/songshu
 #                             command link in $HOME/.local/bin
-#   - Termux (any uid):       INSTALL_DIR = $ZHENGUO_HOME/zhenguo
+#   - Termux (any uid):       INSTALL_DIR = $ZHENGUO_HOME/songshu
 #                             command link in $PREFIX/bin (already on PATH)
-#   - Root on Linux (new):    INSTALL_DIR = /usr/local/lib/zhenguo
+#   - Root on Linux (new):    INSTALL_DIR = /usr/local/lib/songshu
 #                             command link in /usr/local/bin
 #                             (unless a legacy install already exists at
-#                              $ZHENGUO_HOME/zhenguo — then preserve it)
+#                              $ZHENGUO_HOME/songshu — then preserve it)
 #
 # Always no-op when the user set --dir or $ZHENGUO_INSTALL_DIR.
 resolve_install_layout() {
@@ -319,7 +319,7 @@ resolve_install_layout() {
 
     # Termux: package manager manages /data/data/..., keep code in ZHENGUO_HOME.
     if is_termux; then
-        INSTALL_DIR="$ZHENGUO_HOME/zhenguo"
+        INSTALL_DIR="$ZHENGUO_HOME/songshu"
         return 0
     fi
 
@@ -327,23 +327,23 @@ resolve_install_layout() {
     # macOS root installs keep the legacy layout because /usr/local/ on macOS
     # is Homebrew territory and we don't want to fight that.
     if [ "$OS" = "linux" ] && [ "$(id -u)" -eq 0 ]; then
-        if [ -d "$ZHENGUO_HOME/zhenguo/.git" ]; then
-            INSTALL_DIR="$ZHENGUO_HOME/zhenguo"
+        if [ -d "$ZHENGUO_HOME/songshu/.git" ]; then
+            INSTALL_DIR="$ZHENGUO_HOME/songshu"
             log_info "Existing install detected at $INSTALL_DIR — keeping legacy layout"
-            log_info "  (new root installs use /usr/local/lib/zhenguo)"
+            log_info "  (new root installs use /usr/local/lib/songshu)"
             return 0
         fi
-        INSTALL_DIR="/usr/local/lib/zhenguo"
+        INSTALL_DIR="/usr/local/lib/songshu"
         ROOT_FHS_LAYOUT=true
         log_info "Root install on Linux — using FHS layout"
         log_info "  Code:    $INSTALL_DIR"
-        log_info "  Command: /usr/local/bin/zhenguo"
+        log_info "  Command: /usr/local/bin/songshu"
         log_info "  Data:    $ZHENGUO_HOME (unchanged)"
         return 0
     fi
 
     # Default: non-root, non-Termux → legacy user-scoped layout.
-    INSTALL_DIR="$ZHENGUO_HOME/zhenguo"
+    INSTALL_DIR="$ZHENGUO_HOME/songshu"
 }
 
 get_command_link_dir() {
@@ -366,13 +366,13 @@ get_command_link_display_dir() {
     fi
 }
 
-get_zhenguo_command_path() {
+get_songshu_command_path() {
     local link_dir
     link_dir="$(get_command_link_dir)"
-    if [ -x "$link_dir/zhenguo" ]; then
-        echo "$link_dir/zhenguo"
+    if [ -x "$link_dir/songshu" ]; then
+        echo "$link_dir/songshu"
     else
-        echo "zhenguo"
+        echo "songshu"
     fi
 }
 
@@ -465,8 +465,8 @@ install_uv() {
     # `curl | sh` masks curl failures (sh exits 0 on empty stdin)
     # and conflates network errors with installer errors.
     local _uv_install_log _uv_installer
-    _uv_install_log="$(mktemp 2>/dev/null || echo "/tmp/zhenguo-uv-install.$$.log")"
-    _uv_installer="$(mktemp 2>/dev/null || echo "/tmp/zhenguo-uv-installer.$$.sh")"
+    _uv_install_log="$(mktemp 2>/dev/null || echo "/tmp/songshu-uv-install.$$.log")"
+    _uv_installer="$(mktemp 2>/dev/null || echo "/tmp/songshu-uv-installer.$$.sh")"
     if ! curl -LsSf https://astral.sh/uv/install.sh -o "$_uv_installer" 2>"$_uv_install_log"; then
         log_error "Failed to download uv installer from https://astral.sh/uv/install.sh"
         log_info "curl output:"
@@ -614,7 +614,7 @@ check_node() {
     if [ -x "$ZHENGUO_HOME/node/bin/node" ]; then
         export PATH="$ZHENGUO_HOME/node/bin:$PATH"
         local found_ver=$("$ZHENGUO_HOME/node/bin/node" --version)
-        log_success "Node.js $found_ver found (ZhenGuo-managed)"
+        log_success "Node.js $found_ver found (Songshu-managed)"
         HAS_NODE=true
         return 0
     fi
@@ -766,7 +766,7 @@ check_network_prerequisites() {
         log_info "If mirrors are stale: termux-change-repo"
         log_info "Then test: curl -I https://pypi.org/simple/ && curl -I https://duckduckgo.com/"
     else
-        log_warn "Network checks failed. ZhenGuo install may complete, but web search and dependency downloads can fail."
+        log_warn "Network checks failed. Songshu install may complete, but web search and dependency downloads can fail."
         log_info "Verify internet/DNS and retry if pip install fails."
     fi
 }
@@ -890,7 +890,7 @@ install_system_packages() {
             if [ "$IS_INTERACTIVE" = true ]; then
                 echo ""
                 log_info "sudo is needed ONLY to install optional system packages (${pkgs[*]}) via your package manager."
-                log_info "ZhenGuo itself does not require or retain root access."
+                log_info "Songshu itself does not require or retain root access."
                 if prompt_yes_no "Install ${description}? (requires sudo)" "no"; then
                     if sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a $install_cmd; then
                         [ "$need_ripgrep" = true ] && HAS_RIPGREP=true && log_success "ripgrep installed"
@@ -906,7 +906,7 @@ install_system_packages() {
                 # but opening fails with ENXIO. See #16746.
                 echo ""
                 log_info "sudo is needed ONLY to install optional system packages (${pkgs[*]}) via your package manager."
-                log_info "ZhenGuo itself does not require or retain root access."
+                log_info "Songshu itself does not require or retain root access."
                 if prompt_yes_no "Install ${description}?" "yes"; then
                     if sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a $install_cmd < /dev/tty; then
                         [ "$need_ripgrep" = true ] && HAS_RIPGREP=true && log_success "ripgrep installed"
@@ -977,7 +977,7 @@ clone_repo() {
             local autostash_ref=""
             if [ -n "$(git status --porcelain)" ]; then
                 local stash_name
-                stash_name="zhenguo-install-autostash-$(date -u +%Y%m%d-%H%M%S)"
+                stash_name="songshu-install-autostash-$(date -u +%Y%m%d-%H%M%S)"
                 log_info "Local changes detected, stashing before update..."
                 git stash push --include-untracked -m "$stash_name"
                 autostash_ref="stash@{0}"
@@ -1006,7 +1006,7 @@ clone_repo() {
                     if git stash apply "$autostash_ref"; then
                         git stash drop "$autostash_ref" >/dev/null
                         log_warn "Local changes were restored on top of the updated codebase."
-                        log_warn "Review git diff / git status if ZhenGuo behaves unexpectedly."
+                        log_warn "Review git diff / git status if Songshu behaves unexpectedly."
                     else
                         log_error "Update succeeded, but restoring local changes failed. Your changes are still preserved in git stash."
                         log_info "Resolve manually with: git stash apply $autostash_ref"
@@ -1161,7 +1161,7 @@ install_deps() {
                     log_success "Build tools installed"
                 else
                     log_info "sudo is needed ONLY to install build tools (build-essential, python3-dev, libffi-dev) via apt."
-                    log_info "ZhenGuo itself does not require or retain root access."
+                    log_info "Songshu itself does not require or retain root access."
                     if prompt_yes_no "Install build tools?" "yes"; then
                         sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y -qq build-essential python3-dev libffi-dev >/dev/null 2>&1 || true
                         log_success "Build tools installed"
@@ -1252,7 +1252,7 @@ try:
     specs = data["project"]["optional-dependencies"]["all"]
     extras = []
     for s in specs:
-        m = re.search(r"zhenguo\[([\w-]+)\]", s)
+        m = re.search(r"songshu\[([\w-]+)\]", s)
         if m:
             extras.append(m.group(1))
     print(",".join(extras))
@@ -1325,21 +1325,21 @@ PY
 }
 
 setup_path() {
-    log_info "Setting up zhenguo command..."
+    log_info "Setting up songshu command..."
 
     if [ "$USE_VENV" = true ]; then
-        ZHENGUO_BIN="$INSTALL_DIR/venv/bin/zhenguo"
+        ZHENGUO_BIN="$INSTALL_DIR/venv/bin/songshu"
     else
-        ZHENGUO_BIN="$(which zhenguo 2>/dev/null || echo "")"
+        ZHENGUO_BIN="$(which songshu 2>/dev/null || echo "")"
         if [ -z "$ZHENGUO_BIN" ]; then
-            log_warn "zhenguo not found on PATH after install"
+            log_warn "songshu not found on PATH after install"
             return 0
         fi
     fi
 
     # Verify the entry point script was actually generated
     if [ ! -x "$ZHENGUO_BIN" ]; then
-        log_warn "zhenguo entry point not found at $ZHENGUO_BIN"
+        log_warn "songshu entry point not found at $ZHENGUO_BIN"
         log_info "This usually means the pip install didn't complete successfully."
         if [ "$DISTRO" = "termux" ]; then
             log_info "Try: cd $INSTALL_DIR && python -m pip install -e '.[termux-all]' -c constraints-termux.txt"
@@ -1354,17 +1354,17 @@ setup_path() {
     command_link_dir="$(get_command_link_dir)"
     command_link_display_dir="$(get_command_link_display_dir)"
 
-    # Create a user-facing shim for the zhenguo command.
+    # Create a user-facing shim for the songshu command.
     # We intentionally clear PYTHONPATH/PYTHONHOME here so inherited env vars
     # can't make this launcher import modules from another checkout.
     mkdir -p "$command_link_dir"
     # Older installs created this path as a symlink to $ZHENGUO_BIN. Without
     # the rm, `cat >` follows the symlink and overwrites the venv pip entry
     # point with this shim — making `exec "$ZHENGUO_BIN"` self-recurse. (#21454)
-    rm -f "$command_link_dir/zhenguo"
+    rm -f "$command_link_dir/songshu"
 
     # When the install was pinned to a non-default ZHENGUO_HOME via
-    # --zhenguo-home, bake that path into the wrapper so future `zhenguo`
+    # --zhenguo-home, bake that path into the wrapper so future `songshu`
     # invocations honor the install-time choice instead of falling back to
     # ~/.zhenguo.  Uses ${VAR:=default} so a runtime override still wins.
     local zhenguo_home_block=""
@@ -1372,19 +1372,19 @@ setup_path() {
         zhenguo_home_block=$': "${ZHENGUO_HOME:='"$ZHENGUO_HOME"$'}"\nexport ZHENGUO_HOME\n'
     fi
 
-    cat > "$command_link_dir/zhenguo" <<EOF
+    cat > "$command_link_dir/songshu" <<EOF
 #!/usr/bin/env bash
 unset PYTHONPATH
 unset PYTHONHOME
 ${zhenguo_home_block}exec "$ZHENGUO_BIN" "\$@"
 EOF
-    chmod +x "$command_link_dir/zhenguo"
-    log_success "Installed zhenguo launcher → $command_link_display_dir/zhenguo"
+    chmod +x "$command_link_dir/songshu"
+    log_success "Installed songshu launcher → $command_link_display_dir/songshu"
 
     if [ "$DISTRO" = "termux" ]; then
         export PATH="$command_link_dir:$PATH"
         log_info "$command_link_display_dir is the native Termux command path"
-        log_success "zhenguo command ready"
+        log_success "songshu command ready"
         return 0
     fi
 
@@ -1399,16 +1399,16 @@ EOF
         # Probe a fresh non-login interactive bash the way the user will use it.
         # `bash -i -c` sources ~/.bashrc but NOT ~/.bash_profile or /etc/profile,
         # which is the exact scenario where RHEL root loses /usr/local/bin.
-        if env -i HOME="$HOME" TERM="${TERM:-dumb}" bash -i -c 'command -v zhenguo' \
+        if env -i HOME="$HOME" TERM="${TERM:-dumb}" bash -i -c 'command -v songshu' \
                 >/dev/null 2>&1; then
             log_info "/usr/local/bin is already on PATH for all shells"
-            log_success "zhenguo command ready"
+            log_success "songshu command ready"
             return 0
         fi
 
-        log_info "zhenguo not on PATH in non-login shells (common on RHEL-family)"
+        log_info "songshu not on PATH in non-login shells (common on RHEL-family)"
         PATH_LINE='export PATH="/usr/local/bin:$PATH"'
-        PATH_COMMENT='# ZhenGuo — ensure /usr/local/bin is on PATH (RHEL non-login shells)'
+        PATH_COMMENT='# Songshu — ensure /usr/local/bin is on PATH (RHEL non-login shells)'
         for SHELL_CONFIG in "$HOME/.bashrc" "$HOME/.bash_profile"; do
             [ -f "$SHELL_CONFIG" ] || continue
             if ! grep -v '^[[:space:]]*#' "$SHELL_CONFIG" 2>/dev/null \
@@ -1419,7 +1419,7 @@ EOF
                 log_success "Added /usr/local/bin to PATH in $SHELL_CONFIG"
             fi
         done
-        log_success "zhenguo command ready"
+        log_success "songshu command ready"
         return 0
     fi
 
@@ -1465,7 +1465,7 @@ EOF
         for SHELL_CONFIG in "${SHELL_CONFIGS[@]}"; do
             if ! grep -v '^[[:space:]]*#' "$SHELL_CONFIG" 2>/dev/null | grep -qE 'PATH=.*\.local/bin'; then
                 echo "" >> "$SHELL_CONFIG"
-                echo "# ZhenGuo — ensure ~/.local/bin is on PATH" >> "$SHELL_CONFIG"
+                echo "# Songshu — ensure ~/.local/bin is on PATH" >> "$SHELL_CONFIG"
                 echo "$PATH_LINE" >> "$SHELL_CONFIG"
                 log_success "Added ~/.local/bin to PATH in $SHELL_CONFIG"
             fi
@@ -1475,7 +1475,7 @@ EOF
         if [ "$IS_FISH" = "true" ]; then
             if ! grep -q 'fish_add_path.*\.local/bin' "$FISH_CONFIG" 2>/dev/null; then
                 echo "" >> "$FISH_CONFIG"
-                echo "# ZhenGuo — ensure ~/.local/bin is on PATH" >> "$FISH_CONFIG"
+                echo "# Songshu — ensure ~/.local/bin is on PATH" >> "$FISH_CONFIG"
                 echo 'fish_add_path "$HOME/.local/bin"' >> "$FISH_CONFIG"
                 log_success "Added ~/.local/bin to PATH in $FISH_CONFIG"
             fi
@@ -1489,10 +1489,10 @@ EOF
         log_info "~/.local/bin already on PATH"
     fi
 
-    # Export for current session so zhenguo works immediately
+    # Export for current session so songshu works immediately
     export PATH="$command_link_dir:$PATH"
 
-    log_success "zhenguo command ready"
+    log_success "songshu command ready"
 }
 
 copy_config_templates() {
@@ -1532,12 +1532,12 @@ copy_config_templates() {
     # Create SOUL.md if it doesn't exist (global persona file)
     if [ ! -f "$ZHENGUO_HOME/SOUL.md" ]; then
         cat > "$ZHENGUO_HOME/SOUL.md" << 'SOUL_EOF'
-# ZhenGuo Persona
+# Songshu Persona
 
 <!--
 This file defines the agent's personality and tone.
 The agent will embody whatever you write here.
-Edit this to customize how ZhenGuo communicates with you.
+Edit this to customize how Songshu communicates with you.
 
 Examples:
   - "You are a warm, playful assistant who uses kaomoji occasionally."
@@ -1622,7 +1622,7 @@ configure_browser_env_from_system_browser() {
 
     {
         echo ""
-        echo "# ZhenGuo browser tools — use the system Chrome/Chromium binary."
+        echo "# Songshu browser tools — use the system Chrome/Chromium binary."
         echo "AGENT_BROWSER_EXECUTABLE_PATH=$browser_path"
     } >> "$env_file"
     log_success "Configured browser tools to use $browser_path"
@@ -1669,7 +1669,7 @@ install_node_deps() {
         DETECTED_BROWSER_EXECUTABLE="$(find_system_browser 2>/dev/null || true)"
         if [ -n "$DETECTED_BROWSER_EXECUTABLE" ]; then
             log_success "Found system Chrome/Chromium at $DETECTED_BROWSER_EXECUTABLE"
-            log_info "Skipping Playwright browser download; ZhenGuo will use the system browser."
+            log_info "Skipping Playwright browser download; Songshu will use the system browser."
         else
             case "$DISTRO" in
                 ubuntu|debian|raspbian|pop|linuxmint|elementary|zorin|kali|parrot)
@@ -1750,7 +1750,7 @@ install_node_deps() {
         log_info "Installing TUI dependencies..."
         cd "$INSTALL_DIR/ui-tui"
         run_browser_install_with_timeout 300 npm install --no-audit --no-fund || {
-            log_warn "TUI npm install failed or timed out (zhenguo --tui may not work — see errors above)"
+            log_warn "TUI npm install failed or timed out (songshu --tui may not work — see errors above)"
         }
         log_success "TUI dependencies installed"
     fi
@@ -1758,7 +1758,7 @@ install_node_deps() {
     # Build dashboard web UI (so the systemd dashboard unit's --skip-build can
     # find zhenguo_cli/web_dist/ on first start). Doing this in install_node_deps
     # keeps web/ symmetric with root and ui-tui — and means users who answer
-    # "no" to the dashboard prompt later can still run `zhenguo dashboard
+    # "no" to the dashboard prompt later can still run `songshu dashboard
     # install` without falling back to the dashboard_service.py safety-net
     # rebuild.  maybe_start_dashboard re-checks this as a safety net.
     if [ -f "$INSTALL_DIR/web/package.json" ] && [ ! -f "$INSTALL_DIR/zhenguo_cli/web_dist/index.html" ]; then
@@ -1786,7 +1786,7 @@ run_setup_wizard() {
     # but opening fails with ENXIO, so the wizard would proceed and
     # then crash on `< /dev/tty` below.
     if ! (: </dev/tty) 2>/dev/null; then
-        log_info "Setup wizard skipped (no terminal available). Run 'zhenguo setup' after install."
+        log_info "Setup wizard skipped (no terminal available). Run 'songshu setup' after install."
         return 0
     fi
 
@@ -1796,7 +1796,7 @@ run_setup_wizard() {
 
     cd "$INSTALL_DIR"
 
-    # Run zhenguo setup using the venv Python directly (no activation needed).
+    # Run songshu setup using the venv Python directly (no activation needed).
     # Redirect stdin from /dev/tty so interactive prompts work when piped from curl.
     if [ "$USE_VENV" = true ]; then
         "$INSTALL_DIR/venv/bin/python" -m zhenguo_cli.main setup < /dev/tty
@@ -1827,7 +1827,7 @@ maybe_start_gateway() {
 
     echo ""
     log_info "Messaging platform token detected!"
-    log_info "The gateway needs to be running for ZhenGuo to send/receive messages."
+    log_info "The gateway needs to be running for Songshu to send/receive messages."
 
     # If WhatsApp is enabled and no session exists yet, run foreground first for QR scan
     WHATSAPP_VAL=$(grep "^WHATSAPP_ENABLED=" "$ENV_FILE" 2>/dev/null | cut -d'=' -f2-)
@@ -1836,14 +1836,14 @@ maybe_start_gateway() {
         if [ "$IS_INTERACTIVE" = true ]; then
             echo ""
             log_info "WhatsApp is enabled but not yet paired."
-            log_info "Running 'zhenguo whatsapp' to pair via QR code..."
+            log_info "Running 'songshu whatsapp' to pair via QR code..."
             echo ""
             if prompt_yes_no "Pair WhatsApp now?" "yes"; then
-                ZHENGUO_CMD="$(get_zhenguo_command_path)"
-                "$ZHENGUO_CMD" whatsapp || log_warn "WhatsApp pairing did not complete — re-run 'zhenguo whatsapp' to retry."
+                ZHENGUO_CMD="$(get_songshu_command_path)"
+                "$ZHENGUO_CMD" whatsapp || log_warn "WhatsApp pairing did not complete — re-run 'songshu whatsapp' to retry."
             fi
         else
-            log_info "WhatsApp pairing skipped (non-interactive). Run 'zhenguo whatsapp' to pair."
+            log_info "WhatsApp pairing skipped (non-interactive). Run 'songshu whatsapp' to pair."
         fi
     fi
 
@@ -1851,7 +1851,7 @@ maybe_start_gateway() {
     # in Docker builds where the device node is in the mount namespace
     # but opening fails with ENXIO. See #16746.
     if ! (: </dev/tty) 2>/dev/null; then
-        log_info "Gateway setup skipped (no terminal available). Run 'zhenguo gateway install' later."
+        log_info "Gateway setup skipped (no terminal available). Run 'songshu gateway install' later."
         return 0
     fi
 
@@ -1868,7 +1868,7 @@ maybe_start_gateway() {
     fi
 
     if [ "$should_install_gateway" = true ]; then
-        ZHENGUO_CMD="$(get_zhenguo_command_path)"
+        ZHENGUO_CMD="$(get_songshu_command_path)"
 
         if [ "$DISTRO" != "termux" ] && command -v systemctl &> /dev/null; then
             log_info "Installing systemd service..."
@@ -1877,10 +1877,10 @@ maybe_start_gateway() {
                 if $ZHENGUO_CMD gateway start; then
                     log_success "Gateway started! Your bot is now online."
                 else
-                    log_warn "Service installed but failed to start. Try: zhenguo gateway start"
+                    log_warn "Service installed but failed to start. Try: songshu gateway start"
                 fi
             else
-                log_warn "Systemd install failed. You can start manually: zhenguo gateway"
+                log_warn "Systemd install failed. You can start manually: songshu gateway"
             fi
         else
             if [ "$DISTRO" = "termux" ]; then
@@ -1892,22 +1892,22 @@ maybe_start_gateway() {
             GATEWAY_PID=$!
             log_success "Gateway started (PID $GATEWAY_PID). Logs: ~/.zhenguo/logs/gateway.log"
             log_info "To stop: kill $GATEWAY_PID"
-            log_info "To restart later: zhenguo gateway"
+            log_info "To restart later: songshu gateway"
             if [ "$DISTRO" = "termux" ]; then
                 log_warn "Android may stop background processes when Termux is suspended or the system reclaims resources."
             fi
         fi
     else
-        log_info "Skipped. Start the gateway later with: zhenguo gateway"
+        log_info "Skipped. Start the gateway later with: songshu gateway"
     fi
 }
 
 maybe_start_dashboard() {
     # Honor --skip-setup as "fully non-interactive": skip the dashboard prompt
-    # too. User can still run `zhenguo dashboard install` later (install_node_deps
+    # too. User can still run `songshu dashboard install` later (install_node_deps
     # has already built web_dist by this point).
     if [ "$RUN_SETUP" = false ]; then
-        log_info "Skipping dashboard service install (--skip-setup). Run later: zhenguo dashboard install"
+        log_info "Skipping dashboard service install (--skip-setup). Run later: songshu dashboard install"
         return 0
     fi
 
@@ -1915,11 +1915,11 @@ maybe_start_dashboard() {
     log_info "Web dashboard can run as a background service on port 9119."
 
     if ! prompt_yes_no "Would you like to expose the web dashboard as a background service?" "yes"; then
-        log_info "Skipped. Start the dashboard later with: zhenguo dashboard --port 9119"
+        log_info "Skipped. Start the dashboard later with: songshu dashboard --port 9119"
         return 0
     fi
 
-    ZHENGUO_CMD="$(get_zhenguo_command_path)"
+    ZHENGUO_CMD="$(get_songshu_command_path)"
     mkdir -p "$ZHENGUO_HOME/logs"
 
     # Safety net: install_node_deps already builds web_dist. If it's still
@@ -1946,7 +1946,7 @@ maybe_start_dashboard() {
             if $ZHENGUO_CMD dashboard start; then
                 log_success "Dashboard started at http://127.0.0.1:9119"
             else
-                log_warn "Service installed but failed to start. Try: zhenguo dashboard start"
+                log_warn "Service installed but failed to start. Try: songshu dashboard start"
             fi
             return 0
         fi
@@ -1983,13 +1983,13 @@ print_success() {
     echo ""
     echo -e "${CYAN}${BOLD}🚀 Commands:${NC}"
     echo ""
-    echo -e "   ${GREEN}zhenguo${NC}              Start chatting"
-    echo -e "   ${GREEN}zhenguo setup${NC}        Configure API keys & settings"
-    echo -e "   ${GREEN}zhenguo config${NC}       View/edit configuration"
-    echo -e "   ${GREEN}zhenguo config edit${NC}  Open config in editor"
-    echo -e "   ${GREEN}zhenguo gateway install${NC} Install gateway service (messaging + cron)"
-    echo -e "   ${GREEN}zhenguo dashboard install${NC} Install dashboard service (web UI)"
-    echo -e "   ${GREEN}zhenguo update${NC}       Update to latest version"
+    echo -e "   ${GREEN}songshu${NC}              Start chatting"
+    echo -e "   ${GREEN}songshu setup${NC}        Configure API keys & settings"
+    echo -e "   ${GREEN}songshu config${NC}       View/edit configuration"
+    echo -e "   ${GREEN}songshu config edit${NC}  Open config in editor"
+    echo -e "   ${GREEN}songshu gateway install${NC} Install gateway service (messaging + cron)"
+    echo -e "   ${GREEN}songshu dashboard install${NC} Install dashboard service (web UI)"
+    echo -e "   ${GREEN}songshu update${NC}       Update to latest version"
     echo ""
     echo -e "   ${YELLOW}Dashboard URL:${NC} http://127.0.0.1:9119"
     echo -e "   ${YELLOW}Dashboard token:${NC} $ZHENGUO_HOME/dashboard_token"
@@ -1999,13 +1999,13 @@ print_success() {
     echo -e "${CYAN}─────────────────────────────────────────────────────────${NC}"
     echo ""
     if [ "$DISTRO" = "termux" ]; then
-        echo -e "${YELLOW}⚡ 'zhenguo' was linked into $(get_command_link_display_dir), which is already on PATH in Termux.${NC}"
+        echo -e "${YELLOW}⚡ 'songshu' was linked into $(get_command_link_display_dir), which is already on PATH in Termux.${NC}"
         echo ""
     elif [ "$ROOT_FHS_LAYOUT" = true ]; then
-        echo -e "${YELLOW}⚡ 'zhenguo' was linked into /usr/local/bin and is ready to use — no shell reload needed.${NC}"
+        echo -e "${YELLOW}⚡ 'songshu' was linked into /usr/local/bin and is ready to use — no shell reload needed.${NC}"
         echo ""
     else
-        echo -e "${YELLOW}⚡ Reload your shell to use 'zhenguo' command:${NC}"
+        echo -e "${YELLOW}⚡ Reload your shell to use 'songshu' command:${NC}"
         echo ""
         LOGIN_SHELL="$(basename "${SHELL:-/bin/bash}")"
         if [ "$LOGIN_SHELL" = "zsh" ]; then
@@ -2100,7 +2100,7 @@ postinstall_mode() {
     print_banner
     detect_os
 
-    log_info "Post-install mode: setting up ZhenGuo for pip install"
+    log_info "Post-install mode: setting up Songshu for pip install"
 
     check_node
     check_network_prerequisites
@@ -2119,12 +2119,12 @@ postinstall_mode() {
         fi
     fi
 
-    ZHENGUO_CMD="$(command -v zhenguo 2>/dev/null || echo "")"
+    ZHENGUO_CMD="$(command -v songshu 2>/dev/null || echo "")"
     if [ -n "$ZHENGUO_CMD" ]; then
-        log_info "Running zhenguo setup..."
+        log_info "Running songshu setup..."
         "$ZHENGUO_CMD" setup
     else
-        log_warn "zhenguo command not found on PATH"
+        log_warn "songshu command not found on PATH"
         log_info "Try: python -m zhenguo_cli.main setup"
     fi
 }

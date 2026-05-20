@@ -147,7 +147,7 @@ def check_firecrawl_api_key() -> bool:
     """Return True when Firecrawl backend is usable.
 
     Re-exported by :mod:`tools.web_tools` for backward compatibility with
-    existing tests and the ``zhenguo tools`` setup flow.
+    existing tests and the ``songshu tools`` setup flow.
     """
     return _has_direct_firecrawl_config()
 

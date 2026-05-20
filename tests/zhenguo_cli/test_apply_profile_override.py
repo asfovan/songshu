@@ -1,6 +1,6 @@
 """Regression tests for _apply_profile_override ZHENGUO_HOME guard (issue #22502).
 
-When ZHENGUO_HOME is set to the zhenguo root (e.g. systemd hardcodes
+When ZHENGUO_HOME is set to the songshu root (e.g. systemd hardcodes
 ZHENGUO_HOME=/root/.zhenguo), _apply_profile_override must still read
 active_profile and update ZHENGUO_HOME to the profile directory.
 
@@ -54,7 +54,7 @@ def _run_apply_profile_override(
 class TestApplyProfileOverrideZhenGuoHomeGuard:
     """Regression guard for issue #22502.
 
-    Verifies that ZHENGUO_HOME pointing to the zhenguo root does NOT suppress
+    Verifies that ZHENGUO_HOME pointing to the songshu root does NOT suppress
     the active_profile check, while ZHENGUO_HOME already pointing to a
     profile directory IS trusted as-is.
     """
@@ -65,7 +65,7 @@ class TestApplyProfileOverrideZhenGuoHomeGuard:
         """ZHENGUO_HOME=/root/.zhenguo + active_profile=coder must redirect
         ZHENGUO_HOME to .../profiles/coder.
 
-        Bug scenario from #22502: systemd sets ZHENGUO_HOME to the zhenguo root
+        Bug scenario from #22502: systemd sets ZHENGUO_HOME to the songshu root
         and the user switches to a profile via `hermes profile use`.
         Before the fix, the guard returned early and active_profile was ignored.
         """

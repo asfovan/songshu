@@ -2,14 +2,14 @@
 CLI commands for the DM pairing system.
 
 Usage:
-    zhenguo pairing list              # Show all pending + approved users
-    zhenguo pairing approve <platform> <code>  # Approve a pairing code
-    zhenguo pairing revoke <platform> <user_id> # Revoke user access
-    zhenguo pairing clear-pending     # Clear all expired/pending codes
+    songshu pairing list              # Show all pending + approved users
+    songshu pairing approve <platform> <code>  # Approve a pairing code
+    songshu pairing revoke <platform> <user_id> # Revoke user access
+    songshu pairing clear-pending     # Clear all expired/pending codes
 """
 
 def pairing_command(args):
-    """Handle zhenguo pairing subcommands."""
+    """Handle songshu pairing subcommands."""
     from gateway.pairing import PairingStore
 
     store = PairingStore()
@@ -24,8 +24,8 @@ def pairing_command(args):
     elif action == "clear-pending":
         _cmd_clear_pending(store)
     else:
-        print("Usage: zhenguo pairing {list|approve|revoke|clear-pending}")
-        print("Run 'zhenguo pairing --help' for details.")
+        print("Usage: songshu pairing {list|approve|revoke|clear-pending}")
+        print("Run 'songshu pairing --help' for details.")
 
 
 def _cmd_list(store):
@@ -93,7 +93,7 @@ def _cmd_approve(store, platform: str, code: str):
         )
     else:
         print(f"\n  Code '{code}' not found or expired for platform '{platform}'.")
-        print("  Run 'zhenguo pairing list' to see pending codes.\n")
+        print("  Run 'songshu pairing list' to see pending codes.\n")
 
 
 def _cmd_revoke(store, platform: str, user_id: str):

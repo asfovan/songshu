@@ -121,10 +121,10 @@ class TestInitialize:
                 "args": ["--setup"],
                 "description": (
                     "Open zhenguo's interactive model/provider setup in a terminal. "
-                    "Use this when zhenguo has not been configured on this machine yet."
+                    "Use this when songshu has not been configured on this machine yet."
                 ),
                 "id": TERMINAL_SETUP_AUTH_METHOD_ID,
-                "name": "Configure zhenguo provider",
+                "name": "Configure songshu provider",
                 "type": "terminal",
             }
         ]
@@ -998,7 +998,7 @@ class TestSlashCommands:
         state = self._make_state(mock_manager)
         result = agent._handle_slash_command("/version", state)
         assert HERMES_VERSION in result
-        assert result.startswith("zhenguo v")
+        assert result.startswith("songshu v")
 
     def test_compact_compresses_context(self, agent, mock_manager):
         state = self._make_state(mock_manager)

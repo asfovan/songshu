@@ -1,4 +1,4 @@
-"""Tests for the `zhenguo proxy` subcommand and server."""
+"""Tests for the `songshu proxy` subcommand and server."""
 
 from __future__ import annotations
 
@@ -253,7 +253,7 @@ def test_cmd_proxy_status_runs(capsys, tmp_path, monkeypatch):
     rc = cmd_proxy_status(args)
     assert rc == 0
     out = capsys.readouterr().out
-    assert "ZhenGuo proxy upstream adapters" in out
+    assert "Songshu proxy upstream adapters" in out
 
 
 def test_cmd_proxy_providers_runs(capsys):

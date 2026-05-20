@@ -1,8 +1,8 @@
-> zhenguo 是 [hermes-agent](https://github.com/NousResearch/hermes-agent) 的 fork。上游基线记录在 [UPSTREAM.md](./UPSTREAM.md)，当前长期开发大纲见 [docs/development/zhenguo-立项大纲.md](./docs/development/zhenguo-立项大纲.md)。
+> Songshu 是 [hermes-agent](https://github.com/NousResearch/hermes-agent) 的 fork。上游基线记录在 [UPSTREAM.md](./UPSTREAM.md)，当前长期开发大纲见 [docs/development/zhenguo-立项大纲.md](./docs/development/zhenguo-立项大纲.md)。
 
-# zhenguo
+# Songshu
 
-zhenguo 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基于 [UPSTREAM.md](./UPSTREAM.md) 记录的 upstream hermes-agent baseline 做减法和响应优化，保留消息网关、浏览器 dashboard、OpenAI 兼容 API server、精选模型 provider、精选 skills 等核心能力。
+Songshu 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基于 [UPSTREAM.md](./UPSTREAM.md) 记录的 upstream hermes-agent baseline 做减法和响应优化，保留消息网关、浏览器 dashboard、OpenAI 兼容 API server、精选模型 provider、精选 skills 等核心能力。
 
 当前仓库已完成 Z 系列核心减法与优化，正在补齐单机部署形态。
 
@@ -25,19 +25,19 @@ cd web && npm install && cd ..
 常用命令：
 
 ```bash
-uv run zhenguo --version
-uv run zhenguo dashboard --port 9119
-uv run zhenguo dashboard install
-uv run zhenguo gateway run
-uv run zhenguo gateway install
+uv run songshu --version
+uv run songshu dashboard --port 9119
+uv run songshu dashboard install
+uv run songshu gateway run
+uv run songshu gateway install
 uv run pytest
 ```
 
 本地 editable 安装可用：
 
 ```bash
-./setup-zhenguo.sh
-./zhenguo --version
+./setup-songshu.sh
+./songshu --version
 ```
 
 ## 安装 URL

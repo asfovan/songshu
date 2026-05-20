@@ -6,10 +6,10 @@ zhenguo's richer tool surface -- web search, browser automation,
 delegate_task subagents, vision analysis, persistent memory, skills,
 cross-session search, image generation, TTS — is unreachable.
 
-This module exposes a curated subset of those zhenguo tools to the
+This module exposes a curated subset of those songshu tools to the
 spawned codex subprocess via stdio MCP. Codex registers it as a normal
 MCP server (per `~/.codex/config.toml [mcp_servers.zhenguo-tools]`) and
-the user gets full zhenguo capability inside a Codex turn.
+the user gets full songshu capability inside a Codex turn.
 
 Scope (what we expose):
   - web_search, web_extract              — Firecrawl, no codex equivalent
@@ -53,7 +53,7 @@ from typing import Any, Optional
 logger = logging.getLogger(__name__)
 
 
-# Tools we expose. Each name MUST match a registered zhenguo tool that
+# Tools we expose. Each name MUST match a registered songshu tool that
 # `model_tools.handle_function_call()` can dispatch.
 #
 # What we deliberately DO NOT expose:
@@ -106,7 +106,7 @@ EXPOSED_TOOLS: tuple[str, ...] = (
 
 
 def _build_server() -> Any:
-    """Create the FastMCP server with zhenguo tools attached. Lazy imports
+    """Create the FastMCP server with songshu tools attached. Lazy imports
     so the module can be imported without the mcp package installed
     (we degrade to a clear error only when actually run)."""
     try:
@@ -116,7 +116,7 @@ def _build_server() -> Any:
             f"zhenguo-tools MCP server requires the 'mcp' package: {exc}"
         ) from exc
 
-    # Discover zhenguo tools so dispatch works.
+    # Discover songshu tools so dispatch works.
     from model_tools import (
         get_tool_definitions,
         handle_function_call,
@@ -133,8 +133,8 @@ def _build_server() -> Any:
         ),
     )
 
-    # Pull authoritative zhenguo tool schemas for the ones we expose, so
-    # MCP clients see the same parameter docs zhenguo gives the model.
+    # Pull authoritative songshu tool schemas for the ones we expose, so
+    # MCP clients see the same parameter docs songshu gives the model.
     all_defs = {
         td["function"]["name"]: td["function"]
         for td in (get_tool_definitions(quiet_mode=True) or [])
@@ -147,7 +147,7 @@ def _build_server() -> Any:
         spec = all_defs.get(name)
         if spec is None:
             logger.debug(
-                "skipping %s -- not registered in this zhenguo process", name
+                "skipping %s -- not registered in this songshu process", name
             )
             continue
 

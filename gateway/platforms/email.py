@@ -1,7 +1,7 @@
 """
-Email platform adapter for the zhenguo gateway.
+Email platform adapter for the songshu gateway.
 
-Allows users to interact with zhenguo by sending emails.
+Allows users to interact with songshu by sending emails.
 Uses IMAP to receive and SMTP to send messages.
 
 Environment variables:
@@ -531,7 +531,7 @@ class EmailAdapter(BasePlatformAdapter):
 
         # Thread context for reply
         ctx = self._thread_context.get(to_addr, {})
-        subject = ctx.get("subject", "ZhenGuo")
+        subject = ctx.get("subject", "Songshu")
         if not subject.startswith("Re:"):
             subject = f"Re: {subject}"
         msg["Subject"] = subject
@@ -641,7 +641,7 @@ class EmailAdapter(BasePlatformAdapter):
         msg["To"] = to_addr
 
         ctx = self._thread_context.get(to_addr, {})
-        subject = ctx.get("subject", "ZhenGuo")
+        subject = ctx.get("subject", "Songshu")
         if not subject.startswith("Re:"):
             subject = f"Re: {subject}"
         msg["Subject"] = subject
@@ -722,7 +722,7 @@ class EmailAdapter(BasePlatformAdapter):
         msg["To"] = to_addr
 
         ctx = self._thread_context.get(to_addr, {})
-        subject = ctx.get("subject", "ZhenGuo")
+        subject = ctx.get("subject", "Songshu")
         if not subject.startswith("Re:"):
             subject = f"Re: {subject}"
         msg["Subject"] = subject

@@ -1,6 +1,6 @@
-"""Unified removal contract for every credential source ZhenGuo reads from.
+"""Unified removal contract for every credential source Songshu reads from.
 
-ZhenGuo seeds its credential pool from many places:
+Songshu seeds its credential pool from many places:
 
     env:<VAR>     — os.environ / ~/.zhenguo/.env
     claude_code   — ~/.claude/.credentials.json
@@ -10,13 +10,13 @@ ZhenGuo seeds its credential pool from many places:
     gh_cli        — gh auth token
     config:<name> — custom_providers config entry
     model_config  — model.api_key when model.provider == "custom"
-    manual        — user ran `zhenguo auth add`
+    manual        — user ran `songshu auth add`
 
 Each source has its own reader inside ``agent.credential_pool._seed_from_*``
 (which keep their existing shape — we haven't restructured them).  What we
 unify here is **removal**:
 
-    ``zhenguo auth remove <provider> <N>`` must make the pool entry stay gone.
+    ``songshu auth remove <provider> <N>`` must make the pool entry stay gone.
 
 Before this module, every source had an ad-hoc removal branch in
 ``auth_remove_command``, and several sources had no branch at all — so

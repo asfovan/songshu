@@ -309,7 +309,7 @@ def test_conflicting_systemd_units_warning(monkeypatch, tmp_path, capsys):
 
     out = capsys.readouterr().out
     assert "Both user and system gateway services are installed" in out
-    assert "zhenguo gateway uninstall" in out
+    assert "songshu gateway uninstall" in out
     assert "--system" in out
 
 
@@ -323,8 +323,8 @@ def test_install_linux_gateway_from_setup_system_choice_without_root_prints_foll
 
     out = capsys.readouterr().out
     assert (scope, did_install) == ("system", False)
-    assert "sudo zhenguo gateway install --system --run-as-user alice" in out
-    assert "sudo zhenguo gateway start --system" in out
+    assert "sudo songshu gateway install --system --run-as-user alice" in out
+    assert "sudo songshu gateway start --system" in out
 
 
 def test_install_linux_gateway_from_setup_system_choice_as_root_installs(monkeypatch):

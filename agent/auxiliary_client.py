@@ -2341,7 +2341,7 @@ def _resolve_auto(main_runtime: Optional[Dict[str, Any]] = None) -> Tuple[Option
 
     # ── Warn once if OPENAI_BASE_URL is set but config.yaml uses a named
     #    provider (not 'custom').  This catches the common "env poisoning"
-    #    scenario where a user switches providers via `zhenguo model` but the
+    #    scenario where a user switches providers via `songshu model` but the
     #    old OPENAI_BASE_URL lingers in ~/.zhenguo/.env. ──
     if not _stale_base_url_warned:
         _env_base = os.getenv("OPENAI_BASE_URL", "").strip()
@@ -2352,7 +2352,7 @@ def _resolve_auto(main_runtime: Optional[Dict[str, Any]] = None) -> Tuple[Option
             logger.warning(
                 "OPENAI_BASE_URL is set (%s) but model.provider is '%s'. "
                 "Auxiliary clients may route to the wrong endpoint. "
-                "Run: zhenguo model to reconfigure, or remove "
+                "Run: songshu model to reconfigure, or remove "
                 "OPENAI_BASE_URL from ~/.zhenguo/.env",
                 _env_base, _cfg_provider,
             )

@@ -141,7 +141,7 @@ Read and understand:
 
 ### Step 2: Explore the Codebase
 
-Use zhenguo tools to understand the project:
+Use songshu tools to understand the project:
 
 ```python
 # Understand project structure

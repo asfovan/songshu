@@ -1346,13 +1346,13 @@ def test_migrate_add_optional_columns_tolerates_concurrent_migration(kanban_home
 
 
 def test_resolve_zhenguo_argv_prefers_path_shim(monkeypatch):
-    """When `zhenguo` is on PATH, use the shim — preserves familiar ps output."""
+    """When `songshu` is on PATH, use the shim — preserves familiar ps output."""
     import shutil
     import zhenguo_cli.kanban_db as kb
 
-    monkeypatch.setattr(shutil, "which", lambda name: "/usr/local/bin/zhenguo")
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/local/bin/songshu")
     argv = kb._resolve_zhenguo_argv()
-    assert argv == ["/usr/local/bin/zhenguo"]
+    assert argv == ["/usr/local/bin/songshu"]
 
 
 def test_resolve_zhenguo_argv_falls_back_to_module_form_when_no_path_shim(monkeypatch):
@@ -1394,7 +1394,7 @@ def test_resolve_zhenguo_argv_module_actually_runs():
         f"`{' '.join(argv)} --version` failed (rc={r.returncode}); "
         f"stderr={r.stderr[:200]!r}"
     )
-    assert "ZhenGuo" in r.stdout, f"unexpected output: {r.stdout[:200]!r}"
+    assert "Songshu" in r.stdout, f"unexpected output: {r.stdout[:200]!r}"
 
 
 # ---------------------------------------------------------------------------

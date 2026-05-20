@@ -49,7 +49,7 @@ def _make_hermes_tree(root: Path) -> None:
     (root / "profiles" / "coder" / "config.yaml").write_text("model:\n  provider: anthropic\n")
     (root / "profiles" / "coder" / ".env").write_text("ANTHROPIC_API_KEY=sk-ant-123\n")
 
-    # zhenguo repo (should be EXCLUDED)
+    # songshu repo (should be EXCLUDED)
     (root / "zhenguo").mkdir(exist_ok=True)
     (root / "zhenguo" / "run_agent.py").write_text("# big file\n")
     (root / "zhenguo" / ".git").mkdir()
@@ -197,7 +197,7 @@ class TestBackup:
         with zipfile.ZipFile(out_zip, "r") as zf:
             names = zf.namelist()
             agent_files = [n for n in names if n.startswith("zhenguo/")]
-            assert agent_files == [], f"zhenguo files leaked into backup: {agent_files}"
+            assert agent_files == [], f"songshu files leaked into backup: {agent_files}"
 
     def test_excludes_pycache(self, tmp_path, monkeypatch):
         """Backup does NOT include __pycache__ dirs."""
@@ -536,7 +536,7 @@ class TestRoundTrip:
         assert (dst_home / "sessions" / "abc123.json").exists()
         assert (dst_home / "logs" / "agent.log").exists()
 
-        # zhenguo should NOT be present
+        # songshu should NOT be present
         assert not (dst_home / "zhenguo").exists()
         # __pycache__ should NOT be present
         assert not (dst_home / "plugins" / "__pycache__").exists()
@@ -955,7 +955,7 @@ class TestProfileRestoration:
 
         # Wrappers should contain the right content
         coder_wrapper = (wrapper_dir / "coder").read_text()
-        assert "zhenguo -p coder" in coder_wrapper
+        assert "songshu -p coder" in coder_wrapper
 
     def test_import_skips_profile_dirs_without_config(self, tmp_path, monkeypatch):
         """Import doesn't create wrappers for profile dirs without config."""
@@ -1307,7 +1307,7 @@ class TestPreUpdateBackup:
         assert "sessions/abc123.json" in names
         assert "skills/my-skill/SKILL.md" in names
         assert "profiles/coder/config.yaml" in names
-        # zhenguo repo excluded
+        # songshu repo excluded
         assert not any(n.startswith("zhenguo/") for n in names)
         # __pycache__ excluded
         assert not any("__pycache__" in n for n in names)
@@ -1449,7 +1449,7 @@ class TestRunPreUpdateBackup:
         assert "Creating pre-update backup" in out
         assert "Saved:" in out
         assert "Restore:" in out
-        assert "zhenguo import" in out
+        assert "songshu import" in out
         assert "Disable:" in out
         # Actual backup was created
         backups = list((hermes_home / "backups").glob("pre-update-*.zip"))

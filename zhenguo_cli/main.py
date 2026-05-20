@@ -1,51 +1,51 @@
 #!/usr/bin/env python3
 """
-ZhenGuo CLI - Main entry point.
+Songshu CLI - Main entry point.
 
 Usage:
-    zhenguo                    # Interactive chat (default)
-    zhenguo chat                # Interactive chat
-    zhenguo gateway             # Run gateway in foreground
-    zhenguo gateway start       # Start gateway as service
-    zhenguo gateway stop        # Stop gateway service
-    zhenguo gateway status      # Show gateway status
-    zhenguo gateway install     # Install gateway service
-    zhenguo gateway uninstall   # Uninstall gateway service
-    zhenguo dashboard           # Run dashboard in foreground
-    zhenguo dashboard start     # Start dashboard service
-    zhenguo dashboard status    # Show dashboard service status
-    zhenguo dashboard install   # Install dashboard service
-    zhenguo dashboard uninstall # Uninstall dashboard service
-    zhenguo setup               # Interactive setup wizard
-    zhenguo logout             # Clear stored authentication
-    zhenguo status              # Show status of all components
-    zhenguo cron                # Manage cron jobs
-    zhenguo cron list           # List cron jobs
-    zhenguo cron status         # Check if cron scheduler is running
-    zhenguo doctor              # Check configuration and dependencies
-    zhenguo honcho setup                    # Configure Honcho AI memory integration
-    zhenguo honcho status                   # Show Honcho config and connection status
-    zhenguo honcho sessions                 # List directory → session name mappings
-    zhenguo honcho map <name>               # Map current directory to a session name
-    zhenguo honcho peer                     # Show peer names and dialectic settings
-    zhenguo honcho peer --user NAME         # Set user peer name
-    zhenguo honcho peer --ai NAME           # Set AI peer name
-    zhenguo honcho peer --reasoning LEVEL   # Set dialectic reasoning level
-    zhenguo honcho mode                     # Show current memory mode
-    zhenguo honcho mode [hybrid|honcho|local]  # Set memory mode
-    zhenguo honcho tokens                   # Show token budget settings
-    zhenguo honcho tokens --context N       # Set session.context() token cap
-    zhenguo honcho tokens --dialectic N     # Set dialectic result char cap
-    zhenguo honcho identity                 # Show AI peer identity representation
-    zhenguo honcho identity <file>          # Seed AI peer identity from a file (SOUL.md etc.)
-    zhenguo honcho migrate                  # Step-by-step migration guide: OpenClaw native → ZhenGuo + Honcho
-    zhenguo version            Show version
-    zhenguo update              Update to latest version
-    zhenguo uninstall           Uninstall ZhenGuo
-    zhenguo acp                 Run as an ACP server for editor integration
-    zhenguo sessions browse     Interactive session picker with search
+    songshu                    # Interactive chat (default)
+    songshu chat                # Interactive chat
+    songshu gateway             # Run gateway in foreground
+    songshu gateway start       # Start gateway as service
+    songshu gateway stop        # Stop gateway service
+    songshu gateway status      # Show gateway status
+    songshu gateway install     # Install gateway service
+    songshu gateway uninstall   # Uninstall gateway service
+    songshu dashboard           # Run dashboard in foreground
+    songshu dashboard start     # Start dashboard service
+    songshu dashboard status    # Show dashboard service status
+    songshu dashboard install   # Install dashboard service
+    songshu dashboard uninstall # Uninstall dashboard service
+    songshu setup               # Interactive setup wizard
+    songshu logout             # Clear stored authentication
+    songshu status              # Show status of all components
+    songshu cron                # Manage cron jobs
+    songshu cron list           # List cron jobs
+    songshu cron status         # Check if cron scheduler is running
+    songshu doctor              # Check configuration and dependencies
+    songshu honcho setup                    # Configure Honcho AI memory integration
+    songshu honcho status                   # Show Honcho config and connection status
+    songshu honcho sessions                 # List directory → session name mappings
+    songshu honcho map <name>               # Map current directory to a session name
+    songshu honcho peer                     # Show peer names and dialectic settings
+    songshu honcho peer --user NAME         # Set user peer name
+    songshu honcho peer --ai NAME           # Set AI peer name
+    songshu honcho peer --reasoning LEVEL   # Set dialectic reasoning level
+    songshu honcho mode                     # Show current memory mode
+    songshu honcho mode [hybrid|honcho|local]  # Set memory mode
+    songshu honcho tokens                   # Show token budget settings
+    songshu honcho tokens --context N       # Set session.context() token cap
+    songshu honcho tokens --dialectic N     # Set dialectic result char cap
+    songshu honcho identity                 # Show AI peer identity representation
+    songshu honcho identity <file>          # Seed AI peer identity from a file (SOUL.md etc.)
+    songshu honcho migrate                  # Step-by-step migration guide: OpenClaw native → Songshu + Honcho
+    songshu version            Show version
+    songshu update              Update to latest version
+    songshu uninstall           Uninstall Songshu
+    songshu acp                 Run as an ACP server for editor integration
+    songshu sessions browse     Interactive session picker with search
 
-    zhenguo claw migrate --dry-run  # Preview migration without changes
+    songshu claw migrate --dry-run  # Preview migration without changes
 """
 
 # IMPORTANT: zhenguo_bootstrap must be the very first import — it sets up
@@ -54,12 +54,12 @@ Usage:
 #
 # Guarded against ModuleNotFoundError because ``zhenguo_bootstrap`` is a
 # top-level module registered via pyproject.toml's ``py-modules`` list.
-# When the user upgrades code via ``git pull`` (or ``zhenguo update``
+# When the user upgrades code via ``git pull`` (or ``songshu update``
 # crashes between ``git reset --hard`` and ``uv pip install -e .``), the
 # new code references ``zhenguo_bootstrap`` but the editable install's
 # ``.pth`` file still points at the old set of top-level modules.  Without
 # this guard, hermes crashes on import and the user can't run
-# ``zhenguo update`` to recover.  Missing the bootstrap means UTF-8 stdio
+# ``songshu update`` to recover.  Missing the bootstrap means UTF-8 stdio
 # setup is skipped on Windows — degraded, not broken.  POSIX is unaffected.
 try:
     import zhenguo_bootstrap  # noqa: F401
@@ -93,13 +93,13 @@ def _add_accept_hooks_flag(parser) -> None:
 def _require_tty(command_name: str) -> None:
     """Exit with a clear error if stdin is not a terminal.
 
-    Interactive TUI commands (zhenguo tools, zhenguo setup, zhenguo model) use
+    Interactive TUI commands (songshu tools, songshu setup, songshu model) use
     curses or input() prompts that spin at 100% CPU when stdin is a pipe.
     This guard prevents accidental non-interactive invocation.
     """
     if not sys.stdin.isatty():
         print(
-            f"Error: 'zhenguo {command_name}' requires an interactive terminal.\n"
+            f"Error: 'songshu {command_name}' requires an interactive terminal.\n"
             f"It cannot be run through a pipe or non-interactive subprocess.\n"
             f"Run it directly in your terminal instead.",
             file=sys.stderr,
@@ -117,7 +117,7 @@ sync_zhenguo_env_aliases()
 
 
 # ---------------------------------------------------------------------------
-# Profile override — MUST happen before any zhenguo module import.
+# Profile override — MUST happen before any songshu module import.
 #
 # Many modules cache ZHENGUO_HOME at import time (module-level constants).
 # We intercept --profile/-p from sys.argv here and set the env var so that
@@ -159,14 +159,14 @@ def _apply_profile_override() -> None:
     # parent directory name (e.g. ~/.zhenguo/profiles/coder). If ZHENGUO_HOME points to the hermes root
     # instead (e.g. systemd hardcodes ZHENGUO_HOME=/root/.zhenguo), we must
     # still read active_profile — the user may have switched profiles via
-    # `zhenguo profile use` and the gateway should honour that choice.
+    # `songshu profile use` and the gateway should honour that choice.
     # See issue #22502.
     zhenguo_home_env = os.environ.get("ZHENGUO_HOME", "")
     if profile_name is None and zhenguo_home_env:
         if Path(zhenguo_home_env).parent.name == "profiles":
             return
 
-    # 2. If no flag, check active_profile in the zhenguo root
+    # 2. If no flag, check active_profile in the songshu root
     if profile_name is None:
         try:
             from zhenguo_constants import get_default_zhenguo_root
@@ -190,7 +190,7 @@ def _apply_profile_override() -> None:
             print(f"Error: {exc}", file=sys.stderr)
             sys.exit(1)
         except Exception as exc:
-            # A bug in profiles.py must NEVER prevent zhenguo from starting
+            # A bug in profiles.py must NEVER prevent songshu from starting
             print(
                 f"Warning: profile override failed ({exc}), using default",
                 file=sys.stderr,
@@ -307,7 +307,7 @@ def _has_any_provider_configured() -> bool:
     from zhenguo_cli.config import get_env_path, get_zhenguo_home, load_config
     from zhenguo_cli.auth import get_auth_status
 
-    # Determine whether ZhenGuo itself has been explicitly configured (model
+    # Determine whether Songshu itself has been explicitly configured (model
     # in config that isn't the hardcoded default). Used below to gate external
     # tool credentials (Claude Code, Codex CLI) that shouldn't silently skip
     # the setup wizard on a fresh install.
@@ -396,8 +396,8 @@ def _has_any_provider_configured() -> bool:
             return True
 
     # Check for Claude Code OAuth credentials (~/.claude/.credentials.json)
-    # Only count these if ZhenGuo has been explicitly configured — Claude Code
-    # being installed doesn't mean the user wants ZhenGuo to use their tokens.
+    # Only count these if Songshu has been explicitly configured — Claude Code
+    # being installed doesn't mean the user wants Songshu to use their tokens.
     if _has_hermes_config:
         try:
             from agent.anthropic_adapter import (
@@ -773,9 +773,9 @@ def _print_tui_exit_summary(
 
     print()
     print("Resume this session with:")
-    print(f"  zhenguo --tui --resume {target}")
+    print(f"  songshu --tui --resume {target}")
     if title:
-        print(f'  zhenguo --tui -c "{title}"')
+        print(f'  songshu --tui -c "{title}"')
     print()
     print(f"Session:        {target}")
     if title:
@@ -1196,9 +1196,9 @@ def _pin_kanban_board_env() -> None:
     """Pin the active kanban board into ``HERMES_KANBAN_BOARD`` for the chat session.
 
     Without this, in-process tools (``kanban_*``) and shelled-out CLI calls
-    (``zhenguo kanban ...``) resolve the board on different paths: the env-pin if
+    (``songshu kanban ...``) resolve the board on different paths: the env-pin if
     set, otherwise the global ``<root>/kanban/current`` file. A concurrent
-    ``zhenguo kanban boards switch`` from another session can flip the file
+    ``songshu kanban boards switch`` from another session can flip the file
     mid-turn, so the same chat sees its tool calls hit board A while its shell
     calls hit board B (#20074). Pinning at chat boot mirrors what the
     dispatcher already does for spawned workers.
@@ -1227,7 +1227,7 @@ def cmd_chat(args):
                 args.resume = resolved
             else:
                 print(f"No session found matching '{continue_val}'.")
-                print("Use 'zhenguo sessions list' to see available sessions.")
+                print("Use 'songshu sessions list' to see available sessions.")
                 sys.exit(1)
         else:
             # -c with no argument — continue the most recent session
@@ -1255,10 +1255,10 @@ def cmd_chat(args):
     if not _has_any_provider_configured():
         print()
         print(
-            "It looks like ZhenGuo isn't configured yet -- no API keys or providers found."
+            "It looks like Songshu isn't configured yet -- no API keys or providers found."
         )
         print()
-        print("  Run:  zhenguo setup")
+        print("  Run:  songshu setup")
         print()
 
         from zhenguo_cli.setup import (
@@ -1280,7 +1280,7 @@ def cmd_chat(args):
             cmd_setup(args)
             return
         print()
-        print("You can run 'zhenguo setup' at any time to configure.")
+        print("You can run 'songshu setup' at any time to configure.")
         sys.exit(1)
 
     # Start update check in background (runs while other init happens)
@@ -1425,7 +1425,7 @@ def cmd_postinstall(args):
     """One-shot bootstrap for pip users: install non-Python deps + run setup."""
     from zhenguo_cli.dep_ensure import ensure_dependency
 
-    print("🐿️ ZhenGuo post-install bootstrap")
+    print("🐿️ Songshu post-install bootstrap")
     print()
 
     for dep in ("node", "browser", "ripgrep", "ffmpeg"):
@@ -1463,7 +1463,7 @@ def _is_profile_api_key_provider(provider_id: str) -> bool:
 def select_provider_and_model(args=None):
     """Core provider selection + model picking logic.
 
-    Shared by ``cmd_model`` (``zhenguo model``) and the setup wizard
+    Shared by ``cmd_model`` (``songshu model``) and the setup wizard
     (``setup_model_provider`` in setup.py).  Handles the full flow:
     provider picker, credential prompting, model selection, and config
     persistence.
@@ -1508,8 +1508,8 @@ def select_provider_and_model(args=None):
             active = active_def.id
         else:
             warning = (
-                f"Unknown provider '{effective_provider}'. Check 'zhenguo model' for "
-                "available providers, or run 'zhenguo doctor' to diagnose config "
+                f"Unknown provider '{effective_provider}'. Check 'songshu model' for "
+                "available providers, or run 'songshu doctor' to diagnose config "
                 "issues."
             )
             print(f"Warning: {warning} Falling back to auto provider detection.")
@@ -1756,14 +1756,14 @@ def _clear_stale_openai_base_url():
 # ─────────────────────────────────────────────────────────────────────────────
 # Auxiliary model configuration
 #
-# ZhenGuo uses lightweight "auxiliary" models for side tasks (vision analysis,
+# Songshu uses lightweight "auxiliary" models for side tasks (vision analysis,
 # context compression, web extraction, session search, etc.). Each task has
 # its own provider+model pair in config.yaml under `auxiliary.<task>`.
 #
 # The UI lives behind "Configure auxiliary models..." at the bottom of the
-# `zhenguo model` provider picker. It does NOT re-run credential setup — it
+# `songshu model` provider picker. It does NOT re-run credential setup — it
 # only routes already-authenticated providers to specific aux tasks. Users
-# configure new providers through the normal `zhenguo model` flow first.
+# configure new providers through the normal `songshu model` flow first.
 # ─────────────────────────────────────────────────────────────────────────────
 
 # (task_key, display_name, short_description)
@@ -1876,7 +1876,7 @@ def _aux_config_menu() -> None:
         print()
         print("  Side tasks (vision, compression, web extraction, etc.) default")
         print('  to your main chat model.  "auto" means "use my main model" —')
-        print("  ZhenGuo only falls back to a lightweight backend such as OpenRouter")
+        print("  Songshu only falls back to a lightweight backend such as OpenRouter")
         print("  if the main model is unavailable.  Override a")
         print("  task below if you want it pinned to a specific provider/model.")
         print()
@@ -1924,7 +1924,7 @@ def _aux_select_for_task(task: str) -> None:
     Uses ``list_authenticated_providers()`` to only show providers the user
     has already configured. This avoids re-running OAuth/credential flows
     inside the aux picker — users set up new providers through the normal
-    ``zhenguo model`` flow, then route aux tasks to them here.
+    ``songshu model`` flow, then route aux tasks to them here.
     """
     from zhenguo_cli.config import load_config
     from zhenguo_cli.model_switch import list_authenticated_providers
@@ -2155,7 +2155,7 @@ def _model_flow_openrouter(config, current_model=""):
     # Route through _prompt_api_key so users can replace a stale/broken key
     # in-flow (K/R/C) instead of having to edit ~/.zhenguo/.env by hand. The
     # previous bypass-when-key-exists branch left no way to recover from a
-    # bad paste short of re-running `zhenguo setup` from scratch. OpenRouter
+    # bad paste short of re-running `songshu setup` from scratch. OpenRouter
     # isn't in PROVIDER_REGISTRY so we synthesize a minimal pconfig.
     pconfig = ProviderConfig(
         id="openrouter",
@@ -2317,7 +2317,7 @@ def _model_flow_openai_codex(config, current_model=""):
             return
 
     _codex_token = None
-    # Prefer credential pool (where `zhenguo auth` stores device_code tokens),
+    # Prefer credential pool (where `songshu auth` stores device_code tokens),
     # fall back to legacy provider state.
     try:
         _codex_status = get_codex_auth_status()
@@ -2405,7 +2405,7 @@ def _model_flow_xai_oauth(_config, current_model=""):
 
     # Resolve a usable base URL.  ``resolve_xai_oauth_runtime_credentials``
     # only reads from the auth.json singleton — but credentials may legitimately
-    # live only in the pool (e.g. after ``zhenguo auth add xai-oauth``).  Fall
+    # live only in the pool (e.g. after ``songshu auth add xai-oauth``).  Fall
     # back to the default base URL in that case so the model picker still
     # completes successfully instead of bailing out with
     # ``Could not resolve xAI OAuth credentials``.
@@ -2686,7 +2686,7 @@ def _model_flow_custom(config):
     else:
         print(
             f"Warning: could not verify this endpoint via {probe.get('probed_url')}. "
-            f"ZhenGuo will still save it."
+            f"Songshu will still save it."
         )
         if probe.get("suggested_base_url"):
             suggested = probe["suggested_base_url"]
@@ -2806,7 +2806,7 @@ def _model_flow_custom(config):
         else:
             _caller_model.pop("api_mode", None)
         config["model"] = _caller_model
-        print("Endpoint saved. Use `/model` in chat or `zhenguo model` to set a model.")
+        print("Endpoint saved. Use `/model` in chat or `songshu model` to set a model.")
 
     # Auto-save to custom_providers so it appears in the menu next time
     _save_custom_provider(
@@ -2834,7 +2834,7 @@ def _prompt_custom_api_mode_selection(base_url: str, current_api_mode: str = "")
         (
             "",
             "Auto-detect",
-            "Use ZhenGuo URL heuristics; best for standard OpenAI-compatible endpoints.",
+            "Use Songshu URL heuristics; best for standard OpenAI-compatible endpoints.",
         ),
         (
             "chat_completions",
@@ -3030,7 +3030,7 @@ def _model_flow_azure_foundry(config, current_model=""):
     print("=" * 50)
     print()
     print("Azure Foundry can host models with either OpenAI-style or")
-    print("Anthropic-style API endpoints.  ZhenGuo will probe your")
+    print("Anthropic-style API endpoints.  Songshu will probe your")
     print("endpoint to auto-detect the transport and the deployed")
     print("models when possible.")
     print()
@@ -3763,9 +3763,9 @@ def _model_flow_copilot_acp(config, current_model=""):
     )
     effective_base = status.get("base_url") or pconfig.inference_base_url
 
-    print("  GitHub Copilot ACP delegates ZhenGuo turns to `copilot --acp`.")
-    print("  ZhenGuo currently starts its own ACP subprocess for each request.")
-    print("  ZhenGuo uses your selected model as a hint for the Copilot ACP session.")
+    print("  GitHub Copilot ACP delegates Songshu turns to `copilot --acp`.")
+    print("  Songshu currently starts its own ACP subprocess for each request.")
+    print("  Songshu uses your selected model as a hint for the Copilot ACP session.")
     print(f"  Command: {resolved_command}")
     print(f"  Backend marker: {effective_base}")
     print()
@@ -3849,7 +3849,7 @@ def _model_flow_copilot_acp(config, current_model=""):
 
 
 def _prompt_api_key(pconfig, existing_key: str, provider_id: str = "") -> tuple:
-    """Shared API-key entry point for ``zhenguo setup`` / ``zhenguo model``.
+    """Shared API-key entry point for ``songshu setup`` / ``songshu model``.
 
     Handles both first-time entry and the already-configured case.  When a key
     is already present, offers [K]eep / [R]eplace / [C]lear so the user can
@@ -3920,7 +3920,7 @@ def _prompt_api_key(pconfig, existing_key: str, provider_id: str = "") -> tuple:
     if choice.startswith("c"):
         save_env_value(key_env, "")
         print(
-            f"  API key cleared.  Re-run `zhenguo setup` to configure {pconfig.name} again."
+            f"  API key cleared.  Re-run `songshu setup` to configure {pconfig.name} again."
         )
         return "", True
 
@@ -4220,7 +4220,7 @@ def _model_flow_api_key_provider(config, provider_id, current_model=""):
                     "(<= 250 requests/day for gemini-2.5-flash)."
                 )
                 print(
-                    "   ZhenGuo typically makes 3-10 API calls per user turn "
+                    "   Songshu typically makes 3-10 API calls per user turn "
                     "(tool iterations + auxiliary tasks),"
                 )
                 print(
@@ -4230,7 +4230,7 @@ def _model_flow_api_key_provider(config, provider_id, current_model=""):
                 print("   an agent session.")
                 print()
                 print(
-                    "   To use Gemini with ZhenGuo, enable billing on your "
+                    "   To use Gemini with Songshu, enable billing on your "
                     "Google Cloud project and regenerate"
                 )
                 print(
@@ -4467,7 +4467,7 @@ def _run_anthropic_oauth_flow(save_env_value):
             from zhenguo_constants import display_zhenguo_home as _dhh_fn
 
             print(
-                f"    ZhenGuo will use Claude's credential store directly instead of copying a setup-token into {_dhh_fn()}/.env."
+                f"    Songshu will use Claude's credential store directly instead of copying a setup-token into {_dhh_fn()}/.env."
             )
             return True
         return False
@@ -4516,7 +4516,7 @@ def _run_anthropic_oauth_flow(save_env_value):
         print("    1. Install Claude Code:  npm install -g @anthropic-ai/claude-code")
         print("    2. Run:                  claude setup-token")
         print("    3. Follow the browser prompts to authorize")
-        print("    4. Re-run:               zhenguo model")
+        print("    4. Re-run:               songshu model")
         print()
         print("  Or paste an existing setup-token now (sk-ant-oat-...):")
         print()
@@ -4657,7 +4657,7 @@ def _model_flow_anthropic(config, current_model=""):
         # Update config with provider — clear base_url since
         # resolve_runtime_provider() always hardcodes Anthropic's URL.
         # Leaving a stale base_url in config can contaminate other
-        # providers if the user switches without running 'zhenguo model'.
+        # providers if the user switches without running 'songshu model'.
         cfg = load_config()
         model = cfg.get("model")
         if not isinstance(model, dict):
@@ -4674,7 +4674,7 @@ def _model_flow_anthropic(config, current_model=""):
 
 
 def cmd_login(args):
-    """Authenticate ZhenGuo CLI with a provider."""
+    """Authenticate Songshu CLI with a provider."""
     from zhenguo_cli.auth import login_command
 
     login_command(args)
@@ -4758,7 +4758,7 @@ def cmd_config(args):
 
 
 def cmd_backup(args):
-    """Back up ZhenGuo home directory to a zip file."""
+    """Back up Songshu home directory to a zip file."""
     if getattr(args, "quick", False):
         from zhenguo_cli.backup import run_quick_backup
 
@@ -4770,7 +4770,7 @@ def cmd_backup(args):
 
 
 def cmd_import(args):
-    """Restore a ZhenGuo backup from a zip file."""
+    """Restore a Songshu backup from a zip file."""
     from zhenguo_cli.backup import run_import
 
     run_import(args)
@@ -4778,7 +4778,7 @@ def cmd_import(args):
 
 def cmd_version(args):
     """Show version."""
-    print(f"ZhenGuo v{__version__} ({__release_date__})")
+    print(f"Songshu v{__version__} ({__release_date__})")
     print(f"Project: {PROJECT_ROOT}")
 
     # Show Python version
@@ -4816,7 +4816,7 @@ def cmd_version(args):
 
 
 def cmd_uninstall(args):
-    """Uninstall ZhenGuo."""
+    """Uninstall Songshu."""
     _require_tty("uninstall")
     from zhenguo_cli.uninstall import run_uninstall
 
@@ -4857,7 +4857,7 @@ def _gateway_prompt(prompt_text: str, default: str = "", timeout: float = 300.0)
     Writes a prompt marker file so the gateway can forward the question to the
     user, then polls for a response file.  Falls back to *default* on timeout.
 
-    Used by ``zhenguo update --gateway`` so interactive prompts (stash restore,
+    Used by ``songshu update --gateway`` so interactive prompts (stash restore,
     config migration) are forwarded to the messenger instead of being silently
     skipped.
     """
@@ -4950,7 +4950,7 @@ def _run_npm_install_deterministic(
     falls back to ``npm install`` only if ``npm ci`` fails (e.g. lockfile out of
     sync on a WIP checkout).  Without this, ``npm install`` on npm ≥ 10 silently
     rewrites committed lockfiles (stripping ``"peer": true`` etc.), which leaves
-    the working tree dirty and causes the next ``zhenguo update`` to stash the
+    the working tree dirty and causes the next ``songshu update`` to stash the
     lockfile — repeatedly.
     """
     lockfile = cwd / "package-lock.json"
@@ -4987,7 +4987,7 @@ def _build_web_ui(web_dir: Path, *, fatal: bool = False) -> bool:
     Args:
         web_dir: Path to the ``web/`` source directory.
         fatal: If True, print error guidance and return False on failure
-               instead of a soft warning (used by ``zhenguo web``).
+               instead of a soft warning (used by ``songshu web``).
 
     Returns True if the build succeeded or was skipped (no package.json).
     """
@@ -5036,7 +5036,7 @@ def _build_web_ui(web_dir: Path, *, fatal: bool = False) -> bool:
     if r1.returncode != 0:
         _say(
             f"  {'✗' if fatal else '⚠'} Web UI npm install failed"
-            + ("" if fatal else " (zhenguo web will not be available)")
+            + ("" if fatal else " (songshu web will not be available)")
         )
         _relay(r1)
         if fatal:
@@ -5082,7 +5082,7 @@ def _build_web_ui(web_dir: Path, *, fatal: bool = False) -> bool:
 
         _say(
             f"  {'✗' if fatal else '⚠'} Web UI build failed"
-            + ("" if fatal else " (zhenguo web will not be available)")
+            + ("" if fatal else " (songshu web will not be available)")
         )
         _relay(r2)
         if fatal:
@@ -5093,10 +5093,10 @@ def _build_web_ui(web_dir: Path, *, fatal: bool = False) -> bool:
 
 
 def _find_stale_dashboard_pids() -> list[int]:
-    """Return PIDs of ``zhenguo dashboard`` processes other than ourselves.
+    """Return PIDs of ``songshu dashboard`` processes other than ourselves.
 
-    ``zhenguo dashboard`` is a long-lived server process commonly started and
-    forgotten.  When ``zhenguo update`` replaces files on disk, the running
+    ``songshu dashboard`` is a long-lived server process commonly started and
+    forgotten.  When ``songshu update`` replaces files on disk, the running
     process keeps the old Python backend in memory while the JS bundle on
     disk is updated, causing a silent frontend/backend mismatch (e.g. new
     auth headers the old backend doesn't recognise → every API call 401s).
@@ -5110,7 +5110,7 @@ def _find_stale_dashboard_pids() -> list[int]:
     Returns an empty list on any scan error (missing ps/wmic, timeout, etc.).
     """
     patterns = [
-        "zhenguo dashboard",
+        "songshu dashboard",
         "zhenguo_cli.main dashboard",
         "zhenguo_cli/main.py dashboard",
     ]
@@ -5186,7 +5186,7 @@ def _find_stale_dashboard_pids() -> list[int]:
 
 
 def _print_curator_first_run_notice() -> None:
-    """Print a short heads-up about the skill curator after `zhenguo update`.
+    """Print a short heads-up about the skill curator after `songshu update`.
 
     Only fires when the curator is enabled AND has no recorded run yet, which
     is exactly the window where the gateway ticker used to fire Curator
@@ -5219,8 +5219,8 @@ def _print_curator_first_run_notice() -> None:
         f"~{days}d after installation; only agent-created skills are in "
         f"scope and nothing is ever auto-deleted (archive is recoverable)."
     )
-    print("  Preview now:  zhenguo curator run --dry-run")
-    print("  Pause it:     zhenguo curator pause")
+    print("  Preview now:  songshu curator run --dry-run")
+    print("  Pause it:     songshu curator pause")
     print(
         "  Docs:         https://github.com/asfovan/zhenguo"
     )
@@ -5231,11 +5231,11 @@ def _print_curator_recent_run_notice() -> None:
 
     The curator runs in the background (gateway tick + CLI session start),
     so users learn about skill consolidations only by stumbling into a
-    rename. ``zhenguo update`` is a high-attention surface — surface the
+    rename. ``songshu update`` is a high-attention surface — surface the
     most recent run's rename map here, once.
 
     Show-once: state stamps ``last_run_summary_shown_at`` after printing.
-    Subsequent ``zhenguo update`` invocations skip the block until a newer
+    Subsequent ``songshu update`` invocations skip the block until a newer
     curator run lands. Silent when the curator has never run, when the
     most recent summary has already been shown, or when the summary has
     no rename information to display (no archives).
@@ -5281,7 +5281,7 @@ def _print_curator_recent_run_notice() -> None:
         print(f"  {line}")
     print(
         "  (This message shows once per curator run. "
-        "View anytime: zhenguo curator status)"
+        "View anytime: songshu curator status)"
     )
 
     # Stamp shown so we don't repeat on the next update.
@@ -5315,10 +5315,10 @@ def _format_time_ago(iso_ts: str) -> str:
 def _kill_stale_dashboard_processes(
     reason: str = "the running backend no longer matches the updated frontend",
 ) -> None:
-    """Kill running ``zhenguo dashboard`` processes.
+    """Kill running ``songshu dashboard`` processes.
 
-    Called at the end of ``zhenguo update`` (default ``reason``) and also
-    from ``zhenguo dashboard --stop`` (which overrides ``reason``).  The
+    Called at the end of ``songshu update`` (default ``reason``) and also
+    from ``songshu dashboard --stop`` (which overrides ``reason``).  The
     dashboard has no service manager, so after a code update the running
     process is guaranteed to be serving stale Python against a
     freshly-updated JS bundle.  Leaving it alive produces silent
@@ -5408,7 +5408,7 @@ def _kill_stale_dashboard_processes(
 
     if killed:
         print("  Restart the dashboard when you're ready:")
-        print("    zhenguo dashboard --port <port>")
+        print("    songshu dashboard --port <port>")
 
 
 # Back-compat alias: some tests and any external callers may import the old
@@ -5417,7 +5417,7 @@ _warn_stale_dashboard_processes = _kill_stale_dashboard_processes
 
 
 def _update_via_zip(args):
-    """Update ZhenGuo by downloading a ZIP archive.
+    """Update Songshu by downloading a ZIP archive.
 
     Used on Windows when git file I/O is broken (antivirus, NTFS filter
     drivers causing 'Invalid argument' errors on file creation).
@@ -5654,7 +5654,7 @@ def _restore_stashed_changes(
         print(
             "  Restoring them may reapply local customizations onto the updated codebase."
         )
-        print("  Review the result afterward if ZhenGuo behaves unexpectedly.")
+        print("  Review the result afterward if Songshu behaves unexpectedly.")
         print("Restore local changes now? [Y/n]")
         if input_fn is not None:
             response = input_fn("Restore local changes now? [Y/n]", "y")
@@ -5718,7 +5718,7 @@ def _restore_stashed_changes(
     stash_selector = _resolve_stash_selector(git_cmd, cwd, stash_ref)
     if stash_selector is None:
         print(
-            "⚠ Local changes were restored, but ZhenGuo couldn't find the stash entry to drop."
+            "⚠ Local changes were restored, but Songshu couldn't find the stash entry to drop."
         )
         print(
             "  The stash was left in place. You can remove it manually after checking the result."
@@ -5733,7 +5733,7 @@ def _restore_stashed_changes(
         )
         if drop.returncode != 0:
             print(
-                "⚠ Local changes were restored, but ZhenGuo couldn't drop the saved stash entry."
+                "⚠ Local changes were restored, but Songshu couldn't drop the saved stash entry."
             )
             if drop.stdout.strip():
                 print(drop.stdout.strip())
@@ -5745,12 +5745,12 @@ def _restore_stashed_changes(
             _print_stash_cleanup_guidance(stash_ref, stash_selector)
 
     print("⚠ Local changes were restored on top of the updated codebase.")
-    print("  Review `git diff` / `git status` if ZhenGuo behaves unexpectedly.")
+    print("  Review `git diff` / `git status` if Songshu behaves unexpectedly.")
     return True
 
 
 # =========================================================================
-# Fork detection and upstream management for `zhenguo update`
+# Fork detection and upstream management for `songshu update`
 # =========================================================================
 
 OFFICIAL_REPO_URLS = {
@@ -5892,8 +5892,8 @@ def _sync_with_upstream_if_needed(git_cmd: list[str], cwd: Path) -> None:
 
         # Ask user if they want to add upstream
         print()
-        print("ℹ Your fork is not tracking the official ZhenGuo repository.")
-        print("  This means you may miss updates from the zhenguo origin.")
+        print("ℹ Your fork is not tracking the official Songshu repository.")
+        print("  This means you may miss updates from the songshu origin.")
         print()
         try:
             response = (
@@ -5993,7 +5993,7 @@ def _invalidate_update_cache():
     reports a stale "commits behind" count after a successful update.
 
     The git repo is shared across profiles — when one profile runs
-    ``zhenguo update``, every profile is now current.
+    ``songshu update``, every profile is now current.
     """
     homes = []
     # Default profile home
@@ -6055,7 +6055,7 @@ def _run_install_with_heartbeat(
 
     Some resolvers/build backends (especially when compiling Rust/C extensions)
     can stay quiet for minutes. Emit a simple elapsed-time heartbeat so users
-    know ``zhenguo update`` is still progressing even if pip/uv itself is silent.
+    know ``songshu update`` is still progressing even if pip/uv itself is silent.
     """
     done = threading.Event()
     start = _time.time()
@@ -6118,7 +6118,7 @@ def _quarantine_running_hermes_exe(scripts_dir: Path) -> list[tuple[Path, Path]]
     Windows allows RENAMING a mapped/running executable (the kernel tracks the
     file by handle, not path), but blocks DELETE/REPLACE while it's loaded. uv
     needs to overwrite the entry-point shims during ``pip install -e .``;
-    when ``zhenguo update`` runs, ``hermes.exe`` IS the live process, and uv
+    when ``songshu update`` runs, ``hermes.exe`` IS the live process, and uv
     fails with ``Access is denied. (os error 5)``.
 
     We rename live shims to ``hermes.exe.old.<unix-ms>`` first. uv then writes
@@ -6186,7 +6186,7 @@ def _refresh_active_lazy_features() -> None:
 
     When pyproject.toml's ``[all]`` extra was slimmed down (May 2026), most
     optional backends moved to ``tools/lazy_deps.py`` and only install on
-    first use. ``zhenguo update`` runs ``uv pip install -e .[all]`` which
+    first use. ``songshu update`` runs ``uv pip install -e .[all]`` which
     leaves those packages untouched — so if we bump a pin in
     :data:`LAZY_DEPS` (CVE response, transitive bug fix), users who already
     activated the backend keep the stale version forever.
@@ -6246,7 +6246,7 @@ def _refresh_active_lazy_features() -> None:
                 reason = reason[:200] + "..."
             print(f"  ⚠ {feature} failed to refresh: {reason}")
         print("  Backends keep their previously-installed version; rerun")
-        print("  `zhenguo update` once the upstream issue is resolved.")
+        print("  `songshu update` once the upstream issue is resolved.")
 
 
 def _install_python_dependencies_with_optional_fallback(
@@ -6429,7 +6429,7 @@ def _update_node_dependencies() -> None:
 
 
 class _UpdateOutputStream:
-    """Stream wrapper used during ``zhenguo update`` to survive terminal loss.
+    """Stream wrapper used during ``songshu update`` to survive terminal loss.
 
     Wraps the process's original stdout/stderr so that:
 
@@ -6442,7 +6442,7 @@ class _UpdateOutputStream:
       stops.
 
     Combined with ``SIGHUP -> SIG_IGN`` installed by
-    ``_install_hangup_protection``, this makes ``zhenguo update`` safe to
+    ``_install_hangup_protection``, this makes ``songshu update`` safe to
     run in a plain SSH session that might disconnect mid-install.
     """
 
@@ -6504,7 +6504,7 @@ class _UpdateOutputStream:
 def _install_hangup_protection(gateway_mode: bool = False):
     """Protect ``cmd_update`` from SIGHUP and broken terminal pipes.
 
-    Users commonly run ``zhenguo update`` in an SSH session or a terminal
+    Users commonly run ``songshu update`` in an SSH session or a terminal
     that may close mid-install.  Without protection, ``SIGHUP`` from the
     terminal kills the Python process during ``pip install`` and leaves
     the venv half-installed; the documented workaround ("use screen /
@@ -6523,7 +6523,7 @@ def _install_hangup_protection(gateway_mode: bool = False):
     **intentionally left alone** — those are legitimate cancellation
     signals the user or OS sent on purpose.
 
-    In gateway mode (``zhenguo update --gateway``) the update is already
+    In gateway mode (``songshu update --gateway``) the update is already
     spawned detached from a terminal, so this function is a no-op.
 
     Returns a dict that ``cmd_update`` can pass to
@@ -6566,7 +6566,7 @@ def _install_hangup_protection(gateway_mode: bool = False):
         import datetime as _dt
 
         log_file.write(
-            f"\n=== zhenguo update started "
+            f"\n=== songshu update started "
             f"{_dt.datetime.now().isoformat(timespec='seconds')} ===\n"
         )
 
@@ -6605,7 +6605,7 @@ def _finalize_update_output(state):
 
 
 def _cmd_update_check():
-    """Implement ``zhenguo update --check``: fetch and report without installing."""
+    """Implement ``songshu update --check``: fetch and report without installing."""
     from zhenguo_cli.config import detect_install_method
     method = detect_install_method(PROJECT_ROOT)
     if method == "pip":
@@ -6690,7 +6690,7 @@ def _ensure_fhs_path_guard() -> None:
 
     Mirrors the post-symlink probe added to ``scripts/install.sh`` so that
     existing FHS-layout root installs on RHEL/CentOS/Rocky/Alma 8+ get
-    repaired on ``zhenguo update`` without requiring a reinstall.  The
+    repaired on ``songshu update`` without requiring a reinstall.  The
     installer's assumption that ``/usr/local/bin`` is on PATH for every
     standard shell breaks on those distros in non-login interactive shells
     (su, sudo -s, tmux panes, some web terminals): /etc/bashrc doesn't
@@ -6709,8 +6709,8 @@ def _ensure_fhs_path_guard() -> None:
     except AttributeError:
         return
     # Only act when this is actually an FHS-layout install (command link at
-    # /usr/local/bin/zhenguo, code at /usr/local/lib/zhenguo).
-    fhs_link = Path("/usr/local/bin/zhenguo")
+    # /usr/local/bin/songshu, code at /usr/local/lib/songshu).
+    fhs_link = Path("/usr/local/bin/songshu")
     if not fhs_link.is_symlink() and not fhs_link.exists():
         return
 
@@ -6741,7 +6741,7 @@ def _ensure_fhs_path_guard() -> None:
 
     path_line = 'export PATH="/usr/local/bin:$PATH"'
     path_comment = (
-        "# ZhenGuo — ensure /usr/local/bin is on PATH " "(RHEL non-login shells)"
+        "# Songshu — ensure /usr/local/bin is on PATH " "(RHEL non-login shells)"
     )
     wrote_any = False
     for candidate in (".bashrc", ".bash_profile"):
@@ -6779,7 +6779,7 @@ def _run_pre_update_backup(args) -> None:
 
     Gated on ``updates.pre_update_backup`` in config (default false).  Off
     by default because the zip can add minutes to every update on large
-    ZHENGUO_HOME directories.  The ``--backup`` flag on ``zhenguo update``
+    ZHENGUO_HOME directories.  The ``--backup`` flag on ``songshu update``
     opts in for a single run; ``--no-backup`` forces it off when config
     has it enabled.  Never raises — a backup failure should not block the
     update itself.
@@ -6864,14 +6864,14 @@ def _run_pre_update_backup(args) -> None:
         display_path = str(out_path)
 
     print(f"  Saved:    {display_path} ({size_str}, {elapsed:.1f}s)")
-    print(f"  Restore:  zhenguo import {out_path}")
+    print(f"  Restore:  songshu import {out_path}")
     print(f"  Disable:  omit --backup (backups are off by default)")
     print(f"            set updates.pre_update_backup: false in config.yaml")
     print()
 
 
 def cmd_update(args):
-    """Update ZhenGuo to the latest version.
+    """Update Songshu to the latest version.
 
     Thin wrapper around ``_cmd_update_impl``: installs hangup protection,
     runs the update, then restores stdio on the way out (even on
@@ -6880,7 +6880,7 @@ def cmd_update(args):
     from zhenguo_cli.config import is_managed, managed_error
 
     if is_managed():
-        managed_error("update ZhenGuo")
+        managed_error("update Songshu")
         return
 
     if getattr(args, "check", False):
@@ -6900,7 +6900,7 @@ def cmd_update(args):
 
 
 def _cmd_update_pip(args):
-    """Update ZhenGuo via pip (for PyPI installs)."""
+    """Update Songshu via pip (for PyPI installs)."""
     from zhenguo_cli import __version__
 
     print(f"→ Current version: {__version__}")
@@ -6918,7 +6918,7 @@ def _cmd_update_pip(args):
         print("✗ Update failed")
         sys.exit(1)
 
-    print("✓ Update complete! Restart zhenguo to use the new version.")
+    print("✓ Update complete! Restart songshu to use the new version.")
 
 
 def _cmd_update_impl(args, gateway_mode: bool):
@@ -6932,7 +6932,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
     )
     assume_yes = bool(getattr(args, "yes", False))
 
-    print("🐿️ Updating ZhenGuo...")
+    print("🐿️ Updating Songshu...")
     print()
 
     # Pre-update backup — runs before any git/file mutation so users can
@@ -7384,10 +7384,10 @@ def _cmd_update_impl(args, gateway_mode: bool):
                     print()
                     print("✓ Configuration updated!")
                 if (gateway_mode or assume_yes or response == "auto") and missing_env:
-                    print("  ℹ API keys require manual entry: zhenguo config migrate")
+                    print("  ℹ API keys require manual entry: songshu config migrate")
             else:
                 print()
-                print("Skipped. Run 'zhenguo config migrate' later to configure.")
+                print("Skipped. Run 'songshu config migrate' later to configure.")
         else:
             print("  ✓ Configuration is up to date")
 
@@ -7406,7 +7406,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
         # Most-recent curator run notice — show-once per run. Surfaces the
         # rename map (`old-name → umbrella`) on the high-attention update
         # surface so users learn about consolidations without having to
-        # check `zhenguo curator status`. Self-stamps after printing so it
+        # check `songshu curator status`. Self-stamps after printing so it
         # never repeats for the same run.
         try:
             _print_curator_recent_run_notice()
@@ -7423,7 +7423,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
         # Refresh the cua-driver binary used by the Computer Use toolset.
         # The upstream installer is gated on macOS and on the binary already
         # being on PATH, so this is a no-op for users who don't have it.
-        # Tying the refresh to ``zhenguo update`` gives users a predictable
+        # Tying the refresh to ``songshu update`` gives users a predictable
         # cadence (matches when they pull new agent code) without adding
         # startup latency or a per-launch GitHub API call.
         try:
@@ -7437,7 +7437,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
             logger.debug("cua-driver refresh failed: %s", e)
 
         # Write exit code *before* the gateway restart attempt.
-        # When running as ``zhenguo update --gateway`` (spawned by the gateway's
+        # When running as ``songshu update --gateway`` (spawned by the gateway's
         # /update command), this process lives inside the gateway's systemd
         # cgroup.  A graceful SIGUSR1 restart keeps the drain loop alive long
         # enough for the exit-code marker to be written below, but the
@@ -7764,7 +7764,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
                             # the RestartSec backoff and leave the unit
                             # dead.  Clearing the failed state first makes
                             # the restart idempotent.  Mirrors the recovery
-                            # path in `zhenguo gateway restart`
+                            # path in `songshu gateway restart`
                             # (`systemd_restart()`) as of PR #20949.
                             subprocess.run(
                                 scope_cmd + ["reset-failed", svc_name],
@@ -7912,10 +7912,10 @@ def _cmd_update_impl(args, gateway_mode: bool):
                 unmapped_count = len(killed_pids) - len(relaunched_profiles)
                 if unmapped_count:
                     print(f"  → Stopped {unmapped_count} manual gateway process(es)")
-                    print("    Restart manually: zhenguo gateway run")
+                    print("    Restart manually: songshu gateway run")
                     if unmapped_count > 1:
                         print(
-                            "    (or: zhenguo -p <profile> gateway run  for each profile)"
+                            "    (or: songshu -p <profile> gateway run  for each profile)"
                         )
 
             if not restarted_services and not killed_pids:
@@ -7976,7 +7976,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
 
         print()
         print("Tip: You can now select a provider and model:")
-        print("  zhenguo model              # Select provider and model")
+        print("  songshu model              # Select provider and model")
 
     except subprocess.CalledProcessError as e:
         if sys.platform == "win32":
@@ -7992,7 +7992,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
 def _coalesce_session_name_args(argv: list) -> list:
     """Join unquoted multi-word session names after -c/--continue and -r/--resume.
 
-    When a user types ``zhenguo -c Pokemon Agent Dev`` without quoting the
+    When a user types ``songshu -c Pokemon Agent Dev`` without quoting the
     session name, argparse sees three separate tokens.  This function merges
     them into a single argument so argparse receives
     ``['-c', 'Pokemon Agent Dev']`` instead.
@@ -8082,7 +8082,7 @@ def cmd_profile(args):
     action = getattr(args, "profile_action", None)
 
     if action is None:
-        # Bare `zhenguo profile` — show current profile status
+        # Bare `songshu profile` — show current profile status
         profile_name = get_active_profile_name()
         dhh = display_zhenguo_home()
         print(f"\nActive profile: {profile_name}")
@@ -8101,7 +8101,7 @@ def cmd_profile(args):
                 )
                 print(f"Skills:         {p.skill_count} installed")
                 if p.alias_path:
-                    print(f"Alias:          {p.name} → zhenguo -p {p.name}")
+                    print(f"Alias:          {p.name} → songshu -p {p.name}")
                 break
         print()
         return
@@ -8223,9 +8223,9 @@ def cmd_profile(args):
                 if collision:
                     print(f"\n⚠ Cannot create alias '{name}' — {collision}")
                     print(
-                        f"  Choose a custom alias:  zhenguo profile alias {name} --name <custom>"
+                        f"  Choose a custom alias:  songshu profile alias {name} --name <custom>"
                     )
-                    print(f"  Or access via flag:     zhenguo -p {name} chat")
+                    print(f"  Or access via flag:     songshu -p {name} chat")
                 else:
                     wrapper_path = create_wrapper_script(name)
                     if wrapper_path:
@@ -8309,7 +8309,7 @@ def cmd_profile(args):
             print(f"Distribution: {dist_name}@{dist_version or '?'}")
             if dist_source:
                 print(f"Installed from: {dist_source}")
-            print(f"  (run `zhenguo profile info {name}` for full manifest)")
+            print(f"  (run `songshu profile info {name}` for full manifest)")
         if wrapper.exists():
             print(f"Alias:   {wrapper}")
         print()
@@ -8341,7 +8341,7 @@ def cmd_profile(args):
             if wrapper_path:
                 # If custom name, write the profile name into the wrapper
                 if custom_name:
-                    wrapper_path.write_text(f'#!/bin/sh\nexec zhenguo -p {name} "$@"\n')
+                    wrapper_path.write_text(f'#!/bin/sh\nexec songshu -p {name} "$@"\n')
                 print(f"✓ Alias created: {wrapper_path}")
                 if not _is_wrapper_dir_in_path():
                     print(f"⚠ {_get_wrapper_dir()} is not in your PATH.")
@@ -8435,9 +8435,9 @@ def cmd_profile(args):
             if plan.has_cron:
                 print(
                     "  Cron jobs were included but are NOT scheduled automatically.\n"
-                    f"  Review them with:  zhenguo -p {plan.manifest.name} cron list"
+                    f"  Review them with:  songshu -p {plan.manifest.name} cron list"
                 )
-            print(f"\n  Use with:      zhenguo -p {plan.manifest.name} chat")
+            print(f"\n  Use with:      songshu -p {plan.manifest.name} chat")
         except (DistributionError, ValueError) as e:
             print(f"Error: {e}")
             sys.exit(1)
@@ -8457,7 +8457,7 @@ def cmd_profile(args):
             if current is None:
                 print(
                     f"Error: Profile '{canon}' is not a distribution (no distribution.yaml). "
-                    "Only profiles installed via `zhenguo profile install` can be updated."
+                    "Only profiles installed via `songshu profile install` can be updated."
                 )
                 sys.exit(1)
 
@@ -8483,7 +8483,7 @@ def cmd_profile(args):
             if plan.has_cron:
                 print(
                     "  Cron files were refreshed.  Review with:  "
-                    f"zhenguo -p {plan.manifest.name} cron list"
+                    f"songshu -p {plan.manifest.name} cron list"
                 )
         except (DistributionError, ValueError) as e:
             print(f"Error: {e}")
@@ -8512,7 +8512,7 @@ def cmd_profile(args):
         if data.get("license"):
             print(f"License:      {data['license']}")
         if data.get("hermes_requires"):
-            print(f"Requires:     ZhenGuo {data['hermes_requires']}")
+            print(f"Requires:     Songshu {data['hermes_requires']}")
         if data.get("source"):
             print(f"Source:       {data['source']}")
         if data.get("installed_at"):
@@ -8541,7 +8541,7 @@ def _render_distribution_plan(plan) -> None:
     if mf.author:
         print(f"  Author:   {mf.author}")
     if mf.hermes_requires:
-        print(f"  Requires: ZhenGuo {mf.hermes_requires}")
+        print(f"  Requires: Songshu {mf.hermes_requires}")
     print(f"  Source:   {plan.provenance}")
     print(f"  Target:   {plan.target_dir}")
     if plan.existing:
@@ -8594,19 +8594,19 @@ def _render_distribution_plan(plan) -> None:
 
 
 def _report_dashboard_status() -> int:
-    """Print ``zhenguo dashboard`` PIDs and return the count.
+    """Print ``songshu dashboard`` PIDs and return the count.
 
     Uses the same detection logic as ``_find_stale_dashboard_pids`` (the
-    current process is excluded, but since ``zhenguo dashboard --status``
+    current process is excluded, but since ``songshu dashboard --status``
     runs in a short-lived CLI process that never matches the pattern,
     the exclusion is irrelevant here).
     """
     pids = _find_stale_dashboard_pids()
     if not pids:
-        print("No zhenguo dashboard processes running.")
+        print("No songshu dashboard processes running.")
         return 0
 
-    print(f"{len(pids)} zhenguo dashboard process(es) running:")
+    print(f"{len(pids)} songshu dashboard process(es) running:")
     for pid in pids:
         # Best-effort: show the full cmdline so users can tell profiles apart.
         cmdline = ""
@@ -8647,9 +8647,9 @@ def cmd_dashboard(args):
     if getattr(args, "stop", False):
         pids = _find_stale_dashboard_pids()
         if not pids:
-            print("No zhenguo dashboard processes running.")
+            print("No songshu dashboard processes running.")
             sys.exit(0)
-        # Reuse the same SIGTERM-grace-SIGKILL path used after `zhenguo update`.
+        # Reuse the same SIGTERM-grace-SIGKILL path used after `songshu update`.
         _kill_stale_dashboard_processes(reason="requested via --stop")
         # _kill_stale_dashboard_processes prints outcomes itself.  Exit 0 if
         # we killed at least one, 1 if they were all unkillable.
@@ -8715,7 +8715,7 @@ def cmd_completion(args, parser=None):
 
 
 def cmd_logs(args):
-    """View and filter ZhenGuo log files."""
+    """View and filter Songshu log files."""
     from zhenguo_cli.logs import tail_log, list_logs
 
     log_name = getattr(args, "log_name", "agent") or "agent"
@@ -8857,7 +8857,7 @@ def _plugin_cli_discovery_needed() -> bool:
 
 
 def main():
-    """Main entry point for zhenguo CLI."""
+    """Main entry point for songshu CLI."""
     # Force UTF-8 stdio on Windows before anything prints.  No-op elsewhere.
     try:
         from zhenguo_cli.stdio import configure_windows_stdio
@@ -8866,7 +8866,7 @@ def main():
         pass
 
     # Sweep stale ``hermes.exe.old.*`` quarantine files left by previous
-    # ``zhenguo update`` runs on Windows. Silent no-op on non-Windows or when
+    # ``songshu update`` runs on Windows. Silent no-op on non-Windows or when
     # there's nothing to clean. See ``_quarantine_running_hermes_exe``.
     try:
         _cleanup_quarantined_exes()
@@ -8911,7 +8911,7 @@ def main():
     )
     fallback_subparsers.add_parser(
         "add",
-        help="Pick a provider + model (same picker as `zhenguo model`) and append to the chain",
+        help="Pick a provider + model (same picker as `songshu model`) and append to the chain",
     )
     fallback_subparsers.add_parser(
         "remove",
@@ -9070,7 +9070,7 @@ def main():
     proxy_start.add_argument(
         "--provider",
         default=None,
-        help="Upstream provider. See `zhenguo proxy providers`.",
+        help="Upstream provider. See `songshu proxy providers`.",
     )
     proxy_start.add_argument(
         "--host",
@@ -9111,14 +9111,14 @@ def main():
     # We can't auto-derive (importing setup.py at parser-build time would
     # eagerly pull tools / curses deps for every CLI invocation). Drift
     # surfaces loudly as "invalid choice" — see cmd_setup for the runtime
-    # cross-check that fires on actual `zhenguo setup <section>` use.
+    # cross-check that fires on actual `songshu setup <section>` use.
     _setup_section_keys = ["model", "tts", "terminal", "network", "gateway", "tools", "agent"]
 
     setup_parser = subparsers.add_parser(
         "setup",
         help="Interactive setup wizard",
-        description="Configure ZhenGuo with an interactive wizard. "
-        f"Run a specific section: zhenguo setup {'|'.join(_setup_section_keys)}",
+        description="Configure Songshu with an interactive wizard. "
+        f"Run a specific section: songshu setup {'|'.join(_setup_section_keys)}",
     )
     setup_parser.add_argument(
         "section",
@@ -9140,7 +9140,7 @@ def main():
         action="store_true",
         help="(Default on existing installs.) Re-run the full wizard, "
         "showing current values as defaults. Kept for backwards "
-        "compatibility — a bare 'zhenguo setup' now does this.",
+        "compatibility — a bare 'songshu setup' now does this.",
     )
     setup_parser.add_argument(
         "--quick",
@@ -9167,7 +9167,7 @@ def main():
     login_parser = subparsers.add_parser(
         "login",
         help="Authenticate with an inference provider",
-        description="Run OAuth device authorization flow for ZhenGuo CLI",
+        description="Run OAuth device authorization flow for Songshu CLI",
     )
     login_parser.add_argument(
         "--provider",
@@ -9271,7 +9271,7 @@ def main():
     )
     auth_logout.add_argument("provider", help="Provider id")
     auth_spotify = auth_subparsers.add_parser(
-        "spotify", help="Authenticate ZhenGuo with Spotify via PKCE"
+        "spotify", help="Authenticate Songshu with Spotify via PKCE"
     )
     auth_spotify.add_argument(
         "spotify_action",
@@ -9303,7 +9303,7 @@ def main():
     status_parser = subparsers.add_parser(
         "status",
         help="Show status of all components",
-        description="Display status of ZhenGuo components",
+        description="Display status of Songshu components",
     )
     status_parser.add_argument(
         "--all", action="store_true", help="Show all details (redacted for sharing)"
@@ -9609,7 +9609,7 @@ def main():
     doctor_parser = subparsers.add_parser(
         "doctor",
         help="Check configuration and dependencies",
-        description="Diagnose issues with ZhenGuo setup",
+        description="Diagnose issues with Songshu setup",
     )
     doctor_parser.add_argument(
         "--fix", action="store_true", help="Attempt to fix issues automatically"
@@ -9620,7 +9620,7 @@ def main():
         default=None,
         help=(
             "Acknowledge a security advisory by ID and exit. After ack, the "
-            "advisory will no longer trigger startup banners. Run `zhenguo "
+            "advisory will no longer trigger startup banners. Run `songshu "
             "doctor` first to see active advisories and their IDs."
         ),
     )
@@ -9632,7 +9632,7 @@ def main():
     dump_parser = subparsers.add_parser(
         "dump",
         help="Dump setup summary for support/debugging",
-        description="Output a compact, plain-text summary of your ZhenGuo setup "
+        description="Output a compact, plain-text summary of your Songshu setup "
         "that can be copy-pasted into Discord/GitHub for support context",
     )
     dump_parser.add_argument(
@@ -9648,18 +9648,18 @@ def main():
     debug_parser = subparsers.add_parser(
         "debug",
         help="Debug tools — upload logs and system info for support",
-        description="Debug utilities for ZhenGuo. Use 'zhenguo debug share' to "
+        description="Debug utilities for Songshu. Use 'songshu debug share' to "
         "upload a debug report (system info + recent logs) to a paste "
         "service and get a shareable URL.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 Examples:
-    zhenguo debug share              Upload debug report and print URL
-    zhenguo debug share --lines 500  Include more log lines
-    zhenguo debug share --expire 30  Keep paste for 30 days
-    zhenguo debug share --local      Print report locally (no upload)
-    zhenguo debug share --no-redact  Disable upload-time secret redaction
-    zhenguo debug delete <url>       Delete a previously uploaded paste
+    songshu debug share              Upload debug report and print URL
+    songshu debug share --lines 500  Include more log lines
+    songshu debug share --expire 30  Keep paste for 30 days
+    songshu debug share --local      Print report locally (no upload)
+    songshu debug share --no-redact  Disable upload-time secret redaction
+    songshu debug delete <url>       Delete a previously uploaded paste
 """,
     )
     debug_sub = debug_parser.add_subparsers(dest="debug_command")
@@ -9696,7 +9696,7 @@ Examples:
     )
     delete_parser = debug_sub.add_parser(
         "delete",
-        help="Delete a paste uploaded by 'zhenguo debug share'",
+        help="Delete a paste uploaded by 'songshu debug share'",
     )
     delete_parser.add_argument(
         "urls",
@@ -9711,9 +9711,9 @@ Examples:
     # =========================================================================
     backup_parser = subparsers.add_parser(
         "backup",
-        help="Back up ZhenGuo home directory to a zip file",
-        description="Create a zip archive of your entire ZhenGuo configuration, "
-        "skills, sessions, and data (excludes the zhenguo codebase). "
+        help="Back up Songshu home directory to a zip file",
+        description="Create a zip archive of your entire Songshu configuration, "
+        "skills, sessions, and data (excludes the songshu codebase). "
         "Use --quick for a fast snapshot of just critical state files.",
     )
     backup_parser.add_argument(
@@ -9739,7 +9739,7 @@ Examples:
         "checkpoints",
         help="Inspect / prune / clear ~/.zhenguo/checkpoints/",
         description="Manage the filesystem checkpoint store — the shadow git "
-        "repo zhenguo uses to snapshot working directories before "
+        "repo songshu uses to snapshot working directories before "
         "write_file/patch/terminal calls. Lets you see how much "
         "space checkpoints occupy, force a prune, or wipe the base.",
     )
@@ -9751,9 +9751,9 @@ Examples:
     # =========================================================================
     import_parser = subparsers.add_parser(
         "import",
-        help="Restore a ZhenGuo backup from a zip file",
-        description="Extract a previously created ZhenGuo backup into your "
-        "ZhenGuo home directory, restoring configuration, skills, "
+        help="Restore a Songshu backup from a zip file",
+        description="Extract a previously created Songshu backup into your "
+        "Songshu home directory, restoring configuration, skills, "
         "sessions, and data",
     )
     import_parser.add_argument("zipfile", help="Path to the backup zip file")
@@ -9771,7 +9771,7 @@ Examples:
     config_parser = subparsers.add_parser(
         "config",
         help="View and edit configuration",
-        description="Manage ZhenGuo configuration",
+        description="Manage Songshu configuration",
     )
     config_subparsers = config_parser.add_subparsers(dest="config_command")
 
@@ -9967,7 +9967,7 @@ Examples:
         help="Reset a bundled skill — clears 'user-modified' tracking so updates work again",
         description=(
             "Clear a bundled skill's entry from the sync manifest (~/.zhenguo/skills/.bundled_manifest) "
-            "so future 'zhenguo update' runs stop marking it as user-modified. Pass --restore to also "
+            "so future 'songshu update' runs stop marking it as user-modified. Pass --restore to also "
             "replace the current copy with the bundled version."
         ),
     )
@@ -10073,7 +10073,7 @@ Examples:
     _install_enable_group.add_argument(
         "--no-enable",
         action="store_true",
-        help="Install disabled (skip confirmation prompt); enable later with `zhenguo plugins enable <name>`",
+        help="Install disabled (skip confirmation prompt); enable later with `songshu plugins enable <name>`",
     )
 
     plugins_update = plugins_subparsers.add_parser(
@@ -10111,7 +10111,7 @@ Examples:
     # own argparse tree.  No hardcoded plugin commands in main.py.
     #
     # Skipped when the invocation is already targeting a known built-in
-    # subcommand — ``zhenguo --help``, ``hermes version``, ``zhenguo logs``,
+    # subcommand — ``songshu --help``, ``hermes version``, ``songshu logs``,
     # etc.  This avoids eagerly importing every bundled plugin module
     # (google.cloud.pubsub_v1, aiohttp, grpc, PIL …) which costs
     # 500-650ms on typical installs.
@@ -10282,7 +10282,7 @@ Examples:
             "Enable, disable, or list tools for CLI, Telegram, Discord, etc.\n\n"
             "Built-in toolsets use plain names (e.g. web, memory).\n"
             "MCP tools use server:tool notation (e.g. github:create_issue).\n\n"
-            "Run 'zhenguo tools' with no subcommand for the interactive configuration UI."
+            "Run 'songshu tools' with no subcommand for the interactive configuration UI."
         ),
     )
     tools_parser.add_argument(
@@ -10292,7 +10292,7 @@ Examples:
     )
     tools_sub = tools_parser.add_subparsers(dest="tools_action")
 
-    # zhenguo tools list [--platform cli]
+    # songshu tools list [--platform cli]
     tools_list_p = tools_sub.add_parser(
         "list",
         help="Show all tools and their enabled/disabled status",
@@ -10303,7 +10303,7 @@ Examples:
         help="Platform to show (default: cli)",
     )
 
-    # zhenguo tools disable <name...> [--platform cli]
+    # songshu tools disable <name...> [--platform cli]
     tools_disable_p = tools_sub.add_parser(
         "disable",
         help="Disable toolsets or MCP tools",
@@ -10320,7 +10320,7 @@ Examples:
         help="Platform to apply to (default: cli)",
     )
 
-    # zhenguo tools enable <name...> [--platform cli]
+    # songshu tools enable <name...> [--platform cli]
     tools_enable_p = tools_sub.add_parser(
         "enable",
         help="Enable toolsets or MCP tools",
@@ -10360,9 +10360,9 @@ Examples:
         description=(
             "Install or check the cua-driver binary used by the\n"
             "`computer_use` toolset. macOS-only.\n\n"
-            "Use `zhenguo computer-use install` to fetch and run the\n"
+            "Use `songshu computer-use install` to fetch and run the\n"
             "upstream cua-driver installer. This is equivalent to the\n"
-            "post-setup hook that `zhenguo tools` runs when you first\n"
+            "post-setup hook that `songshu tools` runs when you first\n"
             "enable the Computer Use toolset, and is a stable target\n"
             "for re-running the install if it didn't fire (e.g. when\n"
             "toggling the toolset on a returning-user setup)."
@@ -10411,10 +10411,10 @@ Examples:
                     print(f"cua-driver: installed at {path} ({version})")
                 else:
                     print(f"cua-driver: installed at {path}")
-                print("  Refresh to latest: zhenguo computer-use install --upgrade")
+                print("  Refresh to latest: songshu computer-use install --upgrade")
                 return
             print("cua-driver: not installed")
-            print("  Run: zhenguo computer-use install")
+            print("  Run: songshu computer-use install")
             return
         # No subcommand → show help
         computer_use_parser.print_help()
@@ -10425,19 +10425,19 @@ Examples:
     # =========================================================================
     mcp_parser = subparsers.add_parser(
         "mcp",
-        help="Manage MCP servers and run ZhenGuo as an MCP server",
+        help="Manage MCP servers and run Songshu as an MCP server",
         description=(
-            "Manage MCP server connections and run ZhenGuo as an MCP server.\n\n"
+            "Manage MCP server connections and run Songshu as an MCP server.\n\n"
             "MCP servers provide additional tools via the Model Context Protocol.\n"
-            "Use 'zhenguo mcp add' to connect to a new server, or\n"
-            "'zhenguo mcp serve' to expose ZhenGuo conversations over MCP."
+            "Use 'songshu mcp add' to connect to a new server, or\n"
+            "'songshu mcp serve' to expose Songshu conversations over MCP."
         ),
     )
     mcp_sub = mcp_parser.add_subparsers(dest="mcp_action")
 
     mcp_serve_p = mcp_sub.add_parser(
         "serve",
-        help="Run ZhenGuo as an MCP server (expose conversations to other agents)",
+        help="Run Songshu as an MCP server (expose conversations to other agents)",
     )
     mcp_serve_p.add_argument(
         "-v",
@@ -10456,7 +10456,7 @@ Examples:
     # subparser's args.command attribute, which the dispatcher reads to
     # route to cmd_mcp.  Without an explicit dest, argparse derives
     # dest="command" from the flag name and sets it to None when the
-    # flag is omitted, causing `zhenguo mcp add ...` to fall through to
+    # flag is omitted, causing `songshu mcp add ...` to fall through to
     # interactive chat.
     mcp_add_p.add_argument(
         "--command", dest="mcp_command", help="Stdio command (e.g. npx)"
@@ -10713,7 +10713,7 @@ Examples:
                 print("Cancelled.")
                 return
 
-            # Launch zhenguo --resume <id> by replacing the current process
+            # Launch songshu --resume <id> by replacing the current process
             print(f"Resuming session: {selected_id}")
             from zhenguo_cli.relaunch import relaunch
 
@@ -10777,14 +10777,14 @@ Examples:
     claw_parser = subparsers.add_parser(
         "claw",
         help="OpenClaw migration tools",
-        description="Migrate settings, memories, skills, and API keys from OpenClaw to ZhenGuo",
+        description="Migrate settings, memories, skills, and API keys from OpenClaw to Songshu",
     )
     claw_subparsers = claw_parser.add_subparsers(dest="claw_action")
 
     # claw migrate
     claw_migrate = claw_subparsers.add_parser(
         "migrate",
-        help="Migrate from OpenClaw to ZhenGuo",
+        help="Migrate from OpenClaw to Songshu",
         description="Import settings, memories, skills, and API keys from an OpenClaw installation. "
         "Always shows a preview before making changes.",
     )
@@ -10819,7 +10819,7 @@ Examples:
         action="store_true",
         help="Skip the pre-migration zip snapshot of ~/.zhenguo/ (by default a "
         "single restore-point archive is written to ~/.zhenguo/backups/ "
-        "before apply; restorable with 'zhenguo import').",
+        "before apply; restorable with 'songshu import').",
     )
     claw_migrate.add_argument(
         "--workspace-target", help="Absolute path to copy workspace instructions into"
@@ -10871,7 +10871,7 @@ Examples:
     # =========================================================================
     update_parser = subparsers.add_parser(
         "update",
-        help="Update ZhenGuo to the latest version",
+        help="Update Songshu to the latest version",
         description="Pull the latest changes from git and reinstall dependencies",
     )
     update_parser.add_argument(
@@ -10903,7 +10903,7 @@ Examples:
         "-y",
         action="store_true",
         default=False,
-        help="Assume yes for interactive prompts (config migration, stash restore). API-key entry is skipped; run 'zhenguo config migrate' separately for those.",
+        help="Assume yes for interactive prompts (config migration, stash restore). API-key entry is skipped; run 'songshu config migrate' separately for those.",
     )
     update_parser.set_defaults(func=cmd_update)
 
@@ -10912,8 +10912,8 @@ Examples:
     # =========================================================================
     uninstall_parser = subparsers.add_parser(
         "uninstall",
-        help="Uninstall ZhenGuo",
-        description="Remove ZhenGuo from your system. Can keep configs/data for reinstall.",
+        help="Uninstall Songshu",
+        description="Remove Songshu from your system. Can keep configs/data for reinstall.",
     )
     uninstall_parser.add_argument(
         "--full",
@@ -10930,15 +10930,15 @@ Examples:
     # =========================================================================
     acp_parser = subparsers.add_parser(
         "acp",
-        help="Run ZhenGuo as an ACP (Agent Client Protocol) server",
-        description="Start ZhenGuo in ACP mode for editor integration (VS Code, Zed, JetBrains)",
+        help="Run Songshu as an ACP (Agent Client Protocol) server",
+        description="Start Songshu in ACP mode for editor integration (VS Code, Zed, JetBrains)",
     )
     _add_accept_hooks_flag(acp_parser)
     acp_parser.add_argument(
         "--version",
         action="store_true",
         dest="acp_version",
-        help="Print ZhenGuo ACP version and exit",
+        help="Print Songshu ACP version and exit",
     )
     acp_parser.add_argument(
         "--check",
@@ -10948,7 +10948,7 @@ Examples:
     acp_parser.add_argument(
         "--setup",
         action="store_true",
-        help="Run interactive ZhenGuo provider/model setup for ACP terminal auth",
+        help="Run interactive Songshu provider/model setup for ACP terminal auth",
     )
     acp_parser.add_argument(
         "--setup-browser",
@@ -10966,7 +10966,7 @@ Examples:
     )
 
     def cmd_acp(args):
-        """Launch ZhenGuo as an ACP server."""
+        """Launch Songshu as an ACP server."""
         try:
             from acp_adapter.entry import main as acp_main
 
@@ -10994,7 +10994,7 @@ Examples:
     # =========================================================================
     profile_parser = subparsers.add_parser(
         "profile",
-        help="Manage profiles — multiple isolated ZhenGuo instances",
+        help="Manage profiles — multiple isolated Songshu instances",
     )
     profile_subparsers = profile_parser.add_subparsers(dest="profile_action")
 
@@ -11031,7 +11031,7 @@ Examples:
     profile_create.add_argument(
         "--no-skills",
         action="store_true",
-        help="Create an empty profile with no bundled skills (opts out of `zhenguo update` skill sync)",
+        help="Create an empty profile with no bundled skills (opts out of `songshu update` skill sync)",
     )
 
     profile_delete = profile_subparsers.add_parser("delete", help="Delete a profile")
@@ -11085,7 +11085,7 @@ Examples:
         "install",
         help="Install a profile distribution from a git URL or local directory",
         description=(
-            "Install a ZhenGuo profile distribution. SOURCE can be a git URL "
+            "Install a Songshu profile distribution. SOURCE can be a git URL "
             "(github.com/user/repo, https://..., git@...) or a local "
             "directory containing distribution.yaml at its root."
         ),
@@ -11161,7 +11161,7 @@ Examples:
     dashboard_parser = subparsers.add_parser(
         "dashboard",
         help="Start the web UI dashboard",
-        description="Launch the ZhenGuo web dashboard for managing config, API keys, and sessions",
+        description="Launch the Songshu web dashboard for managing config, API keys, and sessions",
     )
     dashboard_parser.add_argument(
         "--port", type=int, default=9119, help="Port (default 9119)"
@@ -11181,7 +11181,7 @@ Examples:
         "--tui",
         action="store_true",
         help=(
-            "Expose the in-browser Chat tab (embedded `zhenguo --tui` via PTY/WebSocket). "
+            "Expose the in-browser Chat tab (embedded `songshu --tui` via PTY/WebSocket). "
             "Alternatively set HERMES_DASHBOARD_TUI=1."
         ),
     )
@@ -11198,17 +11198,17 @@ Examples:
     # start-a-server flags above (if both are passed, --stop / --status win
     # because they exit before the server is started).  The dashboard has
     # no service manager and no PID file, so these scan the process table
-    # for `zhenguo dashboard` cmdlines and SIGTERM them directly — the same
-    # path `zhenguo update` uses to clean up stale dashboards.
+    # for `songshu dashboard` cmdlines and SIGTERM them directly — the same
+    # path `songshu update` uses to clean up stale dashboards.
     dashboard_parser.add_argument(
         "--stop",
         action="store_true",
-        help="Stop all running zhenguo dashboard processes and exit",
+        help="Stop all running songshu dashboard processes and exit",
     )
     dashboard_parser.add_argument(
         "--status",
         action="store_true",
-        help="List running zhenguo dashboard processes and exit",
+        help="List running songshu dashboard processes and exit",
     )
     dashboard_subparsers = dashboard_parser.add_subparsers(dest="dashboard_command")
 
@@ -11285,21 +11285,21 @@ Examples:
     # =========================================================================
     logs_parser = subparsers.add_parser(
         "logs",
-        help="View and filter ZhenGuo log files",
+        help="View and filter Songshu log files",
         description="View, tail, and filter agent.log / errors.log / gateway.log",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 Examples:
-    zhenguo logs                    Show last 50 lines of agent.log
-    zhenguo logs -f                 Follow agent.log in real time
-    zhenguo logs errors             Show last 50 lines of errors.log
-    zhenguo logs gateway -n 100     Show last 100 lines of gateway.log
-    zhenguo logs --level WARNING    Only show WARNING and above
-    zhenguo logs --session abc123   Filter by session ID
-    zhenguo logs --component tools  Only show tool-related lines
-    zhenguo logs --since 1h         Lines from the last hour
-    zhenguo logs --since 30m -f     Follow, starting from 30 min ago
-    zhenguo logs list               List available log files with sizes
+    songshu logs                    Show last 50 lines of agent.log
+    songshu logs -f                 Follow agent.log in real time
+    songshu logs errors             Show last 50 lines of errors.log
+    songshu logs gateway -n 100     Show last 100 lines of gateway.log
+    songshu logs --level WARNING    Only show WARNING and above
+    songshu logs --session abc123   Filter by session ID
+    songshu logs --component tools  Only show tool-related lines
+    songshu logs --since 1h         Lines from the last hour
+    songshu logs --since 30m -f     Follow, starting from 30 min ago
+    songshu logs list               List available log files with sizes
 """,
     )
     logs_parser.add_argument(
@@ -11348,7 +11348,7 @@ Examples:
     # =========================================================================
     # Pre-process argv so unquoted multi-word session names after -c / -r
     # are merged into a single token before argparse sees them.
-    # e.g. ``zhenguo -c Pokemon Agent Dev`` → ``zhenguo -c 'Pokemon Agent Dev'``
+    # e.g. ``songshu -c Pokemon Agent Dev`` → ``songshu -c 'Pokemon Agent Dev'``
     _processed_argv = _coalesce_session_name_args(sys.argv[1:])
 
     # ── Defensive subparser routing (bpo-9338 workaround) ───────────
@@ -11359,7 +11359,7 @@ Examples:
     #
     # Fix: when argv contains a token matching a known subcommand, set
     # subparsers.required=True to force deterministic routing.  If that
-    # fails (e.g. 'zhenguo -c model' where 'model' is consumed as the
+    # fails (e.g. 'songshu -c model' where 'model' is consumed as the
     # session name for --continue), fall back to the default behaviour.
     import io as _io
 
@@ -11399,7 +11399,7 @@ Examples:
 
     # Discover Python plugins and register shell hooks once, before any
     # command that can fire lifecycle hooks.  Both are idempotent; gated
-    # so introspection/management commands (zhenguo hooks list, cron
+    # so introspection/management commands (songshu hooks list, cron
     # list, gateway status, mcp add, ...) don't pay discovery cost or
     # trigger consent prompts for hooks the user is still inspecting.
     # Groups with mixed admin/CRUD vs. agent-running entries narrow via

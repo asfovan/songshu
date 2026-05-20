@@ -1,5 +1,5 @@
 """
-Profile management for multiple isolated zhenguo instances.
+Profile management for multiple isolated songshu instances.
 
 Each profile is a fully independent ZHENGUO_HOME directory with its own
 config.yaml, .env, memory, sessions, skills, gateway, cron, and logs.
@@ -10,13 +10,13 @@ zero migration needed.
 
 Usage::
 
-    zhenguo profile create coder          # fresh profile + bundled skills
-    zhenguo profile create coder --clone  # also copy config, .env, SOUL.md, skills
-    zhenguo profile create coder --clone-all  # full copy of source profile
+    songshu profile create coder          # fresh profile + bundled skills
+    songshu profile create coder --clone  # also copy config, .env, SOUL.md, skills
+    songshu profile create coder --clone-all  # full copy of source profile
     coder chat                           # use via wrapper alias
-    zhenguo -p coder chat                # or via flag
-    zhenguo profile use coder             # set as sticky default
-    zhenguo profile delete coder          # remove profile + alias + service
+    songshu -p coder chat                # or via flag
+    songshu profile use coder             # set as sticky default
+    songshu profile delete coder          # remove profile + alias + service
 """
 
 import json
@@ -97,11 +97,11 @@ _CLONE_ALL_DEFAULT_EXCLUDE_ROOT: frozenset[str] = frozenset({
     "node_modules",
 })
 
-# Marker file written by `zhenguo profile create --no-skills`.  When present in
+# Marker file written by `songshu profile create --no-skills`.  When present in
 # a profile's root, callers of seed_profile_skills() (fresh-create, `hermes
 # update`'s all-profile sync, the web dashboard) skip bundled-skill seeding
 # for that profile.  The user can still install skills manually via
-# `zhenguo skills install` or drop SKILL.md files into the profile's skills/.
+# `songshu skills install` or drop SKILL.md files into the profile's skills/.
 # Delete the marker file to opt back in.
 NO_BUNDLED_SKILLS_MARKER = ".no-bundled-skills"
 
@@ -119,7 +119,7 @@ def _clone_all_copytree_ignore(source_dir: Path):
 
     Two categories:
       1. Root-level entries in ``_CLONE_ALL_DEFAULT_EXCLUDE_ROOT`` — known
-         zhenguo infrastructure directories that only the default profile
+         songshu infrastructure directories that only the default profile
          (``~/.zhenguo``) ever contains.  Gated on ``source_dir`` actually
          being the default profile so a named-profile source never has its
          own data silently dropped.
@@ -194,7 +194,7 @@ _RESERVED_NAMES = frozenset({
     "hermes", "default", "test", "tmp", "root", "sudo",
 })
 
-# zhenguo subcommands that cannot be used as profile names/aliases
+# songshu subcommands that cannot be used as profile names/aliases
 _HERMES_SUBCOMMANDS = frozenset({
     "chat", "model", "gateway", "setup", "login", "logout",
     "status", "cron", "doctor", "dump", "config", "pairing", "skills", "tools",
@@ -214,7 +214,7 @@ def _get_profiles_root() -> Path:
     (which may itself be a profile).  This ensures ``coder profile list``
     can see all profiles.
 
-    Profiles live under the default zhenguo root so they remain independent
+    Profiles live under the default songshu root so they remain independent
     from the currently active profile's ZHENGUO_HOME.
     """
     return _get_default_hermes_home() / "profiles"
@@ -223,7 +223,7 @@ def _get_profiles_root() -> Path:
 def _get_default_hermes_home() -> Path:
     """Return the default (pre-profile) ZHENGUO_HOME path.
 
-    In standard zhenguo deployments this is the default root.
+    In standard songshu deployments this is the default root.
     """
     from zhenguo_constants import get_default_zhenguo_root
     return get_default_zhenguo_root()
@@ -286,7 +286,7 @@ def validate_profile_name(name: str) -> None:
     if name in _RESERVED_NAMES:
         raise ValueError(
             f"Profile name {name!r} is reserved — it collides with either "
-            f"the zhenguo installation itself or a common system binary.  "
+            f"the songshu installation itself or a common system binary.  "
             f"Pick a different name."
         )
 
@@ -314,13 +314,13 @@ def profile_exists(name: str) -> bool:
 def check_alias_collision(name: str) -> Optional[str]:
     """Return a human-readable collision message, or None if the name is safe.
 
-    Checks: reserved names, zhenguo subcommands, existing binaries in PATH.
+    Checks: reserved names, songshu subcommands, existing binaries in PATH.
     """
     canon = normalize_profile_name(name)
     if canon in _RESERVED_NAMES:
         return f"'{canon}' is a reserved name"
     if canon in _HERMES_SUBCOMMANDS:
-        return f"'{canon}' conflicts with a zhenguo subcommand"
+        return f"'{canon}' conflicts with a songshu subcommand"
 
     # Check existing commands in PATH
     wrapper_dir = _get_wrapper_dir()
@@ -334,7 +334,7 @@ def check_alias_collision(name: str) -> Optional[str]:
             if existing_path == str(wrapper_dir / canon):
                 try:
                     content = (wrapper_dir / canon).read_text()
-                    if "zhenguo -p" in content:
+                    if "songshu -p" in content:
                         return None  # it's our wrapper, safe to overwrite
                 except Exception:
                     pass
@@ -366,7 +366,7 @@ def create_wrapper_script(name: str) -> Optional[Path]:
 
     wrapper_path = wrapper_dir / canon
     try:
-        wrapper_path.write_text(f'#!/bin/sh\nexec zhenguo -p {canon} "$@"\n')
+        wrapper_path.write_text(f'#!/bin/sh\nexec songshu -p {canon} "$@"\n')
         wrapper_path.chmod(wrapper_path.stat().st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
         return wrapper_path
     except OSError as e:
@@ -381,7 +381,7 @@ def remove_wrapper_script(name: str) -> bool:
         try:
             # Verify it's our wrapper before removing
             content = wrapper_path.read_text()
-            if "zhenguo -p" in content:
+            if "songshu -p" in content:
                 wrapper_path.unlink()
                 return True
         except Exception:
@@ -416,7 +416,7 @@ def _read_distribution_meta(profile_dir: Path) -> tuple:
     if present; ``(None, None, None)`` otherwise.
 
     Failures (missing file, bad YAML) are swallowed — a bad manifest should
-    never break ``zhenguo profile list`` for an unrelated profile.
+    never break ``songshu profile list`` for an unrelated profile.
     """
     mf_path = profile_dir / "distribution.yaml"
     if not mf_path.is_file():
@@ -560,7 +560,7 @@ def create_profile(
         If True, skip wrapper script creation.
     no_skills:
         If True, create an empty profile with no bundled skills, and write
-        a marker file so ``zhenguo update`` skips re-seeding this profile's
+        a marker file so ``songshu update`` skips re-seeding this profile's
         skills. Mutually exclusive with ``clone_config``/``clone_all`` (those
         explicitly copy skills from the source).
 
@@ -651,14 +651,14 @@ def create_profile(
         except Exception:
             pass  # best-effort — don't fail profile creation over this
 
-    # Write the opt-out marker so seed_profile_skills() and `zhenguo update`'s
+    # Write the opt-out marker so seed_profile_skills() and `songshu update`'s
     # all-profile sync loop both skip this profile for bundled-skill seeding.
     if no_skills:
         try:
             (profile_dir / NO_BUNDLED_SKILLS_MARKER).write_text(
                 "This profile opted out of bundled-skill seeding "
-                "(`zhenguo profile create --no-skills`).\n"
-                "Delete this file to re-enable sync on the next `zhenguo update`.\n",
+                "(`songshu profile create --no-skills`).\n"
+                "Delete this file to re-enable sync on the next `songshu update`.\n",
                 encoding="utf-8",
             )
         except OSError:
@@ -673,7 +673,7 @@ def seed_profile_skills(profile_dir: Path, quiet: bool = False) -> Optional[dict
     Uses subprocess because sync_skills() caches ZHENGUO_HOME at module level.
     Returns the sync result dict, or None on failure.
 
-    Profiles that opted out of bundled skills (via ``zhenguo profile create
+    Profiles that opted out of bundled skills (via ``songshu profile create
     --no-skills`` — which writes ``.no-bundled-skills`` to the profile root)
     are skipped and get an empty-result dict so callers can report
     "opted out" instead of "failed".
@@ -926,7 +926,7 @@ def set_active_profile(name: str) -> None:
     if canon != "default" and not profile_exists(canon):
         raise FileNotFoundError(
             f"Profile '{canon}' does not exist. "
-            f"Create it with: zhenguo profile create {canon}"
+            f"Create it with: songshu profile create {canon}"
         )
 
     path = _get_active_profile_path()
@@ -1135,7 +1135,7 @@ def import_profile(archive_path: str, name: Optional[str] = None) -> Path:
     if not inferred_name:
         raise ValueError(
             "Cannot determine profile name from archive. "
-            "Specify it explicitly: zhenguo profile import <archive> --name <name>"
+            "Specify it explicitly: songshu profile import <archive> --name <name>"
         )
     if archive_root is None:
         raise ValueError(
@@ -1150,7 +1150,7 @@ def import_profile(archive_path: str, name: Optional[str] = None) -> Path:
     if canon == "default":
         raise ValueError(
             "Cannot import as 'default' — that is the built-in root profile (~/.zhenguo). "
-            "Specify a different name: zhenguo profile import <archive> --name <name>"
+            "Specify a different name: songshu profile import <archive> --name <name>"
         )
 
     profile_dir = get_profile_dir(canon)
@@ -1309,7 +1309,7 @@ def resolve_profile_env(profile_name: str) -> str:
     if canon != "default" and not profile_dir.is_dir():
         raise FileNotFoundError(
             f"Profile '{canon}' does not exist. "
-            f"Create it with: zhenguo profile create {canon}"
+            f"Create it with: songshu profile create {canon}"
         )
 
     return str(profile_dir)

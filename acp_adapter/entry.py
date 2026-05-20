@@ -1,4 +1,4 @@
-"""CLI entry point for the ZhenGuo ACP adapter.
+"""CLI entry point for the Songshu ACP adapter.
 
 Loads environment variables from ``~/.zhenguo/.env``, configures logging
 to write to stderr (so stdout is reserved for ACP JSON-RPC transport),
@@ -8,9 +8,9 @@ Usage::
 
     python -m acp_adapter.entry
     # or
-    zhenguo acp
+    songshu acp
     # or
-    zhenguo-acp
+    songshu-acp
 """
 
 # IMPORTANT: zhenguo_bootstrap must be the very first import — UTF-8 stdio
@@ -110,10 +110,10 @@ def _load_env() -> None:
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="zhenguo-acp",
-        description="Run ZhenGuo as an ACP stdio server.",
+        prog="songshu-acp",
+        description="Run Songshu as an ACP stdio server.",
     )
-    parser.add_argument("--version", action="store_true", help="Print ZhenGuo version and exit")
+    parser.add_argument("--version", action="store_true", help="Print Songshu version and exit")
     parser.add_argument(
         "--check",
         action="store_true",
@@ -122,7 +122,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--setup",
         action="store_true",
-        help="Run interactive ZhenGuo provider/model setup for ACP terminal auth",
+        help="Run interactive Songshu provider/model setup for ACP terminal auth",
     )
     parser.add_argument(
         "--setup-browser",
@@ -151,7 +151,7 @@ def _run_check() -> None:
     import acp  # noqa: F401
     from acp_adapter.server import HermesACPAgent  # noqa: F401
 
-    print("ZhenGuo ACP check OK")
+    print("Songshu ACP check OK")
 
 
 def _run_setup() -> None:
@@ -240,7 +240,7 @@ def main(argv: list[str] | None = None) -> None:
         import warnings
 
         warnings.warn(
-            "`hermes-acp` is deprecated; use `zhenguo-acp` instead.",
+            "`hermes-acp` is deprecated; use `songshu-acp` instead.",
             DeprecationWarning,
             stacklevel=2,
         )
@@ -265,7 +265,7 @@ def main(argv: list[str] | None = None) -> None:
     _load_env()
 
     logger = logging.getLogger(__name__)
-    logger.info("Starting ZhenGuo ACP adapter")
+    logger.info("Starting Songshu ACP adapter")
 
     # Ensure the project root is on sys.path so ``from run_agent import AIAgent`` works
     project_root = str(Path(__file__).resolve().parent.parent)

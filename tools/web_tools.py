@@ -3,7 +3,7 @@
 Standalone Web Tools Module
 
 This module provides generic web tools that work with multiple backend providers.
-Backend is selected during ``zhenguo tools`` setup (web.backend in config.yaml).
+Backend is selected during ``songshu tools`` setup (web.backend in config.yaml).
 
 Available tools:
 - web_search_tool: Search the web for information
@@ -124,7 +124,7 @@ def _load_web_config() -> dict:
 def _get_backend() -> str:
     """Determine which web backend to use (shared fallback).
 
-    Reads ``web.backend`` from config.yaml (set by ``zhenguo tools``).
+    Reads ``web.backend`` from config.yaml (set by ``songshu tools``).
     Falls back to whichever API key is present for users who configured
     keys manually without running setup.
     """
@@ -775,7 +775,7 @@ def web_search_tool(query: str, limit: int = 5) -> str:
                 "success": False,
                 "error": (
                     "No web search provider configured. "
-                    "Run `zhenguo tools` to set one up."
+                    "Run `songshu tools` to set one up."
                 ),
             }
         else:

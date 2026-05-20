@@ -100,7 +100,7 @@ class TestHandleUpdateCommand:
 
     @pytest.mark.asyncio
     async def test_no_hermes_binary(self, tmp_path):
-        """Returns error when zhenguo is not on PATH and zhenguo_cli is not importable."""
+        """Returns error when songshu is not on PATH and zhenguo_cli is not importable."""
         runner = _make_runner()
         event = _make_event()
 
@@ -119,11 +119,11 @@ class TestHandleUpdateCommand:
             result = await runner._handle_update_command(event)
 
         assert "Could not locate" in result
-        assert "zhenguo update" in result
+        assert "songshu update" in result
 
     @pytest.mark.asyncio
     async def test_fallback_to_sys_executable(self, tmp_path):
-        """Falls back to sys.executable -m zhenguo_cli.main when zhenguo is not on PATH."""
+        """Falls back to sys.executable -m zhenguo_cli.main when songshu is not on PATH."""
         runner = _make_runner()
         event = _make_event()
 
@@ -146,7 +146,7 @@ class TestHandleUpdateCommand:
              patch("subprocess.Popen", mock_popen):
             result = await runner._handle_update_command(event)
 
-        assert "Starting ZhenGuo update" in result
+        assert "Starting Songshu update" in result
         call_args = mock_popen.call_args[0][0]
         # The update_cmd uses sys.executable -m zhenguo_cli.main
         joined = " ".join(call_args) if isinstance(call_args, list) else call_args
@@ -157,10 +157,10 @@ class TestHandleUpdateCommand:
         """_resolve_zhenguo_bin returns argv parts from shutil.which when available."""
         from gateway.run import _resolve_zhenguo_bin
 
-        with patch("shutil.which", return_value="/custom/path/zhenguo"):
+        with patch("shutil.which", return_value="/custom/path/songshu"):
             result = _resolve_zhenguo_bin()
 
-        assert result == ["/custom/path/zhenguo"]
+        assert result == ["/custom/path/songshu"]
 
     @pytest.mark.asyncio
     async def test_resolve_zhenguo_bin_fallback(self):
@@ -270,7 +270,7 @@ class TestHandleUpdateCommand:
         assert call_args[0] == "/usr/bin/setsid"
         assert call_args[1] == "bash"
         assert ".update_exit_code" in call_args[-1]
-        assert "Starting ZhenGuo update" in result
+        assert "Starting Songshu update" in result
 
     @pytest.mark.asyncio
     async def test_fallback_when_no_setsid(self, tmp_path):
@@ -310,7 +310,7 @@ class TestHandleUpdateCommand:
         # start_new_session=True should be in kwargs
         call_kwargs = mock_popen.call_args[1]
         assert call_kwargs.get("start_new_session") is True
-        assert "Starting ZhenGuo update" in result
+        assert "Starting Songshu update" in result
 
     @pytest.mark.asyncio
     async def test_popen_failure_cleans_up(self, tmp_path):

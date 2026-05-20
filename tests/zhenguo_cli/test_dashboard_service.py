@@ -23,7 +23,7 @@ class TestDashboardSystemdUnit:
 
         unit = dashboard_service.generate_systemd_unit(system=False)
 
-        assert "Description=ZhenGuo Dashboard - Web UI" in unit
+        assert "Description=Songshu Dashboard - Web UI" in unit
         assert "ExecStart=/opt/zhenguo/.venv/bin/python -m zhenguo_cli.main dashboard --port 9119 --host 127.0.0.1 --no-open --skip-build" in unit
         assert "Environment=\"ZHENGUO_HOME=" in unit
         assert "Environment=\"UV_NO_CONFIG=1\"" in unit

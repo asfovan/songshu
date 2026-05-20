@@ -1,8 +1,8 @@
 # bootstrap_browser_tools.ps1 — install agent-browser + Playwright Chromium
-# into ~/.zhenguo/node/ for use by ZhenGuo's browser tools on Windows.
+# into ~/.zhenguo/node/ for use by Songshu's browser tools on Windows.
 #
-# Targets the registry-install path: users who got ZhenGuo via
-# `uvx --from 'zhenguo[acp]==X' zhenguo-acp` don't have a repo clone,
+# Targets the registry-install path: users who got Songshu via
+# `uvx --from 'songshu[acp]==X' songshu-acp` don't have a repo clone,
 # so the install.ps1 `npm install`-in-repo flow doesn't apply. This script
 # is a self-contained, idempotent slice of install.ps1's browser block.
 #

@@ -1,5 +1,5 @@
 """
-Interactive setup wizard for ZhenGuo.
+Interactive setup wizard for Songshu.
 
 Modular wizard with independently-runnable sections:
   1. Model & Provider — choose your AI provider and model
@@ -142,7 +142,7 @@ from zhenguo_cli.config import (
     get_env_value,
     ensure_hermes_home,
 )
-# display_zhenguo_home imported lazily at call sites (stale-module safety during zhenguo update)
+# display_zhenguo_home imported lazily at call sites (stale-module safety during songshu update)
 
 from zhenguo_cli.colors import Colors, color
 
@@ -175,19 +175,19 @@ def is_interactive_stdin() -> bool:
 def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
     """Print guidance for headless/non-interactive setup flows."""
     print()
-    print(color("🐿️ ZhenGuo Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
+    print(color("🐿️ Songshu Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
     print()
     if reason:
         print_info(reason)
     print_info("The interactive wizard cannot be used here.")
     print()
-    print_info("Configure ZhenGuo using environment variables or config commands:")
-    print_info("  zhenguo config set model.provider custom")
-    print_info("  zhenguo config set model.base_url http://localhost:8080/v1")
-    print_info("  zhenguo config set model.default your-model-name")
+    print_info("Configure Songshu using environment variables or config commands:")
+    print_info("  songshu config set model.provider custom")
+    print_info("  songshu config set model.base_url http://localhost:8080/v1")
+    print_info("  songshu config set model.default your-model-name")
     print()
     print_info("Or set OPENROUTER_API_KEY / OPENAI_API_KEY in your environment.")
-    print_info("Run 'zhenguo setup' in an interactive terminal to use the full wizard.")
+    print_info("Run 'songshu setup' in an interactive terminal to use the full wizard.")
     print()
 
 
@@ -351,7 +351,7 @@ def _prompt_api_key(var: dict):
         save_env_value(var["name"], value)
         print_success("  ✓ Saved")
     else:
-        print_warning("  Skipped (configure later with 'zhenguo setup')")
+        print_warning("  Skipped (configure later with 'songshu setup')")
 
 
 def _print_setup_summary(config: dict, hermes_home):
@@ -373,7 +373,7 @@ def _print_setup_summary(config: dict, hermes_home):
     if _vision_backends:
         tool_status.append(("Vision (image analysis)", True, None))
     else:
-        tool_status.append(("Vision (image analysis)", False, "run 'zhenguo setup' to configure"))
+        tool_status.append(("Vision (image analysis)", False, "run 'songshu setup' to configure"))
 
     # Mixture of Agents — requires OpenRouter specifically (calls multiple models)
     if get_env_value("OPENROUTER_API_KEY"):
@@ -449,7 +449,7 @@ def _print_setup_summary(config: dict, hermes_home):
         else:
             tool_status.append(("Image Generation", False, "FAL_KEY or OPENAI_API_KEY"))
 
-    # Video generation — opt-in via `zhenguo tools` → Video Generation.
+    # Video generation — opt-in via `songshu tools` → Video Generation.
     # Only show the row when a plugin reports available so we don't badger
     # users who don't care about video gen with a "missing" status line.
     try:
@@ -491,7 +491,7 @@ def _print_setup_summary(config: dict, hermes_home):
         if neutts_ok:
             tool_status.append(("Text-to-Speech (NeuTTS local)", True, None))
         else:
-            tool_status.append(("Text-to-Speech (NeuTTS — not installed)", False, "run 'zhenguo setup tts'"))
+            tool_status.append(("Text-to-Speech (NeuTTS — not installed)", False, "run 'songshu setup tts'"))
     elif tts_provider == "kittentts":
         try:
             import importlib.util
@@ -501,7 +501,7 @@ def _print_setup_summary(config: dict, hermes_home):
         if kittentts_ok:
             tool_status.append(("Text-to-Speech (KittenTTS local)", True, None))
         else:
-            tool_status.append(("Text-to-Speech (KittenTTS — not installed)", False, "run 'zhenguo setup tts'"))
+            tool_status.append(("Text-to-Speech (KittenTTS — not installed)", False, "run 'songshu setup tts'"))
     else:
         tool_status.append(("Text-to-Speech (Edge TTS)", True, None))
 
@@ -515,7 +515,7 @@ def _print_setup_summary(config: dict, hermes_home):
     if get_env_value("HASS_TOKEN"):
         tool_status.append(("Smart Home (Home Assistant)", True, None))
 
-    # Spotify (OAuth via zhenguo auth spotify — check auth.json, not env vars)
+    # Spotify (OAuth via songshu auth spotify — check auth.json, not env vars)
     try:
         from zhenguo_cli.auth import get_provider_auth_state
         _spotify_state = get_provider_auth_state("spotify") or {}
@@ -559,7 +559,7 @@ def _print_setup_summary(config: dict, hermes_home):
     disabled_tools = [(name, var) for name, avail, var in tool_status if not avail]
     if disabled_tools:
         print_warning(
-            "Some tools are disabled. Run 'zhenguo setup tools' to configure them,"
+            "Some tools are disabled. Run 'songshu setup tools' to configure them,"
         )
         from zhenguo_constants import display_zhenguo_home as _dhh
         print_warning(f"or edit {_dhh()}/.env directly to add the missing API keys.")
@@ -599,17 +599,17 @@ def _print_setup_summary(config: dict, hermes_home):
     print()
     print(color("📝 To edit your configuration:", Colors.CYAN, Colors.BOLD))
     print()
-    print(f"   {color('zhenguo setup', Colors.GREEN)}          Re-run the full wizard")
-    print(f"   {color('zhenguo setup model', Colors.GREEN)}    Change model/provider")
-    print(f"   {color('zhenguo setup terminal', Colors.GREEN)} Change terminal backend")
-    print(f"   {color('zhenguo setup gateway', Colors.GREEN)}  Configure messaging")
-    print(f"   {color('zhenguo setup tools', Colors.GREEN)}    Configure tool providers")
+    print(f"   {color('songshu setup', Colors.GREEN)}          Re-run the full wizard")
+    print(f"   {color('songshu setup model', Colors.GREEN)}    Change model/provider")
+    print(f"   {color('songshu setup terminal', Colors.GREEN)} Change terminal backend")
+    print(f"   {color('songshu setup gateway', Colors.GREEN)}  Configure messaging")
+    print(f"   {color('songshu setup tools', Colors.GREEN)}    Configure tool providers")
     print()
-    print(f"   {color('zhenguo config', Colors.GREEN)}         View current settings")
+    print(f"   {color('songshu config', Colors.GREEN)}         View current settings")
     print(
-        f"   {color('zhenguo config edit', Colors.GREEN)}    Open config in your editor"
+        f"   {color('songshu config edit', Colors.GREEN)}    Open config in your editor"
     )
-    print(f"   {color('zhenguo config set <key> <value>', Colors.GREEN)}")
+    print(f"   {color('songshu config set <key> <value>', Colors.GREEN)}")
     print("                          Set a specific value")
     print()
     print("   Or edit the files directly:")
@@ -622,8 +622,8 @@ def _print_setup_summary(config: dict, hermes_home):
     print(color("🚀 Ready to go!", Colors.CYAN, Colors.BOLD))
     print()
     print(f"   {color('zhenguo', Colors.GREEN)}              Start chatting")
-    print(f"   {color('zhenguo gateway', Colors.GREEN)}      Start messaging gateway")
-    print(f"   {color('zhenguo doctor', Colors.GREEN)}       Check for issues")
+    print(f"   {color('songshu gateway', Colors.GREEN)}      Start messaging gateway")
+    print(f"   {color('songshu doctor', Colors.GREEN)}       Check for issues")
     print()
 
 
@@ -766,7 +766,7 @@ def _read_nearest_vercel_project(start: Path | None = None) -> dict[str, str]:
 
 
 # Tool categories and provider config are now in tools_config.py (shared
-# between `zhenguo tools` and `zhenguo setup tools`).
+# between `songshu tools` and `songshu setup tools`).
 
 
 # =============================================================================
@@ -778,10 +778,10 @@ def _read_nearest_vercel_project(start: Path | None = None) -> dict[str, str]:
 def setup_model_provider(config: dict, *, quick: bool = False):
     """Configure the inference provider and default model.
 
-    Delegates to ``cmd_model()`` (the same flow used by ``zhenguo model``)
+    Delegates to ``cmd_model()`` (the same flow used by ``songshu model``)
     for provider selection, credential prompting, and model picking.
     This ensures a single code path for all provider setup — any new
-    provider added to ``zhenguo model`` is automatically available here.
+    provider added to ``songshu model`` is automatically available here.
 
     When *quick* is True, skips credential rotation, vision, and TTS
     configuration — used by the streamlined first-time quick setup.
@@ -793,7 +793,7 @@ def setup_model_provider(config: dict, *, quick: bool = False):
     print_info(f"   Guide: {_DOCS_BASE}/integrations/providers")
     print()
 
-    # Delegate to the shared zhenguo model flow — handles provider picker,
+    # Delegate to the shared songshu model flow — handles provider picker,
     # credential prompting, model selection, and config persistence.
     from zhenguo_cli.main import select_provider_and_model
     try:
@@ -804,7 +804,7 @@ def setup_model_provider(config: dict, *, quick: bool = False):
     except Exception as exc:
         logger.debug("select_provider_and_model error during setup: %s", exc)
         print_warning(f"Provider setup encountered an error: {exc}")
-        print_info("You can try again later with: zhenguo model")
+        print_info("You can try again later with: songshu model")
 
     # Re-sync the wizard's config dict from what cmd_model saved to disk.
     # This is critical: cmd_model writes to disk via its own load/save cycle,
@@ -838,7 +838,7 @@ def setup_model_provider(config: dict, *, quick: bool = False):
             print()
             print_header("Same-Provider Fallback & Rotation")
             print_info(
-                "ZhenGuo can keep multiple credentials for one provider and rotate between"
+                "Songshu can keep multiple credentials for one provider and rotate between"
             )
             print_info(
                 "them when a credential is exhausted or rate-limited. This preserves"
@@ -934,7 +934,7 @@ def setup_model_provider(config: dict, *, quick: bool = False):
         print()
         print_header("Vision & Image Analysis (optional)")
         print_info(f"Vision uses a separate multimodal backend. {_prov_display}")
-        print_info("doesn't currently provide one ZhenGuo can auto-use for vision,")
+        print_info("doesn't currently provide one Songshu can auto-use for vision,")
         print_info("so choose a backend now or skip and configure later.")
         print()
 
@@ -984,7 +984,7 @@ def setup_model_provider(config: dict, *, quick: bool = False):
             else:
                 print_info("Skipped — vision won't be available")
         else:
-            print_info("Skipped — add later with 'zhenguo setup' or configure AUXILIARY_VISION_* settings")
+            print_info("Skipped — add later with 'songshu setup' or configure AUXILIARY_VISION_* settings")
 
     save_config(config)
 
@@ -1081,7 +1081,7 @@ def _xai_oauth_logged_in_for_setup() -> bool:
     """True iff xAI Grok OAuth credentials are already stored locally.
 
     Lets TTS / STT setup skip the API-key prompt for users who logged in
-    through ``zhenguo model`` -> xAI Grok OAuth (SuperGrok Subscription).
+    through ``songshu model`` -> xAI Grok OAuth (SuperGrok Subscription).
     """
     try:
         from zhenguo_cli.auth import get_xai_oauth_auth_status
@@ -1226,7 +1226,7 @@ def _setup_tts_provider(config: dict):
 
     elif selected == "xai":
         # Resolution order: existing OAuth tokens (free for SuperGrok subscribers
-        # via the ZhenGuo auth store) > existing XAI_API_KEY > prompt the user.
+        # via the Songshu auth store) > existing XAI_API_KEY > prompt the user.
         # When neither is configured, offer both options instead of forcing the
         # API-key path — xAI TTS works fine with OAuth bearer tokens too.
         oauth_logged_in = _xai_oauth_logged_in_for_setup()
@@ -1270,7 +1270,7 @@ def _setup_tts_provider(config: dict):
                     from zhenguo_constants import display_zhenguo_home as _dhh
                     print_warning(
                         "No xAI API key provided for TTS. Configure XAI_API_KEY "
-                        f"via zhenguo setup model or {_dhh()}/.env to use xAI TTS. "
+                        f"via songshu setup model or {_dhh()}/.env to use xAI TTS. "
                         "Falling back to Edge TTS."
                     )
                     selected = "edge"
@@ -1355,7 +1355,7 @@ def _setup_tts_provider(config: dict):
 
 
 def setup_tts(config: dict):
-    """Standalone TTS setup (for 'zhenguo setup tts')."""
+    """Standalone TTS setup (for 'songshu setup tts')."""
     _setup_tts_provider(config)
 
 
@@ -1368,7 +1368,7 @@ def setup_terminal_backend(config: dict):
     """Configure the terminal execution backend."""
     import platform as _platform
     print_header("Terminal Backend")
-    print_info("Choose where ZhenGuo runs shell commands and code.")
+    print_info("Choose where Songshu runs shell commands and code.")
     print_info("This affects tool execution, file access, and isolation.")
     print_info(f"   Guide: {_DOCS_BASE}/developer-guide/environments")
     print()
@@ -1704,7 +1704,7 @@ def _apply_default_agent_settings(config: dict):
     print_info("  Tool progress: all")
     print_info("  Compression threshold: 0.50")
     print_info("  Session reset: inactivity (1440 min) + daily (4:00)")
-    print_info("  Run `zhenguo setup agent` later to customize.")
+    print_info("  Run `songshu setup agent` later to customize.")
 
 
 def setup_agent_settings(config: dict):
@@ -1935,7 +1935,7 @@ def _setup_telegram():
         print_info("⚠️  No allowlist set - anyone who finds your bot can use it!")
 
     print()
-    print_info("📬 Home Channel: where ZhenGuo delivers cron job results,")
+    print_info("📬 Home Channel: where Songshu delivers cron job results,")
     print_info("   cross-platform messages, and notifications.")
     print_info("   For Telegram DMs, this is your user ID (same as above).")
 
@@ -1998,16 +1998,16 @@ def _setup_webhooks():
     print_info("   Route configuration guide:")
     print_info("   https://github.com/asfovan/zhenguo/user-guide/messaging/webhooks/#configuring-routes")
     print()
-    print_info("   Open config in your editor:  zhenguo config edit")
-    print_info("   Open config in your editor:  zhenguo config edit")
+    print_info("   Open config in your editor:  songshu config edit")
+    print_info("   Open config in your editor:  songshu config edit")
 
 
 def setup_network(config: dict):
     """Configure HTTP/HTTPS proxy for the messaging gateway.
 
     The systemd-launched gateway daemon doesn't inherit shell env, so a
-    proxy that works for ``zhenguo gateway`` (foreground from bash) has
-    to be persisted to .env to also work for ``zhenguo gateway start``.
+    proxy that works for ``songshu gateway`` (foreground from bash) has
+    to be persisted to .env to also work for ``songshu gateway start``.
     """
     from zhenguo_cli import proxy_setup
 
@@ -2033,7 +2033,7 @@ def setup_gateway(config: dict):
     proxy_setup.maybe_autodetect_prompt()
 
     print_header("Messaging Platforms")
-    print_info("Connect to messaging platforms to chat with ZhenGuo from anywhere.")
+    print_info("Connect to messaging platforms to chat with Songshu from anywhere.")
     print_info("Toggle with Space, confirm with Enter.")
     print()
 
@@ -2051,7 +2051,7 @@ def setup_gateway(config: dict):
     selected = prompt_checklist("Select platforms to configure:", items, pre_selected)
 
     if not selected:
-        print_info("No platforms selected. Run 'zhenguo setup gateway' later to configure.")
+        print_info("No platforms selected. Run 'songshu setup gateway' later to configure.")
         return
 
     for idx in selected:
@@ -2096,7 +2096,7 @@ def setup_gateway(config: dict):
             print_info("   Set one later with /set-home in your chat, or:")
             for plat in missing_home:
                 print_info(
-                    f"     zhenguo config set {plat.upper()}_HOME_CHANNEL <channel_id>"
+                    f"     songshu config set {plat.upper()}_HOME_CHANNEL <channel_id>"
                 )
 
         # Offer to install the gateway as a system service
@@ -2227,15 +2227,15 @@ def setup_gateway(config: dict):
                             print_error(f"  Start failed: {e}")
                 except Exception as e:
                     print_error(f"  Install failed: {e}")
-                    print_info("  You can try manually: zhenguo gateway install")
+                    print_info("  You can try manually: songshu gateway install")
             else:
-                print_info("  You can install later: zhenguo gateway install")
+                print_info("  You can install later: songshu gateway install")
                 if supports_systemd:
-                    print_info("  Or as a boot-time service: sudo zhenguo gateway install --system")
-                print_info("  Or run in foreground:  zhenguo gateway")
+                    print_info("  Or as a boot-time service: sudo songshu gateway install --system")
+                print_info("  Or run in foreground:  songshu gateway")
         else:
             print_info("Start the gateway to bring your bots online:")
-            print_info("   zhenguo gateway             # Run in foreground")
+            print_info("   songshu gateway             # Run in foreground")
 
         print_info("━" * 50)
 
@@ -2248,7 +2248,7 @@ def setup_gateway(config: dict):
 def setup_tools(config: dict, first_install: bool = False):
     """Configure tools — delegates to the unified tools_command() in tools_config.py.
 
-    Both `zhenguo setup tools` and `zhenguo tools` use the same flow:
+    Both `songshu setup tools` and `songshu tools` use the same flow:
     platform selection → toolset toggles → provider/API key configuration.
 
     Args:
@@ -2445,12 +2445,12 @@ def _load_openclaw_migration_module():
 
 # Item kinds that represent high-impact changes warranting explicit warnings.
 # Gateway tokens/channels can hijack messaging platforms from the old agent.
-# Config values may have different semantics between OpenClaw and ZhenGuo.
+# Config values may have different semantics between OpenClaw and Songshu.
 # Instruction/context files (.md) can contain incompatible setup procedures.
 _HIGH_IMPACT_KIND_KEYWORDS = {
-    "gateway": "⚠ Gateway/messaging — this will configure ZhenGuo to use your OpenClaw messaging channels",
-    "telegram": "⚠ Telegram — this will point ZhenGuo at your OpenClaw Telegram bot",
-    "config": "⚠ Config values — OpenClaw settings may not map 1:1 to ZhenGuo equivalents",
+    "gateway": "⚠ Gateway/messaging — this will configure Songshu to use your OpenClaw messaging channels",
+    "telegram": "⚠ Telegram — this will point Songshu at your OpenClaw Telegram bot",
+    "config": "⚠ Config values — OpenClaw settings may not map 1:1 to Songshu equivalents",
     "soul": "⚠ Instruction file — may contain OpenClaw-specific setup/restart procedures",
     "memory": "⚠ Memory/context file — may reference OpenClaw-specific infrastructure",
     "context": "⚠ Context file — may contain OpenClaw-specific instructions",
@@ -2494,7 +2494,7 @@ def _print_migration_preview(report: dict):
         print()
 
     if conflict_items:
-        print(color("  Would overwrite (conflicts with existing ZhenGuo config):", Colors.YELLOW))
+        print(color("  Would overwrite (conflicts with existing Songshu config):", Colors.YELLOW))
         for item in conflict_items:
             kind = item.get("kind", "unknown")
             reason = item.get("reason", "already exists")
@@ -2515,8 +2515,8 @@ def _print_migration_preview(report: dict):
         for warning in sorted(warnings_shown):
             print(color(f"    {warning}", Colors.YELLOW))
         print()
-        print(color("  Note: OpenClaw config values may have different semantics in ZhenGuo.", Colors.YELLOW))
-        print(color("  For example, OpenClaw's tool_call_execution: \"auto\" ≠ ZhenGuo's yolo mode.", Colors.YELLOW))
+        print(color("  Note: OpenClaw config values may have different semantics in Songshu.", Colors.YELLOW))
+        print(color("  For example, OpenClaw's tool_call_execution: \"auto\" ≠ Songshu's yolo mode.", Colors.YELLOW))
         print(color("  Instruction files (.md) from OpenClaw may contain incompatible procedures.", Colors.YELLOW))
         print()
 
@@ -2539,12 +2539,12 @@ def _offer_openclaw_migration(hermes_home: Path) -> bool:
     print()
     print_header("OpenClaw Installation Detected")
     print_info(f"Found OpenClaw data at {openclaw_dir}")
-    print_info("ZhenGuo can preview what would be imported before making any changes.")
+    print_info("Songshu can preview what would be imported before making any changes.")
     print()
 
     if not prompt_yes_no("Would you like to see what can be imported?", default=True):
         print_info(
-            "Skipping migration. You can run it later with: zhenguo claw migrate --dry-run"
+            "Skipping migration. You can run it later with: songshu claw migrate --dry-run"
         )
         return False
 
@@ -2602,14 +2602,14 @@ def _offer_openclaw_migration(hermes_home: Path) -> bool:
     # ── Phase 2: Confirm and execute ──
     if not prompt_yes_no("Proceed with migration?", default=False):
         print_info(
-            "Migration cancelled. You can run it later with: zhenguo claw migrate"
+            "Migration cancelled. You can run it later with: songshu claw migrate"
         )
         print_info(
             "Use --dry-run to preview again, or --preset minimal for a lighter import."
         )
         return False
 
-    # Execute the migration — overwrite=False so existing ZhenGuo configs are
+    # Execute the migration — overwrite=False so existing Songshu configs are
     # preserved. The user saw the preview; conflicts are skipped by default.
     try:
         migrator = mod.Migrator(
@@ -2617,7 +2617,7 @@ def _offer_openclaw_migration(hermes_home: Path) -> bool:
             target_root=hermes_home.resolve(),
             execute=True,
             workspace_target=None,
-            overwrite=False,  # preserve existing ZhenGuo config
+            overwrite=False,  # preserve existing Songshu config
             migrate_secrets=True,
             output_dir=None,
             selected_options=selected,
@@ -2640,7 +2640,7 @@ def _offer_openclaw_migration(hermes_home: Path) -> bool:
     if migrated:
         print_success(f"Imported {migrated} item(s) from OpenClaw.")
     if conflicts:
-        print_info(f"Skipped {conflicts} item(s) that already exist in ZhenGuo (use zhenguo claw migrate --overwrite to force).")
+        print_info(f"Skipped {conflicts} item(s) that already exist in Songshu (use songshu claw migrate --overwrite to force).")
     if skipped:
         print_info(f"Skipped {skipped} item(s) (not found or unchanged).")
     if errors:
@@ -2673,13 +2673,13 @@ def run_setup_wizard(args):
     """Run the interactive setup wizard.
 
     Supports full, quick, and section-specific setup:
-      zhenguo setup           — full or quick (auto-detected)
-      zhenguo setup model     — just model/provider
-      zhenguo setup tts       — just text-to-speech
-      zhenguo setup terminal  — just terminal backend
-      zhenguo setup gateway   — just messaging platforms
-      zhenguo setup tools     — just tool configuration
-      zhenguo setup agent     — just agent settings
+      songshu setup           — full or quick (auto-detected)
+      songshu setup model     — just model/provider
+      songshu setup tts       — just text-to-speech
+      songshu setup terminal  — just terminal backend
+      songshu setup gateway   — just messaging platforms
+      songshu setup tools     — just tool configuration
+      songshu setup agent     — just agent settings
     """
     from zhenguo_cli.config import is_managed, managed_error
     if is_managed():
@@ -2736,7 +2736,7 @@ def run_setup_wizard(args):
                         Colors.MAGENTA,
                     )
                 )
-                print(color(f"│    🐿️ ZhenGuo Setup — {label:<33s} │", Colors.MAGENTA))
+                print(color(f"│    🐿️ Songshu Setup — {label:<33s} │", Colors.MAGENTA))
                 print(
                     color(
                         "└─────────────────────────────────────────────────────────┘",
@@ -2772,7 +2772,7 @@ def run_setup_wizard(args):
     )
     print(
         color(
-            "│             🐿️ ZhenGuo Setup Wizard                     │", Colors.MAGENTA
+            "│             🐿️ Songshu Setup Wizard                     │", Colors.MAGENTA
         )
     )
     print(
@@ -2783,7 +2783,7 @@ def run_setup_wizard(args):
     )
     print(
         color(
-            "│  Let's configure your ZhenGuo installation.       │", Colors.MAGENTA
+            "│  Let's configure your Songshu installation.       │", Colors.MAGENTA
         )
     )
     print(
@@ -2812,11 +2812,11 @@ def run_setup_wizard(args):
 
         print()
         print_header("Reconfigure")
-        print_success("You already have ZhenGuo configured.")
+        print_success("You already have Songshu configured.")
         print_info("Running the full wizard — each prompt shows your current value.")
         print_info("Press Enter to keep it, or type a new value to change it.")
         print_info("")
-        print_info("Tip: jump straight to a section with 'zhenguo setup model|terminal|")
+        print_info("Tip: jump straight to a section with 'songshu setup model|terminal|")
         print_info("     gateway|tools|agent', or fill only missing items with --quick.")
         # Fall through to the "Full Setup — run all sections" block below.
         # --reconfigure is now the default on existing installs; the flag
@@ -2836,7 +2836,7 @@ def run_setup_wizard(args):
         if migration_ran:
             config = load_config()
 
-        setup_mode = prompt_choice("How would you like to set up ZhenGuo?", [
+        setup_mode = prompt_choice("How would you like to set up Songshu?", [
             "Quick setup — provider, model & messaging (recommended)",
             "Full setup — configure everything",
         ], 0)
@@ -2852,7 +2852,7 @@ def run_setup_wizard(args):
     print_info(f"Data folder:  {hermes_home}")
     print_info(f"Install dir:  {PROJECT_ROOT}")
     print()
-    print_info("You can edit these files directly or use 'zhenguo config edit'")
+    print_info("You can edit these files directly or use 'songshu config edit'")
 
     if migration_ran:
         print()
@@ -2898,7 +2898,7 @@ def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool):
     """Streamlined first-time setup: provider, model, terminal & messaging.
 
     Applies sensible defaults for TTS (Edge), agent settings, and tools —
-    the user can customize later via ``zhenguo setup <section>``.
+    the user can customize later via ``songshu setup <section>``.
     """
     # Step 1: Model & Provider (essential — skips rotation/vision/TTS)
     setup_model_provider(config, quick=True)
@@ -2917,7 +2917,7 @@ def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool):
         "Connect a messaging platform? (Telegram, Feishu, WeCom, etc.)",
         [
             "Set up messaging now (recommended)",
-            "Skip — set up later with 'zhenguo setup gateway'",
+            "Skip — set up later with 'songshu setup gateway'",
         ],
         0,
     )
@@ -2939,9 +2939,9 @@ def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool):
     print()
     print_success("Setup complete! You're ready to go.")
     print()
-    print_info("  Configure all settings:    zhenguo setup")
+    print_info("  Configure all settings:    songshu setup")
     if gateway_choice != 0:
-        print_info("  Connect Telegram/Feishu/WeCom:  zhenguo setup gateway")
+        print_info("  Connect Telegram/Feishu/WeCom:  songshu setup gateway")
     print()
 
     _print_setup_summary(config, hermes_home)
@@ -2978,7 +2978,7 @@ def _run_quick_setup(config: dict, hermes_home):
     if not has_anything_missing:
         print_success("Everything is configured! Nothing to do.")
         print()
-        print_info("Run 'zhenguo setup' and choose 'Full Setup' to reconfigure,")
+        print_info("Run 'songshu setup' and choose 'Full Setup' to reconfigure,")
         print_info("or pick a specific section from the menu.")
         return
 
@@ -3040,8 +3040,8 @@ def _run_quick_setup(config: dict, hermes_home):
     if missing_messaging:
         print()
         print_header("Messaging Platforms")
-        print_info("Connect ZhenGuo to messaging apps to chat from anywhere.")
-        print_info("You can configure these later with 'zhenguo setup gateway'.")
+        print_info("Connect Songshu to messaging apps to chat from anywhere.")
+        print_info("You can configure these later with 'songshu setup gateway'.")
 
         # Group by platform (preserving order)
         platform_order = []

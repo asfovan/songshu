@@ -4,8 +4,8 @@
 checked-in deployment references for operators and tests.
 
 - `zhenguo-gateway.service.template` and `zhenguo-dashboard.service.template`
-  are the systemd unit templates used by `zhenguo gateway install` and
-  `zhenguo dashboard install`.
+  are the systemd unit templates used by `songshu gateway install` and
+  `songshu dashboard install`.
 - The CLI substitutes `@...@` placeholders and writes the rendered unit to
   `~/.config/systemd/user/` or `/etc/systemd/system/`.
 - To inspect the unit that is actually active on a host, use

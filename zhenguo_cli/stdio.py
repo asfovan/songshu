@@ -47,7 +47,7 @@ def _flip_console_code_page_to_utf8() -> None:
     """Set the attached console's input and output code pages to UTF-8.
 
     Uses ``SetConsoleCP`` / ``SetConsoleOutputCP`` via ``ctypes``.  Failure
-    is silent — if there's no attached console (e.g. zhenguo is running
+    is silent — if there's no attached console (e.g. songshu is running
     behind a redirected stdout, under a service, or inside a PTY-less CI
     runner) these calls simply return 0 and we move on.
 
@@ -127,7 +127,7 @@ def configure_windows_stdio() -> bool:
     if _default_editor and not os.environ.get("EDITOR") and not os.environ.get("VISUAL"):
         os.environ["EDITOR"] = _default_editor
 
-    # Augment PATH with the ZhenGuo-managed Git install directories so
+    # Augment PATH with the Songshu-managed Git install directories so
     # subprocess calls (bash, rg, grep, etc.) resolve even in sessions
     # that started before the User PATH broadcast reached them.  When
     # install.ps1 adds these to User PATH via SetEnvironmentVariable,
@@ -135,7 +135,7 @@ def configure_windows_stdio() -> bool:
     # launched from the install session won't find rg / bash / grep
     # even though they're "installed".  Prepending the known paths here
     # closes that gap.  No-op when the paths don't exist (e.g. system-Git
-    # install without ZhenGuo-managed PortableGit).
+    # install without Songshu-managed PortableGit).
     _augment_path_with_known_tools()
 
     # Flip the console code page first so that any subprocess that
@@ -168,7 +168,7 @@ def _default_windows_editor() -> str:
        the user closes the window).  This is the "always-works" default.
 
     The prompt_toolkit buffer's ``open_in_editor`` and zhenguo's
-    ``zhenguo config edit`` both honour ``$EDITOR``.  Users who prefer a
+    ``songshu config edit`` both honour ``$EDITOR``.  Users who prefer a
     different editor can override:
 
     - VSCode: ``$env:EDITOR = "code --wait"``  (``--wait`` is critical;
@@ -177,7 +177,7 @@ def _default_windows_editor() -> str:
     - Neovim: ``$env:EDITOR = "nvim"``  (if installed)
 
     Set this before launching zhenguo (User env var in Windows Settings, or
-    export in a PowerShell profile) and zhenguo picks it up automatically.
+    export in a PowerShell profile) and songshu picks it up automatically.
     """
     import shutil
 
@@ -193,7 +193,7 @@ def _default_windows_editor() -> str:
 
 
 def _augment_path_with_known_tools() -> None:
-    """Prepend well-known ZhenGuo-managed tool directories to os.environ['PATH'].
+    """Prepend well-known Songshu-managed tool directories to os.environ['PATH'].
 
     Fixes the "User PATH was just updated but my process can't see it" gap on
     Windows.  When install.ps1 runs, it adds entries like
@@ -202,12 +202,12 @@ def _augment_path_with_known_tools() -> None:
     *spawned* processes only — already-running shells (including the one the
     user invokes ``zhenguo`` from right after install) retain their old PATH.
 
-    Any subprocess zhenguo spawns — bash, ``rg``, ``grep``, ``npm`` — inherits
+    Any subprocess songshu spawns — bash, ``rg``, ``grep``, ``npm`` — inherits
     that stale PATH and reports commands as missing even though they're on
     disk.  Symptom: ``search_files`` reports "rg/find not available" when
     the user clearly just installed ripgrep.
 
-    Patch-up strategy: add the known ZhenGuo-managed tool directories to our
+    Patch-up strategy: add the known Songshu-managed tool directories to our
     PATH at startup so subprocess calls resolve correctly.  No-op on POSIX
     and when the directories don't exist.  The User PATH broadcast still
     happens in the background for future shells; this just smooths over
@@ -230,7 +230,7 @@ def _augment_path_with_known_tools() -> None:
         os.path.join(local_appdata, "zhenguo", "git", "cmd"),
         os.path.join(local_appdata, "zhenguo", "git", "bin"),
         os.path.join(local_appdata, "zhenguo", "git", "usr", "bin"),
-        # ZhenGuo venv Scripts directory — host of the zhenguo.exe shim itself,
+        # Songshu venv Scripts directory — host of the zhenguo.exe shim itself,
         # also where any pip-installed console scripts land.  Usually already
         # on PATH when the user invokes zhenguo, but harmless to include.
         os.path.join(local_appdata, "zhenguo", "zhenguo", "venv", "Scripts"),

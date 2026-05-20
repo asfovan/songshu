@@ -1,4 +1,4 @@
-"""CLI for the Hermes Kanban board — ``zhenguo kanban …`` subcommand.
+"""CLI for the Hermes Kanban board — ``songshu kanban …`` subcommand.
 
 Exposes the full 15-verb surface documented in the design spec
 (``docs/hermes-kanban-v1-spec.pdf``).  All DB work is delegated to
@@ -106,7 +106,7 @@ def _check_dispatcher_presence() -> tuple[bool, str]:
       is running but the config flag is off. Message is human guidance
       explaining the next step.
 
-    Used by ``zhenguo kanban create`` (and callers) to warn when a task
+    Used by ``songshu kanban create`` (and callers) to warn when a task
     will sit in ``ready`` because nothing is there to pick it up.
     Defensive against import failures and config-read errors — if the
     probe itself errors, we return ``(True, "")`` so we don't spam
@@ -137,13 +137,13 @@ def _check_dispatcher_presence() -> tuple[bool, str]:
             "Gateway is running but kanban.dispatch_in_gateway=false in "
             "config.yaml — the task will sit in 'ready' until you flip it "
             "back on and restart the gateway, OR run the legacy "
-            "standalone daemon (`zhenguo kanban daemon --force`)."
+            "standalone daemon (`songshu kanban daemon --force`)."
         )
     return (
         False,
         "No gateway is running — the task will sit in 'ready' until you "
         "start it. Run:\n"
-        "    zhenguo gateway start\n"
+        "    songshu gateway start\n"
         "The gateway hosts an embedded dispatcher (tick interval 60s by "
         "default); your task will be picked up on the next tick after "
         "the gateway comes up."
@@ -163,7 +163,7 @@ def build_parser(parent_subparsers: argparse._SubParsersAction) -> argparse.Argu
         "kanban",
         help="Multi-profile collaboration board (tasks, links, comments)",
         description=(
-            "Durable SQLite-backed task board shared across zhenguo profiles. "
+            "Durable SQLite-backed task board shared across songshu profiles. "
             "Tasks are claimed atomically, can depend on other tasks, and "
             "are executed by a named profile in an isolated workspace. "
             "See docs/hermes-kanban-v1-spec.pdf for the full design."
@@ -180,8 +180,8 @@ def build_parser(parent_subparsers: argparse._SubParsersAction) -> argparse.Argu
         metavar="<slug>",
         help=(
             "Board slug to operate on. Defaults to the current board "
-            "(set via `zhenguo kanban boards switch <slug>` or the "
-            "HERMES_KANBAN_BOARD env var). Use `zhenguo kanban boards list` "
+            "(set via `songshu kanban boards switch <slug>` or the "
+            "HERMES_KANBAN_BOARD env var). Use `songshu kanban boards list` "
             "to see all boards."
         ),
     )
@@ -459,7 +459,7 @@ def build_parser(parent_subparsers: argparse._SubParsersAction) -> argparse.Argu
     # --- daemon (deprecated) ---
     p_daemon = sub.add_parser(
         "daemon",
-        help="DEPRECATED — dispatcher now runs in the gateway. Use `zhenguo gateway start`.",
+        help="DEPRECATED — dispatcher now runs in the gateway. Use `songshu gateway start`.",
     )
     p_daemon.add_argument("--interval", type=float, default=60.0,
                           help="Seconds between dispatch ticks (default: 60)")
@@ -627,7 +627,7 @@ def build_parser(parent_subparsers: argparse._SubParsersAction) -> argparse.Argu
 # ---------------------------------------------------------------------------
 
 def kanban_command(args: argparse.Namespace) -> int:
-    """Entry point from ``zhenguo kanban …`` argparse dispatch.
+    """Entry point from ``songshu kanban …`` argparse dispatch.
 
     Returns a shell-style exit code (0 on success, non-zero on error).
     """
@@ -639,8 +639,8 @@ def kanban_command(args: argparse.Namespace) -> int:
             parser.print_help()
         else:
             print(
-                "usage: zhenguo kanban <action> [options]\n"
-                "Run 'zhenguo kanban --help' for the full list of actions.",
+                "usage: songshu kanban <action> [options]\n"
+                "Run 'songshu kanban --help' for the full list of actions.",
                 file=sys.stderr,
             )
         return 0
@@ -675,7 +675,7 @@ def kanban_command(args: argparse.Namespace) -> int:
         if normed != kb.DEFAULT_BOARD and not kb.board_exists(normed):
             print(
                 f"kanban: board {normed!r} does not exist. "
-                f"Create it with `zhenguo kanban boards create {normed}`.",
+                f"Create it with `songshu kanban boards create {normed}`.",
                 file=sys.stderr,
             )
             return 1
@@ -684,7 +684,7 @@ def kanban_command(args: argparse.Namespace) -> int:
 
     # Boards management doesn't touch the DB at all — dispatch early so
     # fresh installs that haven't initialized any DB can still use
-    # `zhenguo kanban boards create …`.
+    # `songshu kanban boards create …`.
     if action == "boards":
         try:
             return _dispatch_boards(args)
@@ -774,11 +774,11 @@ def _profile_author() -> str:
 
 
 # ---------------------------------------------------------------------------
-# Boards management (zhenguo kanban boards …)
+# Boards management (songshu kanban boards …)
 # ---------------------------------------------------------------------------
 
 def _dispatch_boards(args: argparse.Namespace) -> int:
-    """Handle ``zhenguo kanban boards <action>``.
+    """Handle ``songshu kanban boards <action>``.
 
     Boards management is deliberately separate from the task-level
     commands: it operates on the filesystem (board directories,
@@ -832,7 +832,7 @@ def _cmd_boards_list(args: argparse.Namespace) -> int:
         return 0
     # Human table: marker (•) for current, slug, display name, counts.
     if not boards:
-        print("(no boards — create one with `zhenguo kanban boards create <slug>`)")
+        print("(no boards — create one with `songshu kanban boards create <slug>`)")
         return 0
     print(f"{'':2s}  {'SLUG':24s}  {'NAME':28s}  COUNTS")
     for b in boards:
@@ -849,7 +849,7 @@ def _cmd_boards_list(args: argparse.Namespace) -> int:
     print()
     print(f"Current board: {current}")
     if len(boards) > 1:
-        print("Switch boards with `zhenguo kanban boards switch <slug>`.")
+        print("Switch boards with `songshu kanban boards switch <slug>`.")
     return 0
 
 
@@ -878,7 +878,7 @@ def _cmd_boards_create(args: argparse.Namespace) -> int:
         kb.set_current_board(meta["slug"])
         print(f"  Switched to {meta['slug']!r}.")
     else:
-        print(f"  Use `zhenguo kanban boards switch {meta['slug']}` to make it current.")
+        print(f"  Use `songshu kanban boards switch {meta['slug']}` to make it current.")
     return 0
 
 
@@ -909,7 +909,7 @@ def _cmd_boards_switch(args: argparse.Namespace) -> int:
     if not kb.board_exists(normed):
         print(
             f"kanban boards switch: board {normed!r} does not exist. "
-            f"Create it with `zhenguo kanban boards create {normed}`.",
+            f"Create it with `songshu kanban boards create {normed}`.",
             file=sys.stderr,
         )
         return 1
@@ -985,7 +985,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
     # already addressable. Multica does this auto-detection on its
     # daemon start; we do it here at init time instead because our
     # dispatcher doesn't need to enumerate — we just pass the name
-    # through to `zhenguo -p <name>`.
+    # through to `songshu -p <name>`.
     try:
         profiles = kb.list_profiles_on_disk()
     except Exception:
@@ -997,10 +997,10 @@ def _cmd_init(args: argparse.Namespace) -> int:
             print(f"  {name}")
     else:
         print("No profiles found under ~/.zhenguo/profiles/.")
-        print("Create one with `zhenguo -p <name> setup` before assigning tasks.")
+        print("Create one with `songshu -p <name> setup` before assigning tasks.")
     print()
     print("Next step: start the gateway so ready tasks actually get picked up.")
-    print("  zhenguo gateway start")
+    print("  songshu gateway start")
     print()
     print(
         "The gateway hosts an embedded dispatcher that ticks every 60 seconds\n"
@@ -1032,7 +1032,7 @@ def _cmd_assignees(args: argparse.Namespace) -> int:
         print(json.dumps(data, indent=2, ensure_ascii=False))
         return 0
     if not data:
-        print("(no assignees — create a profile with `zhenguo -p <name> setup`)")
+        print("(no assignees — create a profile with `songshu -p <name> setup`)")
         return 0
     # Header
     print(f"{'NAME':20s}  {'ON DISK':8s}  COUNTS")
@@ -1128,7 +1128,7 @@ def _cmd_list(args: argparse.Namespace) -> int:
         print(
             f"Board: {current} "
             f"({other_count} other board{'s' if other_count != 1 else ''} — "
-            f"`zhenguo kanban boards list`)\n"
+            f"`songshu kanban boards list`)\n"
         )
     if not tasks:
         print("(no matching tasks)")
@@ -1264,7 +1264,7 @@ def _cmd_show(args: argparse.Namespace) -> int:
         print(task.result)
     elif latest_summary:
         # Worker handoff lives on the latest run, not on tasks.result.
-        # Surface it at top-level so a glance at ``zhenguo kanban show <id>``
+        # Surface it at top-level so a glance at ``songshu kanban show <id>``
         # tells you what the worker did even if tasks.result is empty.
         print()
         print("Latest summary:")
@@ -1741,10 +1741,10 @@ def _cmd_daemon(args: argparse.Namespace) -> int:
     # casually — intentional.
     if not getattr(args, "force", False):
         print(
-            "zhenguo kanban daemon: DEPRECATED — the dispatcher now runs\n"
+            "songshu kanban daemon: DEPRECATED — the dispatcher now runs\n"
             "inside the gateway. To use kanban:\n"
             "\n"
-            "    zhenguo gateway start       # starts the gateway + embedded dispatcher\n"
+            "    songshu gateway start       # starts the gateway + embedded dispatcher\n"
             "\n"
             "Ready tasks will be picked up on the next dispatcher tick\n"
             "(default: every 60 seconds). Configure via config.yaml:\n"
@@ -1810,8 +1810,8 @@ def _cmd_daemon(args: argparse.Namespace) -> int:
                     f"ready queue non-empty for {health_state['bad_ticks']} "
                     f"consecutive ticks but 0 workers spawned successfully. "
                     f"Check profile health (venv, PATH, credentials) and "
-                    f"`zhenguo kanban list --status ready` / "
-                    f"`zhenguo kanban list --status blocked` for recent "
+                    f"`songshu kanban list --status ready` / "
+                    f"`songshu kanban list --status blocked` for recent "
                     f"spawn_failed tasks.",
                     file=sys.stderr, flush=True,
                 )

@@ -2,7 +2,7 @@
 Unified self-relaunch for Hermes CLI.
 
 Preserves critical flags (--tui, --dev, --profile, --model, etc.) across
-process replacement so that ``zhenguo sessions browse`` or post-setup relaunch
+process replacement so that ``songshu sessions browse`` or post-setup relaunch
 doesn't silently drop the user's UI mode or other preferences.
 
 Also works when ``zhenguo`` is not on PATH (e.g. ``nix run`` or ``python -m``).
@@ -78,11 +78,11 @@ def _extract_inherited_flags(argv: Sequence[str]) -> list[str]:
 
 
 def resolve_zhenguo_bin() -> Optional[str]:
-    """Find the zhenguo entry point.
+    """Find the songshu entry point.
 
     Priority:
       1. ``sys.argv[0]`` if it resolves to a real executable.
-      2. ``shutil.which("zhenguo")`` on PATH.
+      2. ``shutil.which("songshu")`` on PATH.
       3. ``None`` → caller should fall back to ``python -m zhenguo_cli.main``.
 
     Windows note: ``os.access(path, os.X_OK)`` returns True for ``.py`` and
@@ -92,7 +92,7 @@ def resolve_zhenguo_bin() -> Optional[str]:
     directly — CreateProcessW needs a real .exe, not a script associated
     with the Python launcher.  On Windows we therefore skip the argv[0]
     fast-path when it points at a .py file and fall through to either
-    ``zhenguo.exe`` on PATH or the ``sys.executable -m zhenguo_cli.main``
+    ``songshu.exe`` on PATH or the ``sys.executable -m zhenguo_cli.main``
     fallback.
     """
     argv0 = sys.argv[0]
@@ -114,7 +114,7 @@ def resolve_zhenguo_bin() -> Optional[str]:
                 return abs_path
 
     # PATH lookup
-    path_bin = shutil.which("zhenguo")
+    path_bin = shutil.which("songshu")
     if path_bin:
         return path_bin
 

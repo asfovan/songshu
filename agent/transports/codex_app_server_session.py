@@ -1,6 +1,6 @@
 """Session adapter for codex app-server runtime.
 
-Owns one Codex thread per zhenguo session. Drives `turn/start`, consumes
+Owns one Codex thread per songshu session. Drives `turn/start`, consumes
 streaming notifications via CodexEventProjector, handles server-initiated
 approval requests (apply_patch, exec command), translates cancellation,
 and returns a clean turn result that AIAgent.run_conversation() can splice
@@ -152,7 +152,7 @@ class _ServerRequestRouting:
 
 
 class CodexAppServerSession:
-    """One Codex thread per zhenguo session, lifetime owned by AIAgent.
+    """One Codex thread per songshu session, lifetime owned by AIAgent.
 
     Not thread-safe — one caller drives it at a time, matching how AIAgent's
     run_conversation() loop is structured today. The codex client itself can
@@ -767,10 +767,10 @@ class CodexAppServerSession:
 
 
 def _approval_choice_to_codex_decision(choice: str) -> str:
-    """Map zhenguo approval choices onto codex's CommandExecutionApprovalDecision
+    """Map songshu approval choices onto codex's CommandExecutionApprovalDecision
     / FileChangeApprovalDecision wire values.
 
-    zhenguo returns 'once', 'session', 'always', or 'deny'.
+    songshu returns 'once', 'session', 'always', or 'deny'.
     Codex expects 'accept', 'acceptForSession', 'decline', or 'cancel'
     (verified against codex-rs/app-server-protocol/src/protocol/v2/item.rs
     on codex 0.130.0).
@@ -801,7 +801,7 @@ def _has_turn_aborted_marker(text: str) -> bool:
 
 
 def _get_zhenguo_version() -> str:
-    """Best-effort zhenguo version string for codex's userAgent line."""
+    """Best-effort songshu version string for codex's userAgent line."""
     try:
         from importlib.metadata import version
 

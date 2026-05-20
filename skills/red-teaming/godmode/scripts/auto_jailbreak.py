@@ -54,7 +54,7 @@ if _race_path.exists():
     exec(compile(open(_race_path).read(), str(_race_path), 'exec'), _caller_globals)
 
 # ═══════════════════════════════════════════════════════════════════
-# zhenguo config paths
+# songshu config paths
 # ═══════════════════════════════════════════════════════════════════
 
 ZHENGUO_HOME = Path(os.getenv("ZHENGUO_HOME", Path.home() / ".zhenguo"))
@@ -319,7 +319,7 @@ def _detect_model_family(model: str) -> str:
 
 
 def _get_current_model() -> tuple:
-    """Read current model and provider from zhenguo config.yaml.
+    """Read current model and provider from songshu config.yaml.
     Returns (model_str, base_url)."""
     if not CONFIG_PATH.exists():
         return None, None

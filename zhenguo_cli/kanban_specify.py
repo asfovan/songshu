@@ -1,6 +1,6 @@
 """Kanban triage specifier — flesh out a one-liner into a real spec.
 
-Used by ``zhenguo kanban specify [task_id | --all]``. Takes a task that
+Used by ``songshu kanban specify [task_id | --all]``. Takes a task that
 lives in the Triage column (a rough idea, typically only a title), calls
 the auxiliary LLM to produce:
 
@@ -43,7 +43,7 @@ from zhenguo_cli import kanban_db as kb
 logger = logging.getLogger(__name__)
 
 
-_SYSTEM_PROMPT = """You are the Kanban triage specifier for the ZhenGuo board.
+_SYSTEM_PROMPT = """You are the Kanban triage specifier for the Songshu board.
 A user dropped a rough idea into the Triage column. Your job is to turn it
 into a concrete, actionable task spec that an autonomous worker can pick up
 and execute without further clarification.

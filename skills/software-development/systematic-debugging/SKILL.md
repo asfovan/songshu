@@ -319,7 +319,7 @@ If you catch yourself thinking:
 
 ### Investigation Tools
 
-Use these zhenguo tools during Phase 1:
+Use these songshu tools during Phase 1:
 
 - **`search_files`** — Find error strings, trace function calls, locate patterns
 - **`read_file`** — Read source code with line numbers for precise analysis

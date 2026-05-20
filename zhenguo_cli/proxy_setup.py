@@ -1,4 +1,4 @@
-"""HTTP/HTTPS proxy management for ZhenGuo's messaging gateway.
+"""HTTP/HTTPS proxy management for Songshu's messaging gateway.
 
 The gateway daemon (under systemd) does not inherit the calling shell's
 environment, so a user whose shell exports HTTPS_PROXY but never persists
@@ -29,7 +29,7 @@ from zhenguo_cli.config import (
 PROXY_KEYS = ("HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY")
 
 # Sensible default for NO_PROXY: loopback + RFC1918 private ranges, so
-# local services (zhenguo dashboard on 127.0.0.1:9119, LAN APIs) bypass
+# local services (songshu dashboard on 127.0.0.1:9119, LAN APIs) bypass
 # the proxy and don't get routed through a Telegram-bound tunnel.
 DEFAULT_NO_PROXY = (
     "192.168.*,172.31.*,172.30.*,172.29.*,172.28.*,172.27.*,172.26.*,"
@@ -88,8 +88,8 @@ def shell_has_proxy_to_persist() -> bool:
 
 
 # ─── Interactive prompts ────────────────────────────────────────────────
-# These are split out from setup.py so both `zhenguo setup network` and
-# `zhenguo gateway setup` can reuse the same UX without circular imports.
+# These are split out from setup.py so both `songshu setup network` and
+# `songshu gateway setup` can reuse the same UX without circular imports.
 
 
 def maybe_autodetect_prompt() -> bool:
@@ -124,7 +124,7 @@ def maybe_autodetect_prompt() -> bool:
     print_info("the env you're typing into right now.")
 
     if not prompt_yes_no("Save this proxy to .env so the daemon uses it?", True):
-        print_info("Skipped — set later with `zhenguo setup network`.")
+        print_info("Skipped — set later with `songshu setup network`.")
         return False
 
     persist_proxy(
@@ -137,7 +137,7 @@ def maybe_autodetect_prompt() -> bool:
 
 
 def prompt_proxy_menu() -> None:
-    """Full enable/change/disable menu for `zhenguo setup network`."""
+    """Full enable/change/disable menu for `songshu setup network`."""
     from zhenguo_cli.setup import (
         prompt_choice,
         prompt,

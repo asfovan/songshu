@@ -1,4 +1,4 @@
-"""systemd service management for ``zhenguo dashboard``."""
+"""systemd service management for ``songshu dashboard``."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from zhenguo_cli.config import get_zhenguo_home
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 
 SERVICE_NAME = "zhenguo-dashboard"
-SERVICE_DESCRIPTION = "ZhenGuo Dashboard - Web UI"
+SERVICE_DESCRIPTION = "Songshu Dashboard - Web UI"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 9119
 
@@ -261,7 +261,7 @@ def refresh_systemd_unit_if_needed(system: bool = False) -> bool:
 
     unit_path.write_text(new_unit, encoding="utf-8")
     _run_systemctl(["daemon-reload"], system=system, check=True, timeout=30)
-    print(f"↻ Updated dashboard {_service_scope_label(system)} service definition to match the current ZhenGuo install")
+    print(f"↻ Updated dashboard {_service_scope_label(system)} service definition to match the current Songshu install")
     return True
 
 
@@ -335,8 +335,8 @@ def systemd_install(force: bool = False, system: bool = False, run_as_user: str 
     print(f"✓ {_service_scope_label(system).capitalize()} dashboard service installed and enabled!")
     print()
     print("Next steps:")
-    print(f"  {'sudo ' if system else ''}zhenguo dashboard start{scope_flag}              # Start the dashboard")
-    print(f"  {'sudo ' if system else ''}zhenguo dashboard status{scope_flag}             # Check status")
+    print(f"  {'sudo ' if system else ''}songshu dashboard start{scope_flag}              # Start the dashboard")
+    print(f"  {'sudo ' if system else ''}songshu dashboard status{scope_flag}             # Check status")
     print(f"  {'journalctl' if system else 'journalctl --user'} -u {get_service_name()} -f  # View logs")
     print()
 
@@ -370,7 +370,7 @@ def _require_service_installed(action: str, system: bool = False) -> None:
     if not unit_path.exists():
         scope_flag = " --system" if system else ""
         print("✗ Dashboard service is not installed")
-        print(f"  Run: {'sudo ' if system else ''}zhenguo dashboard install{scope_flag}")
+        print(f"  Run: {'sudo ' if system else ''}songshu dashboard install{scope_flag}")
         sys.exit(1)
 
 
@@ -381,7 +381,7 @@ def systemd_start(system: bool = False) -> None:
     else:
         systemd_utils.preflight_user_systemd(
             service_name=get_service_name(),
-            service_command="zhenguo dashboard --port 9119 --host 127.0.0.1",
+            service_command="songshu dashboard --port 9119 --host 127.0.0.1",
         )
     _require_service_installed("start", system=system)
     refresh_systemd_unit_if_needed(system=system)
@@ -405,7 +405,7 @@ def systemd_restart(system: bool = False) -> None:
     else:
         systemd_utils.preflight_user_systemd(
             service_name=get_service_name(),
-            service_command="zhenguo dashboard --port 9119 --host 127.0.0.1",
+            service_command="songshu dashboard --port 9119 --host 127.0.0.1",
         )
     _require_service_installed("restart", system=system)
     refresh_systemd_unit_if_needed(system=system)
@@ -420,12 +420,12 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
 
     if not unit_path.exists():
         print("✗ Dashboard service is not installed")
-        print(f"  Run: {'sudo ' if system else ''}zhenguo dashboard install{scope_flag}")
+        print(f"  Run: {'sudo ' if system else ''}songshu dashboard install{scope_flag}")
         return
 
     if not systemd_unit_is_current(system=system):
         print("⚠ Installed dashboard service definition is outdated")
-        print(f"  Run: {'sudo ' if system else ''}zhenguo dashboard restart{scope_flag}  # auto-refreshes the unit")
+        print(f"  Run: {'sudo ' if system else ''}songshu dashboard restart{scope_flag}  # auto-refreshes the unit")
         print()
 
     status_cmd = ["status", get_service_name(), "--no-pager"]
@@ -445,7 +445,7 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
         print(f"✓ {_service_scope_label(system).capitalize()} dashboard service is running")
     else:
         print(f"✗ {_service_scope_label(system).capitalize()} dashboard service is stopped")
-        print(f"  Run: {'sudo ' if system else ''}zhenguo dashboard start{scope_flag}")
+        print(f"  Run: {'sudo ' if system else ''}songshu dashboard start{scope_flag}")
 
     configured_user = _read_systemd_user_from_unit(unit_path) if system else None
     if configured_user:
@@ -468,7 +468,7 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
 def dashboard_service_command(args) -> None:
     if not systemd_utils.supports_systemd_services():
         print("Dashboard service management is only supported on Linux systems with systemd.")
-        print("Run manually instead: zhenguo dashboard --port 9119 --host 127.0.0.1")
+        print("Run manually instead: songshu dashboard --port 9119 --host 127.0.0.1")
         sys.exit(1)
 
     command = getattr(args, "dashboard_command", None)

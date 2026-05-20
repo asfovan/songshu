@@ -40,7 +40,7 @@ def test_no_backend_message_mentions_fal_signup_and_plugins(monkeypatch):
     assert "FAL_KEY" in msg
     assert "https://fal.ai" in msg
     # Plugin pointer so users on a stale image_gen.provider know where to look.
-    assert "zhenguo tools" in msg or "zhenguo plugins" in msg
+    assert "songshu tools" in msg or "songshu plugins" in msg
 
 
 def test_image_generate_tool_returns_actionable_error_when_no_backend(monkeypatch):

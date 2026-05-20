@@ -17,7 +17,7 @@ from zhenguo_cli.completion import _walk, generate_bash, generate_zsh, generate_
 # ---------------------------------------------------------------------------
 
 def _make_parser() -> argparse.ArgumentParser:
-    """Build a minimal parser that mirrors the real zhenguo structure."""
+    """Build a minimal parser that mirrors the real songshu structure."""
     p = argparse.ArgumentParser(prog="zhenguo")
     p.add_argument("--version", "-V", action="store_true")
     p.add_argument("-p", "--profile", help="Profile name")
@@ -196,7 +196,7 @@ class TestGenerateZsh:
 class TestGenerateFish:
     def test_disables_file_completion(self):
         out = generate_fish(_make_parser())
-        assert "complete -c zhenguo -f" in out
+        assert "complete -c songshu -f" in out
 
     def test_top_level_commands_present(self):
         out = generate_fish(_make_parser())
@@ -272,7 +272,7 @@ class TestProfileCompletion:
         assert "use|delete|show|alias|rename|export)" in out
 
     def test_bash_profile_actions_complete_profile_names(self):
-        """After 'zhenguo profile use', complete with profile names."""
+        """After 'songshu profile use', complete with profile names."""
         out = generate_bash(_make_parser())
         # The profile case should have _zhenguo_profiles for name-taking actions
         lines = out.split("\n")

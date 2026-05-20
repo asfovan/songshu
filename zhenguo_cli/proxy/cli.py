@@ -1,4 +1,4 @@
-"""CLI handlers for the ``zhenguo proxy`` subcommand."""
+"""CLI handlers for the ``songshu proxy`` subcommand."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 def _print_aiohttp_missing() -> None:
     print(
-        "zhenguo proxy requires aiohttp. Install one of:\n"
+        "songshu proxy requires aiohttp. Install one of:\n"
         "  pip install 'zhenguo[messaging]'\n"
         "  pip install aiohttp",
         file=sys.stderr,
@@ -53,7 +53,7 @@ def cmd_proxy_start(args: Any) -> int:
     if not adapter.is_authenticated():
         print(
             f"Not logged into {adapter.display_name}. "
-            f"Run `zhenguo auth add {adapter.name}` first.",
+            f"Run `songshu auth add {adapter.name}` first.",
             file=sys.stderr,
         )
         return 2
@@ -62,7 +62,7 @@ def cmd_proxy_start(args: Any) -> int:
     port = getattr(args, "port", None) or DEFAULT_PORT
 
     print(
-        f"Starting ZhenGuo proxy for {adapter.display_name}\n"
+        f"Starting Songshu proxy for {adapter.display_name}\n"
         f"  Listening on:  http://{host}:{port}/v1\n"
         f"  Forwarding to: (resolved per-request from your subscription)\n"
         f"  Use any bearer token in the client — the proxy attaches your real credential.\n"
@@ -83,7 +83,7 @@ def cmd_proxy_start(args: Any) -> int:
 
 def cmd_proxy_status(args: Any) -> int:
     """Print the status of each configured upstream adapter."""
-    print("ZhenGuo proxy upstream adapters\n")
+    print("Songshu proxy upstream adapters\n")
     for name in sorted(ADAPTERS):
         adapter = get_adapter(name)
         if not adapter.is_authenticated():
@@ -100,7 +100,7 @@ def cmd_proxy_status(args: Any) -> int:
         expires = f" (bearer expires {cred.expires_at})" if cred.expires_at else ""
         print(f"  [{name:8s}] {adapter.display_name} — ready{expires}")
     print(
-        "\nStart the proxy with: zhenguo proxy start [--provider <name>]"
+        "\nStart the proxy with: songshu proxy start [--provider <name>]"
     )
     return 0
 
@@ -115,7 +115,7 @@ def cmd_proxy_list_providers(args: Any) -> int:
 
 
 def cmd_proxy(args: Any) -> int:
-    """Dispatch ``zhenguo proxy <subcommand>``."""
+    """Dispatch ``songshu proxy <subcommand>``."""
     sub = getattr(args, "proxy_command", None)
     if sub == "start":
         return cmd_proxy_start(args)
@@ -125,15 +125,15 @@ def cmd_proxy(args: Any) -> int:
         return cmd_proxy_list_providers(args)
     # No subcommand → print short help.
     print(
-        "zhenguo proxy — local OpenAI-compatible proxy that attaches your\n"
+        "songshu proxy — local OpenAI-compatible proxy that attaches your\n"
         "OAuth-authenticated provider credentials to outbound requests.\n"
         "\n"
         "Subcommands:\n"
-        "  zhenguo proxy start --provider <name> [--host 127.0.0.1] [--port 8645]\n"
+        "  songshu proxy start --provider <name> [--host 127.0.0.1] [--port 8645]\n"
         "      Run the proxy in the foreground.\n"
-        "  zhenguo proxy status\n"
+        "  songshu proxy status\n"
         "      Show which upstream adapters are ready.\n"
-        "  zhenguo proxy providers\n"
+        "  songshu proxy providers\n"
         "      List available upstream providers.\n",
         file=sys.stderr,
     )

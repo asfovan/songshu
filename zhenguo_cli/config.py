@@ -1,15 +1,15 @@
 """
-Configuration management for ZhenGuo.
+Configuration management for Songshu.
 
 Config files are stored in ~/.zhenguo/ for easy access:
 - ~/.zhenguo/config.yaml  - All settings (model, toolsets, terminal, etc.)
 - ~/.zhenguo/.env         - API keys and secrets
 
 This module provides:
-- zhenguo config          - Show current configuration
-- zhenguo config edit     - Open config in editor
-- zhenguo config set      - Set a specific value
-- zhenguo config wizard   - Re-run setup wizard
+- songshu config          - Show current configuration
+- songshu config edit     - Open config in editor
+- songshu config set      - Set a specific value
+- songshu config wizard   - Re-run setup wizard
 """
 
 import copy
@@ -44,7 +44,7 @@ def _warn_config_parse_failure(config_path: Path, exc: Exception) -> None:
     scrolled off-screen on the first invocation and was never seen again.
 
     Now: warn once per (path, mtime_ns, size) on stderr **and** in
-    ``agent.log`` / ``errors.log`` at WARNING level so ``zhenguo logs``
+    ``agent.log`` / ``errors.log`` at WARNING level so ``songshu logs``
     surfaces it. Re-warns automatically if the file changes (different
     mtime/size), so users editing the config see the next failure.
     """
@@ -65,7 +65,7 @@ def _warn_config_parse_failure(config_path: Path, exc: Exception) -> None:
     )
     logger.warning(msg)
     try:
-        sys.stderr.write(f"⚠️  zhenguo config: {msg}\n")
+        sys.stderr.write(f"⚠️  songshu config: {msg}\n")
         sys.stderr.flush()
     except Exception:
         pass
@@ -110,8 +110,8 @@ _EXTRA_ENV_KEYS = frozenset({
     # The plugin manifest injector populates OPTIONAL_ENV_VARS at import time.
     "TERMINAL_ENV", "TERMINAL_SSH_KEY", "TERMINAL_SSH_PORT",
     # Langfuse observability plugin — optional tuning keys + standard SDK vars.
-    # Activation is via plugins.enabled (opt-in through `zhenguo plugins enable
-    # observability/langfuse` or `zhenguo tools -> Langfuse`); credentials gate
+    # Activation is via plugins.enabled (opt-in through `songshu plugins enable
+    # observability/langfuse` or `songshu tools -> Langfuse`); credentials gate
     # the plugin at runtime.
     "HERMES_LANGFUSE_ENV",
     "HERMES_LANGFUSE_RELEASE",
@@ -157,7 +157,7 @@ def get_managed_system() -> Optional[str]:
 
 
 def is_managed() -> bool:
-    """Check if ZhenGuo is running in package-manager-managed mode.
+    """Check if Songshu is running in package-manager-managed mode.
 
     Two signals: the ZHENGUO_MANAGED env var (or legacy HERMES_MANAGED),
     or a .managed marker file in ZHENGUO_HOME (set by the NixOS activation
@@ -177,7 +177,7 @@ def get_managed_update_command() -> Optional[str]:
 
 
 def detect_install_method(project_root: Optional[Path] = None) -> str:
-    """Detect how ZhenGuo was installed: 'nixos', 'homebrew', 'git', or 'pip'."""
+    """Detect how Songshu was installed: 'nixos', 'homebrew', 'git', or 'pip'."""
     managed = get_managed_system()
     if managed:
         return managed.lower().replace(" ", "-")
@@ -200,7 +200,7 @@ def recommended_update_command_for_method(method: str) -> str:
         if uv:
             return "uv pip install --upgrade zhenguo"
         return "pip install --upgrade zhenguo"
-    return "zhenguo update"
+    return "songshu update"
 
 
 def recommended_update_command() -> str:
@@ -212,7 +212,7 @@ def recommended_update_command() -> str:
     return recommended_update_command_for_method(method)
 
 
-def format_managed_message(action: str = "modify this ZhenGuo installation") -> str:
+def format_managed_message(action: str = "modify this Songshu installation") -> str:
     """Build a user-facing error for managed installs."""
     managed_system = get_managed_system() or "a package manager"
     raw = (os.getenv("ZHENGUO_MANAGED") or os.getenv("HERMES_MANAGED", "")).strip().lower()
@@ -220,7 +220,7 @@ def format_managed_message(action: str = "modify this ZhenGuo installation") -> 
     if managed_system == "NixOS":
         env_hint = "true" if raw in _MANAGED_TRUE_VALUES else raw or "true"
         return (
-            f"Cannot {action}: this ZhenGuo installation is managed by NixOS "
+            f"Cannot {action}: this Songshu installation is managed by NixOS "
             f"(ZHENGUO_MANAGED={env_hint}).\n"
             "Edit services.zhenguo.settings in your configuration.nix and run:\n"
             "  sudo nixos-rebuild switch"
@@ -229,15 +229,15 @@ def format_managed_message(action: str = "modify this ZhenGuo installation") -> 
     if managed_system == "Homebrew":
         env_hint = raw or "homebrew"
         return (
-            f"Cannot {action}: this ZhenGuo installation is managed by Homebrew "
+            f"Cannot {action}: this Songshu installation is managed by Homebrew "
             f"(ZHENGUO_MANAGED={env_hint}).\n"
             "Use:\n"
             "  brew upgrade zhenguo"
         )
 
     return (
-        f"Cannot {action}: this ZhenGuo installation is managed by {managed_system}.\n"
-        "Use your package manager to upgrade or reinstall ZhenGuo."
+        f"Cannot {action}: this Songshu installation is managed by {managed_system}.\n"
+        "Use your package manager to upgrade or reinstall Songshu."
     )
 
 def managed_error(action: str = "modify configuration"):
@@ -556,7 +556,7 @@ DEFAULT_CONFIG = {
     #   - enabled: True -> False   (opt-in; most users never use /rollback)
     #   - max_snapshots: 50 -> 20  (now actually enforced via ref rewrite)
     #   - auto_prune:   False -> True (orphans/stale pruned automatically)
-    # Opt in via ``zhenguo chat --checkpoints`` or set enabled=True here.
+    # Opt in via ``songshu chat --checkpoints`` or set enabled=True here.
     "checkpoints": {
         "enabled": False,
         # Max checkpoints to keep per working directory.  Pre-v2 this only
@@ -765,7 +765,7 @@ DEFAULT_CONFIG = {
         },
         # Triage specifier — flesh out a rough one-liner in the Kanban
         # Triage column into a concrete spec, then promote it to ``todo``.
-        # Invoked by ``zhenguo kanban specify`` (single id or --all). Set a
+        # Invoked by ``songshu kanban specify`` (single id or --all). Set a
         # cheap, capable model here (gemini-flash works well); the main
         # model is overkill for short spec expansion.
         "triage_specifier": {
@@ -779,7 +779,7 @@ DEFAULT_CONFIG = {
         # Curator — skill-usage review fork. Timeout is generous because the
         # review pass can take several minutes on reasoning models (umbrella
         # building over hundreds of candidate skills). "auto" = use main chat
-        # model; override via `zhenguo model` → auxiliary → Curator to route
+        # model; override via `songshu model` → auxiliary → Curator to route
         # to a cheaper aux model (e.g. openrouter google/gemini-3-flash-preview).
         "curator": {
             "provider": "auto",
@@ -796,9 +796,9 @@ DEFAULT_CONFIG = {
         "personality": "kawaii",
         "resume_display": "full",
         "busy_input_mode": "interrupt",  # interrupt | queue | steer
-        # When true, `zhenguo --tui` auto-resumes the most recent human-
+        # When true, `songshu --tui` auto-resumes the most recent human-
         # facing session on launch instead of forging a fresh one.
-        # Mirrors `zhenguo -c` muscle memory.  Default off so existing
+        # Mirrors `songshu -c` muscle memory.  Default off so existing
         # users aren't surprised.  HERMES_TUI_RESUME=<id> always wins.
         "tui_auto_resume_recent": False,
         "bell_on_complete": False,
@@ -1092,7 +1092,7 @@ DEFAULT_CONFIG = {
     # and patch drift. Runs inactivity-triggered from session start — no
     # cron daemon.
     #
-    # See `zhenguo curator status` for the last run summary.
+    # See `songshu curator status` for the last run summary.
     "curator": {
         "enabled": True,
         # How long to wait between curator runs (hours).  Default: 7 days.
@@ -1107,7 +1107,7 @@ DEFAULT_CONFIG = {
         # Pre-run backup: before every real curator pass (dry-run is
         # skipped), snapshot ~/.zhenguo/skills/ into
         # ~/.zhenguo/skills/.curator_backups/<utc-iso>/skills.tar.gz so the
-        # user can roll back with `zhenguo curator rollback`.
+        # user can roll back with `songshu curator rollback`.
         "backup": {
             "enabled": True,
             "keep": 5,  # retain last N regular snapshots
@@ -1201,7 +1201,7 @@ DEFAULT_CONFIG = {
         # Acknowledged supply-chain security advisories. Each entry is the
         # ID of an advisory the user has read and acted on (uninstalled the
         # compromised package, rotated credentials). Acked advisories no
-        # longer trigger the startup banner. Add via `zhenguo doctor --ack
+        # longer trigger the startup banner. Add via `songshu doctor --ack
         # <id>`; remove by editing the list directly. See
         # ``zhenguo_cli/security_advisories.py`` for the catalog.
         "acked_advisories": [],
@@ -1229,7 +1229,7 @@ DEFAULT_CONFIG = {
     # Kanban multi-agent coordination — controls the dispatcher loop that
     # spawns workers for ready tasks. The dispatcher ticks every N seconds
     # (default 60), reclaims stale claims, promotes dependency-satisfied
-    # todos to ready, and fires `zhenguo -p <assignee> chat -q ...` for
+    # todos to ready, and fires `songshu -p <assignee> chat -q ...` for
     # each claimable ready task. One dispatcher per profile is sufficient;
     # running more than one on the same kanban.db will race for claims.
     "kanban": {
@@ -1273,13 +1273,13 @@ DEFAULT_CONFIG = {
     # Remotely-hosted model catalog manifest.  When enabled, the CLI fetches
     # curated model lists for OpenRouter from this URL,
     # falling back to the in-repo snapshot on network failure.  Lets us
-    # update model picker lists without shipping a zhenguo release.
+    # update model picker lists without shipping a songshu release.
     # The default URL is served by the docs site GitHub Pages deploy.
     "model_catalog": {
         "enabled": True,
         "url": "https://asfovan.github.io/zhenguo/api/model-catalog.json",
         # Disk cache TTL in hours.  Beyond this, the CLI refetches on the
-        # next /model or `zhenguo model` invocation; network failures
+        # next /model or `songshu model` invocation; network failures
         # silently fall back to the stale cache.
         "ttl_hours": 24,
         # Optional per-provider override URLs for third parties that want
@@ -1312,7 +1312,7 @@ DEFAULT_CONFIG = {
         # silently deleting it could surprise users.  Opt in explicitly.
         "auto_prune": False,
         # How many days of ended-session history to keep.  Matches the
-        # default of ``zhenguo sessions prune``.
+        # default of ``songshu sessions prune``.
         "retention_days": 90,
         # VACUUM after a prune that actually deleted rows.  SQLite does not
         # reclaim disk space on DELETE — freed pages are just reused on
@@ -1334,11 +1334,11 @@ DEFAULT_CONFIG = {
         "seen": {},
     },
 
-    # ``zhenguo update`` behaviour.
+    # ``songshu update`` behaviour.
     "updates": {
-        # Run a full ``zhenguo backup``-style zip of ZHENGUO_HOME before every
-        # ``zhenguo update``.  Backups land in ``<ZHENGUO_HOME>/backups/`` and
-        # can be restored with ``zhenguo import <path>``.  Off by default —
+        # Run a full ``songshu backup``-style zip of ZHENGUO_HOME before every
+        # ``songshu update``.  Backups land in ``<ZHENGUO_HOME>/backups/`` and
+        # can be restored with ``songshu import <path>``.  Off by default —
         # on large ZHENGUO_HOME directories the zip can add minutes to every
         # update.  Set to true to re-enable, or pass ``--backup`` to opt in
         # for a single update run.
@@ -1655,8 +1655,8 @@ OPTIONAL_ENV_VARS = {
         "category": "provider",
     },
     "ZHENGUO_AGENT_API_KEY": {
-        "description": "ZhenGuo API gateway (榛果) — multiplexes Claude + GPT under one key",
-        "prompt": "ZhenGuo gateway API key",
+        "description": "Songshu API gateway (榛果) — multiplexes Claude + GPT under one key",
+        "prompt": "Songshu gateway API key",
         "url": "https://api.zhenguo.ai",
         "password": True,
         "category": "provider",
@@ -1794,7 +1794,7 @@ OPTIONAL_ENV_VARS = {
         "category": "provider",
     },
     "AZURE_FOUNDRY_BASE_URL": {
-        "description": "Azure Foundry base URL (set via 'zhenguo model' for endpoint-specific config)",
+        "description": "Azure Foundry base URL (set via 'songshu model' for endpoint-specific config)",
         "prompt": "Azure Foundry base URL",
         "url": None,
         "password": False,
@@ -2096,15 +2096,15 @@ OPTIONAL_ENV_VARS = {
         "advanced": True,
     },
     "GATEWAY_PROXY_URL": {
-        "description": "URL of a remote zhenguo API server to forward messages to (proxy mode). When set, the gateway handles platform I/O only; all agent work is delegated to the remote server. Also configurable via gateway.proxy_url in config.yaml.",
-        "prompt": "Remote zhenguo API server URL (e.g. http://192.168.1.100:8642)",
+        "description": "URL of a remote songshu API server to forward messages to (proxy mode). When set, the gateway handles platform I/O only; all agent work is delegated to the remote server. Also configurable via gateway.proxy_url in config.yaml.",
+        "prompt": "Remote songshu API server URL (e.g. http://192.168.1.100:8642)",
         "url": None,
         "password": False,
         "category": "messaging",
         "advanced": True,
     },
     "GATEWAY_PROXY_KEY": {
-        "description": "Bearer token for authenticating with the remote zhenguo API server (proxy mode). Must match the API_SERVER_KEY on the remote host.",
+        "description": "Bearer token for authenticating with the remote songshu API server (proxy mode). Must match the API_SERVER_KEY on the remote host.",
         "prompt": "Remote API server auth key",
         "url": None,
         "password": True,
@@ -2356,7 +2356,7 @@ def get_missing_skill_config_vars() -> List[Dict[str, Any]]:
         all_vars = discover_all_skill_config_vars()
     except Exception as e:
         # A malformed SKILL.md, unreadable external skill dir, or similar
-        # should never break `zhenguo update`.  Skill-config prompting is a
+        # should never break `songshu update`.  Skill-config prompting is a
         # post-migration nicety, not a blocker.
         import logging
         logging.getLogger(__name__).debug(
@@ -2698,7 +2698,7 @@ def validate_config_structure(config: Optional[Dict[str, Any]] = None) -> List["
         try:
             config = load_config()
         except Exception:
-            return [ConfigIssue("error", "Could not load config.yaml", "Run 'zhenguo setup' to create a valid config")]
+            return [ConfigIssue("error", "Could not load config.yaml", "Run 'songshu setup' to create a valid config")]
 
     issues: List[ConfigIssue] = []
 
@@ -2848,7 +2848,7 @@ def print_config_warnings(config: Optional[Dict[str, Any]] = None) -> None:
     for ci in issues:
         marker = "\033[31m✗\033[0m" if ci.severity == "error" else "\033[33m⚠\033[0m"
         lines.append(f"  {marker} {ci.message}")
-    lines.append("  \033[2mRun 'zhenguo doctor' for fix suggestions.\033[0m")
+    lines.append("  \033[2mRun 'songshu doctor' for fix suggestions.\033[0m")
     sys.stderr.write("\n".join(lines) + "\n\n")
 
 
@@ -3237,7 +3237,7 @@ def migrate_config(interactive: bool = True, quiet: bool = False) -> Dict[str, A
                 else:
                     print(
                         "  ✓ Plugins now opt-in: no existing plugins to grandfather. "
-                        "Use `zhenguo plugins enable <name>` to activate."
+                        "Use `songshu plugins enable <name>` to activate."
                     )
 
     # ── Version 22 → 23: seed curator defaults + create logs/curator/ ──
@@ -3246,7 +3246,7 @@ def migrate_config(interactive: bool = True, quiet: bool = False) -> Dict[str, A
     # unification under `auxiliary.curator`) never wrote the curator section
     # to disk. The runtime deep-merge in `load_config()` fills defaults at
     # read time, so the curator *functions*; but users can't see/edit the
-    # settings in their `config.yaml`, and `zhenguo curator status` has no
+    # settings in their `config.yaml`, and `songshu curator status` has no
     # stable logs dir to point at until the first run mkdir's it.
     #
     # This migration:
@@ -3427,7 +3427,7 @@ def migrate_config(interactive: bool = True, quiet: bool = False) -> Dict[str, A
                         print(f"  ✓ Saved {name}")
                     print()
             else:
-                print("  Set later with: zhenguo config set <key> <value>")
+                print("  Set later with: songshu config set <key> <value>")
     
     # Check for missing config fields
     missing_config = get_missing_config_fields()
@@ -3494,7 +3494,7 @@ def migrate_config(interactive: bool = True, quiet: bool = False) -> Dict[str, A
                 print()
             save_config(config)
         else:
-            print("  Set later with: zhenguo config set <key> <value>")
+            print("  Set later with: songshu config set <key> <value>")
 
     return results
 
@@ -3876,7 +3876,7 @@ _FALLBACK_COMMENT = """
 #
 # Supported providers:
 #   openrouter   (OPENROUTER_API_KEY)  — routes to any model
-#   openai-codex (OAuth — zhenguo auth) — OpenAI Codex
+#   openai-codex (OAuth — songshu auth) — OpenAI Codex
 #   zai          (ZAI_API_KEY)         — Z.AI / GLM
 #   kimi-coding  (KIMI_API_KEY)        — Kimi / Moonshot
 #   kimi-coding-cn (KIMI_CN_API_KEY)   — Kimi / Moonshot (China)
@@ -3906,7 +3906,7 @@ _COMMENTED_SECTIONS = """
 #
 # Supported providers:
 #   openrouter   (OPENROUTER_API_KEY)  — routes to any model
-#   openai-codex (OAuth — zhenguo auth) — OpenAI Codex
+#   openai-codex (OAuth — songshu auth) — OpenAI Codex
 #   zai          (ZAI_API_KEY)         — Z.AI / GLM
 #   kimi-coding  (KIMI_API_KEY)        — Kimi / Moonshot
 #   kimi-coding-cn (KIMI_CN_API_KEY)   — Kimi / Moonshot (China)
@@ -3975,9 +3975,9 @@ def load_env() -> Dict[str, str]:
 
     The parsed dict is memoised keyed on the .env file mtime, because
     ``get_env_value()`` is called dozens-to-hundreds of times per
-    interactive menu render (`zhenguo tools`, `zhenguo setup`, status
+    interactive menu render (`songshu tools`, `songshu setup`, status
     panels). Sanitisation is O(lines × known-keys), so re-parsing the
-    same file on every call was burning ~300ms of CPU per `zhenguo tools`
+    same file on every call was burning ~300ms of CPU per `songshu tools`
     menu paint on top of the OAuth-refresh slowness. The mtime check
     invalidates the cache when the user edits .env mid-process.
     """
@@ -4400,7 +4400,7 @@ def show_config():
     
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.CYAN))
-    print(color("│              🐿️ zhenguo Configuration                   │", Colors.CYAN))
+    print(color("│              🐿️ songshu Configuration                   │", Colors.CYAN))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.CYAN))
     
     # Paths
@@ -4558,9 +4558,9 @@ def show_config():
 
     print()
     print(color("─" * 60, Colors.DIM))
-    print(color("  zhenguo config edit     # Edit config file", Colors.DIM))
-    print(color("  zhenguo config set <key> <value>", Colors.DIM))
-    print(color("  zhenguo setup           # Run setup wizard", Colors.DIM))
+    print(color("  songshu config edit     # Edit config file", Colors.DIM))
+    print(color("  songshu config set <key> <value>", Colors.DIM))
+    print(color("  songshu setup           # Run setup wizard", Colors.DIM))
     print()
 
 
@@ -4711,24 +4711,24 @@ def config_command(args):
         key = getattr(args, 'key', None)
         value = getattr(args, 'value', None)
         if not key or value is None:
-            print("Usage: zhenguo config set <key> <value>")
+            print("Usage: songshu config set <key> <value>")
             print()
             print("Examples:")
-            print("  zhenguo config set model anthropic/claude-sonnet-4")
-            print("  zhenguo config set terminal.backend local")
-            print("  zhenguo config set OPENROUTER_API_KEY sk-or-...")
+            print("  songshu config set model anthropic/claude-sonnet-4")
+            print("  songshu config set terminal.backend local")
+            print("  songshu config set OPENROUTER_API_KEY sk-or-...")
             sys.exit(1)
         set_config_value(key, value)
 
     elif subcmd == "unset":
         key = getattr(args, 'key', None)
         if not key:
-            print("Usage: zhenguo config unset <KEY>")
+            print("Usage: songshu config unset <KEY>")
             print()
             print("Examples:")
-            print("  zhenguo config unset HTTPS_PROXY")
-            print("  zhenguo config unset TELEGRAM_BOT_TOKEN")
-            print("  zhenguo config unset terminal.modal_mode")
+            print("  songshu config unset HTTPS_PROXY")
+            print("  songshu config unset TELEGRAM_BOT_TOKEN")
+            print("  songshu config unset terminal.modal_mode")
             sys.exit(1)
         # Try .env first (covers API keys, secrets, proxy). Fall back to
         # config.yaml so `set` and `unset` are symmetric — whatever path
@@ -4843,7 +4843,7 @@ def config_command(args):
         if missing_config:
             print()
             print(color(f"  {len(missing_config)} new config option(s) available", Colors.YELLOW))
-            print("    Run 'zhenguo config migrate' to add them")
+            print("    Run 'songshu config migrate' to add them")
         
         print()
     
@@ -4851,13 +4851,13 @@ def config_command(args):
         print(f"Unknown config command: {subcmd}")
         print()
         print("Available commands:")
-        print("  zhenguo config           Show current configuration")
-        print("  zhenguo config edit      Open config in editor")
-        print("  zhenguo config set <key> <value>   Set a config value")
-        print("  zhenguo config check     Check for missing/outdated config")
-        print("  zhenguo config migrate   Update config with new options")
-        print("  zhenguo config path      Show config file path")
-        print("  zhenguo config env-path  Show .env file path")
+        print("  songshu config           Show current configuration")
+        print("  songshu config edit      Open config in editor")
+        print("  songshu config set <key> <value>   Set a config value")
+        print("  songshu config check     Check for missing/outdated config")
+        print("  songshu config migrate   Update config with new options")
+        print("  songshu config path      Show config file path")
+        print("  songshu config env-path  Show .env file path")
         sys.exit(1)
 
 
@@ -4906,7 +4906,7 @@ _inject_profile_env_vars()
 # ── Platform-plugin env var injection ────────────────────────────────────────
 # Bundled platform plugins under ``plugins/platforms/*/plugin.yaml`` declare
 # their required env vars via ``requires_env``.  This mirror of
-# ``_inject_profile_env_vars`` surfaces them in ``zhenguo config`` UI so users
+# ``_inject_profile_env_vars`` surfaces them in ``songshu config`` UI so users
 # can configure Teams / IRC / Google Chat without the core repo ever needing
 # to know they exist.
 #

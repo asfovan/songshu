@@ -1,19 +1,19 @@
 #!/bin/bash
 # ============================================================================
-# ZhenGuo Setup Script
+# Songshu Setup Script
 # ============================================================================
 # Quick setup for developers who cloned the repo manually.
 # Uses uv for desktop/server setup and Python's stdlib venv + pip on Termux.
 #
 # Usage:
-#   ./setup-zhenguo.sh
+#   ./setup-songshu.sh
 #
 # This script:
 # 1. Detects desktop/server vs Android/Termux setup path
 # 2. Creates a Python 3.11 virtual environment
 # 3. Installs the appropriate dependency set for the platform
 # 4. Creates .env from template (if not exists)
-# 5. Symlinks the 'zhenguo' CLI command into a user-facing bin dir
+# 5. Symlinks the 'songshu' CLI command into a user-facing bin dir
 # 6. Runs the setup wizard (optional)
 # ============================================================================
 
@@ -57,7 +57,7 @@ get_command_link_display_dir() {
 }
 
 echo ""
-echo -e "${CYAN}🐿️ ZhenGuo Setup${NC}"
+echo -e "${CYAN}🐿️ Songshu Setup${NC}"
 echo ""
 
 # ============================================================================
@@ -88,8 +88,8 @@ else
         # full, etc.) instead of "✗ Failed to install uv" with zero
         # diagnostic.  Two-stage to avoid `curl | sh` masking curl
         # failures (sh exits 0 on empty stdin under no pipefail).
-        _uv_log="$(mktemp 2>/dev/null || echo "/tmp/zhenguo-uv-install.$$.log")"
-        _uv_installer="$(mktemp 2>/dev/null || echo "/tmp/zhenguo-uv-installer.$$.sh")"
+        _uv_log="$(mktemp 2>/dev/null || echo "/tmp/songshu-uv-install.$$.log")"
+        _uv_installer="$(mktemp 2>/dev/null || echo "/tmp/songshu-uv-installer.$$.sh")"
         if ! curl -LsSf https://astral.sh/uv/install.sh -o "$_uv_installer" 2>"$_uv_log"; then
             echo -e "${RED}✗${NC} Failed to download uv installer."
             sed 's/^/    /' "$_uv_log" >&2
@@ -337,17 +337,17 @@ else
 fi
 
 # ============================================================================
-# PATH setup — symlink zhenguo into a user-facing bin dir
+# PATH setup — symlink songshu into a user-facing bin dir
 # ============================================================================
 
-echo -e "${CYAN}→${NC} Setting up zhenguo command..."
+echo -e "${CYAN}→${NC} Setting up songshu command..."
 
-ZHENGUO_BIN="$SCRIPT_DIR/venv/bin/zhenguo"
+ZHENGUO_BIN="$SCRIPT_DIR/venv/bin/songshu"
 COMMAND_LINK_DIR="$(get_command_link_dir)"
 COMMAND_LINK_DISPLAY_DIR="$(get_command_link_display_dir)"
 mkdir -p "$COMMAND_LINK_DIR"
-ln -sf "$ZHENGUO_BIN" "$COMMAND_LINK_DIR/zhenguo"
-echo -e "${GREEN}✓${NC} Symlinked zhenguo → $COMMAND_LINK_DISPLAY_DIR/zhenguo"
+ln -sf "$ZHENGUO_BIN" "$COMMAND_LINK_DIR/songshu"
+echo -e "${GREEN}✓${NC} Symlinked songshu → $COMMAND_LINK_DISPLAY_DIR/songshu"
 
 if is_termux; then
     export PATH="$COMMAND_LINK_DIR:$PATH"
@@ -378,7 +378,7 @@ else
         if ! echo "$PATH" | tr ':' '\n' | grep -q "^$HOME/.local/bin$"; then
             if ! grep -q '\.local/bin' "$SHELL_CONFIG" 2>/dev/null; then
                 echo "" >> "$SHELL_CONFIG"
-                echo "# ZhenGuo — ensure ~/.local/bin is on PATH" >> "$SHELL_CONFIG"
+                echo "# Songshu — ensure ~/.local/bin is on PATH" >> "$SHELL_CONFIG"
                 echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$SHELL_CONFIG"
                 echo -e "${GREEN}✓${NC} Added ~/.local/bin to PATH in $SHELL_CONFIG"
             else
@@ -420,31 +420,31 @@ echo "Next steps:"
 echo ""
 if is_termux; then
     echo "  1. Run the setup wizard to configure API keys:"
-    echo "     zhenguo setup"
+    echo "     songshu setup"
     echo ""
     echo "  2. Start chatting:"
-    echo "     zhenguo"
+    echo "     songshu"
     echo ""
 else
     echo "  1. Reload your shell:"
     echo "     source $SHELL_CONFIG"
     echo ""
     echo "  2. Run the setup wizard to configure API keys:"
-    echo "     zhenguo setup"
+    echo "     songshu setup"
     echo ""
     echo "  3. Start chatting:"
-    echo "     zhenguo"
+    echo "     songshu"
     echo ""
 fi
 echo "Other commands:"
-echo "  zhenguo status        # Check configuration"
+echo "  songshu status        # Check configuration"
 if is_termux; then
-    echo "  zhenguo gateway       # Run gateway in foreground"
+    echo "  songshu gateway       # Run gateway in foreground"
 else
-    echo "  zhenguo gateway install # Install gateway service (messaging + cron)"
+    echo "  songshu gateway install # Install gateway service (messaging + cron)"
 fi
-echo "  zhenguo cron list     # View scheduled jobs"
-echo "  zhenguo doctor        # Diagnose issues"
+echo "  songshu cron list     # View scheduled jobs"
+echo "  songshu doctor        # Diagnose issues"
 echo ""
 
 # Ask if they want to run setup wizard now
