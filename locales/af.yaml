@@ -291,7 +291,7 @@ gateway:
   update:
     platform_not_messaging:  "✗ /update is slegs beskikbaar vanaf boodskapplatforms. Voer `songshu update` vanaf die terminale uit."
     not_git_repo:            "✗ Nie 'n git-bewaarplek nie — kan nie opdateer nie."
-    zhenguo_cmd_not_found:    "✗ Kon nie die `zhenguo`-opdrag vind nie. Songshu loop, maar die opdateeropdrag kon nie die uitvoerbare lêer op PATH of via die huidige Python-vertolker vind nie. Probeer `songshu update` met die hand in jou terminale uitvoer."
+    songshu_cmd_not_found:    "✗ Kon nie die `songshu`-opdrag vind nie. Songshu loop, maar die opdateeropdrag kon nie die uitvoerbare lêer op PATH of via die huidige Python-vertolker vind nie. Probeer `songshu update` met die hand in jou terminale uitvoer."
     start_failed:            "✗ Kon nie opdatering begin nie: {error}"
     starting:                "⚕ Begin Songshu-opdatering… Ek sal vordering hier stroom."
 

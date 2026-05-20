@@ -49,7 +49,7 @@ _STDERR_TAIL_LINES = 12
 
 
 # Permission profile mapping mirrors the docstring in PR proposal:
-# zhenguo's tools.terminal.security_mode → Codex's permissions profile id.
+# songshu's tools.terminal.security_mode → Codex's permissions profile id.
 # Defaults if config is missing → workspace-write (matches Codex's own default).
 _HERMES_TO_CODEX_PERMISSION_PROFILE = {
     "auto": "workspace-write",
@@ -210,8 +210,8 @@ class CodexAppServerSession:
                 codex_bin=self._codex_bin, codex_home=self._codex_home
             )
         self._client.initialize(
-            client_name="zhenguo",
-            client_title="zhenguo",
+            client_name="songshu",
+            client_title="songshu",
             client_version=_get_zhenguo_version(),
         )
         # Permission selection is intentionally NOT sent on thread/start.
@@ -335,7 +335,7 @@ class CodexAppServerSession:
     ) -> TurnResult:
         """Send a user message and block until turn/completed, while
         forwarding server-initiated approval requests and projecting items
-        into zhenguo's messages shape.
+        into songshu's messages shape.
 
         post_tool_quiet_timeout: if codex emits a tool completion and then
         goes quiet for this many seconds without emitting another item or
@@ -366,7 +366,7 @@ class CodexAppServerSession:
         projector = CodexEventProjector()
 
         # Send turn/start with the user input. Text-only for now (codex
-        # supports rich content but zhenguo's text path is the common case).
+        # supports rich content but songshu's text path is the common case).
         try:
             ts = self._client.request(
                 "turn/start",
@@ -595,7 +595,7 @@ class CodexAppServerSession:
             logger.warning("turn/interrupt timed out")
 
     def _handle_server_request(self, req: dict) -> None:
-        """Translate a codex server request (approval) into zhenguo's approval
+        """Translate a codex server request (approval) into songshu's approval
         flow, then send the response.
 
         Method names verified live against codex 0.130.0 (Apr 2026):
@@ -628,7 +628,7 @@ class CodexAppServerSession:
             # Codex's MCP layer asks the user for structured input on
             # behalf of an MCP server (e.g. tool-call confirmation,
             # OAuth, form data). For our own zhenguo-tools callback we
-            # auto-accept — the user already approved zhenguo's tools
+            # auto-accept — the user already approved songshu's tools
             # by enabling the runtime, and we never expose anything
             # codex's built-in shell can't already do. For other MCP
             # servers we decline so the user explicitly opts in via
@@ -805,6 +805,6 @@ def _get_zhenguo_version() -> str:
     try:
         from importlib.metadata import version
 
-        return version("zhenguo")
+        return version("songshu")
     except Exception:  # pragma: no cover
         return "0.0.0"

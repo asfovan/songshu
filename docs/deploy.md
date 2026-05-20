@@ -191,7 +191,7 @@ journalctl --user -u zhenguo-dashboard -n 50 --no-pager | grep -i token
 https://songshu.example.com/?token=PASTE_TOKEN_HERE
 ```
 
-服务端验证通过后会设置 `zhenguo_dashboard_token` cookie；之后可直接打开：
+服务端验证通过后会设置 `songshu_dashboard_token` cookie；之后可直接打开：
 
 ```text
 https://songshu.example.com/
@@ -283,8 +283,8 @@ sudo certbot --nginx -d songshu.example.com
 
 ```bash
 cd ~/.zhenguo/songshu
-sudo cp deploy/nginx.conf.example /etc/nginx/conf.d/zhenguo.conf
-sudo sed -i 's/songshu.example.com/YOUR_DOMAIN_HERE/g' /etc/nginx/conf.d/zhenguo.conf
+sudo cp deploy/nginx.conf.example /etc/nginx/conf.d/songshu.conf
+sudo sed -i 's/songshu.example.com/YOUR_DOMAIN_HERE/g' /etc/nginx/conf.d/songshu.conf
 sudo nginx -t
 sudo systemctl reload nginx
 ```

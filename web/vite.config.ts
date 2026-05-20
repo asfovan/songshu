@@ -27,7 +27,7 @@ function zhenguoDevToken(): Plugin {
     /window\.__ZHENGUO_DASHBOARD_TUI__\s*=\s*(true|false)/;
 
   return {
-    name: "zhenguo:dev-session-token",
+    name: "songshu:dev-session-token",
     apply: "serve",
     async transformIndexHtml() {
       try {
@@ -36,7 +36,7 @@ function zhenguoDevToken(): Plugin {
         const match = html.match(TOKEN_RE);
         if (!match) {
           console.warn(
-            `[zhenguo] Could not find session token in ${BACKEND} — ` +
+            `[songshu] Could not find session token in ${BACKEND} — ` +
               `is \`songshu dashboard\` running? /api calls will 401.`,
           );
           return;
@@ -59,7 +59,7 @@ function zhenguoDevToken(): Plugin {
         ];
       } catch (err) {
         console.warn(
-          `[zhenguo] Dashboard at ${BACKEND} unreachable — ` +
+          `[songshu] Dashboard at ${BACKEND} unreachable — ` +
             `start it with \`songshu dashboard\` or set ZHENGUO_DASHBOARD_URL. ` +
             `(${(err as Error).message})`,
         );
@@ -73,7 +73,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "@zhenguo/ui": DESIGN_SYSTEM_PACKAGE,
+      "@songshu/ui": DESIGN_SYSTEM_PACKAGE,
     },
     // When the design-system package is symlinked via `file:../../design-language`,
     // Node's module resolution would pick up shared deps from

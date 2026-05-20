@@ -1,6 +1,6 @@
 """Anthropic Messages API adapter for Songshu.
 
-Translates between zhenguo's internal OpenAI-style message format and
+Translates between songshu's internal OpenAI-style message format and
 Anthropic's Messages API. Follows the same pattern as the codex_responses
 adapter — all provider-specific logic is isolated here.
 
@@ -954,7 +954,7 @@ def resolve_anthropic_token() -> Optional[str]:
     """Resolve an Anthropic token from all available sources.
 
     Priority:
-      1. ANTHROPIC_TOKEN env var (OAuth/setup token saved by zhenguo)
+      1. ANTHROPIC_TOKEN env var (OAuth/setup token saved by songshu)
       2. CLAUDE_CODE_OAUTH_TOKEN env var
       3. Claude Code credentials (~/.claude.json or ~/.claude/.credentials.json)
          — with automatic refresh if expired and a refresh token is available
@@ -1034,7 +1034,7 @@ def run_oauth_setup_token() -> Optional[str]:
     return None
 
 
-# ── zhenguo-native PKCE OAuth flow ────────────────────────────────────────
+# ── songshu-native PKCE OAuth flow ────────────────────────────────────────
 # Mirrors the flow used by Claude Code, pi-ai, and OpenCode.
 # Stores credentials in ~/.zhenguo/.anthropic_oauth.json (our own file).
 
@@ -1059,7 +1059,7 @@ def _generate_pkce() -> tuple:
 
 
 def run_hermes_oauth_login_pure() -> Optional[Dict[str, Any]]:
-    """Run zhenguo-native OAuth PKCE flow and return credential state."""
+    """Run songshu-native OAuth PKCE flow and return credential state."""
     import time
     import webbrowser
 

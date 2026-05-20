@@ -291,7 +291,7 @@ gateway:
   update:
     platform_not_messaging:  "✗ /update はメッセージングプラットフォームでのみ利用可能です。ターミナルで `songshu update` を実行してください。"
     not_git_repo:            "✗ Git リポジトリではありません — 更新できません。"
-    zhenguo_cmd_not_found:    "✗ `zhenguo` コマンドが見つかりません。Songshu は実行中ですが、更新コマンドは PATH 上にも現在の Python インタープリタ経由でも実行可能ファイルを見つけられませんでした。ターミナルで `songshu update` を手動で実行してみてください。"
+    songshu_cmd_not_found:    "✗ `songshu` コマンドが見つかりません。Songshu は実行中ですが、更新コマンドは PATH 上にも現在の Python インタープリタ経由でも実行可能ファイルを見つけられませんでした。ターミナルで `songshu update` を手動で実行してみてください。"
     start_failed:            "✗ 更新の開始に失敗しました: {error}"
     starting:                "⚕ Songshu の更新を開始しています… 進捗をここにストリーミングします。"
 

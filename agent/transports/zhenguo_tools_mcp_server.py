@@ -2,7 +2,7 @@
 
 When the user runs `openai/*` turns through the codex app-server, codex
 owns the loop and builds its own tool list. By default, that means
-zhenguo's richer tool surface -- web search, browser automation,
+songshu's richer tool surface -- web search, browser automation,
 delegate_task subagents, vision analysis, persistent memory, skills,
 cross-session search, image generation, TTS — is unreachable.
 
@@ -18,7 +18,7 @@ Scope (what we expose):
     _get_images / _console / _vision
   - vision_analyze                       — image inspection by vision model
   - image_generate                       — image generation
-  - skill_view, skills_list              — zhenguo's skill library
+  - skill_view, skills_list              — songshu's skill library
   - text_to_speech                       — TTS
   - kanban_* (complete/block/comment/    — kanban worker + orchestrator
     heartbeat/show/list/create/            handoff (stateless: read env var,
@@ -61,9 +61,9 @@ logger = logging.getLogger(__name__)
 #     process — codex's built-ins cover these and approval routes through
 #     codex's own UI.
 #   - delegate_task / memory / session_search / todo — these are
-#     `_AGENT_LOOP_TOOLS` in zhenguo (model_tools.py:493). They require
+#     `_AGENT_LOOP_TOOLS` in songshu (model_tools.py:493). They require
 #     the running AIAgent context to dispatch (mid-loop state), so a
-#     stateless MCP callback can't drive them. zhenguo's default runtime
+#     stateless MCP callback can't drive them. songshu's default runtime
 #     keeps these working; the codex_app_server runtime cannot.
 EXPOSED_TOOLS: tuple[str, ...] = (
     "web_search",
@@ -125,7 +125,7 @@ def _build_server() -> Any:
     mcp = FastMCP(
         "zhenguo-tools",
         instructions=(
-            "zhenguo's tool surface, exposed for use inside a Codex "
+            "songshu's tool surface, exposed for use inside a Codex "
             "session. Use these for capabilities Codex's built-in toolset "
             "doesn't cover: web search/extract, browser automation, "
             "subagent delegation, vision, image generation, persistent "
@@ -151,7 +151,7 @@ def _build_server() -> Any:
             )
             continue
 
-        description = spec.get("description") or f"zhenguo {name} tool"
+        description = spec.get("description") or f"songshu {name} tool"
         params_schema = spec.get("parameters") or {"type": "object", "properties": {}}
 
         # FastMCP wants a Python callable. Build a closure that takes the
@@ -206,7 +206,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
 
-    # Quiet mode: keep zhenguo's own banners off stdout (which is the MCP wire).
+    # Quiet mode: keep songshu's own banners off stdout (which is the MCP wire).
     os.environ.setdefault("HERMES_QUIET", "1")
     os.environ.setdefault("ZHENGUO_REDACT_SECRETS", "true")
 

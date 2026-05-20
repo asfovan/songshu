@@ -415,3 +415,43 @@ S2 起头将处理:
 - `ZHENGUO_HAZELNUT` Python 常量 + `HERMES_CADUCEUS` 死代码 alias
 - `zhenguo_home` 这类 dashboard JSON 字段名(S1 留给 schema 切换那期一并改)
 - 顺手清:`AGENTS.md` 里 `~/.zhenguo/zhenguo/` 内层路径(install.sh 已切但 AGENTS.md 文档没跟上)、`zhenguo_cli/web_server.py:125` 之类带 ZHENGUO_DASHBOARD_* env 的常量名(S2 同 env 一并)
+
+---
+
+## 10. Claude S1 Fixup(2026-05-21,acceptance 后补提交)
+
+S1 acceptance 跑独立的 §4.1.A grep 时,发现 Codex 的 `\bzhenguo (<14 cmd>) \b` 验收正则太窄,漏掉以下 6 类 `zhenguo` 残留:
+
+1. **非命令前缀的产品名引用**(英文/中文)—— "zhenguo setups vary", "machine running zhenguo", "OAuth2 setup for zhenguo" 等散文体提及
+2. **未列入白名单的子命令** —— `zhenguo kanban *` (orchestrator/worker)、`zhenguo profile *`、`zhenguo skills *`、`zhenguo teams-pipeline *`、`zhenguo webhook *`
+3. **SKILL.md frontmatter** —— `author: zhenguo`(× 6 文件)、`description:` 字段、`commands: [zhenguo]` 列表;`metadata.zhenguo:` 命名空间留 S4
+4. **Wire identifiers** —— User-Agent / X-Title / Modal app name / vite session token / `@zhenguo/ui` 前端别名 / API server `owned_by` / dashboard cookie `zhenguo_dashboard_token`
+5. **Agent 自我介绍 prompt** —— `agent/prompt_builder.py:137` "You are zhenguo, an intelligent always-on AI assistant" → "You are Songshu, an intelligent always-on AI assistant by ZhenGuo.ai"(**关键**:这是 agent 给自己的身份描述,影响每次对话的 system prompt)
+6. **i18n locale 字符串 + key 名** —— 18 个 locale 文件的 `zhenguo_cmd_not_found` key 改 `songshu_cmd_not_found`,body 里 `\`zhenguo\` 命令` 改 `\`songshu\` 命令`;`gateway/run.py:12510` 的 `t(...)` 调用方同步切
+
+涉及 **116 文件**,均为本应纳入 S1 用户面字面层的字符串。
+
+### 10.1 单独验收(fixup commit 后)
+
+- `rg -n 'zhenguo (kanban|webhook|skills|profile|teams-pipeline|setup|tools|backup|restore|update|mcp|config|dashboard|gateway|cron|acp|tui|doctor|memory|optimize|run)'`(20 子命令白名单)→ **0 行**(范围内 / 排除 packaging/homebrew + 历史 docs)
+- `songshu --version` → 仍正常,banner `Songshu v0.13.0` + 主品牌 `ZhenGuo.ai`
+- `agent/prompt_builder.py:137` agent 身份现为 `You are Songshu, an intelligent always-on AI assistant by ZhenGuo.ai`
+- 针对性测试(acp/test_auth、acp/test_server、zhenguo_cli/test_dashboard_token)78 例全 PASS
+
+### 10.2 S2/S3/S4 维度回归
+
+未越界:HOME 路径、`ZHENGUO_*` env、`from zhenguo_` import、`zhenguo-*` registry keys、内核技能目录、`metadata.zhenguo` namespace、homebrew/服务模板 全部保持基线。
+
+### 10.3 教训(写入下一阶段 plan 模板)
+
+S2/S3/S4 plan §4.1 验收 grep 不要再用 `\b<command-prefix-whitelist>\b` 这种窄正则,改成:
+
+```bash
+# 1. 子命令式残留:更宽的子命令枚举,或者干脆所有 `\bzhenguo \w+`
+rg -n '\bzhenguo (\w+)' ...
+
+# 2. 散文体产品名引用:所有 `\bzhenguo\b`,然后白名单过滤
+rg -n '\bzhenguo\b' ... | rg -v '<known S2/S3/S4 patterns>'
+```
+
+S2/S3/S4 plan 起草时把这点写进 §4.1。

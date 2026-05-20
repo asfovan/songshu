@@ -291,7 +291,7 @@ gateway:
   update:
     platform_not_messaging:  "✗ /update è disponibile solo dalle piattaforme di messaggistica. Esegui `songshu update` dal terminale."
     not_git_repo:            "✗ Non è un repository git — impossibile aggiornare."
-    zhenguo_cmd_not_found:    "✗ Impossibile localizzare il comando `zhenguo`. Songshu è in esecuzione, ma il comando di aggiornamento non ha trovato l'eseguibile nel PATH o tramite l'interprete Python attuale. Prova a eseguire `songshu update` manualmente nel terminale."
+    songshu_cmd_not_found:    "✗ Impossibile localizzare il comando `songshu`. Songshu è in esecuzione, ma il comando di aggiornamento non ha trovato l'eseguibile nel PATH o tramite l'interprete Python attuale. Prova a eseguire `songshu update` manualmente nel terminale."
     start_failed:            "✗ Avvio dell'aggiornamento non riuscito: {error}"
     starting:                "⚕ Avvio dell'aggiornamento di Songshu… mostrerò qui i progressi in streaming."
 

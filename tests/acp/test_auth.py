@@ -92,7 +92,7 @@ class TestBuildAuthMethods:
             {
                 "args": ["--setup"],
                 "description": (
-                    "Open zhenguo's interactive model/provider setup in a terminal. "
+                    "Open songshu's interactive model/provider setup in a terminal. "
                     "Use this when songshu has not been configured on this machine yet."
                 ),
                 "id": TERMINAL_SETUP_AUTH_METHOD_ID,

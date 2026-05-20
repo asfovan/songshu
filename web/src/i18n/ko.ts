@@ -266,7 +266,7 @@ export const ko: Translations = {
     enableRuntime: "활성화",
     forceReinstall: "강제 재설치 (기존 폴더를 먼저 삭제)",
     headline:
-      "ZhenGuo 플러그인을 검색, 설치, 활성화 및 업데이트합니다 (`zhenguo plugins` 동등).",
+      "ZhenGuo 플러그인을 검색, 설치, 활성화 및 업데이트합니다 (`songshu plugins` 동등).",
     identifierLabel: "Git URL 또는 owner/repo",
     inactive: "비활성",
     installBtn: "Git에서 설치",

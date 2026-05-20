@@ -28,7 +28,7 @@ def has_provider() -> bool:
 
 
 def build_auth_methods() -> list[Any]:
-    """Return registry-compatible ACP auth methods for zhenguo.
+    """Return registry-compatible ACP auth methods for songshu.
 
     The official ACP registry validates that agents advertise at least one
     usable auth method during the initial handshake. A fresh Zed install may
@@ -58,7 +58,7 @@ def build_auth_methods() -> list[Any]:
             id=TERMINAL_SETUP_AUTH_METHOD_ID,
             name="Configure songshu provider",
             description=(
-                "Open zhenguo's interactive model/provider setup in a terminal. "
+                "Open songshu's interactive model/provider setup in a terminal. "
                 "Use this when songshu has not been configured on this machine yet."
             ),
             type="terminal",

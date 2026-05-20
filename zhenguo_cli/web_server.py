@@ -123,7 +123,7 @@ def _load_or_create_session_token() -> str:
 
 _SESSION_TOKEN = _load_or_create_session_token()
 _SESSION_HEADER_NAME = "X-Songshu-Session-Token"
-_DASHBOARD_AUTH_COOKIE = "zhenguo_dashboard_token"
+_DASHBOARD_AUTH_COOKIE = "songshu_dashboard_token"
 
 # In-browser Chat tab (/chat, /api/pty, …).  Off unless ``songshu dashboard --tui``
 # or ZHENGUO_DASHBOARD_TUI=1.  Set from :func:`start_server`.

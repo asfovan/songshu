@@ -1,8 +1,8 @@
-# Zhenguo 本机启动指南
+# Songshu 本机启动指南
 
-> 适用于当前这台 Windows + WSL2 机器。日常使用方式是：在 Windows 上用 WindTerm 连接 WSL，进入 `/home/asfos/zhenguo` 后启动 zhenguo 服务，再在 Windows 浏览器打开 dashboard。
+> 适用于当前这台 Windows + WSL2 机器。日常使用方式是：在 Windows 上用 WindTerm 连接 WSL，进入 `/home/asfos/zhenguo` 后启动 songshu 服务，再在 Windows 浏览器打开 dashboard。
 >
-> 与上游 `hermes` baseline（`/home/asfos/hermes`）是两套独立环境，互不影响。本指南只覆盖 zhenguo。
+> 与上游 `hermes` baseline（`/home/asfos/hermes`）是两套独立环境，互不影响。本指南只覆盖 songshu（agent 产品名,父品牌 ZhenGuo.ai）。
 
 ## 这几个地址分别是什么
 
@@ -56,13 +56,13 @@ sudo systemctl status ssh
 sudo systemctl restart ssh
 ```
 
-### 3. 进入 zhenguo 工作目录
+### 3. 进入 songshu 工作目录
 
 ```bash
 cd /home/asfos/zhenguo
 ```
 
-`zhenguo` 命令当前装在项目 venv 里（`/home/asfos/zhenguo/.venv/bin/zhenguo`），全局 PATH 上没有同名命令，所以日常用 `uv run zhenguo ...` 调起，或先 `source .venv/bin/activate` 再直接敲 `zhenguo ...`。
+`songshu` 命令当前装在项目 venv 里（`/home/asfos/zhenguo/.venv/bin/songshu`），全局 PATH 上没有同名命令，所以日常用 `uv run songshu ...` 调起，或先 `source .venv/bin/activate` 再直接敲 `songshu ...`。
 
 ### 4. 启动 dashboard
 
@@ -76,7 +76,7 @@ uv run songshu dashboard --no-open --host 127.0.0.1 --port 9119
 
 ### 5. 启动 gateway（按需）
 
-新开一个 WindTerm 终端，进入 zhenguo 工作目录：
+新开一个 WindTerm 终端，进入 songshu 工作目录：
 
 ```bash
 cd /home/asfos/zhenguo
@@ -178,7 +178,7 @@ journalctl --user -u zhenguo-gateway -n 100 --no-pager
 dashboard 跑成 systemd service 时，unit 默认带 `ZHENGUO_DASHBOARD_REQUIRE_TOKEN=1`，前台 `uv run songshu dashboard` 不会带这条。开启后行为如下：
 
 - 第一次访问必须带 token：`http://localhost:9119/?token=<token>`
-- 验证通过会写 `zhenguo_dashboard_token` cookie，之后浏览器免 token 访问
+- 验证通过会写 `songshu_dashboard_token` cookie，之后浏览器免 token 访问
 - token 存放在 `~/.zhenguo/dashboard_token`（权限 `0600`），dashboard 首次启动自动生成
 
 取 token：
@@ -266,7 +266,7 @@ uv run songshu dashboard --stop
 tmux kill-session -t zhenguo-gateway
 ```
 
-zhenguo 自检：
+songshu 自检：
 
 ```bash
 uv run songshu doctor
@@ -278,7 +278,7 @@ uv run songshu doctor
 |---|---|
 | `localhost:9119` 打不开 | 通常是 dashboard 没启动。先跑 `uv run songshu dashboard --status` 和 `ss -tlnp \| grep 9119`。 |
 | 浏览器进页面被要求填 token | dashboard 跑成了 systemd service（`ZHENGUO_DASHBOARD_REQUIRE_TOKEN=1` 生效）。用 `cat ~/.zhenguo/dashboard_token` 取出 token，访问 `http://localhost:9119/?token=<token>` 即可设 cookie。 |
-| 外部前端提示 `zhenguo 接口不可用` 或 8642 连不上 | gateway API server 没启用。重启 gateway 时加 `API_SERVER_ENABLED=true`，或写进 `~/.zhenguo/.env`。 |
+| 外部前端提示 `songshu 接口不可用` 或 8642 连不上 | gateway API server 没启用。重启 gateway 时加 `API_SERVER_ENABLED=true`，或写进 `~/.zhenguo/.env`。 |
 | `uv run songshu dashboard --status` 显示没有进程 | 重新执行 `uv run songshu dashboard --no-open --host 127.0.0.1 --port 9119`，或用 `uv run songshu dashboard start`（service 模式）。 |
 | dashboard 状态里 `gateway_running:false` | dashboard 在，但 gateway 没有起来。按 §5 启动 gateway，或 `uv run songshu gateway start`。 |
 | gateway 日志出现 `telegram connect timed out after 30s` | Telegram 连接失败，API server 也可能起不来。先确认当前 WSL 终端里有可用代理：`env \| grep -i proxy`，再重新启动 gateway。 |
@@ -291,8 +291,8 @@ uv run songshu doctor
 
 | 项 | 值 |
 |---|---|
-| zhenguo 工作目录 | `/home/asfos/zhenguo` |
-| `zhenguo` 命令 | `/home/asfos/zhenguo/.venv/bin/zhenguo`（日常用 `uv run zhenguo ...` 调起） |
+| songshu 工作目录 | `/home/asfos/zhenguo`（本机仓库路径,GH rename 在 S4） |
+| `songshu` 命令 | `/home/asfos/zhenguo/.venv/bin/songshu`（日常用 `uv run songshu ...` 调起） |
 | Python 依赖管理 | `uv`（`uv sync` 安装 / 更新依赖） |
 | 前端目录 | `/home/asfos/zhenguo/web/`（`npm install` 后会被 `songshu dashboard` 自动构建） |
 | 数据目录 | `~/.zhenguo/`（profile、token、`.env`、日志等） |

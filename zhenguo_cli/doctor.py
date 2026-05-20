@@ -19,7 +19,7 @@ PROJECT_ROOT = get_project_root()
 ZHENGUO_HOME = get_zhenguo_home()
 _DHH = display_zhenguo_home()  # user-facing display path (e.g. ~/.zhenguo or ~/.zhenguo/profiles/coder)
 
-# Load environment variables from the zhenguo .env so API key checks work.
+# Load environment variables from the songshu .env so API key checks work.
 _env_path = get_env_path()
 load_hermes_dotenv(hermes_home=_env_path.parent, project_env=PROJECT_ROOT / ".env")
 
@@ -89,7 +89,7 @@ def _termux_install_all_fallback_notes() -> list[str]:
 
 
 def _has_provider_env_config(content: str) -> bool:
-    """Return True when the zhenguo .env contains provider auth/base URL settings."""
+    """Return True when the songshu .env contains provider auth/base URL settings."""
     return any(key in content for key in _PROVIDER_ENV_HINTS)
 
 
@@ -270,7 +270,7 @@ def run_doctor(args):
     ack_target = getattr(args, 'ack', None)
 
     # Doctor runs from the interactive CLI, so CLI-gated tool availability
-    # checks (like cronjob management) should see the same context as `zhenguo`.
+    # checks (like cronjob management) should see the same context as `songshu`.
     os.environ.setdefault("HERMES_INTERACTIVE", "1")
 
     # Handle `songshu doctor --ack <id>` as a fast path. Persist the ack and

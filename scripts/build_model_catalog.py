@@ -44,7 +44,7 @@ def build_catalog() -> dict:
         "version": CATALOG_VERSION,
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "metadata": {
-            "source": "zhenguo repo",
+            "source": "songshu repo",
             "docs": "https://asfovan.github.io/zhenguo/reference/model-catalog",
         },
         "providers": {

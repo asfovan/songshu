@@ -266,7 +266,7 @@ export const tr: Translations = {
     enableRuntime: "Etkinleştir",
     forceReinstall: "Yeniden yüklemeyi zorla (önce mevcut klasörü sil)",
     headline:
-      "ZhenGuo eklentilerini keşfedin, yükleyin, etkinleştirin ve güncelleyin (`zhenguo plugins` ile eşdeğer).",
+      "ZhenGuo eklentilerini keşfedin, yükleyin, etkinleştirin ve güncelleyin (`songshu plugins` ile eşdeğer).",
     identifierLabel: "Git URL veya owner/repo",
     inactive: "pasif",
     installBtn: "Git'ten yükle",

@@ -6,7 +6,7 @@ sounddevice or system audio players.
 
 Dependencies (optional):
     pip install sounddevice numpy
-    or: pip install zhenguo[voice]
+    or: pip install songshu[voice]
 """
 
 import logging

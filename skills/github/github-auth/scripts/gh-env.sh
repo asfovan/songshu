@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GitHub environment detection helper for zhenguo skills.
+# GitHub environment detection helper for songshu skills.
 #
 # Usage (via terminal tool):
 #   source skills/github/github-auth/scripts/gh-env.sh

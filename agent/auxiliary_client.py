@@ -275,7 +275,7 @@ _PROVIDERS_WITHOUT_VISION: frozenset = frozenset({
 # reads; the previous `X-OpenRouter-Title` label was not recognized there.
 _OR_HEADERS_BASE = {
     "HTTP-Referer": "https://github.com/asfovan/zhenguo",
-    "X-Title": "zhenguo",
+    "X-Title": "songshu",
     "X-OpenRouter-Categories": "productivity,cli-agent",
 }
 
@@ -355,8 +355,8 @@ from zhenguo_cli import __version__ as _HERMES_VERSION
 
 _AI_GATEWAY_HEADERS = {
     "HTTP-Referer": "https://github.com/asfovan/zhenguo",
-    "X-Title": "zhenguo",
-    "User-Agent": f"zhenguo/{_HERMES_VERSION}",
+    "X-Title": "songshu",
+    "User-Agent": f"songshu/{_HERMES_VERSION}",
 }
 
 # Default auxiliary models per provider

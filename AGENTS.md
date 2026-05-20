@@ -8,7 +8,7 @@
 ## 一、项目状态
 
 - **项目名**:ZhenGuo(中文 **榛果**,hazelnut,🐿️)—— **不是"真果"**。LLM 在无中文锚点时容易猜错字,代码 / 文档 / persona 出现中文时一律用 `榛果`。
-- **来源**:fork from `hermes`,改名为 zhenguo,后端 + `web/` 前端**单仓库**。
+- **来源**:fork from `hermes`,改名为 songshu,后端 + `web/` 前端**单仓库**。
 - **位置**:`/home/asfos/zhenguo/`(WSL,dev repo)。所有开发 / 构建 / 测试 / 部署都在 Linux 环境。Windows 仅作 IDE 编辑入口(VS Code Remote-WSL 推荐)。
 - **主大纲**:`docs/development/zhenguo-立项大纲.md`(Phase Z0 → Z8 + A0,工时预估见文件内)。
 - **改造目标**:做减法(IM 28→7、provider 29→~7、skill 默认禁用)+ 响应优化(4 个 hotspot)+ 全局改名。
@@ -32,7 +32,7 @@
 | `~/.zhenguo/zhenguo/` | install.sh 装出来的**运行时副本**(editable venv) |
 | `~/.zhenguo/` | **ZHENGUO_HOME 数据**(.env / config.yaml / SOUL.md / sessions / profiles / logs / ...) |
 
-用户敲 `zhenguo`(`~/.local/bin/zhenguo` wrapper)走的是**运行时副本**,**不是 dev repo**。
+用户敲 `zhenguo`(`~/.local/bin/songshu` wrapper)走的是**运行时副本**,**不是 dev repo**。
 
 ### install.sh 默认路径
 
@@ -62,7 +62,7 @@ Codex 每次把代码合并进 main 并 push 之后,如果 `~/.zhenguo/zhenguo` 
 
 要点:
 
-- editable install(`__editable__.zhenguo-*.pth`),纯 Python 改动 `git pull` 后即时生效,**不需 reinstall**
+- editable install(`__editable__.songshu-*.pth`),纯 Python 改动 `git pull` 后即时生效,**不需 reinstall**
 - install.sh 用的目录名是 `venv/`(不带点),不是 dev repo 的 `.venv/`;`uv pip install` 必须显式 `VIRTUAL_ENV=$(pwd)/venv`,否则会在旁边新建一个 `.venv` 孤儿
 - 副本 remote 应该是 SSH;如发现是 HTTPS(install.sh 历史上走过 fallback),执行 `git remote set-url origin git@github.com:asfovan/zhenguo.git`
 - 副本不存在(用户没在本机装运行时)则整个同步动作跳过

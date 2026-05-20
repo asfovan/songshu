@@ -145,12 +145,12 @@ Behavioral rules:
 Useful commands:
 
 ```bash
-zhenguo skills list
-zhenguo skills search QUERY
-zhenguo skills install ID
-zhenguo skills inspect ID
-zhenguo skills config
-zhenguo skills update
+songshu skills list
+songshu skills search QUERY
+songshu skills install ID
+songshu skills inspect ID
+songshu skills config
+songshu skills update
 ```
 
 ## Development Notes
@@ -190,6 +190,6 @@ Testing convention for phase-level validation is the two-step pytest method desc
 | Provider/model selection | `zhenguo model`, `zhenguo_cli/model_switch.py` |
 | Gateway | `songshu gateway --help`, `gateway/`, `zhenguo_cli/gateway.py` |
 | Dashboard | `songshu dashboard --port 9119`, `web/`, `zhenguo_cli/web_server.py` |
-| Skills | `zhenguo skills --help`, `agent/skill_utils.py`, `tools/skills_tool.py` |
+| Skills | `songshu skills --help`, `agent/skill_utils.py`, `tools/skills_tool.py` |
 | Data directory | `~/.zhenguo/`, `ZHENGUO_HOME`, `zhenguo_constants.py` |
 | Project status | `docs/development/zhenguo-立项大纲.md` |

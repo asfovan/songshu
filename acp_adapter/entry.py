@@ -159,7 +159,7 @@ def _run_setup() -> None:
 
     old_argv = sys.argv[:]
     try:
-        sys.argv = [old_argv[0] if old_argv else "zhenguo", "model"]
+        sys.argv = [old_argv[0] if old_argv else "songshu", "model"]
         zhenguo_main()
     finally:
         sys.argv = old_argv

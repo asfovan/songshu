@@ -111,7 +111,7 @@ function Ensure-Node {
         $zipName = $matches[0].Value
         $zipUrl = "$indexUrl$zipName"
 
-        $tmpDir = Join-Path $env:TEMP "zhenguo-node-$([guid]::NewGuid().ToString('N'))"
+        $tmpDir = Join-Path $env:TEMP "songshu-node-$([guid]::NewGuid().ToString('N'))"
         New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
         $zipPath = Join-Path $tmpDir $zipName
 

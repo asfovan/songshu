@@ -306,7 +306,7 @@ gateway:
   update:
     platform_not_messaging:  "✗ /update is only available from messaging platforms. Run `songshu update` from the terminal."
     not_git_repo:            "✗ Not a git repository — cannot update."
-    zhenguo_cmd_not_found:    "✗ Could not locate the `zhenguo` command. Songshu is running, but the update command could not find the executable on PATH or via the current Python interpreter. Try running `songshu update` manually in your terminal."
+    songshu_cmd_not_found:    "✗ Could not locate the `songshu` command. Songshu is running, but the update command could not find the executable on PATH or via the current Python interpreter. Try running `songshu update` manually in your terminal."
     start_failed:            "✗ Failed to start update: {error}"
     starting:                "⚕ Starting Songshu update… I'll stream progress here."
 

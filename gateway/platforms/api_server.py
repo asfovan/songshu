@@ -17,7 +17,7 @@ Exposes an HTTP server with endpoints:
 - GET  /health/detailed            — rich status for cross-container dashboard probing
 
 Any OpenAI-compatible frontend (Open WebUI, LobeChat, LibreChat,
-AnythingLLM, NextChat, ChatBox, etc.) can connect to zhenguo
+AnythingLLM, NextChat, ChatBox, etc.) can connect to songshu
 through this adapter by pointing at http://localhost:8642/v1.
 
 Requires:
@@ -599,7 +599,7 @@ class APIServerAdapter(BasePlatformAdapter):
     OpenAI-compatible HTTP API server adapter.
 
     Runs an aiohttp web server that accepts OpenAI-format requests
-    and routes them through zhenguo's AIAgent.
+    and routes them through songshu's AIAgent.
     """
 
     def __init__(self, config: PlatformConfig):
@@ -1030,7 +1030,7 @@ class APIServerAdapter(BasePlatformAdapter):
                     "id": self._model_name,
                     "object": "model",
                     "created": int(time.time()),
-                    "owned_by": "zhenguo",
+                    "owned_by": "songshu",
                     "permission": [],
                     "root": self._model_name,
                     "parent": None,
@@ -1050,7 +1050,7 @@ class APIServerAdapter(BasePlatformAdapter):
             return auth_err
 
         return web.json_response({
-            "object": "zhenguo.api_server.capabilities",
+            "object": "songshu.api_server.capabilities",
             "platform": "zhenguo-agent",
             "model": self._model_name,
             "auth": {
@@ -1446,7 +1446,7 @@ class APIServerAdapter(BasePlatformAdapter):
                 err_type="server_error",
                 code="agent_incomplete",
             )
-            err_body["error"]["zhenguo"] = {
+            err_body["error"]["songshu"] = {
                 "completed": completed,
                 "partial": is_partial,
                 "failed": is_failed,
@@ -1481,7 +1481,7 @@ class APIServerAdapter(BasePlatformAdapter):
             },
         }
         if is_partial or is_failed or not completed:
-            response_data["zhenguo"] = {
+            response_data["songshu"] = {
                 "completed": completed,
                 "partial": is_partial,
                 "failed": is_failed,

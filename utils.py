@@ -1,4 +1,4 @@
-"""Shared utility functions for zhenguo."""
+"""Shared utility functions for songshu."""
 
 import json
 import logging

@@ -266,7 +266,7 @@ export const ru: Translations = {
     enableRuntime: "Включить",
     forceReinstall: "Принудительная переустановка (сначала удалить существующую папку)",
     headline:
-      "Поиск, установка, включение и обновление плагинов ZhenGuo (аналог `zhenguo plugins`).",
+      "Поиск, установка, включение и обновление плагинов ZhenGuo (аналог `songshu plugins`).",
     identifierLabel: "Git URL или owner/repo",
     inactive: "неактивно",
     installBtn: "Установить из Git",

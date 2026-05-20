@@ -2120,7 +2120,7 @@ This skill is designed for the zhenguo agent. It uses songshu tools, delegation,
 
 ### Related Skills
 
-Compose this skill with other zhenguo skills for specific phases:
+Compose this skill with other songshu skills for specific phases:
 
 | Skill | When to Use | How to Load |
 |-------|-------------|-------------|

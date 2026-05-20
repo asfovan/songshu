@@ -81,7 +81,7 @@ def _send_imap_id(imap: "imaplib.IMAP4") -> None:
         imap.xatom(
             "ID",
             f'("name" "zhenguo-agent" "version" "{_zhenguo_version}" '
-            '"vendor" "zhenguo" '
+            '"vendor" "songshu" '
             '"support-url" "https://github.com/asfovan/zhenguo")',
         )
     except Exception as e:  # noqa: BLE001 — best-effort, never fatal

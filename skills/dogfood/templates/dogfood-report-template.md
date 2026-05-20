@@ -3,7 +3,7 @@
 **Target:** {target_url}
 **Date:** {date}
 **Scope:** {scope_description}
-**Tester:** zhenguo (automated exploratory QA)
+**Tester:** songshu (automated exploratory QA)
 
 ---
 

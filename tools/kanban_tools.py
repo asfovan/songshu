@@ -8,7 +8,7 @@ Why tools instead of just shelling out to ``hermes kanban``?
 
 1. **Backend portability.** A worker whose terminal tool points at Modal
    / Singularity / SSH would run ``songshu kanban complete ...``
-   inside the remote sandbox, where ``zhenguo`` may not be installed and
+   inside the remote sandbox, where ``songshu`` may not be installed and
    the DB isn't mounted. Tools run in the agent's Python process, so they
    always reach ``~/.zhenguo/kanban.db`` regardless of terminal backend.
 

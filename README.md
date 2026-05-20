@@ -1,6 +1,6 @@
 > songshu is a fork of [hermes-agent](https://github.com/NousResearch/hermes-agent). The upstream baseline is recorded in [UPSTREAM.md](./UPSTREAM.md); the current project outline is [docs/development/zhenguo-立项大纲.md](./docs/development/zhenguo-立项大纲.md).
 
-# zhenguo
+# songshu
 
 songshu is an always-on LLM agent platform for Linux/WSL/VPS deployments. It starts from the upstream hermes-agent baseline recorded in [UPSTREAM.md](./UPSTREAM.md), then narrows the surface area around the features this fork actually needs: messaging gateway, browser dashboard, OpenAI-compatible API server, selected model providers, selected skills, and response-latency work.
 
@@ -9,7 +9,7 @@ The current repository has completed the core Z-series reduction work and is now
 ## Current Scope
 
 - Python package: `zhenguo_cli`
-- Primary CLI: `zhenguo`
+- Primary CLI: `songshu`
 - Data directory: `~/.zhenguo`
 - Dashboard frontend: `web/`
 - Upstream release notes, public website, GitHub templates, and Docker install artifacts are removed in this fork

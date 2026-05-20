@@ -25,18 +25,18 @@ def get_env_value(name: str, default=None):
 
 
 def zhenguo_xai_user_agent() -> str:
-    """Return a stable zhenguo-specific User-Agent for xAI HTTP calls."""
+    """Return a stable songshu-specific User-Agent for xAI HTTP calls."""
     try:
         from zhenguo_cli import __version__
     except Exception:
         __version__ = "unknown"
-    return f"zhenguo/{__version__}"
+    return f"songshu/{__version__}"
 
 
 def resolve_xai_http_credentials() -> Dict[str, str]:
     """Resolve bearer credentials for direct xAI HTTP endpoints.
 
-    Prefers zhenguo-managed xAI OAuth credentials when available, then falls back
+    Prefers songshu-managed xAI OAuth credentials when available, then falls back
     to ``XAI_API_KEY`` resolved via ``zhenguo_cli.config.get_env_value`` so keys
     stored in ``~/.zhenguo/.env`` (the standard songshu location) are honored -
     not just ones already exported into ``os.environ``. This keeps direct xAI

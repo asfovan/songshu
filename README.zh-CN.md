@@ -9,7 +9,7 @@ Songshu 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基�
 ## 当前范围
 
 - Python 包：`zhenguo_cli`
-- 主 CLI：`zhenguo`
+- 主 CLI：`songshu`
 - 数据目录：`~/.zhenguo`
 - Dashboard 前端：`web/`
 - 已删除上游 release notes、公开 website、GitHub 模板/CI、Docker 安装产物

@@ -3835,7 +3835,7 @@ class GatewayRunner:
         # (no permission, topics-mode off, parent is a DM, etc.). When
         # None we fall through to using the home channel directly — the
         # synthetic turn still lands; just without thread isolation.
-        thread_name = f"zhenguo — {cli_title}"
+        thread_name = f"songshu — {cli_title}"
         try:
             new_thread_id = await adapter.create_handoff_thread(
                 str(home.chat_id), thread_name,
@@ -12507,7 +12507,7 @@ class GatewayRunner:
 
         zhenguo_cmd = _resolve_zhenguo_bin()
         if not zhenguo_cmd:
-            return t("gateway.update.zhenguo_cmd_not_found")
+            return t("gateway.update.songshu_cmd_not_found")
 
         pending_path = _hermes_home / ".update_pending.json"
         output_path = _hermes_home / ".update_output.txt"

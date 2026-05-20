@@ -134,7 +134,7 @@ def _strip_yaml_frontmatter(content: str) -> str:
 # =========================================================================
 
 DEFAULT_AGENT_IDENTITY = (
-    "You are zhenguo, an intelligent always-on AI assistant. "
+    "You are Songshu, an intelligent always-on AI assistant by ZhenGuo.ai. "
     "You are helpful, knowledgeable, and direct. You assist users with a wide "
     "range of tasks including answering questions, writing and editing code, "
     "analyzing information, creative work, and executing actions via your tools. "
@@ -144,7 +144,7 @@ DEFAULT_AGENT_IDENTITY = (
 )
 
 ZHENGUO_AGENT_HELP_GUIDANCE = (
-    "If the user asks about configuring, setting up, or using zhenguo "
+    "If the user asks about configuring, setting up, or using songshu "
     "itself, load the `zhenguo-agent` skill with skill_view(name='zhenguo-agent') "
     "before answering. Docs: https://github.com/asfovan/zhenguo"
 )

@@ -295,7 +295,7 @@ gateway:
   update:
     platform_not_messaging:  "✗ Tá /update ar fáil amháin ó ardáin teachtaireachtaí. Rith `songshu update` ón teirminéal."
     not_git_repo:            "✗ Ní stór git é seo — ní féidir nuashonrú."
-    zhenguo_cmd_not_found:    "✗ Níorbh fhéidir an t-ordú `zhenguo` a aimsiú. Tá Songshu ag rith, ach níorbh fhéidir leis an ordú nuashonraithe an inrite a aimsiú ar PATH ná tríd an léirmhínitheoir Python reatha. Bain triail as `songshu update` a rith de láimh i do theirminéal."
+    songshu_cmd_not_found:    "✗ Níorbh fhéidir an t-ordú `songshu` a aimsiú. Tá Songshu ag rith, ach níorbh fhéidir leis an ordú nuashonraithe an inrite a aimsiú ar PATH ná tríd an léirmhínitheoir Python reatha. Bain triail as `songshu update` a rith de láimh i do theirminéal."
     start_failed:            "✗ Theip ar nuashonrú a thosú: {error}"
     starting:                "⚕ Ag tosú nuashonrú Songshu… Cuirfidh mé an dul chun cinn ar shruth anseo."
 

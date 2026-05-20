@@ -1,7 +1,7 @@
 """Auto-installation of LSP server binaries.
 
 Tries to install missing servers using whatever package manager is
-appropriate.  All installs go to a zhenguo-owned bin staging dir,
+appropriate.  All installs go to a songshu-owned bin staging dir,
 ``<ZHENGUO_HOME>/lsp/bin/``, so we don't pollute the user's global
 toolchain.
 
@@ -111,7 +111,7 @@ _install_lock_meta = threading.Lock()
 
 
 def zhenguo_lsp_bin_dir() -> Path:
-    """Return the zhenguo-owned bin staging dir for LSP servers."""
+    """Return the songshu-owned bin staging dir for LSP servers."""
     home = os.environ.get("ZHENGUO_HOME")
     if home is None:
         home = os.path.join(os.path.expanduser("~"), ".zhenguo")
