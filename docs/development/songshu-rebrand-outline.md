@@ -142,7 +142,7 @@ S0 基线脚本需要把以下模式从 grep 命中里剔除,作为允许保留�
 
 风险:**无**
 
-**实际产出**:`phase-s0-plan.md` + `phase-s0-notes.md`;outline §2.1 / §2.2 / §5.1 已按 S0 实测同步(详见 `phase-s0-notes.md` §5.1 偏差表)。
+**实际产出**:`phase-s0-plan.md` + `phase-s0-notes.md`;outline §2.1 / §2.2 / §5.1 已按 S0 实测同步(详见 `phase-s0-notes.md` §5.1 偏差表)。已 `--no-ff` 合入 main(`6acb08813`)。
 
 ### S1 — 用户面 CLI(1–2d)
 
