@@ -182,6 +182,15 @@ S0 基线脚本需要把以下模式从 grep 命中里剔除,作为允许保留�
 - `songshu config get/set/unset KEY`
 - `rg ZHENGUO_` 应为 0(白名单除外)
 
+**S2 实测补充(2026-05-21)**:
+
+- 全量 pytest 最终通过:`18859 passed, 159 skipped, 186 warnings in 0:24:38`。S2 这种 env/HOME 大面替换必须跑全量,不能只靠 grep + targeted tests 收尾。
+- Step A baseline 曾在 98% 附近被人工终止,不是确定死锁;尾部慢段会反复出现 `localhost:1234` timeout 和 `ValueError: I/O operation on closed file` logging 噪声。后续不要看到这类日志就中断,先用 `tail` / `stat` / `ps` 确认日志是否还在增长、worker 是否还活着。
+- 本机 `/tmp/.git` 空目录会污染 LSP workspace 测试,导致 `test_find_git_worktree_returns_none_outside_repo` 一类用例误判 `/tmp` 是 git worktree。跑全量前先检查 `find /tmp -maxdepth 1 -name .git -type d -empty -print`,若只是空目录则 `rmdir /tmp/.git`;更稳的是给测试设置干净 `TMPDIR`。
+- 机械替换容易越过 S2 边界。S2 后必须用 base commit 同一套命令对账 S3/S4 维度,尤其是 `agent/transports/zhenguo_tools_mcp_server.py`、`zhenguo-tools` / `zhenguo-mcp` registry keys、`@zhenguo/ui` 前端包名。S2 只改 env/HOME/dunder/flag,不要顺手改模块名、工具键或 npm scope。
+- Web build 是独立 gate。S2 期间 `@zhenguo/ui` 保留为 S4 范围,但 Vite 仍需要 alias 才能 resolve design system;后续大面 rename 后必须跑 `(cd web && npm run build)`。
+- 测试日志是 `*.log`,默认被 `.gitignore` 排除。phase notes 里记录摘要和关键命令即可,不要以为写到 `docs/benchmarks/*.log` 就会自动进入 commit。
+
 ### S3 — Python 根模块 mass rename(2–3d,**最高风险**)
 
 **目标**:5 个根模块 + `zhenguo_cli/` 包 + MCP 服务模块,**一次性**重命名 + 全仓 import 重写,单 commit 提交,失败即整体 revert。
@@ -320,6 +329,15 @@ rg -i 'zhenguo' \
 - Step A:rename 前在 base commit 跑 `pytest --maxfail=0 -q`,记基线(已知失败集合 K_base)
 - Step B:rename 后跑同一组,新失败集合 = K_after \ K_base 应为 ∅
 - 任何 K_after \ K_base 中的失败,要分类为"机械 rename 漏改"或"无关回归",前者必须修
+
+#### 5.3.1 全量 pytest 防坑清单(S2 实测固化)
+
+- 跑全量前先清本机环境污染:`/tmp/.git` 这类空 git marker 会让 LSP workspace 测试失败。只在确认为空目录时删除;不确定就改用干净 `TMPDIR`。
+- 全量命令建议写日志:`uv run pytest --maxfail=0 -q -p no:cacheprovider > docs/benchmarks/pytest-sN-stepB.log 2>&1`。执行中用 `tail -n 20` 看进度,用 `stat -c '%s %y'` 看日志是否增长,用 `ps` 看 pytest / xdist worker 是否仍在。
+- 末尾 96%–99% 可能持续很久,常见噪声包括本地 `http://localhost:1234/v1` timeout、OpenAI client retry、logging stream 已关闭后的 `ValueError`。这些不等价于 pytest 失败;以 pytest 最终退出码和 summary 为准。
+- 先跑失败子集修机械漏改,再跑全量。S2 中先把 LSP、API extras、provider User-Agent、MCP registry key 相关 targeted tests 清绿,再跑 24 分钟全量,避免每次都用全量定位一个旧断言。
+- 任何 mass rename 后都要补 S3/S4 边界对账,不要只看 S2 grep。推荐同时跑 current 和 base commit 的计数,确认 Python import/module ref、registry key、核心技能目录、前端 npm scope 没有漂。
+- `pwsh`、浏览器、外部服务等本机缺失项要在 phase notes 明确记录为 skipped/unavailable,不要静默当作通过。
 
 ### 5.4 端到端(全阶段完成后跑一次)
 
