@@ -7,10 +7,10 @@
 #
 # Strategy (first hit wins — respects the user's existing tooling):
 #   1. modern `node` already on PATH
-#   2. ~/.zhenguo/node/ from a prior Hermes-managed install
+#   2. ~/.songshu/node/ from a prior Hermes-managed install
 #   3. fnm, proto, nvm (in that order) if the user already uses a version manager
 #   4. Termux `pkg`, macOS Homebrew
-#   5. pinned nodejs.org tarball into ~/.zhenguo/node/ (always works, zero shell rc edits)
+#   5. pinned nodejs.org tarball into ~/.songshu/node/ (always works, zero shell rc edits)
 #
 # Usage:
 #   source scripts/lib/node-bootstrap.sh
@@ -20,12 +20,12 @@
 # Env inputs (set before sourcing to override defaults):
 #   HERMES_NODE_MIN_VERSION   (default: 20)   — accepted on PATH
 #   HERMES_NODE_TARGET_MAJOR  (default: 22)   — installed when we install
-#   ZHENGUO_HOME               (default: $HOME/.zhenguo)
+#   SONGSHU_HOME               (default: $HOME/.songshu)
 # ============================================================================
 
 HERMES_NODE_MIN_VERSION="${HERMES_NODE_MIN_VERSION:-20}"
 HERMES_NODE_TARGET_MAJOR="${HERMES_NODE_TARGET_MAJOR:-22}"
-ZHENGUO_HOME="${ZHENGUO_HOME:-$HOME/.zhenguo}"
+SONGSHU_HOME="${SONGSHU_HOME:-$HOME/.songshu}"
 HERMES_NODE_AVAILABLE=false
 
 # ---------------------------------------------------------------------------
@@ -167,7 +167,7 @@ _nb_install_bundled_node() {
         _nb_warn "Download failed"; rm -rf "$tmp"; return 1
     }
 
-    _nb_log "Extracting to $ZHENGUO_HOME/node/..."
+    _nb_log "Extracting to $SONGSHU_HOME/node/..."
     if [[ "$tarball" == *.tar.xz ]]; then
         tar xf  "$tmp/$tarball" -C "$tmp" || { rm -rf "$tmp"; return 1; }
     else
@@ -182,19 +182,19 @@ _nb_install_bundled_node() {
         return 1
     fi
 
-    mkdir -p "$ZHENGUO_HOME"
-    rm -rf "$ZHENGUO_HOME/node"
-    mv "$extracted" "$ZHENGUO_HOME/node"
+    mkdir -p "$SONGSHU_HOME"
+    rm -rf "$SONGSHU_HOME/node"
+    mv "$extracted" "$SONGSHU_HOME/node"
     rm -rf "$tmp"
 
     mkdir -p "$HOME/.local/bin"
-    ln -sf "$ZHENGUO_HOME/node/bin/node" "$HOME/.local/bin/node"
-    ln -sf "$ZHENGUO_HOME/node/bin/npm"  "$HOME/.local/bin/npm"
-    ln -sf "$ZHENGUO_HOME/node/bin/npx"  "$HOME/.local/bin/npx"
-    export PATH="$ZHENGUO_HOME/node/bin:$PATH"
+    ln -sf "$SONGSHU_HOME/node/bin/node" "$HOME/.local/bin/node"
+    ln -sf "$SONGSHU_HOME/node/bin/npm"  "$HOME/.local/bin/npm"
+    ln -sf "$SONGSHU_HOME/node/bin/npx"  "$HOME/.local/bin/npx"
+    export PATH="$SONGSHU_HOME/node/bin:$PATH"
 
     _nb_have_modern_node || return 1
-    _nb_ok "Node $(node --version) installed to $ZHENGUO_HOME/node/"
+    _nb_ok "Node $(node --version) installed to $SONGSHU_HOME/node/"
     return 0
 }
 
@@ -211,8 +211,8 @@ ensure_node() {
         return 0
     fi
 
-    if [ -x "$ZHENGUO_HOME/node/bin/node" ]; then
-        export PATH="$ZHENGUO_HOME/node/bin:$PATH"
+    if [ -x "$SONGSHU_HOME/node/bin/node" ]; then
+        export PATH="$SONGSHU_HOME/node/bin:$PATH"
         if _nb_have_modern_node; then
             _nb_ok "Node $(node --version) found (Hermes-managed)"
             HERMES_NODE_AVAILABLE=true

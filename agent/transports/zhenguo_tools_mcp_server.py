@@ -22,7 +22,7 @@ Scope (what we expose):
   - text_to_speech                       — TTS
   - kanban_* (complete/block/comment/    — kanban worker + orchestrator
     heartbeat/show/list/create/            handoff (stateless: read env var,
-    unblock/link)                          write ~/.zhenguo/kanban.db)
+    unblock/link)                          write ~/.songshu/kanban.db)
 
 What we DO NOT expose:
   - terminal / shell                     — codex's own shell tool
@@ -88,7 +88,7 @@ EXPOSED_TOOLS: tuple[str, ...] = (
     # in the callback, a worker spawned with openai_runtime=codex_app_server
     # could do the work but couldn't report completion back to the kernel,
     # making it hang until timeout. Stateless dispatch — they just read
-    # the env var and write to ~/.zhenguo/kanban.db.
+    # the env var and write to ~/.songshu/kanban.db.
     "kanban_complete",
     "kanban_block",
     "kanban_comment",
@@ -208,7 +208,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     # Quiet mode: keep songshu's own banners off stdout (which is the MCP wire).
     os.environ.setdefault("HERMES_QUIET", "1")
-    os.environ.setdefault("ZHENGUO_REDACT_SECRETS", "true")
+    os.environ.setdefault("SONGSHU_REDACT_SECRETS", "true")
 
     try:
         server = _build_server()

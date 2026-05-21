@@ -29,24 +29,24 @@
 | 路径 | 用途 |
 |---|---|
 | `/home/asfos/zhenguo/` | **dev repo**。Codex / Claude 改代码、git 操作都在这里 |
-| `~/.zhenguo/zhenguo/` | install.sh 装出来的**运行时副本**(editable venv) |
-| `~/.zhenguo/` | **ZHENGUO_HOME 数据**(.env / config.yaml / SOUL.md / sessions / profiles / logs / ...) |
+| `~/.songshu/zhenguo/` | install.sh 装出来的**运行时副本**(editable venv) |
+| `~/.songshu/` | **SONGSHU_HOME 数据**(.env / config.yaml / SOUL.md / sessions / profiles / logs / ...) |
 
 用户敲 `zhenguo`(`~/.local/bin/songshu` wrapper)走的是**运行时副本**,**不是 dev repo**。
 
 ### install.sh 默认路径
 
-- `INSTALL_DIR = $ZHENGUO_HOME/zhenguo`,`ZHENGUO_HOME = $HOME/.zhenguo`(install.sh:48)
-- 想覆盖:`--zhenguo-home <dir>` 或 `ZHENGUO_INSTALL_DIR=<dir>`
-- 历史上曾用 `~/zhenguo-agent/` 布局,现已统一回 install.sh 默认值 `~/.zhenguo/`,遵循 dotdir 惯例
+- `INSTALL_DIR = $SONGSHU_HOME/zhenguo`,`SONGSHU_HOME = $HOME/.songshu`(install.sh:48)
+- 想覆盖:`--songshu-home <dir>` 或 `SONGSHU_INSTALL_DIR=<dir>`
+- 历史上曾用 `~/zhenguo-agent/` 布局,现已统一回 install.sh 默认值 `~/.songshu/`,遵循 dotdir 惯例
 
 ### 代码合并后必须做的同步
 
-Codex 每次把代码合并进 main 并 push 之后,如果 `~/.zhenguo/zhenguo` 存在,必须执行:
+Codex 每次把代码合并进 main 并 push 之后,如果 `~/.songshu/zhenguo` 存在,必须执行:
 
 ```bash
-[ -d ~/.zhenguo/zhenguo ] && (
-  cd ~/.zhenguo/zhenguo
+[ -d ~/.songshu/zhenguo ] && (
+  cd ~/.songshu/zhenguo
   git pull --ff-only origin main
   # 仅当本次 pull 触及 pyproject.toml / uv.lock 时才重装 deps
   if git diff --name-only ORIG_HEAD HEAD | grep -qE '^(pyproject\.toml|uv\.lock)$'; then
@@ -195,4 +195,4 @@ songshu config unset HTTPS_PROXY                         # 删
 - Python 依赖统一用 `uv`(不要 pip / poetry)
 - 前端用 `npm`(`web/` 目录,Vite + React 19 + TypeScript)
 - 服务:gateway + dashboard 都走 systemd user service(linger 启用)
-- ZHENGUO_HOME 下 `.env` 是 gateway daemon 读取的运行时配置(systemd unit 不继承 shell env,proxy / API key 等必须持久化到 .env)
+- SONGSHU_HOME 下 `.env` 是 gateway daemon 读取的运行时配置(systemd unit 不继承 shell env,proxy / API key 等必须持久化到 .env)

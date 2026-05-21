@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
 const BACKEND =
-  process.env.ZHENGUO_DASHBOARD_URL ??
+  process.env.SONGSHU_DASHBOARD_URL ??
   process.env.HERMES_DASHBOARD_URL ??
   "http://127.0.0.1:9119";
 const DESIGN_SYSTEM_PACKAGE = "@no" + "us-research/ui";
@@ -16,15 +16,15 @@ const DESIGN_SYSTEM_PACKAGE = "@no" + "us-research/ui";
  * token, every protected `/api/*` call 401s.
  *
  * This plugin fetches the running dashboard's `index.html` on each dev page
- * load, scrapes the `window.__ZHENGUO_SESSION_TOKEN__` assignment, and
+ * load, scrapes the `window.__SONGSHU_SESSION_TOKEN__` assignment, and
  * re-injects it into the dev HTML. No-op in production builds.
  */
 function zhenguoDevToken(): Plugin {
-  const TOKEN_RE = /window\.__ZHENGUO_SESSION_TOKEN__\s*=\s*"([^"]+)"/;
+  const TOKEN_RE = /window\.__SONGSHU_SESSION_TOKEN__\s*=\s*"([^"]+)"/;
   const EMBEDDED_RE =
-    /window\.__ZHENGUO_DASHBOARD_EMBEDDED_CHAT__\s*=\s*(true|false)/;
+    /window\.__SONGSHU_DASHBOARD_EMBEDDED_CHAT__\s*=\s*(true|false)/;
   const LEGACY_TUI_RE =
-    /window\.__ZHENGUO_DASHBOARD_TUI__\s*=\s*(true|false)/;
+    /window\.__SONGSHU_DASHBOARD_TUI__\s*=\s*(true|false)/;
 
   return {
     name: "songshu:dev-session-token",
@@ -53,14 +53,14 @@ function zhenguoDevToken(): Plugin {
             tag: "script",
             injectTo: "head",
             children:
-              `window.__ZHENGUO_SESSION_TOKEN__="${match[1]}";` +
-              `window.__ZHENGUO_DASHBOARD_EMBEDDED_CHAT__=${embeddedJs};`,
+              `window.__SONGSHU_SESSION_TOKEN__="${match[1]}";` +
+              `window.__SONGSHU_DASHBOARD_EMBEDDED_CHAT__=${embeddedJs};`,
           },
         ];
       } catch (err) {
         console.warn(
           `[songshu] Dashboard at ${BACKEND} unreachable — ` +
-            `start it with \`songshu dashboard\` or set ZHENGUO_DASHBOARD_URL. ` +
+            `start it with \`songshu dashboard\` or set SONGSHU_DASHBOARD_URL. ` +
             `(${(err as Error).message})`,
         );
       }
@@ -74,6 +74,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "@songshu/ui": DESIGN_SYSTEM_PACKAGE,
+      "@zhenguo/ui": DESIGN_SYSTEM_PACKAGE,
     },
     // When the design-system package is symlinked via `file:../../design-language`,
     // Node's module resolution would pick up shared deps from

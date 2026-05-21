@@ -11,13 +11,13 @@ import shutil
 import importlib.util
 from pathlib import Path
 
-from zhenguo_cli.config import get_project_root, get_zhenguo_home, get_env_path
+from zhenguo_cli.config import get_project_root, get_songshu_home, get_env_path
 from zhenguo_cli.env_loader import load_hermes_dotenv
-from zhenguo_constants import display_zhenguo_home
+from zhenguo_constants import display_songshu_home
 
 PROJECT_ROOT = get_project_root()
-ZHENGUO_HOME = get_zhenguo_home()
-_DHH = display_zhenguo_home()  # user-facing display path (e.g. ~/.zhenguo or ~/.zhenguo/profiles/coder)
+SONGSHU_HOME = get_songshu_home()
+_DHH = display_songshu_home()  # user-facing display path (e.g. ~/.songshu or ~/.songshu/profiles/coder)
 
 # Load environment variables from the songshu .env so API key checks work.
 _env_path = get_env_path()
@@ -298,7 +298,7 @@ def run_doctor(args):
         else:
             print(color(
                 f"  ✗ Failed to persist ack for {ack_target}. "
-                f"Check ~/.zhenguo/config.yaml is writable.",
+                f"Check ~/.songshu/config.yaml is writable.",
                 Colors.RED,
             ))
             sys.exit(1)
@@ -428,8 +428,8 @@ def run_doctor(args):
     print()
     print(color("◆ Configuration Files", Colors.CYAN, Colors.BOLD))
     
-    # Check ~/.zhenguo/.env (primary location for user config)
-    env_path = ZHENGUO_HOME / '.env'
+    # Check ~/.songshu/.env (primary location for user config)
+    env_path = SONGSHU_HOME / '.env'
     if env_path.exists():
         check_ok(f"{_DHH}/.env file exists")
         
@@ -460,8 +460,8 @@ def run_doctor(args):
                 check_info("Run 'songshu setup' to create one")
                 issues.append("Run 'songshu setup' to create .env")
     
-    # Check ~/.zhenguo/config.yaml (primary) or project cli-config.yaml (fallback)
-    config_path = ZHENGUO_HOME / 'config.yaml'
+    # Check ~/.songshu/config.yaml (primary) or project cli-config.yaml (fallback)
+    config_path = SONGSHU_HOME / 'config.yaml'
     if config_path.exists():
         check_ok(f"{_DHH}/config.yaml exists")
 
@@ -601,7 +601,7 @@ def run_doctor(args):
                         if not configured:
                             check_fail(
                                 f"model.provider '{runtime_provider}' is set but no API key is configured",
-                                "(check ~/.zhenguo/.env or run 'songshu setup')",
+                                "(check ~/.songshu/.env or run 'songshu setup')",
                             )
                             issues.append(
                                 f"No credentials found for provider '{runtime_provider}'. "
@@ -633,7 +633,7 @@ def run_doctor(args):
                 check_warn("config.yaml not found", "(using defaults)")
 
     # Check config version and stale keys
-    config_path = ZHENGUO_HOME / 'config.yaml'
+    config_path = SONGSHU_HOME / 'config.yaml'
     if config_path.exists():
         try:
             from zhenguo_cli.config import check_config_version, migrate_config
@@ -744,7 +744,7 @@ def run_doctor(args):
     print()
     print(color("◆ Directory Structure", Colors.CYAN, Colors.BOLD))
     
-    hermes_home = ZHENGUO_HOME
+    hermes_home = SONGSHU_HOME
     if hermes_home.exists():
         check_ok(f"{_DHH} directory exists")
     elif should_fix:
@@ -1395,7 +1395,7 @@ def run_doctor(args):
     print()
     print(color("◆ Skills Hub", Colors.CYAN, Colors.BOLD))
 
-    hub_dir = ZHENGUO_HOME / "skills" / ".hub"
+    hub_dir = SONGSHU_HOME / "skills" / ".hub"
     if hub_dir.exists():
         check_ok("Skills Hub directory exists")
         lock_file = hub_dir / "lock.json"
@@ -1444,7 +1444,7 @@ def run_doctor(args):
     _active_memory_provider = ""
     try:
         import yaml as _yaml
-        _mem_cfg_path = ZHENGUO_HOME / "config.yaml"
+        _mem_cfg_path = SONGSHU_HOME / "config.yaml"
         if _mem_cfg_path.exists():
             with open(_mem_cfg_path, encoding="utf-8") as _f:
                 _raw_cfg = _yaml.safe_load(_f) or {}

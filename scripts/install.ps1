@@ -16,8 +16,8 @@ param(
     [switch]$NoVenv,
     [switch]$SkipSetup,
     [string]$Branch = "main",
-    [string]$ZhenGuoHome = "$env:LOCALAPPDATA\zhenguo",
-    [string]$InstallDir = "$env:LOCALAPPDATA\zhenguo\songshu"
+    [string]$SongshuHome = "$env:LOCALAPPDATA\songshu",
+    [string]$InstallDir = "$env:LOCALAPPDATA\songshu\songshu"
 )
 
 $ErrorActionPreference = "Stop"
@@ -249,7 +249,7 @@ function Install-Git {
       1. Existing ``git`` on PATH — use it as-is (the common fast path).
       2. Download **PortableGit** from the official git-for-windows GitHub
          release (self-extracting 7z.exe) and unpack it to
-         ``%LOCALAPPDATA%\zhenguo\git`` — never touches system Git, never
+         ``%LOCALAPPDATA%\songshu\git`` — never touches system Git, never
          requires admin, works even on locked-down machines and machines
          with a broken system Git install.
 
@@ -263,11 +263,11 @@ function Install-Git {
     We deliberately skip winget because it fails badly when the system Git
     install is in a half-installed state (partially registered, or uninstall-
     blocked).  Owning the Songshu-managed copy of Git ourselves is predictable and
-    recoverable: if it ever breaks, ``Remove-Item %LOCALAPPDATA%\zhenguo\git``
+    recoverable: if it ever breaks, ``Remove-Item %LOCALAPPDATA%\songshu\git``
     and re-running this installer fully recovers.
 
     After install we locate ``bash.exe`` and persist the path in
-    ``ZHENGUO_GIT_BASH_PATH`` (User scope) so Songshu can find it in a fresh
+    ``SONGSHU_GIT_BASH_PATH`` (User scope) so Songshu can find it in a fresh
     shell without a second PATH refresh.
     #>
     Write-Info "Checking Git..."
@@ -279,10 +279,10 @@ function Install-Git {
         return $true
     }
 
-    # Download PortableGit into $ZhenGuoHome\git.  Always works as long as
+    # Download PortableGit into $SongshuHome\git.  Always works as long as
     # we can reach github.com — no admin, no winget, no reliance on the
     # user's possibly-broken system Git install.
-    Write-Info "Git not found — downloading PortableGit to $ZhenGuoHome\git\ ..."
+    Write-Info "Git not found — downloading PortableGit to $SongshuHome\git\ ..."
     Write-Info "(no admin rights required; isolated from any system Git install)"
 
     try {
@@ -323,7 +323,7 @@ function Install-Git {
         $downloadUrl = $asset.browser_download_url
         $downloadExt = if ($downloadIsZip) { "zip" } else { "7z.exe" }
         $tmpFile = "$env:TEMP\$($asset.name)"
-        $gitDir = "$ZhenGuoHome\git"
+        $gitDir = "$SongshuHome\git"
 
         Write-Info "Downloading $($asset.name) ($([math]::Round($asset.size / 1MB, 1)) MB)..."
         Invoke-WebRequest -Uri $downloadUrl -OutFile $tmpFile -UseBasicParsing
@@ -399,7 +399,7 @@ function Set-GitBashEnvVar {
     <#
     .SYNOPSIS
     Locate ``bash.exe`` from an already-installed Git and persist the path in
-    ``ZHENGUO_GIT_BASH_PATH`` (User env scope) so Songshu can find it even before
+    ``SONGSHU_GIT_BASH_PATH`` (User env scope) so Songshu can find it even before
     PATH propagation completes in a newly-spawned shell.
     #>
     $candidates = @()
@@ -410,10 +410,10 @@ function Set-GitBashEnvVar {
     # this with a system-Git-only installation anyway.
     #
     # Layouts:
-    #   PortableGit (our default): $ZhenGuoHome\git\bin\bash.exe
-    #   MinGit (32-bit fallback):  $ZhenGuoHome\git\usr\bin\bash.exe
-    $candidates += "$ZhenGuoHome\git\bin\bash.exe"       # PortableGit layout (primary)
-    $candidates += "$ZhenGuoHome\git\usr\bin\bash.exe"   # MinGit / PortableGit usr\bin fallback
+    #   PortableGit (our default): $SongshuHome\git\bin\bash.exe
+    #   MinGit (32-bit fallback):  $SongshuHome\git\usr\bin\bash.exe
+    $candidates += "$SongshuHome\git\bin\bash.exe"       # PortableGit layout (primary)
+    $candidates += "$SongshuHome\git\usr\bin\bash.exe"   # MinGit / PortableGit usr\bin fallback
 
     # git.exe on PATH can tell us where the install root is
     $gitCmd = Get-Command git -ErrorAction SilentlyContinue
@@ -436,15 +436,15 @@ function Set-GitBashEnvVar {
 
     foreach ($candidate in $candidates) {
         if ($candidate -and (Test-Path $candidate)) {
-            [Environment]::SetEnvironmentVariable("ZHENGUO_GIT_BASH_PATH", $candidate, "User")
-            $env:ZHENGUO_GIT_BASH_PATH = $candidate
-            Write-Info "Set ZHENGUO_GIT_BASH_PATH=$candidate"
+            [Environment]::SetEnvironmentVariable("SONGSHU_GIT_BASH_PATH", $candidate, "User")
+            $env:SONGSHU_GIT_BASH_PATH = $candidate
+            Write-Info "Set SONGSHU_GIT_BASH_PATH=$candidate"
             return
         }
     }
 
     Write-Warn "Could not locate bash.exe — Songshu may not find Git Bash."
-    Write-Info "If needed, set ZHENGUO_GIT_BASH_PATH manually to your bash.exe path."
+    Write-Info "If needed, set SONGSHU_GIT_BASH_PATH manually to your bash.exe path."
 }
 
 function Test-Node {
@@ -458,10 +458,10 @@ function Test-Node {
     }
 
     # Check our own managed install from a previous run
-    $managedNode = "$ZhenGuoHome\node\node.exe"
+    $managedNode = "$SongshuHome\node\node.exe"
     if (Test-Path $managedNode) {
         $version = & $managedNode --version
-        $env:Path = "$ZhenGuoHome\node;$env:Path"
+        $env:Path = "$SongshuHome\node;$env:Path"
         Write-Success "Node.js $version found (Songshu-managed)"
         $script:HasNode = $true
         return $true
@@ -485,7 +485,7 @@ function Test-Node {
         } catch { }
     }
 
-    # Fallback: download binary zip to ~/.zhenguo/node/
+    # Fallback: download binary zip to ~/.songshu/node/
     Write-Info "Downloading Node.js $NodeVersion binary..."
     try {
         $arch = if ([Environment]::Is64BitOperatingSystem) { "x64" } else { "x86" }
@@ -496,7 +496,7 @@ function Test-Node {
         if ($zipName) {
             $downloadUrl = "${indexUrl}${zipName}"
             $tmpZip = "$env:TEMP\$zipName"
-            $tmpDir = "$env:TEMP\zhenguo-node-extract"
+            $tmpDir = "$env:TEMP\songshu-node-extract"
 
             Invoke-WebRequest -Uri $downloadUrl -OutFile $tmpZip -UseBasicParsing
             if (Test-Path $tmpDir) { Remove-Item -Recurse -Force $tmpDir }
@@ -504,12 +504,12 @@ function Test-Node {
 
             $extractedDir = Get-ChildItem $tmpDir -Directory | Select-Object -First 1
             if ($extractedDir) {
-                if (Test-Path "$ZhenGuoHome\node") { Remove-Item -Recurse -Force "$ZhenGuoHome\node" }
-                Move-Item $extractedDir.FullName "$ZhenGuoHome\node"
-                $env:Path = "$ZhenGuoHome\node;$env:Path"
+                if (Test-Path "$SongshuHome\node") { Remove-Item -Recurse -Force "$SongshuHome\node" }
+                Move-Item $extractedDir.FullName "$SongshuHome\node"
+                $env:Path = "$SongshuHome\node;$env:Path"
 
-                $version = & "$ZhenGuoHome\node\node.exe" --version
-                Write-Success "Node.js $version installed to ~/.zhenguo/node/"
+                $version = & "$SongshuHome\node\node.exe" --version
+                Write-Success "Node.js $version installed to ~/.songshu/node/"
                 $script:HasNode = $true
 
                 Remove-Item -Force $tmpZip -ErrorAction SilentlyContinue
@@ -1034,15 +1034,15 @@ function Set-PathVariable {
         Write-Info "PATH already configured"
     }
     
-    # Set ZHENGUO_HOME so the Python code finds config/data in the right place.
-    # Only needed on Windows where we install to %LOCALAPPDATA%\zhenguo instead
-    # of the Unix default ~/.zhenguo
-    $currentZhenGuoHome = [Environment]::GetEnvironmentVariable("ZHENGUO_HOME", "User")
-    if (-not $currentZhenGuoHome -or $currentZhenGuoHome -ne $ZhenGuoHome) {
-        [Environment]::SetEnvironmentVariable("ZHENGUO_HOME", $ZhenGuoHome, "User")
-        Write-Success "Set ZHENGUO_HOME=$ZhenGuoHome"
+    # Set SONGSHU_HOME so the Python code finds config/data in the right place.
+    # Only needed on Windows where we install to %LOCALAPPDATA%\songshu instead
+    # of the Unix default ~/.songshu
+    $currentSongshuHome = [Environment]::GetEnvironmentVariable("SONGSHU_HOME", "User")
+    if (-not $currentSongshuHome -or $currentSongshuHome -ne $SongshuHome) {
+        [Environment]::SetEnvironmentVariable("SONGSHU_HOME", $SongshuHome, "User")
+        Write-Success "Set SONGSHU_HOME=$SongshuHome"
     }
-    $env:ZHENGUO_HOME = $ZhenGuoHome
+    $env:SONGSHU_HOME = $SongshuHome
     
     # Update current session
     $env:Path = "$zhenguoBin;$env:Path"
@@ -1053,43 +1053,43 @@ function Set-PathVariable {
 function Copy-ConfigTemplates {
     Write-Info "Setting up configuration files..."
     
-    # Create ~/.zhenguo directory structure
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\cron" | Out-Null
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\sessions" | Out-Null
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\logs" | Out-Null
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\pairing" | Out-Null
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\hooks" | Out-Null
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\image_cache" | Out-Null
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\audio_cache" | Out-Null
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\memories" | Out-Null
-    New-Item -ItemType Directory -Force -Path "$ZhenGuoHome\skills" | Out-Null
+    # Create ~/.songshu directory structure
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\cron" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\sessions" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\logs" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\pairing" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\hooks" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\image_cache" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\audio_cache" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\memories" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$SongshuHome\skills" | Out-Null
 
     
     # Create .env
-    $envPath = "$ZhenGuoHome\.env"
+    $envPath = "$SongshuHome\.env"
     if (-not (Test-Path $envPath)) {
         $examplePath = "$InstallDir\.env.example"
         if (Test-Path $examplePath) {
             Copy-Item $examplePath $envPath
-            Write-Success "Created ~/.zhenguo/.env from template"
+            Write-Success "Created ~/.songshu/.env from template"
         } else {
             New-Item -ItemType File -Force -Path $envPath | Out-Null
-            Write-Success "Created ~/.zhenguo/.env"
+            Write-Success "Created ~/.songshu/.env"
         }
     } else {
-        Write-Info "~/.zhenguo/.env already exists, keeping it"
+        Write-Info "~/.songshu/.env already exists, keeping it"
     }
     
     # Create config.yaml
-    $configPath = "$ZhenGuoHome\config.yaml"
+    $configPath = "$SongshuHome\config.yaml"
     if (-not (Test-Path $configPath)) {
         $examplePath = "$InstallDir\cli-config.yaml.example"
         if (Test-Path $examplePath) {
             Copy-Item $examplePath $configPath
-            Write-Success "Created ~/.zhenguo/config.yaml from template"
+            Write-Success "Created ~/.songshu/config.yaml from template"
         }
     } else {
-        Write-Info "~/.zhenguo/config.yaml already exists, keeping it"
+        Write-Info "~/.songshu/config.yaml already exists, keeping it"
     }
     
     # Create SOUL.md if it doesn't exist (global persona file).
@@ -1101,7 +1101,7 @@ function Copy-ConfigTemplates {
     # don't control which PowerShell version the user has.  Go direct
     # to .NET with an explicit UTF8Encoding($false) — BOM-free on every
     # PowerShell version.
-    $soulPath = "$ZhenGuoHome\SOUL.md"
+    $soulPath = "$SongshuHome\SOUL.md"
     if (-not (Test-Path $soulPath)) {
         $soulContent = @"
 # Songshu Persona
@@ -1122,25 +1122,25 @@ Delete the contents (or this file) to use the default personality.
 "@
         $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
         [System.IO.File]::WriteAllText($soulPath, $soulContent, $utf8NoBom)
-        Write-Success "Created ~/.zhenguo/SOUL.md (edit to customize personality)"
+        Write-Success "Created ~/.songshu/SOUL.md (edit to customize personality)"
     }
     
-    Write-Success "Configuration directory ready: ~/.zhenguo/"
+    Write-Success "Configuration directory ready: ~/.songshu/"
     
-    # Seed bundled skills into ~/.zhenguo/skills/ (manifest-based, one-time per skill)
-    Write-Info "Syncing bundled skills to ~/.zhenguo/skills/ ..."
+    # Seed bundled skills into ~/.songshu/skills/ (manifest-based, one-time per skill)
+    Write-Info "Syncing bundled skills to ~/.songshu/skills/ ..."
     $pythonExe = "$InstallDir\venv\Scripts\python.exe"
     if (Test-Path $pythonExe) {
         try {
             & $pythonExe "$InstallDir\tools\skills_sync.py" 2>$null
-            Write-Success "Skills synced to ~/.zhenguo/skills/"
+            Write-Success "Skills synced to ~/.songshu/skills/"
         } catch {
             # Fallback: simple directory copy
             $bundledSkills = "$InstallDir\skills"
-            $userSkills = "$ZhenGuoHome\skills"
+            $userSkills = "$SongshuHome\skills"
             if ((Test-Path $bundledSkills) -and -not (Get-ChildItem $userSkills -Exclude '.bundled_manifest' -ErrorAction SilentlyContinue)) {
                 Copy-Item -Path "$bundledSkills\*" -Destination $userSkills -Recurse -Force -ErrorAction SilentlyContinue
-                Write-Success "Skills copied to ~/.zhenguo/skills/"
+                Write-Success "Skills copied to ~/.songshu/skills/"
             }
         }
     }
@@ -1300,7 +1300,7 @@ function Install-NodeDeps {
 
 function Install-PlatformSdks {
     # Ensure messaging-platform SDKs matching tokens the user added to
-    # ~/.zhenguo/.env are importable.  Two problems this solves:
+    # ~/.songshu/.env are importable.  Two problems this solves:
     #
     # 1. The tiered `uv pip install` cascade above can fall through to a
     #    lower tier when the first fails (common when RL git deps choke),
@@ -1325,7 +1325,7 @@ function Install-PlatformSdks {
         return
     }
 
-    $envPath = "$ZhenGuoHome\.env"
+    $envPath = "$SongshuHome\.env"
     if (-not (Test-Path $envPath)) { return }
     $envLines = Get-Content $envPath -ErrorAction SilentlyContinue
 
@@ -1430,7 +1430,7 @@ function Invoke-SetupWizard {
 }
 
 function Start-GatewayIfConfigured {
-    $envPath = "$ZhenGuoHome\.env"
+    $envPath = "$SongshuHome\.env"
     if (-not (Test-Path $envPath)) { return }
 
     $hasMessaging = $false
@@ -1449,7 +1449,7 @@ function Start-GatewayIfConfigured {
 
     # If WhatsApp is enabled but not yet paired, run foreground for QR scan
     $whatsappEnabled = $content | Where-Object { $_ -match "^WHATSAPP_ENABLED=true" }
-    $whatsappSession = "$ZhenGuoHome\whatsapp\session\creds.json"
+    $whatsappSession = "$SongshuHome\whatsapp\session\creds.json"
     if ($whatsappEnabled -and -not (Test-Path $whatsappSession)) {
         Write-Host ""
         Write-Info "WhatsApp is enabled but not yet paired."
@@ -1474,10 +1474,10 @@ function Start-GatewayIfConfigured {
     if ($response -eq "" -or $response -match "^[Yy]") {
         Write-Info "Starting gateway in background..."
         try {
-            $logFile = "$ZhenGuoHome\logs\gateway.log"
+            $logFile = "$SongshuHome\logs\gateway.log"
             Start-Process -FilePath $zhenguoCmd -ArgumentList "gateway" `
                 -RedirectStandardOutput $logFile `
-                -RedirectStandardError "$ZhenGuoHome\logs\gateway-error.log" `
+                -RedirectStandardError "$SongshuHome\logs\gateway-error.log" `
                 -WindowStyle Hidden
             Write-Success "Gateway started! Your bot is now online."
             Write-Info "Logs: $logFile"
@@ -1501,11 +1501,11 @@ function Write-Completion {
     Write-Host "📁 Your files:" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "   Config:    " -NoNewline -ForegroundColor Yellow
-    Write-Host "$ZhenGuoHome\config.yaml"
+    Write-Host "$SongshuHome\config.yaml"
     Write-Host "   API Keys:  " -NoNewline -ForegroundColor Yellow
-    Write-Host "$ZhenGuoHome\.env"
+    Write-Host "$SongshuHome\.env"
     Write-Host "   Data:      " -NoNewline -ForegroundColor Yellow
-    Write-Host "$ZhenGuoHome\cron\, sessions\, logs\"
+    Write-Host "$SongshuHome\cron\, sessions\, logs\"
     Write-Host "   Code:      " -NoNewline -ForegroundColor Yellow
     Write-Host "$InstallDir\"
     Write-Host ""

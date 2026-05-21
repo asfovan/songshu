@@ -60,12 +60,12 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 def _get_sessions_dir() -> Path:
-    """Return the sessions directory using ZHENGUO_HOME."""
+    """Return the sessions directory using SONGSHU_HOME."""
     try:
-        from zhenguo_constants import get_zhenguo_home
-        return get_zhenguo_home() / "sessions"
+        from zhenguo_constants import get_songshu_home
+        return get_songshu_home() / "sessions"
     except ImportError:
-        return Path(os.environ.get("ZHENGUO_HOME", Path.home() / ".zhenguo")) / "sessions"
+        return Path(os.environ.get("SONGSHU_HOME", Path.home() / ".songshu")) / "sessions"
 
 
 def _get_session_db():
@@ -98,11 +98,11 @@ def _load_sessions_index() -> dict:
 def _load_channel_directory() -> dict:
     """Load the cached channel directory for available targets."""
     try:
-        from zhenguo_constants import get_zhenguo_home
-        directory_file = get_zhenguo_home() / "channel_directory.json"
+        from zhenguo_constants import get_songshu_home
+        directory_file = get_songshu_home() / "channel_directory.json"
     except ImportError:
         directory_file = Path(
-            os.environ.get("ZHENGUO_HOME", Path.home() / ".zhenguo")
+            os.environ.get("SONGSHU_HOME", Path.home() / ".songshu")
         ) / "channel_directory.json"
 
     if not directory_file.exists():
@@ -362,10 +362,10 @@ class EventBridge:
 
         # Check if state.db has changed
         try:
-            from zhenguo_constants import get_zhenguo_home
-            db_file = get_zhenguo_home() / "state.db"
+            from zhenguo_constants import get_songshu_home
+            db_file = get_songshu_home() / "state.db"
         except ImportError:
-            db_file = Path(os.environ.get("ZHENGUO_HOME", Path.home() / ".zhenguo")) / "state.db"
+            db_file = Path(os.environ.get("SONGSHU_HOME", Path.home() / ".songshu")) / "state.db"
 
         try:
             db_mtime = db_file.stat().st_mtime if db_file.exists() else 0.0

@@ -3,7 +3,7 @@
 Scans two directories for memory provider plugins:
 
 1. Bundled providers: ``plugins/memory/<name>/`` (shipped with songshu)
-2. User-installed providers: ``$ZHENGUO_HOME/plugins/<name>/``
+2. User-installed providers: ``$SONGSHU_HOME/plugins/<name>/``
 
 Each subdirectory must contain ``__init__.py`` with a class implementing
 the MemoryProvider ABC.  On name collisions, bundled providers take
@@ -39,10 +39,10 @@ _MEMORY_PLUGINS_DIR = Path(__file__).parent
 # ---------------------------------------------------------------------------
 
 def _get_user_plugins_dir() -> Optional[Path]:
-    """Return ``$ZHENGUO_HOME/plugins/`` or None if unavailable."""
+    """Return ``$SONGSHU_HOME/plugins/`` or None if unavailable."""
     try:
-        from zhenguo_constants import get_zhenguo_home
-        d = get_zhenguo_home() / "plugins"
+        from zhenguo_constants import get_songshu_home
+        d = get_songshu_home() / "plugins"
         return d if d.is_dir() else None
     except Exception:
         return None
@@ -83,7 +83,7 @@ def _iter_provider_dirs() -> List[Tuple[str, Path]]:
             seen.add(child.name)
             dirs.append((child.name, child))
 
-    # 2. User-installed providers ($ZHENGUO_HOME/plugins/<name>/)
+    # 2. User-installed providers ($SONGSHU_HOME/plugins/<name>/)
     user_dir = _get_user_plugins_dir()
     if user_dir:
         for child in sorted(user_dir.iterdir()):
@@ -161,7 +161,7 @@ def load_memory_provider(name: str) -> Optional["MemoryProvider"]:
     """Load and return a MemoryProvider instance by name.
 
     Checks both bundled (``plugins/memory/<name>/``) and user-installed
-    (``$ZHENGUO_HOME/plugins/<name>/``) directories.  Bundled takes
+    (``$SONGSHU_HOME/plugins/<name>/``) directories.  Bundled takes
     precedence on name collisions.
 
     Returns None if the provider is not found or fails to load.

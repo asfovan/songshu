@@ -21,7 +21,7 @@ import pytest
 def _clean_env(monkeypatch):
     for key in (
         "OPENAI_API_KEY", "OPENAI_BASE_URL",
-        "ZHENGUO_HOME",
+        "SONGSHU_HOME",
         "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN",
         "KIMI_API_KEY", "KIMI_CODING_API_KEY", "KIMI_BASE_URL",
     ):
@@ -213,8 +213,8 @@ def test_resolve_provider_client_kimi_coding_uses_moonshot_cn_openai_wire(monkey
     """
     from agent.auxiliary_client import resolve_provider_client
 
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-faketesttoken123")
 
     client, model = resolve_provider_client("kimi-coding", "kimi-for-coding")

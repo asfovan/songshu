@@ -3429,7 +3429,7 @@ def test_session_delete_success_returns_deleted_id(monkeypatch):
     assert captured["sid"] == "old-1"
     # sessions_dir must be forwarded so transcript files get cleaned up
     # too — not just the SQLite row.  The autouse _isolate_hermes_home
-    # fixture pins ZHENGUO_HOME to a temp dir; the handler should append
+    # fixture pins SONGSHU_HOME to a temp dir; the handler should append
     # /sessions to it.
     assert captured["sessions_dir"] is not None
     assert str(captured["sessions_dir"]).endswith("sessions")
@@ -4486,7 +4486,7 @@ def test_config_set_indicator_none_keeps_blank_repr(monkeypatch):
 
 
 def test_reload_env_rpc_calls_hermes_cli_reload_env(monkeypatch):
-    """reload.env mirrors classic CLI's `/reload` — re-reads ~/.zhenguo/.env
+    """reload.env mirrors classic CLI's `/reload` — re-reads ~/.songshu/.env
     into the gateway process and reports the count of vars updated."""
     calls = {"n": 0}
 

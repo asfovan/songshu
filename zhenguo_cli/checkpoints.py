@@ -1,7 +1,7 @@
 """`songshu checkpoints` CLI subcommand.
 
 Gives users direct visibility and control over the filesystem checkpoint
-store at ``~/.zhenguo/checkpoints/``.  Actions:
+store at ``~/.songshu/checkpoints/``.  Actions:
 
     songshu checkpoints               # same as `status`
     songshu checkpoints status        # total size, project count, breakdown

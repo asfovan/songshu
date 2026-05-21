@@ -101,14 +101,14 @@ _oauth_port: int | None = None
 def _get_token_dir() -> Path:
     """Return the directory for MCP OAuth token files.
 
-    Uses ZHENGUO_HOME so each profile gets its own OAuth tokens.
-    Layout: ``ZHENGUO_HOME/mcp-tokens/``
+    Uses SONGSHU_HOME so each profile gets its own OAuth tokens.
+    Layout: ``SONGSHU_HOME/mcp-tokens/``
     """
     try:
-        from zhenguo_constants import get_zhenguo_home
-        base = Path(get_zhenguo_home())
+        from zhenguo_constants import get_songshu_home
+        base = Path(get_songshu_home())
     except ImportError:
-        base = Path(os.environ.get("ZHENGUO_HOME", str(Path.home() / ".zhenguo")))
+        base = Path(os.environ.get("SONGSHU_HOME", str(Path.home() / ".songshu")))
     return base / "mcp-tokens"
 
 
@@ -211,9 +211,9 @@ class HermesTokenStorage:
 
     File layout::
 
-        ZHENGUO_HOME/mcp-tokens/<server_name>.json         -- tokens
-        ZHENGUO_HOME/mcp-tokens/<server_name>.client.json   -- client info
-        ZHENGUO_HOME/mcp-tokens/<server_name>.meta.json     -- oauth server metadata
+        SONGSHU_HOME/mcp-tokens/<server_name>.json         -- tokens
+        SONGSHU_HOME/mcp-tokens/<server_name>.client.json   -- client info
+        SONGSHU_HOME/mcp-tokens/<server_name>.meta.json     -- oauth server metadata
     """
 
     def __init__(self, server_name: str):

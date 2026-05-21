@@ -312,5 +312,5 @@ class TestSysPathOrdering:
 
     def test_hermes_constants_importable(self):
         """zhenguo_constants should be importable from cron context."""
-        from zhenguo_constants import get_zhenguo_home
-        assert callable(get_zhenguo_home)
+        from zhenguo_constants import get_songshu_home
+        assert callable(get_songshu_home)

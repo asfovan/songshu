@@ -22,9 +22,9 @@ def test_kanban_tools_hidden_without_env_var(monkeypatch, tmp_path):
     """Normal `hermes chat` sessions (no HERMES_KANBAN_TASK) must have
     zero kanban_* tools in their schema."""
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
 
     import tools.kanban_tools  # ensure registered
     from tools.registry import invalidate_check_fn_cache, registry
@@ -42,9 +42,9 @@ def test_kanban_tools_hidden_without_env_var(monkeypatch, tmp_path):
 def test_kanban_tools_visible_with_env_var(monkeypatch, tmp_path):
     """Worker sessions get task lifecycle tools, not board-routing tools."""
     monkeypatch.setenv("HERMES_KANBAN_TASK", "t_fake")
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
 
     import tools.kanban_tools  # ensure registered
     from tools.registry import invalidate_check_fn_cache, registry
@@ -69,10 +69,10 @@ def test_worker_with_kanban_toolset_still_hides_board_routing(monkeypatch, tmp_p
     worker and must not see kanban_list / kanban_unblock.
     """
     monkeypatch.setenv("HERMES_KANBAN_TASK", "t_fake")
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
     (home / "config.yaml").write_text("toolsets:\n  - kanban\n")
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
 
     import tools.kanban_tools  # ensure registered
     from tools.registry import invalidate_check_fn_cache, registry
@@ -94,10 +94,10 @@ def test_worker_with_kanban_toolset_still_hides_board_routing(monkeypatch, tmp_p
 def test_kanban_tools_visible_with_toolset_config(monkeypatch, tmp_path):
     """Orchestrator profiles with toolsets: [kanban] see all kanban tools."""
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
     (home / "config.yaml").write_text("toolsets:\n  - kanban\n")
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
 
     import tools.kanban_tools  # ensure registered
     from tools.registry import invalidate_check_fn_cache, registry
@@ -122,11 +122,11 @@ def test_kanban_tools_visible_with_toolset_config(monkeypatch, tmp_path):
 
 @pytest.fixture
 def worker_env(monkeypatch, tmp_path):
-    """Simulate being a worker: ZHENGUO_HOME isolated, HERMES_KANBAN_TASK set
+    """Simulate being a worker: SONGSHU_HOME isolated, HERMES_KANBAN_TASK set
     after we've created the task."""
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     monkeypatch.setenv("HERMES_PROFILE", "test-worker")
     from pathlib import Path as _Path
     monkeypatch.setattr(_Path, "home", lambda: tmp_path)
@@ -852,9 +852,9 @@ def test_kanban_guidance_not_in_normal_prompt(monkeypatch, tmp_path):
     """A normal chat session (no HERMES_KANBAN_TASK) must NOT have
     KANBAN_GUIDANCE in its system prompt."""
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     from pathlib import Path as _P
     monkeypatch.setattr(_P, "home", lambda: tmp_path)
 
@@ -875,9 +875,9 @@ def test_kanban_guidance_in_worker_prompt(monkeypatch, tmp_path):
     """A worker session (HERMES_KANBAN_TASK set) MUST have the full
     lifecycle guidance in its system prompt."""
     monkeypatch.setenv("HERMES_KANBAN_TASK", "t_fake")
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     from pathlib import Path as _P
     monkeypatch.setattr(_P, "home", lambda: tmp_path)
 
@@ -905,9 +905,9 @@ def test_kanban_guidance_prompt_size_bounded(monkeypatch, tmp_path):
     """Sanity: the guidance block is under 4 KB so it doesn't blow
     up the cached prompt."""
     monkeypatch.setenv("HERMES_KANBAN_TASK", "t_fake")
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     from pathlib import Path as _P
     monkeypatch.setattr(_P, "home", lambda: tmp_path)
 
@@ -1118,9 +1118,9 @@ def test_orchestrator_complete_any_task_allowed(monkeypatch, tmp_path):
     """Orchestrator profiles (no HERMES_KANBAN_TASK) can still complete
     any task via explicit task_id. The check only applies to workers."""
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     from pathlib import Path as _P
     monkeypatch.setattr(_P, "home", lambda: tmp_path)
 

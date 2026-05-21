@@ -118,10 +118,10 @@ def test_irc_password_fields_marked_secret():
 
 
 def _patch_home(tmp_path: Path, monkeypatch) -> Path:
-    """Point ZHENGUO_HOME at a fresh tmp directory."""
+    """Point SONGSHU_HOME at a fresh tmp directory."""
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     # Invalidate any module-level home cache
     cfgmod._LOAD_CONFIG_CACHE.clear()
     cfgmod._RAW_CONFIG_CACHE.clear()

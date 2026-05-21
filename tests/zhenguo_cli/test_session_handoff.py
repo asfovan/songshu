@@ -24,9 +24,9 @@ class TestHandoffStateDB:
 
     @pytest.fixture
     def db(self, tmp_path, monkeypatch):
-        home = tmp_path / ".zhenguo"
+        home = tmp_path / ".songshu"
         home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(home))
+        monkeypatch.setenv("SONGSHU_HOME", str(home))
         return SessionDB(db_path=home / "state.db")
 
     def _make_session(self, db, session_id, source="cli", title=None):

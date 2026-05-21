@@ -1,5 +1,5 @@
 # bootstrap_browser_tools.ps1 — install agent-browser + Playwright Chromium
-# into ~/.zhenguo/node/ for use by Songshu's browser tools on Windows.
+# into ~/.songshu/node/ for use by Songshu's browser tools on Windows.
 #
 # Targets the registry-install path: users who got Songshu via
 # `uvx --from 'songshu[acp]==X' songshu-acp` don't have a repo clone,
@@ -35,9 +35,9 @@ function Write-Err     { param([string]$msg) Write-Host "[x] $msg" -ForegroundCo
 # Paths
 # ─────────────────────────────────────────────────────────────────────────
 
-$ZhenGuoHome = $env:ZHENGUO_HOME
+$ZhenGuoHome = $env:SONGSHU_HOME
 if (-not $ZhenGuoHome) {
-    $ZhenGuoHome = Join-Path $env:USERPROFILE ".zhenguo"
+    $ZhenGuoHome = Join-Path $env:USERPROFILE ".songshu"
 }
 $NodePrefix = Join-Path $ZhenGuoHome "node"
 
@@ -277,7 +277,7 @@ function Ensure-Chromium {
 # ─────────────────────────────────────────────────────────────────────────
 
 Write-Info "ZhenGuo: bootstrapping browser tools"
-Write-Info "  ZHENGUO_HOME = $ZhenGuoHome"
+Write-Info "  SONGSHU_HOME = $ZhenGuoHome"
 Write-Info "  OS          = Windows"
 
 Ensure-Node

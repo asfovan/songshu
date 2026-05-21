@@ -297,8 +297,8 @@ export const en: Translations = {
     providersHint:
       "Writes memory.provider (empty = built-in) and context.engine to config.yaml. Takes effect next session.",
     refreshDashboard: "Rescan dashboard extensions",
-    removeConfirm: "Remove this plugin from ~/.zhenguo/plugins/?",
-    removeHint: "Only user-installed plugins under ~/.zhenguo/plugins can be removed.",
+    removeConfirm: "Remove this plugin from ~/.songshu/plugins/?",
+    removeHint: "Only user-installed plugins under ~/.songshu/plugins can be removed.",
     rescanHeading: "SPA plugin registry",
     rescanHint: "Rescan after adding files on disk so the dashboard sidebar picks up new manifests.",
     runtimeHeading: "Gateway runtime (YAML plugins)",
@@ -320,7 +320,7 @@ export const en: Translations = {
     all: "All",
     categories: "Categories",
     filters: "Filters",
-    noSkills: "No skills found. Skills are loaded from ~/.zhenguo/skills/",
+    noSkills: "No skills found. Skills are loaded from ~/.songshu/skills/",
     noSkillsMatch: "No skills match your search or filter.",
     skillCount: "{count} skill{s}",
     resultCount: "{count} result{s}",
@@ -335,7 +335,7 @@ export const en: Translations = {
   },
 
   config: {
-    configPath: "~/.zhenguo/config.yaml",
+    configPath: "~/.songshu/config.yaml",
     filters: "Filters",
     sections: "Sections",
     exportConfig: "Export config as JSON",

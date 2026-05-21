@@ -38,8 +38,8 @@ Core paths:
 
 - Package and CLI modules live in `zhenguo_cli/`.
 - The web dashboard lives in `web/`.
-- User data lives under `~/.zhenguo/`.
-- `ZHENGUO_HOME` is the supported override for the data directory.
+- User data lives under `~/.songshu/`.
+- `SONGSHU_HOME` is the supported override for the data directory.
 - Legacy upstream home env var and dot-dir fallback behavior has been removed.
 
 Supported messaging and gateway surfaces after the reduction phases:
@@ -103,7 +103,7 @@ songshu config env-path
 songshu doctor
 ```
 
-Configuration is stored in `~/.zhenguo/config.yaml`; secrets and environment overrides are stored in `~/.zhenguo/.env`.
+Configuration is stored in `~/.songshu/config.yaml`; secrets and environment overrides are stored in `~/.songshu/.env`.
 
 When debugging configuration, prefer the code in `zhenguo_cli/config.py`, `zhenguo_cli/model_switch.py`, and `zhenguo_constants.py` over upstream documentation. The project is mid-fork and docs URLs may still be placeholders until deployment docs are published.
 
@@ -140,7 +140,7 @@ Behavioral rules:
 - Other skills are opt-in and must be explicitly enabled or requested.
 - When adding an in-repo skill, place it under `skills/<category>/<skill-name>/SKILL.md`.
 - Keep frontmatter names lowercase with hyphens.
-- Use `metadata.zhenguo` for zhenguo-owned metadata in new or renamed skills.
+- Use `metadata.songshu` for zhenguo-owned metadata in new or renamed skills.
 
 Useful commands:
 
@@ -163,7 +163,7 @@ Phase status relevant to this skill:
 - Z3 reduced provider support to the selected families listed above.
 - Z4 made skills opt-in by default.
 - Z5 improved first-token latency; recorded benchmark wins include custom `gpt-5.5` p50 first token down 52.0 percent and `deepseek-chat` down 39.7 percent in the documented warm real-conversation scenarios.
-- H2 made `~/.zhenguo/` the only default data directory and removed legacy upstream home fallback behavior.
+- H2 made `~/.songshu/` the only default data directory and removed legacy upstream home fallback behavior.
 - H3 renamed root upstream-prefixed modules to `zhenguo_*.py`.
 - H4 renamed this always-on kernel skill to `zhenguo-agent`.
 
@@ -173,7 +173,7 @@ Testing convention for phase-level validation is the two-step pytest method desc
 
 1. Do not reuse upstream CLI examples for zhenguo workflows. Use `zhenguo`.
 
-2. Do not write new guidance that points users to the upstream dot-dir. Use `~/.zhenguo`.
+2. Do not write new guidance that points users to the upstream dot-dir. Use `~/.songshu`.
 
 3. Do not assume every upstream provider or IM adapter still exists. Check local modules and config schema before answering.
 
@@ -191,5 +191,5 @@ Testing convention for phase-level validation is the two-step pytest method desc
 | Gateway | `songshu gateway --help`, `gateway/`, `zhenguo_cli/gateway.py` |
 | Dashboard | `songshu dashboard --port 9119`, `web/`, `zhenguo_cli/web_server.py` |
 | Skills | `songshu skills --help`, `agent/skill_utils.py`, `tools/skills_tool.py` |
-| Data directory | `~/.zhenguo/`, `ZHENGUO_HOME`, `zhenguo_constants.py` |
+| Data directory | `~/.songshu/`, `SONGSHU_HOME`, `zhenguo_constants.py` |
 | Project status | `docs/development/zhenguo-立项大纲.md` |

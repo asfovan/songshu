@@ -43,15 +43,15 @@ familiar with that flow can read this without surprises.
 Token storage layout
 --------------------
 - Per-user tokens (keyed by sender email):
-    ``${ZHENGUO_HOME}/google_chat_user_tokens/<sanitized_email>.json``
+    ``${SONGSHU_HOME}/google_chat_user_tokens/<sanitized_email>.json``
 - Legacy single-user token (fallback, untouched for backward compat):
-    ``${ZHENGUO_HOME}/google_chat_user_token.json``
+    ``${SONGSHU_HOME}/google_chat_user_token.json``
 - Per-user pending OAuth state during /setup-files start → exchange:
-    ``${ZHENGUO_HOME}/google_chat_user_oauth_pending/<sanitized_email>.json``
+    ``${SONGSHU_HOME}/google_chat_user_oauth_pending/<sanitized_email>.json``
 - Legacy pending state:
-    ``${ZHENGUO_HOME}/google_chat_user_oauth_pending.json``
+    ``${SONGSHU_HOME}/google_chat_user_oauth_pending.json``
 - Shared OAuth client (one per host):
-    ``${ZHENGUO_HOME}/google_chat_user_client_secret.json``
+    ``${SONGSHU_HOME}/google_chat_user_client_secret.json``
 """
 
 from __future__ import annotations
@@ -70,20 +70,20 @@ from typing import Any, List, Optional, Tuple
 # after the in-tree → plugin migration. See adapter.py for context.
 logger = logging.getLogger("gateway.platforms.google_chat_user_oauth")
 
-# Use the project's ZHENGUO_HOME helper so the token follows the user's
-# profile (e.g. tests can override via ZHENGUO_HOME=/tmp/...).
+# Use the project's SONGSHU_HOME helper so the token follows the user's
+# profile (e.g. tests can override via SONGSHU_HOME=/tmp/...).
 try:
-    from zhenguo_constants import display_zhenguo_home, get_zhenguo_home
+    from zhenguo_constants import display_songshu_home, get_songshu_home
 except (ModuleNotFoundError, ImportError):
     # Fallback for environments where zhenguo_constants isn't importable
     # (mirrors the same fallback used by the google-workspace skill's
     # _hermes_home.py shim).
-    def get_zhenguo_home() -> Path:
-        val = os.environ.get("ZHENGUO_HOME", "").strip()
-        return Path(val) if val else Path.home() / ".zhenguo"
+    def get_songshu_home() -> Path:
+        val = os.environ.get("SONGSHU_HOME", "").strip()
+        return Path(val) if val else Path.home() / ".songshu"
 
-    def display_zhenguo_home() -> str:
-        home = get_zhenguo_home()
+    def display_songshu_home() -> str:
+        home = get_songshu_home()
         try:
             return "~/" + str(home.relative_to(Path.home()))
         except ValueError:
@@ -91,19 +91,19 @@ except (ModuleNotFoundError, ImportError):
 
 
 def _hermes_home() -> Path:
-    """Resolve ZHENGUO_HOME at call time (NOT module import).
+    """Resolve SONGSHU_HOME at call time (NOT module import).
 
-    Tests and ``ZHENGUO_HOME=...`` env overrides need this to be late-
+    Tests and ``SONGSHU_HOME=...`` env overrides need this to be late-
     binding. If we cached the path at import time, switching profiles
     or tweaking env vars in tests would silently keep using the old
     path."""
-    return get_zhenguo_home()
+    return get_songshu_home()
 
 
 # Filesystem-safe key: lowercase, allow ``[a-z0-9._-@]``, replace anything
 # else with ``_``. ``ramon.fernandez@nttdata.com`` stays human-readable
 # (``ramon.fernandez@nttdata.com.json``) which makes admin debugging by
-# ``ls ~/.zhenguo/google_chat_user_tokens/`` trivial.
+# ``ls ~/.songshu/google_chat_user_tokens/`` trivial.
 _EMAIL_FS_RE = re.compile(r"[^a-z0-9._@-]+")
 
 
@@ -379,7 +379,7 @@ def check_auth(email: Optional[str] = None) -> bool:
 
 
 def store_client_secret(path: str) -> None:
-    """Validate and copy the user's OAuth client_secret.json into ZHENGUO_HOME."""
+    """Validate and copy the user's OAuth client_secret.json into SONGSHU_HOME."""
     src = Path(path).expanduser().resolve()
     if not src.exists():
         print(f"ERROR: File not found: {src}")
@@ -554,9 +554,9 @@ def exchange_auth_code(code: str, email: Optional[str] = None) -> None:
 
     print(f"OK: Authenticated. Token saved to {token_path}")
     rel_label = (
-        f"{display_zhenguo_home()}/google_chat_user_tokens/{_sanitize_email(email)}.json"
+        f"{display_songshu_home()}/google_chat_user_tokens/{_sanitize_email(email)}.json"
         if email
-        else f"{display_zhenguo_home()}/google_chat_user_token.json"
+        else f"{display_songshu_home()}/google_chat_user_token.json"
     )
     print(f"Profile path: {rel_label}")
 

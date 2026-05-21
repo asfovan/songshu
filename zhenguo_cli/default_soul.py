@@ -1,4 +1,4 @@
-"""Default SOUL.md template seeded into ZHENGUO_HOME on first run."""
+"""Default SOUL.md template seeded into SONGSHU_HOME on first run."""
 
 DEFAULT_SOUL_MD = (
     "You are Songshu, an intelligent AI assistant. "

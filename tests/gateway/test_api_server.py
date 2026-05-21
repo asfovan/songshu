@@ -680,7 +680,7 @@ class TestModelsEndpoint:
             assert data["object"] == "list"
             assert len(data["data"]) == 1
             assert data["data"][0]["id"] == "zhenguo-agent"
-            assert data["data"][0]["owned_by"] == "zhenguo"
+            assert data["data"][0]["owned_by"] == "songshu"
 
     @pytest.mark.asyncio
     async def test_models_returns_profile_name(self):
@@ -747,7 +747,7 @@ class TestCapabilitiesEndpoint:
             resp = await cli.get("/v1/capabilities")
             assert resp.status == 200
             data = await resp.json()
-            assert data["object"] == "zhenguo.api_server.capabilities"
+            assert data["object"] == "songshu.api_server.capabilities"
             assert data["platform"] == "zhenguo-agent"
             assert data["model"] == "zhenguo-agent"
             assert data["auth"]["type"] == "bearer"
@@ -2721,9 +2721,9 @@ class TestChatCompletionsAgentIncomplete:
             data = await resp.json()
             assert data["choices"][0]["finish_reason"] == "length"
             assert data["choices"][0]["message"]["content"] == "Here is part one of the answer"
-            assert data["zhenguo"]["partial"] is True
-            assert data["zhenguo"]["completed"] is False
-            assert data["zhenguo"]["error_code"] == "output_truncated"
+            assert data["songshu"]["partial"] is True
+            assert data["songshu"]["completed"] is False
+            assert data["songshu"]["error_code"] == "output_truncated"
             assert resp.headers.get("X-Hermes-Completed") == "false"
             assert resp.headers.get("X-Hermes-Partial") == "true"
 
@@ -2757,8 +2757,8 @@ class TestChatCompletionsAgentIncomplete:
             data = await resp.json()
             assert data["error"]["code"] == "agent_incomplete"
             assert "truncated" in data["error"]["message"].lower()
-            assert data["error"]["zhenguo"]["partial"] is True
-            assert data["error"]["zhenguo"]["failed"] is True
+            assert data["error"]["songshu"]["partial"] is True
+            assert data["error"]["songshu"]["failed"] is True
             assert resp.headers.get("X-Hermes-Completed") == "false"
 
     @pytest.mark.asyncio

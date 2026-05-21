@@ -32,9 +32,9 @@ class Zhenguo < Formula
 
       (bin/exe).write_env_script(
         libexec/"bin"/exe,
-        ZHENGUO_BUNDLED_SKILLS: pkgshare/"skills",
-        ZHENGUO_OPTIONAL_SKILLS: pkgshare/"optional-skills",
-        ZHENGUO_MANAGED: "homebrew",
+        SONGSHU_BUNDLED_SKILLS: pkgshare/"skills",
+        SONGSHU_OPTIONAL_SKILLS: pkgshare/"optional-skills",
+        SONGSHU_MANAGED: "homebrew",
         HERMES_BUNDLED_SKILLS: pkgshare/"skills",
         HERMES_OPTIONAL_SKILLS: pkgshare/"optional-skills",
         HERMES_MANAGED: "homebrew"

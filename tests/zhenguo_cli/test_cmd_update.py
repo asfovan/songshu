@@ -196,9 +196,9 @@ class TestCmdUpdateProfileSkillSync:
             branch="main", verify_ok=True, commit_count="1"
         )
 
-        default_p = SimpleNamespace(name="default", path=Path("/fake/.zhenguo"))
-        active_p = SimpleNamespace(name="bit", path=Path("/fake/.zhenguo/profiles/bit"))
-        other_p = SimpleNamespace(name="work", path=Path("/fake/.zhenguo/profiles/work"))
+        default_p = SimpleNamespace(name="default", path=Path("/fake/.songshu"))
+        active_p = SimpleNamespace(name="bit", path=Path("/fake/.songshu/profiles/bit"))
+        other_p = SimpleNamespace(name="work", path=Path("/fake/.songshu/profiles/work"))
         all_profiles = [default_p, active_p, other_p]
 
         synced_paths = []
@@ -234,7 +234,7 @@ class TestCmdUpdateProfileSkillSync:
             branch="main", verify_ok=True, commit_count="1"
         )
 
-        default_p = SimpleNamespace(name="default", path=Path("/fake/.zhenguo"))
+        default_p = SimpleNamespace(name="default", path=Path("/fake/.songshu"))
         synced_paths = []
 
         def fake_seed(path, quiet=False):

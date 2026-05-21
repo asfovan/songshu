@@ -150,11 +150,11 @@ class TestGatewayPersonalityNone:
         (tmp_path / "config.yaml").write_text(yaml.dump({"agent": {"personalities": {}}}))
 
         with patch("gateway.run._hermes_home", tmp_path), \
-             patch("zhenguo_constants.display_zhenguo_home", return_value="~/.zhenguo/profiles/coder"):
+             patch("zhenguo_constants.display_songshu_home", return_value="~/.songshu/profiles/coder"):
             event = self._make_event("")
             result = await runner._handle_personality_command(event)
 
-        assert result == "No personalities configured in `~/.zhenguo/profiles/coder/config.yaml`"
+        assert result == "No personalities configured in `~/.songshu/profiles/coder/config.yaml`"
 
 
 class TestPersonalityDictFormat:

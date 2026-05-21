@@ -94,7 +94,7 @@ class _OpenAIProxy:
 OpenAI = _OpenAIProxy()  # module-level name, resolves lazily on call/isinstance
 
 from agent.credential_pool import load_pool
-from zhenguo_cli.config import get_zhenguo_home
+from zhenguo_cli.config import get_songshu_home
 from zhenguo_constants import OPENROUTER_BASE_URL
 from utils import base_url_host_matches, base_url_hostname, normalize_proxy_env_vars
 
@@ -362,7 +362,7 @@ _AI_GATEWAY_HEADERS = {
 # Default auxiliary models per provider
 _OPENROUTER_MODEL = "google/gemini-3-flash-preview"
 _ANTHROPIC_DEFAULT_BASE_URL = "https://api.anthropic.com"
-_AUTH_JSON_PATH = get_zhenguo_home() / "auth.json"
+_AUTH_JSON_PATH = get_songshu_home() / "auth.json"
 
 # Codex OAuth endpoint used when a caller explicitly requests
 # provider="openai-codex".  There is deliberately no hardcoded default
@@ -2342,7 +2342,7 @@ def _resolve_auto(main_runtime: Optional[Dict[str, Any]] = None) -> Tuple[Option
     # ── Warn once if OPENAI_BASE_URL is set but config.yaml uses a named
     #    provider (not 'custom').  This catches the common "env poisoning"
     #    scenario where a user switches providers via `songshu model` but the
-    #    old OPENAI_BASE_URL lingers in ~/.zhenguo/.env. ──
+    #    old OPENAI_BASE_URL lingers in ~/.songshu/.env. ──
     if not _stale_base_url_warned:
         _env_base = os.getenv("OPENAI_BASE_URL", "").strip()
         _cfg_provider = runtime_provider or _read_main_provider()
@@ -2353,7 +2353,7 @@ def _resolve_auto(main_runtime: Optional[Dict[str, Any]] = None) -> Tuple[Option
                 "OPENAI_BASE_URL is set (%s) but model.provider is '%s'. "
                 "Auxiliary clients may route to the wrong endpoint. "
                 "Run: songshu model to reconfigure, or remove "
-                "OPENAI_BASE_URL from ~/.zhenguo/.env",
+                "OPENAI_BASE_URL from ~/.songshu/.env",
                 _env_base, _cfg_provider,
             )
             _stale_base_url_warned = True

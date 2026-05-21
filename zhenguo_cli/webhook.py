@@ -6,7 +6,7 @@ Usage:
     songshu webhook remove <name>
     songshu webhook test <name> [--payload '{"key": "value"}']
 
-Subscriptions persist to ~/.zhenguo/webhook_subscriptions.json and are
+Subscriptions persist to ~/.songshu/webhook_subscriptions.json and are
 hot-reloaded by the webhook adapter without a gateway restart.
 """
 
@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from typing import Dict
 
-from zhenguo_constants import display_zhenguo_home
+from zhenguo_constants import display_songshu_home
 from utils import atomic_replace
 from zhenguo_cli.config import cfg_get
 
@@ -26,8 +26,8 @@ _SUBSCRIPTIONS_FILENAME = "webhook_subscriptions.json"
 
 
 def _hermes_home() -> Path:
-    from zhenguo_constants import get_zhenguo_home
-    return get_zhenguo_home()
+    from zhenguo_constants import get_songshu_home
+    return get_songshu_home()
 
 
 def _subscriptions_path() -> Path:
@@ -79,7 +79,7 @@ def _get_webhook_base_url() -> str:
 
 
 def _setup_hint() -> str:
-    _dhh = display_zhenguo_home()
+    _dhh = display_songshu_home()
     return f"""
   Webhook platform is not enabled. To set it up:
 

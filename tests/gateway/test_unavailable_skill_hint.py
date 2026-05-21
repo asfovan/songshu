@@ -27,11 +27,11 @@ import pytest
 
 @pytest.fixture
 def tmp_skills(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Isolated skills dir + ZHENGUO_HOME so the real user config is untouched."""
-    home = tmp_path / ".zhenguo"
+    """Isolated skills dir + SONGSHU_HOME so the real user config is untouched."""
+    home = tmp_path / ".songshu"
     home.mkdir()
     (home / "skills").mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     return home / "skills"
 

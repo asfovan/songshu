@@ -37,7 +37,7 @@ Hub health check: `GET http://localhost:40404/mcp` returns JSON with instance PI
 Run the setup script to handle everything:
 
 ```bash
-bash "${ZHENGUO_HOME:-$HOME/.zhenguo}/skills/creative/touchdesigner-mcp/scripts/setup.sh"
+bash "${SONGSHU_HOME:-$HOME/.songshu}/skills/creative/touchdesigner-mcp/scripts/setup.sh"
 ```
 
 The script will:

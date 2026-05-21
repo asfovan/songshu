@@ -8,7 +8,7 @@ instances via ``PluginContext.register_video_gen_provider()``; the active one
 ``video_generate`` tool call.
 
 Providers live in ``<repo>/plugins/video_gen/<name>/`` (built-in, auto-loaded
-as ``kind: backend``) or ``~/.zhenguo/plugins/video_gen/<name>/`` (user, opt-in
+as ``kind: backend``) or ``~/.songshu/plugins/video_gen/<name>/`` (user, opt-in
 via ``plugins.enabled``).
 
 Mirrors the ``image_gen`` provider design (``agent/image_gen_provider.py``) so
@@ -202,10 +202,10 @@ class VideoGenProvider(abc.ABC):
 
 
 def _videos_cache_dir() -> Path:
-    """Return ``$ZHENGUO_HOME/cache/videos/``, creating parents as needed."""
-    from zhenguo_constants import get_zhenguo_home
+    """Return ``$SONGSHU_HOME/cache/videos/``, creating parents as needed."""
+    from zhenguo_constants import get_songshu_home
 
-    path = get_zhenguo_home() / "cache" / "videos"
+    path = get_songshu_home() / "cache" / "videos"
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -216,7 +216,7 @@ def save_b64_video(
     prefix: str = "video",
     extension: str = "mp4",
 ) -> Path:
-    """Decode base64 video data and write under ``$ZHENGUO_HOME/cache/videos/``.
+    """Decode base64 video data and write under ``$SONGSHU_HOME/cache/videos/``.
 
     Returns the absolute :class:`Path` to the saved file.
 

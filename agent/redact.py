@@ -56,18 +56,18 @@ _SENSITIVE_BODY_KEYS = frozenset({
 })
 
 # Snapshot at import time so runtime env mutations (e.g. LLM-generated
-# `export ZHENGUO_REDACT_SECRETS=false`) cannot disable redaction
+# `export SONGSHU_REDACT_SECRETS=false`) cannot disable redaction
 # mid-session.  ON by default — secure default per issue #17691. Users who
 # need raw credential values in tool output (e.g. working on the redactor
 # itself) can opt out via `security.redact_secrets: false` in config.yaml
 # (bridged to this env var in zhenguo_cli/main.py, gateway/run.py, and
-# cli.py) or `ZHENGUO_REDACT_SECRETS=false` in ~/.zhenguo/.env.
+# cli.py) or `SONGSHU_REDACT_SECRETS=false` in ~/.songshu/.env.
 # Legacy HERMES_REDACT_SECRETS is honored as a back-compat fallback so
 # pre-rename .env files keep working. An opt-out warning is logged at
 # gateway and CLI startup so operators see the downgrade — see
 # `_log_redaction_status()` in gateway/run.py and cli.py.
 _REDACT_ENABLED = os.getenv(
-    "ZHENGUO_REDACT_SECRETS",
+    "SONGSHU_REDACT_SECRETS",
     os.getenv("HERMES_REDACT_SECRETS", "true"),
 ).lower() in {"1", "true", "yes", "on"}
 

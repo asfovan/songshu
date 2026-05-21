@@ -11,7 +11,7 @@ import subprocess
 import threading
 import time
 from pathlib import Path
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 from typing import Dict, List, Optional
 
 from rich.console import Console
@@ -75,12 +75,11 @@ HERMES_AGENT_LOGO = """[bold #FFD700]███████╗██╗  ██�
 [#CD7F32]╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝  ╚═════╝ [/]
 [#B8860B]always-on agent platform[/]"""
 
-# ZHENGUO_HAZELNUT — line-art squirrel hero with sienna gradient (light tan
+# SONGSHU_BANNER — line-art squirrel hero with sienna gradient (light tan
 # #D4A574 → dark brown #5C3317, 6 stops top→bottom). Fourteen rows of
 # punctuation-based ASCII art, sized to sit inside the same hero band the
-# previous ZG wordmark used. Constant name kept for back-compat —
-# `HERMES_CADUCEUS` alias still re-exports it.
-ZHENGUO_HAZELNUT = r"""[bold #D4A574]            __                [/]
+# previous ZG wordmark used.
+SONGSHU_BANNER = r"""[bold #D4A574]            __                [/]
 [bold #D4A574]           .--.;_.'-.          [/]
 [bold #C19A6B]      _.,  \__.'  ;@ '.        [/]
 [bold #C19A6B]    .';  `.  ;   __..-"'o      [/]
@@ -94,9 +93,6 @@ ZHENGUO_HAZELNUT = r"""[bold #D4A574]            __                [/]
 [bold #6B3410]   '._.;   _ ;     ;  ;        [/]
 [bold #5C3317]        \.' '.__.-i   ;        [/]
 [bold #5C3317]         'wWw'    "wWw'        [/]"""
-
-# Back-compat alias for any external consumer that imports the old name.
-HERMES_CADUCEUS = ZHENGUO_HAZELNUT
 
 
 
@@ -247,7 +243,7 @@ def check_for_updates() -> Optional[int]:
     if behind but the count is unknown, ``0`` if up-to-date, or ``None`` if
     the check failed or doesn't apply. Cached for 6 hours.
     """
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
     cache_file = hermes_home / ".update_check"
     embedded_rev = os.environ.get("HERMES_REVISION") or None
 
@@ -268,7 +264,7 @@ def check_for_updates() -> Optional[int]:
         behind = _check_via_rev(embedded_rev)
     else:
         # Prefer the running code's location over the profile-scoped path.
-        # $ZHENGUO_HOME/songshu/ may be a stale copy from --clone-all;
+        # $SONGSHU_HOME/songshu/ may be a stale copy from --clone-all;
         # Path(__file__) always resolves to the actual installed checkout.
         repo_dir = Path(__file__).parent.parent.resolve()
         if not (repo_dir / ".git").exists():
@@ -290,12 +286,12 @@ def _resolve_repo_dir() -> Optional[Path]:
     """Return the active Songshu git checkout, or None if this isn't a git install.
 
     Prefers the running code's location over the profile-scoped path
-    because ``$ZHENGUO_HOME/songshu/`` may be a stale copy carried
+    because ``$SONGSHU_HOME/songshu/`` may be a stale copy carried
     over by ``--clone-all``.
     """
     repo_dir = Path(__file__).parent.parent.resolve()
     if not (repo_dir / ".git").exists():
-        hermes_home = get_zhenguo_home()
+        hermes_home = get_songshu_home()
         repo_dir = hermes_home / "songshu"
     return repo_dir if (repo_dir / ".git").exists() else None
 
@@ -520,10 +516,10 @@ def build_welcome_banner(console: Console, model: str, cwd: str,
     try:
         from zhenguo_cli.skin_engine import get_active_skin
         _bskin = get_active_skin()
-        _hero = _bskin.banner_hero if hasattr(_bskin, 'banner_hero') and _bskin.banner_hero else ZHENGUO_HAZELNUT
+        _hero = _bskin.banner_hero if hasattr(_bskin, 'banner_hero') and _bskin.banner_hero else SONGSHU_BANNER
     except Exception:
         _bskin = None
-        _hero = ZHENGUO_HAZELNUT
+        _hero = SONGSHU_BANNER
     left_lines = ["", _hero, ""]
     model_short = model.split("/")[-1] if "/" in model else model
     if model_short.endswith(".gguf"):
@@ -646,7 +642,7 @@ def build_welcome_banner(console: Console, model: str, cwd: str,
         else:
             right_lines.append(f"[dim {dim}]No skills installed[/]")
     right_lines.append(
-        f"[dim {dim}]edit skills.enabled in ~/.zhenguo/config.yaml or visit /skills to enable more[/]"
+        f"[dim {dim}]edit skills.enabled in ~/.songshu/config.yaml or visit /skills to enable more[/]"
     )
 
     right_lines.append("")

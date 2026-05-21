@@ -107,7 +107,7 @@ def _codex_curated_models() -> list[str]:
 
 # Static fallback for xAI when the models.dev disk cache is empty (fresh
 # install, offline first run, etc.). Mirrors the xAI-direct model IDs from
-# $ZHENGUO_HOME/models_dev_cache.json as of 2026-04-28. Whenever xAI renames
+# $SONGSHU_HOME/models_dev_cache.json as of 2026-04-28. Whenever xAI renames
 # or retires a model, the disk cache picks it up on the next refresh and the
 # fallback here only matters until that refresh lands.
 #
@@ -136,7 +136,7 @@ def _xai_promote_top(ids: list[str]) -> list[str]:
 def _xai_curated_models() -> list[str]:
     """Derive the xAI-direct curated list from models.dev disk cache.
 
-    Reads $ZHENGUO_HOME/models_dev_cache.json directly (no network) so this
+    Reads $SONGSHU_HOME/models_dev_cache.json directly (no network) so this
     runs at import time without blocking. Falls back to ``_XAI_STATIC_FALLBACK``
     when the cache is empty or unreadable. Hermes refreshes the cache from
     https://models.dev/api.json on normal use, so this list self-heals as
@@ -1176,7 +1176,7 @@ def _resolve_copilot_catalog_api_key() -> str:
          ``gho_*`` from device-code login, or a fine-grained PAT) stored in
          ``auth.json`` under ``credential_pool.copilot[]``. The pool is
          populated by ``songshu auth add copilot`` and by ``_seed_from_env``
-         when the env var is set in ``~/.zhenguo/.env``.
+         when the env var is set in ``~/.songshu/.env``.
 
     Without (2), users whose only Copilot credential is in the pool see
     the ``/model`` picker fall back to a stale hardcoded list because the
@@ -2016,7 +2016,7 @@ def azure_foundry_model_api_mode(model_name: Optional[str]) -> Optional[str]:
 def zhenguo_api_model_api_mode(model_name: Optional[str]) -> Optional[str]:
     """Map a Songshu gateway model name → api_mode.
 
-    The Songshu gateway (https://api.zhenguo.ai) multiplexes two wire
+    The Songshu gateway (https://api.songshu.ai) multiplexes two wire
     protocols under one base URL + one API key:
 
       - ``claude-*`` → ``anthropic_messages`` (POST /v1/messages, x-api-key)
@@ -2272,8 +2272,8 @@ def _strip_ollama_cloud_suffix(model_id: str) -> str:
 
 def _ollama_cloud_cache_path() -> Path:
     """Return the path for the Ollama Cloud model cache."""
-    from zhenguo_constants import get_zhenguo_home
-    return get_zhenguo_home() / "ollama_cloud_models_cache.json"
+    from zhenguo_constants import get_songshu_home
+    return get_songshu_home() / "ollama_cloud_models_cache.json"
 
 
 def _load_ollama_cloud_cache(*, ignore_ttl: bool = False) -> Optional[dict]:

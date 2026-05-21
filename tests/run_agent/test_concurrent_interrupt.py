@@ -10,8 +10,8 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _isolate_hermes(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path / ".zhenguo"))
-    (tmp_path / ".zhenguo").mkdir(exist_ok=True)
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path / ".songshu"))
+    (tmp_path / ".songshu").mkdir(exist_ok=True)
 
 
 def _make_agent(monkeypatch):

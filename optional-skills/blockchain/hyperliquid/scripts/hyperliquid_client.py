@@ -46,7 +46,7 @@ DEFAULT_API_BASE = "https://api.hyperliquid.xyz"
 
 
 def _hermes_home() -> Path:
-    return Path(os.environ.get("ZHENGUO_HOME", "~/.zhenguo")).expanduser()
+    return Path(os.environ.get("SONGSHU_HOME", "~/.songshu")).expanduser()
 
 
 def _dotenv_paths() -> List[Path]:
@@ -115,7 +115,7 @@ def _resolve_user(user: Optional[str]) -> str:
 
     sys.exit(
         "Missing Hyperliquid address. Pass <address> explicitly or set "
-        f"{DEFAULT_USER_ENV} in your environment or ~/.zhenguo/.env."
+        f"{DEFAULT_USER_ENV} in your environment or ~/.songshu/.env."
     )
 
 

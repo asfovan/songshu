@@ -17,17 +17,17 @@ class TestDashboardSystemdUnit:
         monkeypatch.setattr(dashboard_service, "_build_wsl_interop_paths", lambda existing: [])
         monkeypatch.setattr(
             dashboard_service,
-            "get_zhenguo_home",
-            lambda: tmp_path / ".zhenguo",
+            "get_songshu_home",
+            lambda: tmp_path / ".songshu",
         )
 
         unit = dashboard_service.generate_systemd_unit(system=False)
 
         assert "Description=Songshu Dashboard - Web UI" in unit
         assert "ExecStart=/opt/zhenguo/.venv/bin/python -m zhenguo_cli.main dashboard --port 9119 --host 127.0.0.1 --no-open --skip-build" in unit
-        assert "Environment=\"ZHENGUO_HOME=" in unit
+        assert "Environment=\"SONGSHU_HOME=" in unit
         assert "Environment=\"UV_NO_CONFIG=1\"" in unit
-        assert "Environment=\"ZHENGUO_DASHBOARD_REQUIRE_TOKEN=1\"" in unit
+        assert "Environment=\"SONGSHU_DASHBOARD_REQUIRE_TOKEN=1\"" in unit
         assert "Restart=always" in unit
         assert "RestartSec=3" in unit
         assert "--host 0.0.0.0" not in unit
@@ -48,7 +48,7 @@ class TestDashboardSystemdUnit:
         monkeypatch.setattr(
             dashboard_service,
             "_zhenguo_home_for_target_user",
-            lambda home: "/home/alice/.zhenguo",
+            lambda home: "/home/alice/.songshu",
         )
         monkeypatch.setattr(
             dashboard_service,
@@ -61,7 +61,7 @@ class TestDashboardSystemdUnit:
         assert "User=alice" in unit
         assert "Group=alice" in unit
         assert "Environment=\"HOME=/home/alice\"" in unit
-        assert "Environment=\"ZHENGUO_HOME=/home/alice/.zhenguo\"" in unit
+        assert "Environment=\"SONGSHU_HOME=/home/alice/.songshu\"" in unit
         assert "WantedBy=multi-user.target" in unit
 
     def test_refuses_public_bind_for_service(self):

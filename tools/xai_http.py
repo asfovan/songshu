@@ -7,7 +7,7 @@ from typing import Dict
 
 
 def get_env_value(name: str, default=None):
-    """Read ``name`` from ``~/.zhenguo/.env`` first, then ``os.environ``.
+    """Read ``name`` from ``~/.songshu/.env`` first, then ``os.environ``.
 
     Wraps :func:`zhenguo_cli.config.get_env_value` so tests can patch
     ``tools.xai_http.get_env_value`` to inject dotenv-only secrets into the
@@ -38,7 +38,7 @@ def resolve_xai_http_credentials() -> Dict[str, str]:
 
     Prefers songshu-managed xAI OAuth credentials when available, then falls back
     to ``XAI_API_KEY`` resolved via ``zhenguo_cli.config.get_env_value`` so keys
-    stored in ``~/.zhenguo/.env`` (the standard songshu location) are honored -
+    stored in ``~/.songshu/.env`` (the standard songshu location) are honored -
     not just ones already exported into ``os.environ``. This keeps direct xAI
     endpoints (images, TTS, STT, etc.) aligned with the main runtime auth model
     and preserves the regression contract from PR #17140 / #17163.

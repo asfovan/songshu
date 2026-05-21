@@ -24,14 +24,14 @@ import time
 from pathlib import Path
 
 from agent.memory_manager import sanitize_context
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 from typing import Any, Callable, Dict, List, Optional, TypeVar
 
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
 
-DEFAULT_DB_PATH = get_zhenguo_home() / "state.db"
+DEFAULT_DB_PATH = get_songshu_home() / "state.db"
 
 SCHEMA_VERSION = 11
 

@@ -1,6 +1,6 @@
 """CLI entry point for the Songshu ACP adapter.
 
-Loads environment variables from ``~/.zhenguo/.env``, configures logging
+Loads environment variables from ``~/.songshu/.env``, configures logging
 to write to stderr (so stdout is reserved for ACP JSON-RPC transport),
 and starts the ACP agent server.
 
@@ -29,7 +29,7 @@ import asyncio
 import logging
 import sys
 from pathlib import Path
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 
 # Methods clients send as periodic liveness probes. They are not part of the
@@ -94,10 +94,10 @@ def _setup_logging() -> None:
 
 
 def _load_env() -> None:
-    """Load .env from ZHENGUO_HOME."""
+    """Load .env from SONGSHU_HOME."""
     from zhenguo_cli.env_loader import load_hermes_dotenv
 
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
     loaded = load_hermes_dotenv(hermes_home=hermes_home)
     if loaded:
         for env_file in loaded:
@@ -127,7 +127,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--setup-browser",
         action="store_true",
-        help="Install agent-browser + Playwright Chromium into ~/.zhenguo/node/ "
+        help="Install agent-browser + Playwright Chromium into ~/.songshu/node/ "
              "for browser tool support. Idempotent.",
     )
     parser.add_argument(

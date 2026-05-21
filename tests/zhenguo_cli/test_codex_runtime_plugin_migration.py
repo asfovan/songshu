@@ -794,13 +794,13 @@ class TestStripUnmanagedPluginTables:
         assert '[plugins."tasks@openai-curated"]' in new_text
 
 
-# ---- Bug C: ZHENGUO_HOME tempdir leak into ~/.codex/config.toml ----
+# ---- Bug C: SONGSHU_HOME tempdir leak into ~/.codex/config.toml ----
 
 
 class TestZhenGuoHomeLeakGuard:
     """Regression tests for issue #26250 Bug C.
 
-    Previously ``_build_zhenguo_tools_mcp_entry()`` read ``ZHENGUO_HOME``
+    Previously ``_build_zhenguo_tools_mcp_entry()`` read ``SONGSHU_HOME``
     directly from ``os.environ``, so a pytest ``monkeypatch.setenv`` would
     leak a transient tempdir path into the user's real ``~/.codex/config.toml``
     once codex spawned the zhenguo-tools MCP subprocess.
@@ -818,48 +818,48 @@ class TestZhenGuoHomeLeakGuard:
         )
 
     def test_tempdir_detector_accepts_real_hermes_home(self):
-        assert not _looks_like_test_tempdir("/Users/alice/.zhenguo")
-        assert not _looks_like_test_tempdir("/home/bob/.zhenguo")
+        assert not _looks_like_test_tempdir("/Users/alice/.songshu")
+        assert not _looks_like_test_tempdir("/home/bob/.songshu")
         assert not _looks_like_test_tempdir("/opt/hermes")
         assert not _looks_like_test_tempdir("")
 
     def test_pytest_tempdir_not_burned_into_mcp_env(self, monkeypatch):
-        """The headline regression: even when ZHENGUO_HOME points at a pytest
+        """The headline regression: even when SONGSHU_HOME points at a pytest
         tempdir, _build_zhenguo_tools_mcp_entry() must NOT propagate it."""
         monkeypatch.setenv(
-            "ZHENGUO_HOME",
+            "SONGSHU_HOME",
             "/private/var/folders/xx/pytest-of-user/pytest-99/test_x/hermes_test",
         )
         entry = _build_zhenguo_tools_mcp_entry()
         env = entry.get("env", {})
-        assert "ZHENGUO_HOME" not in env, (
-            f"pytest-tempdir ZHENGUO_HOME leaked into codex MCP entry: "
-            f"{env.get('ZHENGUO_HOME')!r}"
+        assert "SONGSHU_HOME" not in env, (
+            f"pytest-tempdir SONGSHU_HOME leaked into codex MCP entry: "
+            f"{env.get('SONGSHU_HOME')!r}"
         )
 
     def test_real_hermes_home_propagates(self, monkeypatch, tmp_path):
-        """A legitimate ZHENGUO_HOME (not a tempdir path) DOES propagate so the
+        """A legitimate SONGSHU_HOME (not a tempdir path) DOES propagate so the
         MCP subprocess sees the same config as the parent CLI."""
         # Use a path that looks real — under /Users or /home, not /var/folders.
         # We can't easily create one in the test, so just use a stable path
         # outside any tempdir-detector needle. The detector checks for tempdir
         # markers, not for path existence.
-        real_path = "/Users/alice/.zhenguo"
-        monkeypatch.setenv("ZHENGUO_HOME", real_path)
+        real_path = "/Users/alice/.songshu"
+        monkeypatch.setenv("SONGSHU_HOME", real_path)
         entry = _build_zhenguo_tools_mcp_entry()
         env = entry.get("env", {})
-        assert env.get("ZHENGUO_HOME") == real_path
+        assert env.get("SONGSHU_HOME") == real_path
 
     def test_unset_hermes_home_omits_env_key(self, monkeypatch):
-        """When ZHENGUO_HOME is unset in the environment, the MCP entry MUST
+        """When SONGSHU_HOME is unset in the environment, the MCP entry MUST
         NOT bake in a resolved-default path. The codex subprocess should
-        inherit whatever ZHENGUO_HOME its launcher (systemd, gateway, shell)
+        inherit whatever SONGSHU_HOME its launcher (systemd, gateway, shell)
         sets at runtime, rather than being pinned to migrate-time defaults.
         Regression guard for issue #26250 follow-up review."""
-        monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+        monkeypatch.delenv("SONGSHU_HOME", raising=False)
         entry = _build_zhenguo_tools_mcp_entry()
         env = entry.get("env", {})
-        assert "ZHENGUO_HOME" not in env, (
-            f"ZHENGUO_HOME should not be set when env var is unset, got: "
-            f"{env.get('ZHENGUO_HOME')!r}"
+        assert "SONGSHU_HOME" not in env, (
+            f"SONGSHU_HOME should not be set when env var is unset, got: "
+            f"{env.get('SONGSHU_HOME')!r}"
         )

@@ -2,7 +2,7 @@
 
 The gateway daemon (under systemd) does not inherit the calling shell's
 environment, so a user whose shell exports HTTPS_PROXY but never persists
-it to ~/.zhenguo/.env will see Telegram/Discord/etc. fail with timeouts
+it to ~/.songshu/.env will see Telegram/Discord/etc. fail with timeouts
 once the gateway becomes a service. This module gives setup wizards a
 small toolkit for detecting that situation and persisting the right keys.
 
@@ -54,7 +54,7 @@ def detect_shell_proxy() -> dict[str, str]:
 
 
 def get_persisted_proxy() -> dict[str, str]:
-    """Return proxy values currently saved in ~/.zhenguo/.env (only non-empty)."""
+    """Return proxy values currently saved in ~/.songshu/.env (only non-empty)."""
     result: dict[str, str] = {}
     for key in PROXY_KEYS:
         val = get_env_value(key)
@@ -132,7 +132,7 @@ def maybe_autodetect_prompt() -> bool:
         http=shell.get("HTTP_PROXY"),
         no_proxy=shell.get("NO_PROXY"),
     )
-    print_success("Proxy saved to ~/.zhenguo/.env")
+    print_success("Proxy saved to ~/.songshu/.env")
     return True
 
 
@@ -150,12 +150,12 @@ def prompt_proxy_menu() -> None:
 
     print()
     if persisted:
-        print_info("Currently persisted in ~/.zhenguo/.env:")
+        print_info("Currently persisted in ~/.songshu/.env:")
         for key in PROXY_KEYS:
             if key in persisted:
                 print_info(f"  {key}={persisted[key]}")
     else:
-        print_info("No proxy is currently saved in ~/.zhenguo/.env.")
+        print_info("No proxy is currently saved in ~/.songshu/.env.")
 
     if shell:
         shell_proxy = shell.get("HTTPS_PROXY") or shell.get("HTTP_PROXY")

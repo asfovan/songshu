@@ -33,12 +33,12 @@ class TestWriteDenyExactPaths:
         assert _is_write_denied(path) is True
 
     def test_hermes_env(self):
-        # ``.env`` under the active ZHENGUO_HOME (profile-aware, not just
-        # ``~/.zhenguo``) must be write-denied. The hermetic test conftest
-        # points ZHENGUO_HOME at a tempdir — resolve via get_zhenguo_home()
+        # ``.env`` under the active SONGSHU_HOME (profile-aware, not just
+        # ``~/.songshu``) must be write-denied. The hermetic test conftest
+        # points SONGSHU_HOME at a tempdir — resolve via get_songshu_home()
         # to match the denylist.
-        from zhenguo_constants import get_zhenguo_home
-        path = str(get_zhenguo_home() / ".env")
+        from zhenguo_constants import get_songshu_home
+        path = str(get_songshu_home() / ".env")
         assert _is_write_denied(path) is True
 
     def test_shell_profiles(self):
@@ -84,5 +84,5 @@ class TestWriteAllowed:
         assert _is_write_denied("/home/user/project/main.py") is False
 
     def test_hermes_config_not_env(self):
-        path = os.path.join(str(Path.home()), ".zhenguo", "config.yaml")
+        path = os.path.join(str(Path.home()), ".songshu", "config.yaml")
         assert _is_write_denied(path) is False

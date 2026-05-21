@@ -10,7 +10,7 @@ Type=simple
 WorkingDirectory=@INSTALL_DIR@
 @SYSTEM_ENV_BLOCK@Environment="PATH=@PATH@"
 Environment="VIRTUAL_ENV=@VIRTUAL_ENV@"
-Environment="ZHENGUO_HOME=@ZHENGUO_HOME@"
+Environment="SONGSHU_HOME=@SONGSHU_HOME@"
 Restart=always
 RestartSec=5
 RestartMaxDelaySec=300

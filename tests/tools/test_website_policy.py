@@ -257,11 +257,11 @@ def test_check_website_access_uses_dynamic_hermes_home(monkeypatch, tmp_path):
         encoding="utf-8",
     )
 
-    monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+    monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
 
-    # Invalidate the module-level cache so the new ZHENGUO_HOME is picked up.
+    # Invalidate the module-level cache so the new SONGSHU_HOME is picked up.
     # A prior test may have cached a default policy (enabled=False) under the
-    # old ZHENGUO_HOME set by the autouse _isolate_hermes_home fixture.
+    # old SONGSHU_HOME set by the autouse _isolate_hermes_home fixture.
     from tools.website_policy import invalidate_cache
     invalidate_cache()
 
@@ -392,8 +392,8 @@ def test_check_website_access_fails_open_on_malformed_config(tmp_path, monkeypat
     with pytest.raises(WebsitePolicyError):
         check_website_access("https://example.com", config_path=config_path)
 
-    # Simulate default path by pointing ZHENGUO_HOME to tmp_path
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    # Simulate default path by pointing SONGSHU_HOME to tmp_path
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     from tools import website_policy
     website_policy.invalidate_cache()
 

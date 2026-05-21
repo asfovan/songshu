@@ -3,7 +3,7 @@ Multi-provider authentication system for Songshu.
 
 Supports OAuth device code flows and traditional API key providers
 (OpenRouter, custom endpoints). Auth state
-is persisted in ~/.zhenguo/auth.json with cross-process file locking.
+is persisted in ~/.songshu/auth.json with cross-process file locking.
 
 Architecture:
 - ProviderConfig registry defines known OAuth providers
@@ -41,7 +41,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 import httpx
 import yaml
 
-from zhenguo_cli.config import get_zhenguo_home, get_config_path, read_raw_config
+from zhenguo_cli.config import get_songshu_home, get_config_path, read_raw_config
 from utils import atomic_replace, atomic_yaml_write, is_truthy_value
 
 logger = logging.getLogger(__name__)
@@ -315,7 +315,7 @@ def _resolve_api_key_provider_secret(
 
     from zhenguo_cli.config import get_env_value
     for env_var in pconfig.api_key_env_vars:
-        # Check both os.environ and ~/.zhenguo/.env file
+        # Check both os.environ and ~/.songshu/.env file
         val = (get_env_value(env_var) or "").strip()
         if has_usable_secret(val):
             return val, env_var
@@ -517,18 +517,18 @@ def _oauth_trace(event: str, *, sequence_id: Optional[str] = None, **fields: Any
 
 
 # =============================================================================
-# Auth Store — persistence layer for ~/.zhenguo/auth.json
+# Auth Store — persistence layer for ~/.songshu/auth.json
 # =============================================================================
 
 def _auth_file_path() -> Path:
-    path = get_zhenguo_home() / "auth.json"
-    # Seat belt: if pytest is running and ZHENGUO_HOME resolves to the real
+    path = get_songshu_home() / "auth.json"
+    # Seat belt: if pytest is running and SONGSHU_HOME resolves to the real
     # user's auth store, refuse rather than silently corrupt it. This catches
-    # tests that forgot to monkeypatch ZHENGUO_HOME, tests invoked without the
+    # tests that forgot to monkeypatch SONGSHU_HOME, tests invoked without the
     # hermetic conftest, or sandbox escapes via threads/subprocesses. In
     # production (no PYTEST_CURRENT_TEST) this is a single dict lookup.
     if os.environ.get("PYTEST_CURRENT_TEST"):
-        real_home_auth = (Path.home() / ".zhenguo" / "auth.json").resolve(strict=False)
+        real_home_auth = (Path.home() / ".songshu" / "auth.json").resolve(strict=False)
         try:
             resolved = path.resolve(strict=False)
         except Exception:
@@ -536,7 +536,7 @@ def _auth_file_path() -> Path:
         if resolved == real_home_auth:
             raise RuntimeError(
                 f"Refusing to touch real user auth store during test run: {path}. "
-                "Set ZHENGUO_HOME to a tmp_path in your test fixture, or run "
+                "Set SONGSHU_HOME to a tmp_path in your test fixture, or run "
                 "via scripts/run_tests.sh for hermetic CI-parity env."
             )
     return path
@@ -546,7 +546,7 @@ def _global_auth_file_path() -> Optional[Path]:
     """Return the global-root auth.json when the process is in profile mode.
 
     Returns ``None`` when the profile and global root resolve to the same
-    directory (classic mode, or custom ZHENGUO_HOME that is not a profile).
+    directory (classic mode, or custom SONGSHU_HOME that is not a profile).
     Used by read-only fallback paths so providers authed at the root are
     visible to profile processes that haven't configured them locally.
 
@@ -557,7 +557,7 @@ def _global_auth_file_path() -> Optional[Path]:
         global_root = get_default_zhenguo_root()
     except Exception:
         return None
-    profile_home = get_zhenguo_home()
+    profile_home = get_songshu_home()
     try:
         if profile_home.resolve(strict=False) == global_root.resolve(strict=False):
             return None
@@ -580,9 +580,9 @@ def _load_global_auth_store() -> Dict[str, Any]:
     or the global auth.json is absent). Never raises on missing file.
 
     Seat belt: under pytest, refuses to read the real user's
-    ``~/.zhenguo/auth.json`` even when ZHENGUO_HOME is set to a profile
+    ``~/.songshu/auth.json`` even when SONGSHU_HOME is set to a profile
     path. The hermetic conftest does not redirect ``HOME``, so
-    ``get_default_zhenguo_root()`` for a profile-shaped ZHENGUO_HOME can
+    ``get_default_zhenguo_root()`` for a profile-shaped SONGSHU_HOME can
     still resolve to the real user's home on a dev machine. That would
     leak real credentials into tests. This guard uses the unmodified
     ``HOME`` env var (what ``os.path.expanduser('~')`` would resolve to),
@@ -595,7 +595,7 @@ def _load_global_auth_store() -> Dict[str, Any]:
     if os.environ.get("PYTEST_CURRENT_TEST"):
         real_home_env = os.environ.get("HOME", "")
         if real_home_env:
-            real_root = Path(real_home_env) / ".zhenguo" / "auth.json"
+            real_root = Path(real_home_env) / ".songshu" / "auth.json"
             try:
                 if global_path.resolve(strict=False) == real_root.resolve(strict=False):
                     return {}
@@ -1183,7 +1183,7 @@ def resolve_provider(
     raise AuthError(
         "No inference provider configured. Run 'songshu model' to choose a "
         "provider and model, or set an API key (CUSTOM_API_KEY, "
-        "OPENAI_API_KEY, etc.) in ~/.zhenguo/.env.",
+        "OPENAI_API_KEY, etc.) in ~/.songshu/.env.",
         code="no_provider_configured",
     )
 
@@ -1448,7 +1448,7 @@ def get_qwen_auth_status() -> Dict[str, Any]:
 # =============================================================================
 # Google Gemini OAuth (google-gemini-cli) — PKCE flow + Cloud Code Assist.
 #
-# Tokens live in ~/.zhenguo/auth/google_oauth.json (managed by agent.google_oauth).
+# Tokens live in ~/.songshu/auth/google_oauth.json (managed by agent.google_oauth).
 # The `base_url` here is the marker "cloudcode-pa://google" that run_agent.py
 # uses to construct a GeminiCloudCodeClient instead of the default OpenAI SDK.
 # Actual HTTP traffic goes to https://cloudcode-pa.googleapis.com/v1internal:*.
@@ -1519,7 +1519,7 @@ def get_gemini_oauth_auth_status() -> Dict[str, Any]:
         "email": creds.email,
         "project_id": creds.project_id,
     }
-# Spotify auth — PKCE tokens stored in ~/.zhenguo/auth.json
+# Spotify auth — PKCE tokens stored in ~/.songshu/auth.json
 # =============================================================================
 
 
@@ -2122,7 +2122,7 @@ def get_spotify_auth_status() -> Dict[str, Any]:
 
 def _spotify_interactive_setup(redirect_uri_hint: str) -> str:
     """Walk the user through creating a Spotify developer app, persist the
-    resulting client_id to ~/.zhenguo/.env, and return it.
+    resulting client_id to ~/.songshu/.env, and return it.
 
     Raises SystemExit if the user aborts or submits an empty value.
     """
@@ -2176,7 +2176,7 @@ def _spotify_interactive_setup(redirect_uri_hint: str) -> str:
         save_env_value("HERMES_SPOTIFY_REDIRECT_URI", redirect_uri_hint)
 
     print()
-    print("Saved HERMES_SPOTIFY_CLIENT_ID to ~/.zhenguo/.env")
+    print("Saved HERMES_SPOTIFY_CLIENT_ID to ~/.songshu/.env")
     print()
     return raw
 
@@ -2324,7 +2324,7 @@ def _print_loopback_ssh_hint(redirect_uri: str, *, docs_url: str | None = None) 
 
 
 # =============================================================================
-# OpenAI Codex auth — tokens stored in ~/.zhenguo/auth.json (not ~/.codex/)
+# OpenAI Codex auth — tokens stored in ~/.songshu/auth.json (not ~/.codex/)
 #
 # Hermes maintains its own Codex OAuth session separate from the Codex CLI
 # and VS Code extension. This prevents refresh token rotation conflicts
@@ -2332,7 +2332,7 @@ def _print_loopback_ssh_hint(redirect_uri: str, *, docs_url: str | None = None) 
 # =============================================================================
 
 def _read_codex_tokens(*, _lock: bool = True) -> Dict[str, Any]:
-    """Read Codex OAuth tokens from Hermes auth store (~/.zhenguo/auth.json).
+    """Read Codex OAuth tokens from Hermes auth store (~/.songshu/auth.json).
     
     Returns dict with 'tokens' (access_token, refresh_token) and 'last_refresh'.
     Raises AuthError if no Codex tokens are stored.
@@ -2381,7 +2381,7 @@ def _read_codex_tokens(*, _lock: bool = True) -> Dict[str, Any]:
 
 
 def _save_codex_tokens(tokens: Dict[str, str], last_refresh: str = None) -> None:
-    """Save Codex OAuth tokens to Hermes auth store (~/.zhenguo/auth.json)."""
+    """Save Codex OAuth tokens to Hermes auth store (~/.songshu/auth.json)."""
     if last_refresh is None:
         last_refresh = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     with _auth_store_lock():
@@ -2599,7 +2599,7 @@ def resolve_codex_runtime_credentials(
 
 
 # =============================================================================
-# xAI Grok OAuth — tokens stored in ~/.zhenguo/auth.json
+# xAI Grok OAuth — tokens stored in ~/.songshu/auth.json
 # =============================================================================
 
 def _read_xai_oauth_tokens(*, _lock: bool = True) -> Dict[str, Any]:
@@ -2693,7 +2693,7 @@ def _xai_validate_oauth_endpoint(url: str, *, field: str) -> str:
     """Refuse any OIDC discovery endpoint that isn't HTTPS on the xAI origin.
 
     The OIDC discovery response is a long-lived, low-frequency request whose
-    output is cached in ``~/.zhenguo/auth.json``. A single MITM during initial
+    output is cached in ``~/.songshu/auth.json``. A single MITM during initial
     login could substitute a malicious ``token_endpoint``; that URL would
     then receive the refresh_token on every subsequent refresh — a permanent
     credential leak from a one-time MITM. Validating scheme + host pins the
@@ -3675,7 +3675,7 @@ def _login_openai_codex(
     *,
     force_new_login: bool = False,
 ) -> None:
-    """OpenAI Codex login via device code flow. Tokens stored in ~/.zhenguo/auth.json."""
+    """OpenAI Codex login via device code flow. Tokens stored in ~/.songshu/auth.json."""
 
     del args, pconfig  # kept for parity with other provider login helpers
 
@@ -3738,7 +3738,7 @@ def _login_openai_codex(
     config_path = _update_config_for_provider("openai-codex", creds.get("base_url", DEFAULT_CODEX_BASE_URL))
     print()
     print("Login successful!")
-    from zhenguo_constants import display_zhenguo_home as _dhh
+    from zhenguo_constants import display_songshu_home as _dhh
     print(f"  Auth state: {_dhh()}/auth.json")
     print(f"  Config updated: {config_path} (model.provider=openai-codex)")
 
@@ -3793,7 +3793,7 @@ def _login_xai_oauth(
     config_path = _update_config_for_provider("xai-oauth", creds.get("base_url", DEFAULT_XAI_OAUTH_BASE_URL))
     print()
     print("Login successful!")
-    from zhenguo_constants import display_zhenguo_home as _dhh
+    from zhenguo_constants import display_songshu_home as _dhh
     print(f"  Auth state: {_dhh()}/auth.json")
     print(f"  Config updated: {config_path} (model.provider=xai-oauth)")
 
@@ -4260,7 +4260,7 @@ def _minimax_poll_token(
 
 
 def _minimax_save_auth_state(auth_state: Dict[str, Any]) -> None:
-    """Persist MiniMax OAuth state to Hermes auth store (~/.zhenguo/auth.json)."""
+    """Persist MiniMax OAuth state to Hermes auth store (~/.songshu/auth.json)."""
     with _auth_store_lock():
         auth_store = _load_auth_store()
         _save_provider_state(auth_store, "minimax-oauth", auth_state)

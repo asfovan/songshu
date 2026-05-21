@@ -18,7 +18,7 @@ from zhenguo_cli.config import DEFAULT_CONFIG
 
 @pytest.fixture(autouse=True)
 def _isolate_zhenguo_home_env(monkeypatch):
-    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+    monkeypatch.delenv("SONGSHU_HOME", raising=False)
 
 
 class TestDestructiveSlashConfirmDefault:
@@ -47,7 +47,7 @@ class TestUserConfigMerge:
     def test_existing_user_config_without_key_gets_default(self, tmp_path, monkeypatch):
         import yaml
 
-        home = tmp_path / ".zhenguo"
+        home = tmp_path / ".songshu"
         home.mkdir()
         cfg_path = home / "config.yaml"
         legacy = {
@@ -55,7 +55,7 @@ class TestUserConfigMerge:
         }
         cfg_path.write_text(yaml.safe_dump(legacy))
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(home))
+        monkeypatch.setenv("SONGSHU_HOME", str(home))
         import importlib
         import zhenguo_cli.config as cfg_mod
         importlib.reload(cfg_mod)
@@ -71,7 +71,7 @@ class TestUserConfigMerge:
         """
         import yaml
 
-        home = tmp_path / ".zhenguo"
+        home = tmp_path / ".songshu"
         home.mkdir()
         cfg_path = home / "config.yaml"
         user_cfg = {
@@ -84,7 +84,7 @@ class TestUserConfigMerge:
         }
         cfg_path.write_text(yaml.safe_dump(user_cfg))
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(home))
+        monkeypatch.setenv("SONGSHU_HOME", str(home))
         import importlib
         import zhenguo_cli.config as cfg_mod
         importlib.reload(cfg_mod)

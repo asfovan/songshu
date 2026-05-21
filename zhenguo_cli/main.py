@@ -111,22 +111,17 @@ def _require_tty(command_name: str) -> None:
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from zhenguo_constants import sync_zhenguo_env_aliases
-
-sync_zhenguo_env_aliases()
-
-
 # ---------------------------------------------------------------------------
 # Profile override — MUST happen before any songshu module import.
 #
-# Many modules cache ZHENGUO_HOME at import time (module-level constants).
+# Many modules cache SONGSHU_HOME at import time (module-level constants).
 # We intercept --profile/-p from sys.argv here and set the env var so that
 # every subsequent home lookup resolves correctly.
 # The flag is stripped from sys.argv so argparse never sees it.
-# Falls back to ~/.zhenguo/active_profile for sticky default.
+# Falls back to ~/.songshu/active_profile for sticky default.
 # ---------------------------------------------------------------------------
 def _apply_profile_override() -> None:
-    """Pre-parse --profile/-p and set ZHENGUO_HOME before module imports."""
+    """Pre-parse --profile/-p and set SONGSHU_HOME before module imports."""
     argv = sys.argv[1:]
     profile_name = None
     consume = 0
@@ -153,15 +148,15 @@ def _apply_profile_override() -> None:
             profile_name = None
             consume = 0
 
-    # 1.5 If ZHENGUO_HOME is already set and no explicit flag was given, trust it
+    # 1.5 If SONGSHU_HOME is already set and no explicit flag was given, trust it
     # only when it already points to a specific profile directory.  The
     # distinguishing heuristic: a profile path has "profiles" as its immediate
-    # parent directory name (e.g. ~/.zhenguo/profiles/coder). If ZHENGUO_HOME points to the hermes root
-    # instead (e.g. systemd hardcodes ZHENGUO_HOME=/root/.zhenguo), we must
+    # parent directory name (e.g. ~/.songshu/profiles/coder). If SONGSHU_HOME points to the hermes root
+    # instead (e.g. systemd hardcodes SONGSHU_HOME=/root/.songshu), we must
     # still read active_profile — the user may have switched profiles via
     # `songshu profile use` and the gateway should honour that choice.
     # See issue #22502.
-    zhenguo_home_env = os.environ.get("ZHENGUO_HOME", "")
+    zhenguo_home_env = os.environ.get("SONGSHU_HOME", "")
     if profile_name is None and zhenguo_home_env:
         if Path(zhenguo_home_env).parent.name == "profiles":
             return
@@ -180,7 +175,7 @@ def _apply_profile_override() -> None:
         except (UnicodeDecodeError, OSError):
             pass  # corrupted file, skip
 
-    # 3. If we found a profile, resolve and set ZHENGUO_HOME
+    # 3. If we found a profile, resolve and set SONGSHU_HOME
     if profile_name is not None:
         try:
             from zhenguo_cli.profiles import resolve_profile_env
@@ -196,7 +191,7 @@ def _apply_profile_override() -> None:
                 file=sys.stderr,
             )
             return
-        os.environ["ZHENGUO_HOME"] = zhenguo_home
+        os.environ["SONGSHU_HOME"] = zhenguo_home
         # Strip the flag from argv so argparse doesn't choke
         if consume > 0:
             for i, arg in enumerate(argv):
@@ -212,9 +207,9 @@ def _apply_profile_override() -> None:
 
 _apply_profile_override()
 
-# Load .env from ~/.zhenguo/.env first, then project root as dev fallback.
+# Load .env from ~/.songshu/.env first, then project root as dev fallback.
 # User-managed env files should override stale shell exports on restart.
-from zhenguo_cli.config import get_zhenguo_home
+from zhenguo_cli.config import get_songshu_home
 from zhenguo_cli.env_loader import load_hermes_dotenv
 
 # Snapshot os.environ BEFORE dotenv mutates it. The setup wizard relies on
@@ -224,28 +219,28 @@ from zhenguo_cli import _initial_env  # noqa: F401
 load_hermes_dotenv(project_env=PROJECT_ROOT / ".env")
 
 # Back-compat: legacy HERMES_REDACT_SECRETS in user .env files transparently
-# aliases to ZHENGUO_REDACT_SECRETS. Do this BEFORE the config bridge below
+# aliases to SONGSHU_REDACT_SECRETS. Do this BEFORE the config bridge below
 # so the bridge's "is the env var already set?" check sees the legacy value.
-if "ZHENGUO_REDACT_SECRETS" not in os.environ and "HERMES_REDACT_SECRETS" in os.environ:
-    os.environ["ZHENGUO_REDACT_SECRETS"] = os.environ["HERMES_REDACT_SECRETS"]
+if "SONGSHU_REDACT_SECRETS" not in os.environ and "HERMES_REDACT_SECRETS" in os.environ:
+    os.environ["SONGSHU_REDACT_SECRETS"] = os.environ["HERMES_REDACT_SECRETS"]
 
-# Bridge security.redact_secrets from config.yaml → ZHENGUO_REDACT_SECRETS env
+# Bridge security.redact_secrets from config.yaml → SONGSHU_REDACT_SECRETS env
 # var BEFORE zhenguo_logging imports agent.redact (which snapshots the flag at
 # module-import time). Without this, config.yaml's toggle is ignored because
 # the setup_logging() call below imports agent.redact, which reads the env var
 # exactly once. Env var in .env still wins — this is config.yaml fallback only.
 try:
-    if "ZHENGUO_REDACT_SECRETS" not in os.environ:
+    if "SONGSHU_REDACT_SECRETS" not in os.environ:
         import yaml as _yaml_early
 
-        _cfg_path = get_zhenguo_home() / "config.yaml"
+        _cfg_path = get_songshu_home() / "config.yaml"
         if _cfg_path.exists():
             with open(_cfg_path, encoding="utf-8") as _f:
                 _early_sec_cfg = (_yaml_early.safe_load(_f) or {}).get("security", {})
             if isinstance(_early_sec_cfg, dict):
                 _early_redact = _early_sec_cfg.get("redact_secrets")
                 if _early_redact is not None:
-                    os.environ["ZHENGUO_REDACT_SECRETS"] = str(_early_redact).lower()
+                    os.environ["SONGSHU_REDACT_SECRETS"] = str(_early_redact).lower()
             del _early_sec_cfg
         del _cfg_path
 except Exception:
@@ -304,7 +299,7 @@ def _relative_time(ts) -> str:
 
 def _has_any_provider_configured() -> bool:
     """Check if at least one inference provider is usable."""
-    from zhenguo_cli.config import get_env_path, get_zhenguo_home, load_config
+    from zhenguo_cli.config import get_env_path, get_songshu_home, load_config
     from zhenguo_cli.auth import get_auth_status
 
     # Determine whether Songshu itself has been explicitly configured (model
@@ -370,7 +365,7 @@ def _has_any_provider_configured() -> bool:
         pass
 
     # Check provider-specific auth fallbacks.
-    auth_file = get_zhenguo_home() / "auth.json"
+    auth_file = get_songshu_home() / "auth.json"
     if auth_file.exists():
         try:
             import json
@@ -896,7 +891,7 @@ def _ensure_tui_node() -> None:
     if not helper.is_file():
         return
 
-    hermes_home = os.environ.get("ZHENGUO_HOME") or str(Path.home() / ".zhenguo")
+    hermes_home = os.environ.get("SONGSHU_HOME") or str(Path.home() / ".songshu")
     try:
         # Helper writes logs to stderr; we ask bash to print `command -v node`
         # on stdout once ensure_node succeeds. Subshell PATH edits don't leak
@@ -907,7 +902,7 @@ def _ensure_tui_node() -> None:
                 "-c",
                 f'source "{helper}" >&2 && ensure_node >&2 && command -v node',
             ],
-            env={**os.environ, "ZHENGUO_HOME": hermes_home},
+            env={**os.environ, "SONGSHU_HOME": hermes_home},
             capture_output=True,
             text=True,
             check=False,
@@ -1304,7 +1299,7 @@ def cmd_chat(args):
         os.environ["HERMES_YOLO_MODE"] = "1"
 
     # --ignore-user-config: make load_cli_config() / load_config() skip the
-    # user's ~/.zhenguo/config.yaml and return built-in defaults. Set BEFORE
+    # user's ~/.songshu/config.yaml and return built-in defaults. Set BEFORE
     # importing cli (which runs `CLI_CONFIG = load_cli_config()` at module
     # import time). Credentials in .env are still loaded — this flag only
     # ignores behavioral/config settings.
@@ -1713,7 +1708,7 @@ def select_provider_and_model(args=None):
 
     # ── Post-switch cleanup: clear stale OPENAI_BASE_URL ──────────────
     # When the user switches to a named provider (anything except "custom"),
-    # a leftover OPENAI_BASE_URL in ~/.zhenguo/.env can poison auxiliary
+    # a leftover OPENAI_BASE_URL in ~/.songshu/.env can poison auxiliary
     # clients that use provider:auto. Clear it proactively.  (#5161)
     if selected_provider not in {
         "custom",
@@ -1724,7 +1719,7 @@ def select_provider_and_model(args=None):
 
 
 def _clear_stale_openai_base_url():
-    """Remove OPENAI_BASE_URL from ~/.zhenguo/.env if the active provider is not 'custom'.
+    """Remove OPENAI_BASE_URL from ~/.songshu/.env if the active provider is not 'custom'.
 
     After a provider switch, a leftover OPENAI_BASE_URL causes auxiliary
     clients (compression, vision, delegation) with provider:auto to route
@@ -2153,7 +2148,7 @@ def _model_flow_openrouter(config, current_model=""):
     from zhenguo_cli.config import get_env_value
 
     # Route through _prompt_api_key so users can replace a stale/broken key
-    # in-flow (K/R/C) instead of having to edit ~/.zhenguo/.env by hand. The
+    # in-flow (K/R/C) instead of having to edit ~/.songshu/.env by hand. The
     # previous bypass-when-key-exists branch left no way to recover from a
     # bad paste short of re-running `songshu setup` from scratch. OpenRouter
     # isn't in PROVIDER_REGISTRY so we synthesize a minimal pconfig.
@@ -2213,7 +2208,7 @@ def _model_flow_ai_gateway(config, current_model=""):
     from zhenguo_cli.config import get_env_value
 
     # Route through _prompt_api_key so users can replace a stale/broken key
-    # in-flow (K/R/C) instead of having to edit ~/.zhenguo/.env by hand.
+    # in-flow (K/R/C) instead of having to edit ~/.songshu/.env by hand.
     pconfig = PROVIDER_REGISTRY["ai-gateway"]
     existing_key = get_env_value("AI_GATEWAY_API_KEY") or ""
     if not existing_key:
@@ -2532,7 +2527,7 @@ def _model_flow_google_gemini_cli(_config, current_model=""):
       2. If creds missing, run PKCE browser OAuth via agent.google_oauth.
       3. Resolve project context (env -> config -> auto-discover -> free tier).
       4. Prompt user to pick a model.
-      5. Save to ~/.zhenguo/config.yaml.
+      5. Save to ~/.songshu/config.yaml.
     """
     from zhenguo_cli.auth import (
         DEFAULT_GEMINI_CLOUDCODE_BASE_URL,
@@ -3853,7 +3848,7 @@ def _prompt_api_key(pconfig, existing_key: str, provider_id: str = "") -> tuple:
 
     Handles both first-time entry and the already-configured case.  When a key
     is already present, offers [K]eep / [R]eplace / [C]lear so the user can
-    recover from a malformed paste without editing ``~/.zhenguo/.env`` by hand.
+    recover from a malformed paste without editing ``~/.songshu/.env`` by hand.
 
     Returns ``(resolved_key, abort)``.  ``abort=True`` means the caller should
     ``return`` immediately — the user cancelled entry, declined to replace, or
@@ -4464,7 +4459,7 @@ def _run_anthropic_oauth_flow(save_env_value):
         ):
             use_anthropic_claude_code_credentials(save_fn=save_env_value)
             print("  ✓ Claude Code credentials linked.")
-            from zhenguo_constants import display_zhenguo_home as _dhh_fn
+            from zhenguo_constants import display_songshu_home as _dhh_fn
 
             print(
                 f"    Songshu will use Claude's credential store directly instead of copying a setup-token into {_dhh_fn()}/.env."
@@ -4863,9 +4858,9 @@ def _gateway_prompt(prompt_text: str, default: str = "", timeout: float = 300.0)
     """
     import json as _json
     import uuid as _uuid
-    from zhenguo_constants import get_zhenguo_home
+    from zhenguo_constants import get_songshu_home
 
-    home = get_zhenguo_home()
+    home = get_songshu_home()
     prompt_path = home / ".update_prompt.json"
     response_path = home / ".update_response"
 
@@ -5842,17 +5837,17 @@ def _count_commits_between(git_cmd: list[str], cwd: Path, base: str, head: str) 
 
 def _should_skip_upstream_prompt() -> bool:
     """Check if user previously declined to add upstream."""
-    from zhenguo_constants import get_zhenguo_home
+    from zhenguo_constants import get_songshu_home
 
-    return (get_zhenguo_home() / SKIP_UPSTREAM_PROMPT_FILE).exists()
+    return (get_songshu_home() / SKIP_UPSTREAM_PROMPT_FILE).exists()
 
 
 def _mark_skip_upstream_prompt():
     """Create marker file to skip future upstream prompts."""
     try:
-        from zhenguo_constants import get_zhenguo_home
+        from zhenguo_constants import get_songshu_home
 
-        (get_zhenguo_home() / SKIP_UPSTREAM_PROMPT_FILE).touch()
+        (get_songshu_home() / SKIP_UPSTREAM_PROMPT_FILE).touch()
     except Exception:
         pass
 
@@ -6434,7 +6429,7 @@ class _UpdateOutputStream:
     Wraps the process's original stdout/stderr so that:
 
     * Every write is also mirrored to an append-only log file
-      (``~/.zhenguo/logs/update.log``) that users can inspect after the
+      (``~/.songshu/logs/update.log``) that users can inspect after the
       terminal disconnects.
     * Writes to the original stream that fail with ``BrokenPipeError`` /
       ``OSError`` / ``ValueError`` (closed file) no longer cascade into
@@ -6516,7 +6511,7 @@ def _install_hangup_protection(gateway_mode: bool = False):
        across ``exec()``, so pip and git subprocesses also stop dying on
        hangup.
     2. ``sys.stdout`` / ``sys.stderr`` are wrapped to mirror output to
-       ``~/.zhenguo/logs/update.log`` and to silently absorb
+       ``~/.songshu/logs/update.log`` and to silently absorb
        ``BrokenPipeError`` when the terminal vanishes.
 
     ``SIGINT`` (Ctrl-C) and ``SIGTERM`` (systemd shutdown) are
@@ -6555,10 +6550,10 @@ def _install_hangup_protection(gateway_mode: bool = False):
     # tolerance.  Any failure here is non-fatal; we just skip the wrap.
     try:
         # Late-bound import so tests can monkeypatch
-        # zhenguo_cli.config.get_zhenguo_home to simulate setup failure.
-        from zhenguo_cli.config import get_zhenguo_home as _get_zhenguo_home
+        # zhenguo_cli.config.get_songshu_home to simulate setup failure.
+        from zhenguo_cli.config import get_songshu_home as _get_songshu_home
 
-        logs_dir = _get_zhenguo_home() / "logs"
+        logs_dir = _get_songshu_home() / "logs"
         logs_dir.mkdir(parents=True, exist_ok=True)
         log_path = logs_dir / "update.log"
         log_file = open(log_path, "a", buffering=1, encoding="utf-8")
@@ -6775,11 +6770,11 @@ def _ensure_fhs_path_guard() -> None:
 
 
 def _run_pre_update_backup(args) -> None:
-    """Create a full zip backup of ZHENGUO_HOME before running the update.
+    """Create a full zip backup of SONGSHU_HOME before running the update.
 
     Gated on ``updates.pre_update_backup`` in config (default false).  Off
     by default because the zip can add minutes to every update on large
-    ZHENGUO_HOME directories.  The ``--backup`` flag on ``songshu update``
+    SONGSHU_HOME directories.  The ``--backup`` flag on ``songshu update``
     opts in for a single run; ``--no-backup`` forces it off when config
     has it enabled.  Never raises — a backup failure should not block the
     update itself.
@@ -6851,13 +6846,13 @@ def _run_pre_update_backup(args) -> None:
         size_bytes /= 1024
         size_str = f"{size_bytes:.1f} {unit}"
 
-    # Render path using display_zhenguo_home so the user sees ~/.zhenguo/...
+    # Render path using display_songshu_home so the user sees ~/.songshu/...
     try:
-        from zhenguo_constants import get_zhenguo_home, display_zhenguo_home
+        from zhenguo_constants import get_songshu_home, display_songshu_home
 
-        home = get_zhenguo_home()
+        home = get_songshu_home()
         try:
-            display_path = f"{display_zhenguo_home()}/{out_path.relative_to(home)}"
+            display_path = f"{display_songshu_home()}/{out_path.relative_to(home)}"
         except ValueError:
             display_path = str(out_path)
     except Exception:
@@ -7098,7 +7093,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
         # Snapshot critical state (state.db, config, pairing JSONs, etc.)
         # before pulling so a user can recover if something goes wrong.
         # Issue #15733 reported missing pairing data after an update; even
-        # though `git pull` can't touch $ZHENGUO_HOME, this is cheap
+        # though `git pull` can't touch $SONGSHU_HOME, this is cheap
         # belt-and-suspenders insurance and gives the user something to
         # restore from via `/snapshot list` / `/snapshot restore <id>`.
         try:
@@ -7164,7 +7159,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
 
         # Clear stale .pyc bytecode cache — prevents ImportError on gateway
         # restart when updated source references names that didn't exist in
-        # the old bytecode (e.g. get_zhenguo_home added to zhenguo_constants).
+        # the old bytecode (e.g. get_songshu_home added to zhenguo_constants).
         removed = _clear_bytecode_cache(PROJECT_ROOT)
         if removed:
             print(
@@ -7234,7 +7229,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
         # After git pull, source files on disk are newer than cached Python
         # modules in this process.  Reload zhenguo_constants so that any lazy
         # import executed below (skills sync, gateway restart) sees new
-        # attributes like display_zhenguo_home() added since the last release.
+        # attributes like display_songshu_home() added since the last release.
         try:
             import importlib
             import zhenguo_constants as _hc
@@ -7266,10 +7261,10 @@ def _cmd_update_impl(args, gateway_mode: bool):
             logger.debug("Skills sync during update failed: %s", e)
 
         # Sync bundled skills to all profiles (including the active one).
-        # seed_profile_skills() uses subprocess with an explicit ZHENGUO_HOME so
-        # it is not affected by sync_skills()'s module-level ZHENGUO_HOME cache,
+        # seed_profile_skills() uses subprocess with an explicit SONGSHU_HOME so
+        # it is not affected by sync_skills()'s module-level SONGSHU_HOME cache,
         # which means the active profile is reliably synced regardless of whether
-        # the caller's ZHENGUO_HOME env var points at the default or a named profile.
+        # the caller's SONGSHU_HOME env var points at the default or a named profile.
         try:
             from zhenguo_cli.profiles import (
                 list_profiles,
@@ -7453,7 +7448,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
         # before we attempt the restart — ensures the new gateway sees it
         # regardless of how we die.
         if gateway_mode:
-            _exit_code_path = get_zhenguo_home() / ".update_exit_code"
+            _exit_code_path = get_songshu_home() / ".update_exit_code"
             try:
                 _exit_code_path.write_text("0")
             except OSError:
@@ -8077,14 +8072,14 @@ def cmd_profile(args):
         _is_wrapper_dir_in_path,
         _get_wrapper_dir,
     )
-    from zhenguo_constants import display_zhenguo_home
+    from zhenguo_constants import display_songshu_home
 
     action = getattr(args, "profile_action", None)
 
     if action is None:
         # Bare `songshu profile` — show current profile status
         profile_name = get_active_profile_name()
-        dhh = display_zhenguo_home()
+        dhh = display_songshu_home()
         print(f"\nActive profile: {profile_name}")
         print(f"Path:           {dhh}")
 
@@ -8149,7 +8144,7 @@ def cmd_profile(args):
         try:
             set_active_profile(name)
             if name == "default":
-                print(f"Switched to: default (~/.zhenguo)")
+                print(f"Switched to: default (~/.songshu)")
             else:
                 print(f"Switched to: {name}")
         except (ValueError, FileNotFoundError) as e:
@@ -9350,7 +9345,7 @@ def main():
     cron_create.add_argument(
         "--script",
         help=(
-            "Path to a script under ~/.zhenguo/scripts/. Default mode: "
+            "Path to a script under ~/.songshu/scripts/. Default mode: "
             "script stdout is injected into the agent's prompt each run. "
             "With --no-agent: the script IS the job and its stdout is "
             "delivered verbatim. .sh/.bash files run via bash, everything "
@@ -9409,7 +9404,7 @@ def main():
     cron_edit.add_argument(
         "--script",
         help=(
-            "Path to a script under ~/.zhenguo/scripts/. Pass empty string to clear. "
+            "Path to a script under ~/.songshu/scripts/. Pass empty string to clear. "
             "With --no-agent the script IS the job; otherwise its stdout is "
             "injected into the agent's prompt each run."
         ),
@@ -9543,9 +9538,9 @@ def main():
         "hooks",
         help="Inspect and manage shell-script hooks",
         description=(
-            "Inspect shell-script hooks declared in ~/.zhenguo/config.yaml, "
+            "Inspect shell-script hooks declared in ~/.songshu/config.yaml, "
             "test them against synthetic payloads, and manage the first-use "
-            "consent allowlist at ~/.zhenguo/shell-hooks-allowlist.json."
+            "consent allowlist at ~/.songshu/shell-hooks-allowlist.json."
         ),
     )
     hooks_subparsers = hooks_parser.add_subparsers(dest="hooks_action")
@@ -9737,7 +9732,7 @@ Examples:
     # =========================================================================
     checkpoints_parser = subparsers.add_parser(
         "checkpoints",
-        help="Inspect / prune / clear ~/.zhenguo/checkpoints/",
+        help="Inspect / prune / clear ~/.songshu/checkpoints/",
         description="Manage the filesystem checkpoint store — the shadow git "
         "repo songshu uses to snapshot working directories before "
         "write_file/patch/terminal calls. Lets you see how much "
@@ -9790,7 +9785,7 @@ Examples:
 
     # config unset — clear an .env key
     config_unset = config_subparsers.add_parser(
-        "unset", help="Remove a key from ~/.zhenguo/.env"
+        "unset", help="Remove a key from ~/.songshu/.env"
     )
     config_unset.add_argument(
         "key", nargs="?", help="Env var name to remove (e.g., HTTPS_PROXY)"
@@ -9966,7 +9961,7 @@ Examples:
         "reset",
         help="Reset a bundled skill — clears 'user-modified' tracking so updates work again",
         description=(
-            "Clear a bundled skill's entry from the sync manifest (~/.zhenguo/skills/.bundled_manifest) "
+            "Clear a bundled skill's entry from the sync manifest (~/.songshu/skills/.bundled_manifest) "
             "so future 'songshu update' runs stop marking it as user-modified. Pass --restore to also "
             "replace the current copy with the bundled version."
         ),
@@ -10221,9 +10216,9 @@ Examples:
             print("\n  ✓ Memory provider: built-in only")
             print("  Saved to config.yaml\n")
         elif sub == "reset":
-            from zhenguo_constants import get_zhenguo_home, display_zhenguo_home
+            from zhenguo_constants import get_songshu_home, display_songshu_home
 
-            mem_dir = get_zhenguo_home() / "memories"
+            mem_dir = get_songshu_home() / "memories"
             target = getattr(args, "target", "all")
             files_to_reset = []
             if target in {"all", "memory"}:
@@ -10237,7 +10232,7 @@ Examples:
             ]
             if not existing:
                 print(
-                    f"\n  Nothing to reset — no memory files found in {display_zhenguo_home()}/memories/\n"
+                    f"\n  Nothing to reset — no memory files found in {display_songshu_home()}/memories/\n"
                 )
                 return
 
@@ -10264,7 +10259,7 @@ Examples:
             print(
                 f"\n  Memory reset complete. New sessions will start with a blank slate."
             )
-            print(f"  Files were in: {display_zhenguo_home()}/memories/\n")
+            print(f"  Files were in: {display_songshu_home()}/memories/\n")
         else:
             from zhenguo_cli.memory_setup import memory_command
 
@@ -10661,7 +10656,7 @@ Examples:
                 ):
                     print("Cancelled.")
                     return
-            sessions_dir = get_zhenguo_home() / "sessions"
+            sessions_dir = get_songshu_home() / "sessions"
             if db.delete_session(resolved_session_id, sessions_dir=sessions_dir):
                 print(f"Deleted session '{resolved_session_id}'.")
             else:
@@ -10676,7 +10671,7 @@ Examples:
                 ):
                     print("Cancelled.")
                     return
-            sessions_dir = get_zhenguo_home() / "sessions"
+            sessions_dir = get_songshu_home() / "sessions"
             count = db.prune_sessions(
                 older_than_days=days, source=args.source, sessions_dir=sessions_dir
             )
@@ -10817,8 +10812,8 @@ Examples:
     claw_migrate.add_argument(
         "--no-backup",
         action="store_true",
-        help="Skip the pre-migration zip snapshot of ~/.zhenguo/ (by default a "
-        "single restore-point archive is written to ~/.zhenguo/backups/ "
+        help="Skip the pre-migration zip snapshot of ~/.songshu/ (by default a "
+        "single restore-point archive is written to ~/.songshu/backups/ "
         "before apply; restorable with 'songshu import').",
     )
     claw_migrate.add_argument(
@@ -10953,7 +10948,7 @@ Examples:
     acp_parser.add_argument(
         "--setup-browser",
         action="store_true",
-        help="Install agent-browser + Playwright Chromium into ~/.zhenguo/node/ "
+        help="Install agent-browser + Playwright Chromium into ~/.songshu/node/ "
              "for browser tool support (idempotent).",
     )
     acp_parser.add_argument(

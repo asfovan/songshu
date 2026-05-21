@@ -1,6 +1,6 @@
 """Tests for `zhenguo_api_model_api_mode` per-model api_mode dispatch.
 
-The Songshu gateway (https://api.zhenguo.ai) multiplexes two wire protocols
+The Songshu gateway (https://api.songshu.ai) multiplexes two wire protocols
 behind one base URL + one API key.  The dispatcher decides which protocol a
 given model uses purely from the model-name prefix, so the rule needs to be
 pinned: a regression that routes ``gpt-5.5`` to ``/v1/messages`` (or

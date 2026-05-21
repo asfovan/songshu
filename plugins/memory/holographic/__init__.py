@@ -5,10 +5,10 @@ with entity resolution, trust scoring, and HRR-based compositional retrieval.
 
 Original plugin by dusterbloom (PR #2351), adapted to the MemoryProvider ABC.
 
-Config in $ZHENGUO_HOME/config.yaml (profile-scoped):
+Config in $SONGSHU_HOME/config.yaml (profile-scoped):
   plugins:
     hermes-memory-store:
-      db_path: $ZHENGUO_HOME/memory_store.db   # omit to use the default
+      db_path: $SONGSHU_HOME/memory_store.db   # omit to use the default
       auto_extract: false
       default_trust: 0.5
       min_trust_threshold: 0.3
@@ -95,8 +95,8 @@ FACT_FEEDBACK_SCHEMA = {
 # ---------------------------------------------------------------------------
 
 def _load_plugin_config() -> dict:
-    from zhenguo_constants import get_zhenguo_home
-    config_path = get_zhenguo_home() / "config.yaml"
+    from zhenguo_constants import get_songshu_home
+    config_path = get_songshu_home() / "config.yaml"
     if not config_path.exists():
         return {}
     try:
@@ -146,8 +146,8 @@ class HolographicMemoryProvider(MemoryProvider):
             pass
 
     def get_config_schema(self):
-        from zhenguo_constants import display_zhenguo_home
-        _default_db = f"{display_zhenguo_home()}/memory_store.db"
+        from zhenguo_constants import display_songshu_home
+        _default_db = f"{display_songshu_home()}/memory_store.db"
         return [
             {"key": "db_path", "description": "SQLite database path", "default": _default_db},
             {"key": "auto_extract", "description": "Auto-extract facts at session end", "default": "false", "choices": ["true", "false"]},
@@ -156,16 +156,16 @@ class HolographicMemoryProvider(MemoryProvider):
         ]
 
     def initialize(self, session_id: str, **kwargs) -> None:
-        from zhenguo_constants import get_zhenguo_home
-        _hermes_home = str(get_zhenguo_home())
+        from zhenguo_constants import get_songshu_home
+        _hermes_home = str(get_songshu_home())
         _default_db = _hermes_home + "/memory_store.db"
         db_path = self._config.get("db_path", _default_db)
-        # Expand $ZHENGUO_HOME in user-supplied paths so config values like
-        # "$ZHENGUO_HOME/memory_store.db" or "~/.zhenguo/memory_store.db" both
+        # Expand $SONGSHU_HOME in user-supplied paths so config values like
+        # "$SONGSHU_HOME/memory_store.db" or "~/.songshu/memory_store.db" both
         # resolve to the active profile's directory.
         if isinstance(db_path, str):
-            db_path = db_path.replace("$ZHENGUO_HOME", _hermes_home)
-            db_path = db_path.replace("${ZHENGUO_HOME}", _hermes_home)
+            db_path = db_path.replace("$SONGSHU_HOME", _hermes_home)
+            db_path = db_path.replace("${SONGSHU_HOME}", _hermes_home)
         default_trust = float(self._config.get("default_trust", 0.5))
         hrr_dim = int(self._config.get("hrr_dim", 1024))
         hrr_weight = float(self._config.get("hrr_weight", 0.3))

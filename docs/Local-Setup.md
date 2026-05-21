@@ -95,7 +95,7 @@ API_SERVER_ENABLED=true API_SERVER_HOST=127.0.0.1 API_SERVER_PORT=8642 \
     uv run songshu gateway run --replace -v
 ```
 
-也可以把 `API_SERVER_ENABLED=true` / `API_SERVER_HOST` / `API_SERVER_PORT` 写进 `~/.zhenguo/.env`，之后直接 `uv run songshu gateway run --replace -v`。
+也可以把 `API_SERVER_ENABLED=true` / `API_SERVER_HOST` / `API_SERVER_PORT` 写进 `~/.songshu/.env`，之后直接 `uv run songshu gateway run --replace -v`。
 
 不要同时在多个终端里反复执行 `songshu gateway run --replace`。新的 `--replace` 进程会接管并停止旧 gateway；如果新终端没有代理环境，gateway 可能因为 Telegram 连接超时而退出，`8642` 也会随之不可用。
 
@@ -175,16 +175,16 @@ journalctl --user -u zhenguo-gateway -n 100 --no-pager
 
 ### service 模式下的 token 鉴权
 
-dashboard 跑成 systemd service 时，unit 默认带 `ZHENGUO_DASHBOARD_REQUIRE_TOKEN=1`，前台 `uv run songshu dashboard` 不会带这条。开启后行为如下：
+dashboard 跑成 systemd service 时，unit 默认带 `SONGSHU_DASHBOARD_REQUIRE_TOKEN=1`，前台 `uv run songshu dashboard` 不会带这条。开启后行为如下：
 
 - 第一次访问必须带 token：`http://localhost:9119/?token=<token>`
 - 验证通过会写 `songshu_dashboard_token` cookie，之后浏览器免 token 访问
-- token 存放在 `~/.zhenguo/dashboard_token`（权限 `0600`），dashboard 首次启动自动生成
+- token 存放在 `~/.songshu/dashboard_token`（权限 `0600`），dashboard 首次启动自动生成
 
 取 token：
 
 ```bash
-cat ~/.zhenguo/dashboard_token
+cat ~/.songshu/dashboard_token
 ```
 
 或从 service 日志里捞：
@@ -196,7 +196,7 @@ journalctl --user -u zhenguo-dashboard | grep -i token
 如果 token 丢了 / 想换：
 
 ```bash
-rm ~/.zhenguo/dashboard_token
+rm ~/.songshu/dashboard_token
 uv run songshu dashboard restart
 ```
 
@@ -277,8 +277,8 @@ uv run songshu doctor
 | 现象 | 原因和处理 |
 |---|---|
 | `localhost:9119` 打不开 | 通常是 dashboard 没启动。先跑 `uv run songshu dashboard --status` 和 `ss -tlnp \| grep 9119`。 |
-| 浏览器进页面被要求填 token | dashboard 跑成了 systemd service（`ZHENGUO_DASHBOARD_REQUIRE_TOKEN=1` 生效）。用 `cat ~/.zhenguo/dashboard_token` 取出 token，访问 `http://localhost:9119/?token=<token>` 即可设 cookie。 |
-| 外部前端提示 `songshu 接口不可用` 或 8642 连不上 | gateway API server 没启用。重启 gateway 时加 `API_SERVER_ENABLED=true`，或写进 `~/.zhenguo/.env`。 |
+| 浏览器进页面被要求填 token | dashboard 跑成了 systemd service（`SONGSHU_DASHBOARD_REQUIRE_TOKEN=1` 生效）。用 `cat ~/.songshu/dashboard_token` 取出 token，访问 `http://localhost:9119/?token=<token>` 即可设 cookie。 |
+| 外部前端提示 `songshu 接口不可用` 或 8642 连不上 | gateway API server 没启用。重启 gateway 时加 `API_SERVER_ENABLED=true`，或写进 `~/.songshu/.env`。 |
 | `uv run songshu dashboard --status` 显示没有进程 | 重新执行 `uv run songshu dashboard --no-open --host 127.0.0.1 --port 9119`，或用 `uv run songshu dashboard start`（service 模式）。 |
 | dashboard 状态里 `gateway_running:false` | dashboard 在，但 gateway 没有起来。按 §5 启动 gateway，或 `uv run songshu gateway start`。 |
 | gateway 日志出现 `telegram connect timed out after 30s` | Telegram 连接失败，API server 也可能起不来。先确认当前 WSL 终端里有可用代理：`env \| grep -i proxy`，再重新启动 gateway。 |
@@ -295,7 +295,7 @@ uv run songshu doctor
 | `songshu` 命令 | `/home/asfos/zhenguo/.venv/bin/songshu`（日常用 `uv run songshu ...` 调起） |
 | Python 依赖管理 | `uv`（`uv sync` 安装 / 更新依赖） |
 | 前端目录 | `/home/asfos/zhenguo/web/`（`npm install` 后会被 `songshu dashboard` 自动构建） |
-| 数据目录 | `~/.zhenguo/`（profile、token、`.env`、日志等） |
+| 数据目录 | `~/.songshu/`（profile、token、`.env`、日志等） |
 | dashboard 默认端口 | `9119`（host `127.0.0.1`） |
 | gateway API 默认端口 | `8642`（host `127.0.0.1`，需 `API_SERVER_ENABLED=true` 才监听） |
 | WSL 用户 | `asfos` |

@@ -28,7 +28,7 @@ import os
 import uuid
 from typing import Any, Dict
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ class DebugSession:
         self.tool_name = tool_name
         self.enabled = os.getenv(env_var, "false").lower() == "true"
         self.session_id = str(uuid.uuid4()) if self.enabled else ""
-        self.log_dir = get_zhenguo_home() / "logs"
+        self.log_dir = get_songshu_home() / "logs"
         self._calls: list[Dict[str, Any]] = []
         self._start_time = datetime.datetime.now().isoformat() if self.enabled else ""
 

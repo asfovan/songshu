@@ -1,9 +1,9 @@
-"""Tests for get_zhenguo_home() profile-mode fallback warning.
+"""Tests for get_songshu_home() profile-mode fallback warning.
 
 Regression test for https://github.com/NousResearch/hermes-agent/issues/18594.
 
-When ZHENGUO_HOME is unset but an active_profile file indicates a
-non-default profile is active, get_zhenguo_home() should:
+When SONGSHU_HOME is unset but an active_profile file indicates a
+non-default profile is active, get_songshu_home() should:
   1. STILL return the fallback home (raising would brick 30+ module-level callers)
   2. Emit a loud one-shot warning to stderr so operators can diagnose
      cross-profile data contamination after the fact.
@@ -25,7 +25,7 @@ def fresh_constants(monkeypatch, tmp_path):
     import zhenguo_constants
     importlib.reload(zhenguo_constants)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+    monkeypatch.delenv("SONGSHU_HOME", raising=False)
     return zhenguo_constants
 
 
@@ -33,83 +33,83 @@ class TestGetZhenGuoHomeProfileWarning:
     def test_classic_mode_no_active_profile_no_warning(
         self, fresh_constants, tmp_path, capsys
     ):
-        """Fresh mode: no active_profile file → silent, returns ~/.zhenguo."""
-        result = fresh_constants.get_zhenguo_home()
-        assert result == tmp_path / ".zhenguo"
-        assert "ZHENGUO_HOME fallback" not in capsys.readouterr().err
+        """Fresh mode: no active_profile file → silent, returns ~/.songshu."""
+        result = fresh_constants.get_songshu_home()
+        assert result == tmp_path / ".songshu"
+        assert "SONGSHU_HOME fallback" not in capsys.readouterr().err
 
     def test_default_active_profile_no_warning(
         self, fresh_constants, tmp_path, capsys
     ):
-        """active_profile=default → still no warning, returns ~/.zhenguo."""
-        hermes_dir = tmp_path / ".zhenguo"
+        """active_profile=default → still no warning, returns ~/.songshu."""
+        hermes_dir = tmp_path / ".songshu"
         hermes_dir.mkdir()
         (hermes_dir / "active_profile").write_text("default\n")
-        result = fresh_constants.get_zhenguo_home()
-        assert result == tmp_path / ".zhenguo"
-        assert "ZHENGUO_HOME fallback" not in capsys.readouterr().err
+        result = fresh_constants.get_songshu_home()
+        assert result == tmp_path / ".songshu"
+        assert "SONGSHU_HOME fallback" not in capsys.readouterr().err
 
     def test_named_profile_unset_home_warns_once(
         self, fresh_constants, tmp_path, capsys
     ):
         """active_profile=coder + home env unset → warn loudly, still return fallback."""
-        hermes_dir = tmp_path / ".zhenguo"
+        hermes_dir = tmp_path / ".songshu"
         hermes_dir.mkdir()
         (hermes_dir / "active_profile").write_text("coder\n")
 
-        result = fresh_constants.get_zhenguo_home()
+        result = fresh_constants.get_songshu_home()
 
         # 1. Still returns the fallback — no import-time crash
-        assert result == tmp_path / ".zhenguo"
+        assert result == tmp_path / ".songshu"
         # 2. Stderr got the warning exactly once
         err = capsys.readouterr().err
-        assert err.count("ZHENGUO_HOME fallback") == 1
+        assert err.count("SONGSHU_HOME fallback") == 1
         assert "'coder'" in err
 
         # 3. One-shot: second and third calls don't re-warn
-        fresh_constants.get_zhenguo_home()
-        fresh_constants.get_zhenguo_home()
+        fresh_constants.get_songshu_home()
+        fresh_constants.get_songshu_home()
         err2 = capsys.readouterr().err
-        assert "ZHENGUO_HOME fallback" not in err2
+        assert "SONGSHU_HOME fallback" not in err2
 
     def test_zhenguo_home_set_suppresses_warning(
         self, fresh_constants, tmp_path, capsys, monkeypatch
     ):
-        """Even if active_profile is 'coder', setting ZHENGUO_HOME suppresses warning."""
-        profile_dir = tmp_path / ".zhenguo" / "profiles" / "coder"
+        """Even if active_profile is 'coder', setting SONGSHU_HOME suppresses warning."""
+        profile_dir = tmp_path / ".songshu" / "profiles" / "coder"
         profile_dir.mkdir(parents=True)
-        (tmp_path / ".zhenguo" / "active_profile").write_text("coder\n")
-        monkeypatch.setenv("ZHENGUO_HOME", str(profile_dir))
+        (tmp_path / ".songshu" / "active_profile").write_text("coder\n")
+        monkeypatch.setenv("SONGSHU_HOME", str(profile_dir))
 
-        result = fresh_constants.get_zhenguo_home()
+        result = fresh_constants.get_songshu_home()
 
         assert result == profile_dir
-        assert "ZHENGUO_HOME fallback" not in capsys.readouterr().err
+        assert "SONGSHU_HOME fallback" not in capsys.readouterr().err
 
     def test_unreadable_active_profile_no_crash(
         self, fresh_constants, tmp_path, capsys
     ):
         """active_profile that can't be decoded → fall through silently."""
-        hermes_dir = tmp_path / ".zhenguo"
+        hermes_dir = tmp_path / ".songshu"
         hermes_dir.mkdir()
         # Write bytes that aren't valid utf-8
         (hermes_dir / "active_profile").write_bytes(b"\xff\xfe\x00\x00")
 
-        result = fresh_constants.get_zhenguo_home()
+        result = fresh_constants.get_songshu_home()
 
-        assert result == tmp_path / ".zhenguo"
+        assert result == tmp_path / ".songshu"
         # Shouldn't crash; shouldn't warn either (can't tell what profile was intended)
-        assert "ZHENGUO_HOME fallback" not in capsys.readouterr().err
+        assert "SONGSHU_HOME fallback" not in capsys.readouterr().err
 
     def test_empty_active_profile_no_warning(
         self, fresh_constants, tmp_path, capsys
     ):
         """Empty active_profile file → treated as default, no warning."""
-        hermes_dir = tmp_path / ".zhenguo"
+        hermes_dir = tmp_path / ".songshu"
         hermes_dir.mkdir()
         (hermes_dir / "active_profile").write_text("")
 
-        result = fresh_constants.get_zhenguo_home()
+        result = fresh_constants.get_songshu_home()
 
-        assert result == tmp_path / ".zhenguo"
-        assert "ZHENGUO_HOME fallback" not in capsys.readouterr().err
+        assert result == tmp_path / ".songshu"
+        assert "SONGSHU_HOME fallback" not in capsys.readouterr().err

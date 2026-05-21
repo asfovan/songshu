@@ -17,9 +17,9 @@ class TestScreenshotPathRecovery:
 
         assert (
             _extract_screenshot_path_from_text(
-                "Screenshot saved to '/Users/david/.zhenguo/browser_screenshots/shot.png'"
+                "Screenshot saved to '/Users/david/.songshu/browser_screenshots/shot.png'"
             )
-            == "/Users/david/.zhenguo/browser_screenshots/shot.png"
+            == "/Users/david/.songshu/browser_screenshots/shot.png"
         )
 
 

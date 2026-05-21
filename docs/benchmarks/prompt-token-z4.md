@@ -4,7 +4,7 @@
 
 ## 方法
 
-- 使用临时 `ZHENGUO_HOME` / `HERMES_HOME`, 将仓库 `skills/` 软链到临时 home。
+- 使用临时 `SONGSHU_HOME` / `HERMES_HOME`, 将仓库 `skills/` 软链到临时 home。
 - Z3 等价基线: 将扫描到的全部 skill 名称写入 `skills.enabled`, 近似 Z3 的默认全可见索引。
 - Z4 默认态: `skills.enabled: []`, 仅 `ALWAYS_ON_SKILLS` 注入 prompt。
 - token 估算使用 `agent.model_metadata.estimate_tokens_rough`。

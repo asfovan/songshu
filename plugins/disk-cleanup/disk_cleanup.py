@@ -10,13 +10,13 @@ Rules:
   - test files    → delete immediately at task end (age >= 0)
   - temp files    → delete after 7 days
   - cron-output   → delete after 14 days
-  - empty dirs    → always delete (under ZHENGUO_HOME)
+  - empty dirs    → always delete (under SONGSHU_HOME)
   - research      → keep 10 newest, prompt for older (deep only)
   - chrome-profile→ prompt after 14 days (deep only)
   - >500 MB files → prompt always (deep only)
 
-Scope: strictly ZHENGUO_HOME and /tmp/hermes-*
-Never touches: ~/.zhenguo/logs/ or any system directory.
+Scope: strictly SONGSHU_HOME and /tmp/hermes-*
+Never touches: ~/.songshu/logs/ or any system directory.
 """
 
 from __future__ import annotations
@@ -29,13 +29,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 try:
-    from zhenguo_constants import get_zhenguo_home
+    from zhenguo_constants import get_songshu_home
 except Exception:  # pragma: no cover — plugin may load before constants resolves
     import os
 
-    def get_zhenguo_home() -> Path:  # type: ignore[no-redef]
-        val = (os.environ.get("ZHENGUO_HOME") or "").strip()
-        return Path(val).resolve() if val else (Path.home() / ".zhenguo").resolve()
+    def get_songshu_home() -> Path:  # type: ignore[no-redef]
+        val = (os.environ.get("SONGSHU_HOME") or "").strip()
+        return Path(val).resolve() if val else (Path.home() / ".songshu").resolve()
 
 
 logger = logging.getLogger(__name__)
@@ -46,8 +46,8 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 def get_state_dir() -> Path:
-    """State dir — separate from ``$ZHENGUO_HOME/logs/``."""
-    return get_zhenguo_home() / "disk-cleanup"
+    """State dir — separate from ``$SONGSHU_HOME/logs/``."""
+    return get_songshu_home() / "disk-cleanup"
 
 
 def get_tracked_file() -> Path:
@@ -55,7 +55,7 @@ def get_tracked_file() -> Path:
 
 
 def get_log_file() -> Path:
-    """Audit log — intentionally NOT under ``$ZHENGUO_HOME/logs/``."""
+    """Audit log — intentionally NOT under ``$SONGSHU_HOME/logs/``."""
     return get_state_dir() / "cleanup.log"
 
 
@@ -64,11 +64,11 @@ def get_log_file() -> Path:
 # ---------------------------------------------------------------------------
 
 def is_safe_path(path: Path) -> bool:
-    """Accept only paths under ZHENGUO_HOME or ``/tmp/hermes-*``.
+    """Accept only paths under SONGSHU_HOME or ``/tmp/hermes-*``.
 
     Rejects Windows mounts (``/mnt/c`` etc.) and any system directory.
     """
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
     try:
         path.resolve().relative_to(hermes_home)
         return True
@@ -170,7 +170,7 @@ def track(path_str: str, category: str, silent: bool = False) -> bool:
         return False
 
     if not is_safe_path(path):
-        _log(f"REJECT: {path} (outside ZHENGUO_HOME)")
+        _log(f"REJECT: {path} (outside SONGSHU_HOME)")
         return False
 
     size = path.stat().st_size if path.is_file() else 0
@@ -291,10 +291,10 @@ def quick() -> Dict[str, Any]:
         else:
             new_tracked.append(item)
 
-    # Remove empty dirs under ZHENGUO_HOME (but leave ZHENGUO_HOME itself and
+    # Remove empty dirs under SONGSHU_HOME (but leave SONGSHU_HOME itself and
     # a short list of well-known top-level state dirs alone — a fresh install
     # has these empty, and deleting them would surprise the user).
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
     _PROTECTED_TOP_LEVEL = {
         "logs", "memories", "sessions", "cron", "cronjobs",
         "cache", "skills", "plugins", "disk-cleanup", "optional-skills",
@@ -470,7 +470,7 @@ def guess_category(path: Path) -> Optional[str]:
         return None
 
     # Skip the state dir itself, logs, memory files, sessions, config.
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
     try:
         rel = path.resolve().relative_to(hermes_home)
         top = rel.parts[0] if rel.parts else ""
@@ -485,7 +485,7 @@ def guess_category(path: Path) -> Optional[str]:
         if top == "cache":
             return "temp"
     except ValueError:
-        # Path isn't under ZHENGUO_HOME (e.g. /tmp/hermes-*) — fall through.
+        # Path isn't under SONGSHU_HOME (e.g. /tmp/hermes-*) — fall through.
         pass
 
     name = path.name

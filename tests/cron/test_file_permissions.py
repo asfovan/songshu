@@ -106,8 +106,8 @@ class TestConfigFilePermissions(unittest.TestCase):
             self.assertEqual(file_mode, 0o600)
 
     def test_ensure_hermes_home_sets_0700(self):
-        home = Path(self.tmpdir) / ".zhenguo"
-        with patch("zhenguo_cli.config.get_zhenguo_home", return_value=home):
+        home = Path(self.tmpdir) / ".songshu"
+        with patch("zhenguo_cli.config.get_songshu_home", return_value=home):
             from zhenguo_cli.config import ensure_hermes_home
             ensure_hermes_home()
 

@@ -13,7 +13,7 @@ import sys
 import shlex
 from pathlib import Path
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +208,7 @@ def cmd_setup_provider(provider_name: str) -> None:
         config["memory"] = {}
 
     if hasattr(provider, "post_setup"):
-        hermes_home = str(get_zhenguo_home())
+        hermes_home = str(get_songshu_home())
         provider.post_setup(hermes_home, config)
         return
 
@@ -227,7 +227,7 @@ def cmd_setup(args) -> None:
 
     if not providers:
         print("\n  No memory provider plugins detected.")
-        print("  Install a plugin to ~/.zhenguo/plugins/ and try again.\n")
+        print("  Install a plugin to ~/.songshu/plugins/ and try again.\n")
         return
 
     # Build picker items
@@ -259,7 +259,7 @@ def cmd_setup(args) -> None:
     # If the provider has a post_setup hook, delegate entirely to it.
     # The hook handles its own config, connection test, and activation.
     if hasattr(provider, "post_setup"):
-        hermes_home = str(get_zhenguo_home())
+        hermes_home = str(get_songshu_home())
         provider.post_setup(hermes_home, config)
         return
 
@@ -269,7 +269,7 @@ def cmd_setup(args) -> None:
     if not isinstance(provider_config, dict):
         provider_config = {}
 
-    env_path = get_zhenguo_home() / ".env"
+    env_path = get_songshu_home() / ".env"
     env_writes = {}
 
     if schema:
@@ -336,7 +336,7 @@ def cmd_setup(args) -> None:
     save_config(config)
 
     # Write non-secret config to provider's native location
-    hermes_home = str(get_zhenguo_home())
+    hermes_home = str(get_songshu_home())
     if provider_config and hasattr(provider, "save_config"):
         try:
             provider.save_config(provider_config, hermes_home)
@@ -437,7 +437,7 @@ def cmd_status(args) -> None:
                     break
         else:
             print(f"\n  Plugin:    NOT installed ✗")
-            print(f"  Install the '{provider_name}' memory plugin to ~/.zhenguo/plugins/")
+            print(f"  Install the '{provider_name}' memory plugin to ~/.songshu/plugins/")
 
     providers = _get_available_providers()
     if providers:

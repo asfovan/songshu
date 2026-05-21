@@ -15,11 +15,11 @@ _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
-from _zhenguo_home import get_zhenguo_home
+from _zhenguo_home import get_songshu_home
 
 
 def get_token_path() -> Path:
-    return get_zhenguo_home() / "google_token.json"
+    return get_songshu_home() / "google_token.json"
 
 
 def _normalize_authorized_user_payload(payload: dict) -> dict:

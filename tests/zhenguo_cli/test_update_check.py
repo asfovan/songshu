@@ -12,7 +12,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _isolate_zhenguo_home(monkeypatch):
-    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+    monkeypatch.delenv("SONGSHU_HOME", raising=False)
 
 
 def test_version_string_no_v_prefix():
@@ -33,7 +33,7 @@ def test_check_for_updates_uses_cache(tmp_path, monkeypatch):
     cache_file = tmp_path / ".update_check"
     cache_file.write_text(json.dumps({"ts": time.time(), "behind": 3}))
 
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     with patch("zhenguo_cli.banner.subprocess.run") as mock_run:
         result = check_for_updates()
 
@@ -55,7 +55,7 @@ def test_check_for_updates_expired_cache(tmp_path, monkeypatch):
 
     mock_result = MagicMock(returncode=0, stdout="5\n")
 
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     with patch("zhenguo_cli.banner.subprocess.run", return_value=mock_result) as mock_run:
         result = check_for_updates()
 
@@ -73,7 +73,7 @@ def test_check_for_updates_no_git_dir(tmp_path, monkeypatch):
     fake_banner.touch()
 
     monkeypatch.setattr(banner, "__file__", str(fake_banner))
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     with patch("zhenguo_cli.banner.subprocess.run") as mock_run:
         with patch("zhenguo_cli.banner.check_via_pypi", return_value=0):
             result = banner.check_for_updates()
@@ -82,15 +82,15 @@ def test_check_for_updates_no_git_dir(tmp_path, monkeypatch):
 
 
 def test_check_for_updates_fallback_to_project_root(tmp_path, monkeypatch):
-    """Dev install: falls back to Path(__file__).parent.parent when ZHENGUO_HOME has no git repo."""
+    """Dev install: falls back to Path(__file__).parent.parent when SONGSHU_HOME has no git repo."""
     import zhenguo_cli.banner as banner
 
     project_root = Path(banner.__file__).parent.parent.resolve()
     if not (project_root / ".git").exists():
         pytest.skip("Not running from a git checkout")
 
-    # Point ZHENGUO_HOME at a temp dir with no hermes-agent/.git
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    # Point SONGSHU_HOME at a temp dir with no hermes-agent/.git
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     with patch("zhenguo_cli.banner.subprocess.run") as mock_run:
         mock_run.return_value = MagicMock(returncode=0, stdout="0\n")
         result = banner.check_for_updates()
@@ -123,8 +123,8 @@ def test_invalidate_update_cache_clears_all_profiles(tmp_path):
     """_invalidate_update_cache() should delete .update_check from ALL profiles."""
     from zhenguo_cli.main import _invalidate_update_cache
 
-    # Build a fake ~/.zhenguo with default + two named profiles
-    default_home = tmp_path / ".zhenguo"
+    # Build a fake ~/.songshu with default + two named profiles
+    default_home = tmp_path / ".songshu"
     default_home.mkdir()
     (default_home / ".update_check").write_text('{"ts":1,"behind":50}')
 
@@ -135,7 +135,7 @@ def test_invalidate_update_cache_clears_all_profiles(tmp_path):
         (p / ".update_check").write_text('{"ts":1,"behind":50}')
 
     with patch.object(Path, "home", return_value=tmp_path), \
-         patch.dict(os.environ, {"ZHENGUO_HOME": str(default_home)}):
+         patch.dict(os.environ, {"SONGSHU_HOME": str(default_home)}):
         _invalidate_update_cache()
 
     # All three caches should be gone
@@ -148,12 +148,12 @@ def test_invalidate_update_cache_no_profiles_dir(tmp_path):
     """Works fine when no profiles directory exists (single-profile setup)."""
     from zhenguo_cli.main import _invalidate_update_cache
 
-    default_home = tmp_path / ".zhenguo"
+    default_home = tmp_path / ".songshu"
     default_home.mkdir()
     (default_home / ".update_check").write_text('{"ts":1,"behind":5}')
 
     with patch.object(Path, "home", return_value=tmp_path), \
-         patch.dict(os.environ, {"ZHENGUO_HOME": str(default_home)}):
+         patch.dict(os.environ, {"SONGSHU_HOME": str(default_home)}):
         _invalidate_update_cache()
 
     assert not (default_home / ".update_check").exists()

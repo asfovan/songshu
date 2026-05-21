@@ -11,7 +11,7 @@ Operational failures (spawn error, timeout, unknown exit code) respect
 the fail_open config setting. Programming errors propagate.
 
 Auto-install: if tirith is not found on PATH or at the configured path,
-it is automatically downloaded from GitHub releases to $ZHENGUO_HOME/bin/tirith.
+it is automatically downloaded from GitHub releases to $SONGSHU_HOME/bin/tirith.
 The download always verifies SHA-256 checksums.  When cosign is available on
 PATH, provenance verification (GitHub Actions workflow signature) is also
 performed.  If cosign is not installed, the download proceeds with SHA-256
@@ -34,7 +34,7 @@ import threading
 import time
 import urllib.request
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 logger = logging.getLogger(__name__)
 
@@ -133,14 +133,14 @@ def _reset_spawn_warning_state() -> None:
 _MARKER_TTL = 86400  # 24 hours
 
 
-def _get_zhenguo_home() -> str:
-    """Return the Hermes home directory, respecting ZHENGUO_HOME env var."""
-    return str(get_zhenguo_home())
+def _get_songshu_home() -> str:
+    """Return the Hermes home directory, respecting SONGSHU_HOME env var."""
+    return str(get_songshu_home())
 
 
 def _failure_marker_path() -> str:
     """Return the path to the install-failure marker file."""
-    return os.path.join(_get_zhenguo_home(), ".tirith-install-failed")
+    return os.path.join(_get_songshu_home(), ".tirith-install-failed")
 
 
 def _read_failure_reason() -> str | None:
@@ -207,8 +207,8 @@ def _clear_install_failed():
 
 
 def _hermes_bin_dir() -> str:
-    """Return $ZHENGUO_HOME/bin, creating it if needed."""
-    d = os.path.join(_get_zhenguo_home(), "bin")
+    """Return $SONGSHU_HOME/bin, creating it if needed."""
+    d = os.path.join(_get_songshu_home(), "bin")
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -327,7 +327,7 @@ def _verify_checksum(archive_path: str, checksums_path: str, archive_name: str) 
 
 
 def _install_tirith(*, log_failures: bool = True) -> tuple[str | None, str]:
-    """Download and install tirith to $ZHENGUO_HOME/bin/tirith.
+    """Download and install tirith to $SONGSHU_HOME/bin/tirith.
 
     Verifies provenance via cosign and SHA-256 checksum.
     Returns (installed_path, failure_reason).  On success failure_reason is "".
@@ -447,8 +447,8 @@ def _resolve_tirith_path(configured_path: str) -> str:
 
     For the default "tirith":
     1. PATH lookup via shutil.which
-    2. $ZHENGUO_HOME/bin/tirith (previously auto-installed)
-    3. Auto-install from GitHub releases → $ZHENGUO_HOME/bin/tirith
+    2. $SONGSHU_HOME/bin/tirith (previously auto-installed)
+    3. Auto-install from GitHub releases → $SONGSHU_HOME/bin/tirith
 
     Failed installs are cached for the process lifetime (and persisted to
     disk for 24h) to avoid repeated network attempts.

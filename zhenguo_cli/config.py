@@ -1,9 +1,9 @@
 """
 Configuration management for Songshu.
 
-Config files are stored in ~/.zhenguo/ for easy access:
-- ~/.zhenguo/config.yaml  - All settings (model, toolsets, terminal, etc.)
-- ~/.zhenguo/.env         - API keys and secrets
+Config files are stored in ~/.songshu/ for easy access:
+- ~/.songshu/config.yaml  - All settings (model, toolsets, terminal, etc.)
+- ~/.songshu/.env         - API keys and secrets
 
 This module provides:
 - songshu config          - Show current configuration
@@ -37,7 +37,7 @@ _CONFIG_PARSE_WARNED: set = set()
 def _warn_config_parse_failure(config_path: Path, exc: Exception) -> None:
     """Surface a config.yaml parse failure to user, log, and stderr.
 
-    A YAML parse error in ``~/.zhenguo/config.yaml`` causes ``load_config()``
+    A YAML parse error in ``~/.songshu/config.yaml`` causes ``load_config()``
     to silently fall back to ``DEFAULT_CONFIG``, which means every user
     override (auxiliary providers, fallback chain, model overrides, etc.)
     is dropped. Before this helper that was a one-line ``print(...)`` that
@@ -143,14 +143,14 @@ _MANAGED_SYSTEM_NAMES = {
 
 def get_managed_system() -> Optional[str]:
     """Return the package manager owning this install, if any."""
-    raw = (os.getenv("ZHENGUO_MANAGED") or os.getenv("HERMES_MANAGED", "")).strip()
+    raw = (os.getenv("SONGSHU_MANAGED") or os.getenv("HERMES_MANAGED", "")).strip()
     if raw:
         normalized = raw.lower()
         if normalized in _MANAGED_TRUE_VALUES:
             return "NixOS"
         return _MANAGED_SYSTEM_NAMES.get(normalized, raw)
 
-    managed_marker = get_zhenguo_home() / ".managed"
+    managed_marker = get_songshu_home() / ".managed"
     if managed_marker.exists():
         return "NixOS"
     return None
@@ -159,8 +159,8 @@ def get_managed_system() -> Optional[str]:
 def is_managed() -> bool:
     """Check if Songshu is running in package-manager-managed mode.
 
-    Two signals: the ZHENGUO_MANAGED env var (or legacy HERMES_MANAGED),
-    or a .managed marker file in ZHENGUO_HOME (set by the NixOS activation
+    Two signals: the SONGSHU_MANAGED env var (or legacy HERMES_MANAGED),
+    or a .managed marker file in SONGSHU_HOME (set by the NixOS activation
     script, so interactive shells also see it).
     """
     return get_managed_system() is not None
@@ -215,14 +215,14 @@ def recommended_update_command() -> str:
 def format_managed_message(action: str = "modify this Songshu installation") -> str:
     """Build a user-facing error for managed installs."""
     managed_system = get_managed_system() or "a package manager"
-    raw = (os.getenv("ZHENGUO_MANAGED") or os.getenv("HERMES_MANAGED", "")).strip().lower()
+    raw = (os.getenv("SONGSHU_MANAGED") or os.getenv("HERMES_MANAGED", "")).strip().lower()
 
     if managed_system == "NixOS":
         env_hint = "true" if raw in _MANAGED_TRUE_VALUES else raw or "true"
         return (
             f"Cannot {action}: this Songshu installation is managed by NixOS "
-            f"(ZHENGUO_MANAGED={env_hint}).\n"
-            "Edit services.zhenguo.settings in your configuration.nix and run:\n"
+            f"(SONGSHU_MANAGED={env_hint}).\n"
+            "Edit services.songshu.settings in your configuration.nix and run:\n"
             "  sudo nixos-rebuild switch"
         )
 
@@ -230,7 +230,7 @@ def format_managed_message(action: str = "modify this Songshu installation") -> 
         env_hint = raw or "homebrew"
         return (
             f"Cannot {action}: this Songshu installation is managed by Homebrew "
-            f"(ZHENGUO_MANAGED={env_hint}).\n"
+            f"(SONGSHU_MANAGED={env_hint}).\n"
             "Use:\n"
             "  brew upgrade zhenguo"
         )
@@ -250,16 +250,16 @@ def managed_error(action: str = "modify configuration"):
 # =============================================================================
 
 # Re-export from zhenguo_constants — canonical definition lives there.
-from zhenguo_constants import get_zhenguo_home  # noqa: F811,E402
+from zhenguo_constants import get_songshu_home  # noqa: F811,E402
 from utils import atomic_replace
 
 def get_config_path() -> Path:
     """Get the main config file path."""
-    return get_zhenguo_home() / "config.yaml"
+    return get_songshu_home() / "config.yaml"
 
 def get_env_path() -> Path:
     """Get the .env file path (for API keys)."""
-    return get_zhenguo_home() / ".env"
+    return get_songshu_home() / ".env"
 
 def get_project_root() -> Path:
     """Get the project installation directory."""
@@ -272,16 +272,16 @@ def _secure_dir(path):
     permissions (0750) so interactive users in the hermes group can
     share state with the gateway service.
 
-    The mode can be overridden via the ZHENGUO_HOME_MODE environment variable
-    (e.g. ZHENGUO_HOME_MODE=0701) for deployments where a web server (nginx,
-    caddy, etc.) needs to traverse ZHENGUO_HOME to reach a served subdirectory.
+    The mode can be overridden via the SONGSHU_HOME_MODE environment variable
+    (e.g. SONGSHU_HOME_MODE=0701) for deployments where a web server (nginx,
+    caddy, etc.) needs to traverse SONGSHU_HOME to reach a served subdirectory.
     The execute-only bit on a directory permits cd-through without exposing
     directory listings.
     """
     if is_managed():
         return
     try:
-        mode_str = os.environ.get("ZHENGUO_HOME_MODE", "").strip()
+        mode_str = os.environ.get("SONGSHU_HOME_MODE", "").strip()
         mode = int(mode_str, 8) if mode_str else 0o700
     except ValueError:
         mode = 0o700
@@ -307,7 +307,7 @@ def _secure_file(path):
 
 
 def _ensure_default_soul_md(home: Path) -> None:
-    """Seed a default SOUL.md into ZHENGUO_HOME if the user doesn't have one yet."""
+    """Seed a default SOUL.md into SONGSHU_HOME if the user doesn't have one yet."""
     soul_path = home / "SOUL.md"
     if soul_path.exists():
         return
@@ -316,13 +316,13 @@ def _ensure_default_soul_md(home: Path) -> None:
 
 
 def ensure_hermes_home():
-    """Ensure ~/.zhenguo directory structure exists with secure permissions.
+    """Ensure ~/.songshu directory structure exists with secure permissions.
 
     In managed mode (NixOS), dirs are created by the activation script with
     setgid + group-writable (2770). We skip mkdir and set umask(0o007) so
     any files created (e.g. SOUL.md) are group-writable (0660).
     """
-    home = get_zhenguo_home()
+    home = get_songshu_home()
     if is_managed():
         old_umask = os.umask(0o007)
         try:
@@ -346,7 +346,7 @@ def _ensure_hermes_home_managed(home: Path):
     """Managed-mode variant: verify dirs exist (activation creates them), seed SOUL.md."""
     if not home.is_dir():
         raise RuntimeError(
-            f"ZHENGUO_HOME {home} does not exist. "
+            f"SONGSHU_HOME {home} does not exist. "
             "Run 'sudo nixos-rebuild switch' first."
         )
     for subdir in ("cron", "sessions", "logs", "memories"):
@@ -563,7 +563,7 @@ DEFAULT_CONFIG = {
         # limited the `/rollback` listing; v2 actually rewrites the ref and
         # garbage-collects older commits.
         "max_snapshots": 20,
-        # Hard ceiling on total ``~/.zhenguo/checkpoints/`` size (MB).  When
+        # Hard ceiling on total ``~/.songshu/checkpoints/`` size (MB).  When
         # exceeded, the oldest checkpoint per project is dropped in a
         # round-robin pass until total size falls under the cap.
         # 0 disables the size cap.
@@ -924,7 +924,7 @@ DEFAULT_CONFIG = {
             # use, OR an absolute path to a pre-downloaded .onnx file.
             # Full voice list: https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/VOICES.md
             "voice": "en_US-lessac-medium",
-            # "voices_dir": "",        # Override voice cache dir; default = ~/.zhenguo/cache/piper-voices/
+            # "voices_dir": "",        # Override voice cache dir; default = ~/.songshu/cache/piper-voices/
             # "use_cuda": False,       # Requires onnxruntime-gpu
             # "length_scale": 1.0,     # 2.0 = twice as slow
             # "noise_scale": 0.667,
@@ -969,7 +969,7 @@ DEFAULT_CONFIG = {
     # "compressor" = built-in lossy summarization (default).
     # Set to a plugin name to activate an alternative engine (e.g. "lcm"
     # for Lossless Context Management).  The engine must be installed as
-    # a plugin in plugins/context_engine/<name>/ or ~/.zhenguo/plugins/.
+    # a plugin in plugins/context_engine/<name>/ or ~/.songshu/plugins/.
     "context": {
         "engine": "compressor",
     },
@@ -1050,7 +1050,7 @@ DEFAULT_CONFIG = {
 
     # Skills — external skill directories for sharing skills across tools/agents.
     # Each path is expanded (~, ${VAR}) and resolved.  Read-only — skill creation
-    # always goes to ~/.zhenguo/skills/.
+    # always goes to ~/.songshu/skills/.
     "skills": {
         # Opt-in prompt visibility. Empty means only always-on kernel skills
         # are injected; enable more from /skills or by editing this list.
@@ -1105,8 +1105,8 @@ DEFAULT_CONFIG = {
         # without use. Archived skills are recoverable — no auto-deletion.
         "archive_after_days": 90,
         # Pre-run backup: before every real curator pass (dry-run is
-        # skipped), snapshot ~/.zhenguo/skills/ into
-        # ~/.zhenguo/skills/.curator_backups/<utc-iso>/skills.tar.gz so the
+        # skipped), snapshot ~/.songshu/skills/ into
+        # ~/.songshu/skills/.curator_backups/<utc-iso>/skills.tar.gz so the
         # user can roll back with `songshu curator rollback`.
         "backup": {
             "enabled": True,
@@ -1171,7 +1171,7 @@ DEFAULT_CONFIG = {
     # subagent_stop, etc.).  Each entry maps an event name to a list of
     # {matcher, command, timeout} dicts.  First registration of a new
     # command prompts the user for consent; subsequent runs reuse the
-    # stored approval from ~/.zhenguo/shell-hooks-allowlist.json.
+    # stored approval from ~/.songshu/shell-hooks-allowlist.json.
     # See `website/docs/user-guide/features/hooks.md` for schema + examples.
     "hooks": {},
 
@@ -1262,7 +1262,7 @@ DEFAULT_CONFIG = {
         "mode": "project",
     },
 
-    # Logging — controls file logging to ~/.zhenguo/logs/.
+    # Logging — controls file logging to ~/.songshu/logs/.
     # agent.log captures INFO+ (all agent activity); errors.log captures WARNING+.
     "logging": {
         "level": "INFO",       # Minimum level for agent.log: DEBUG, INFO, WARNING
@@ -1299,7 +1299,7 @@ DEFAULT_CONFIG = {
         "force_ipv4": False,
     },
 
-    # Session storage — controls automatic cleanup of ~/.zhenguo/state.db.
+    # Session storage — controls automatic cleanup of ~/.songshu/state.db.
     # state.db accumulates every session, message, tool call, and FTS5 index
     # entry forever.  Without auto-pruning, a heavy user (gateway + cron)
     # reports 384MB+ databases with 68K+ messages, which slows down FTS5
@@ -1336,10 +1336,10 @@ DEFAULT_CONFIG = {
 
     # ``songshu update`` behaviour.
     "updates": {
-        # Run a full ``songshu backup``-style zip of ZHENGUO_HOME before every
-        # ``songshu update``.  Backups land in ``<ZHENGUO_HOME>/backups/`` and
+        # Run a full ``songshu backup``-style zip of SONGSHU_HOME before every
+        # ``songshu update``.  Backups land in ``<SONGSHU_HOME>/backups/`` and
         # can be restored with ``songshu import <path>``.  Off by default —
-        # on large ZHENGUO_HOME directories the zip can add minutes to every
+        # on large SONGSHU_HOME directories the zip can add minutes to every
         # update.  Set to true to re-enable, or pass ``--backup`` to opt in
         # for a single update run.
         "pre_update_backup": False,
@@ -1377,7 +1377,7 @@ DEFAULT_CONFIG = {
 
         # How to handle missing server binaries.
         # ``"auto"`` — try to install via npm/go/pip into
-        #              ``<ZHENGUO_HOME>/lsp/bin/`` on first use.
+        #              ``<SONGSHU_HOME>/lsp/bin/`` on first use.
         # ``"manual"`` — only use binaries already on PATH.
         # ``"off"`` — alias for ``manual``.
         "install_strategy": "auto",
@@ -1654,10 +1654,10 @@ OPTIONAL_ENV_VARS = {
         "password": False,
         "category": "provider",
     },
-    "ZHENGUO_AGENT_API_KEY": {
+    "SONGSHU_AGENT_API_KEY": {
         "description": "Songshu API gateway (榛果) — multiplexes Claude + GPT under one key",
         "prompt": "Songshu gateway API key",
-        "url": "https://api.zhenguo.ai",
+        "url": "https://api.songshu.ai",
         "password": True,
         "category": "provider",
     },
@@ -2343,7 +2343,7 @@ def get_missing_config_fields() -> List[Dict[str, Any]]:
 def get_missing_skill_config_vars() -> List[Dict[str, Any]]:
     """Return skill-declared config vars that are missing or empty in config.yaml.
 
-    Scans all enabled skills for ``metadata.zhenguo.config`` entries, then checks
+    Scans all enabled skills for ``metadata.songshu.config`` entries, then checks
     which ones are absent or empty under ``skills.config.<key>`` in the user's
     config.yaml.  Returns a list of dicts suitable for prompting.
     """
@@ -2885,7 +2885,7 @@ def warn_deprecated_cwd_env_vars(config: Optional[Dict[str, Any]] = None) -> Non
             f"this is deprecated."
         )
     if lines:
-        hint_path = os.environ.get("ZHENGUO_HOME", "~/.zhenguo")
+        hint_path = os.environ.get("SONGSHU_HOME", "~/.songshu")
         lines.insert(0, "\033[33m⚠ Deprecated .env settings detected:\033[0m")
         lines.append(
             f"  \033[2mMove to config.yaml instead:  "
@@ -3197,10 +3197,10 @@ def migrate_config(interactive: bool = True, quiet: bool = False) -> Dict[str, A
                 disabled = []
             disabled_set = set(disabled)
 
-            # Scan ``$ZHENGUO_HOME/plugins/`` for currently installed user plugins.
+            # Scan ``$SONGSHU_HOME/plugins/`` for currently installed user plugins.
             grandfathered: List[str] = []
             try:
-                user_plugins_dir = get_zhenguo_home() / "plugins"
+                user_plugins_dir = get_songshu_home() / "plugins"
                 if user_plugins_dir.is_dir():
                     for child in sorted(user_plugins_dir.iterdir()):
                         if not child.is_dir():
@@ -3256,12 +3256,12 @@ def migrate_config(interactive: bool = True, quiet: bool = False) -> Dict[str, A
     #   2. Writes the `auxiliary.curator` aux-task slot (provider, model,
     #      base_url, api_key, timeout, extra_body) — canonical slot for
     #      routing the curator fork to a cheaper aux model.
-    #   3. Creates `~/.zhenguo/logs/curator/` if missing (belt-and-suspenders
+    #   3. Creates `~/.songshu/logs/curator/` if missing (belt-and-suspenders
     #      on top of ensure_hermes_home() — old profiles that predate this
     #      migration still benefit).
     if current_ver < 23:
         try:
-            curator_dir = get_zhenguo_home() / "logs" / "curator"
+            curator_dir = get_songshu_home() / "logs" / "curator"
             curator_dir.mkdir(parents=True, exist_ok=True)
         except Exception as e:
             results["warnings"].append(f"Could not create {curator_dir}: {e}")
@@ -3455,7 +3455,7 @@ def migrate_config(interactive: bool = True, quiet: bool = False) -> Dict[str, A
 
     # ── Skill-declared config vars ──────────────────────────────────────
     # Skills can declare config.yaml settings they need via
-    # metadata.zhenguo.config in their SKILL.md frontmatter.
+    # metadata.songshu.config in their SKILL.md frontmatter.
     # Prompt for any that are missing/empty.
     missing_skill_config = get_missing_skill_config_vars()
     if missing_skill_config and interactive and not quiet:
@@ -3758,7 +3758,7 @@ def cfg_get(cfg: Optional[Dict[str, Any]], *keys: str, default: Any = None) -> A
 
 
 def read_raw_config() -> Dict[str, Any]:
-    """Read ~/.zhenguo/config.yaml as-is, without merging defaults or migrating.
+    """Read ~/.songshu/config.yaml as-is, without merging defaults or migrating.
 
     Returns the raw YAML dict, or ``{}`` if the file doesn't exist or can't
     be parsed.  Use this for lightweight config reads where you just need a
@@ -3796,13 +3796,13 @@ def read_raw_config() -> Dict[str, Any]:
 
 
 def load_config() -> Dict[str, Any]:
-    """Load configuration from ~/.zhenguo/config.yaml.
+    """Load configuration from ~/.songshu/config.yaml.
 
     Cached on the config file's (mtime_ns, size). Returns a deepcopy of
     the cached value when unchanged, since most call sites mutate the
     result (e.g. ``cfg["model"]["default"] = ...`` before ``save_config``).
     The cache is keyed on ``str(config_path)`` so profile switches
-    (which change ``ZHENGUO_HOME`` and therefore ``get_config_path()``)
+    (which change ``SONGSHU_HOME`` and therefore ``get_config_path()``)
     don't collide.
     """
     with _CONFIG_LOCK:
@@ -3922,7 +3922,7 @@ _COMMENTED_SECTIONS = """
 
 
 def save_config(config: Dict[str, Any]):
-    """Save configuration to ~/.zhenguo/config.yaml."""
+    """Save configuration to ~/.songshu/config.yaml."""
     with _CONFIG_LOCK:
         if is_managed():
             managed_error("save configuration")
@@ -3966,7 +3966,7 @@ def save_config(config: Dict[str, Any]):
 
 
 def load_env() -> Dict[str, str]:
-    """Load environment variables from ~/.zhenguo/.env.
+    """Load environment variables from ~/.songshu/.env.
 
     Sanitizes lines before parsing so that corrupted files (e.g.
     concatenated KEY=VALUE pairs on a single line) are handled
@@ -4103,7 +4103,7 @@ def _sanitize_env_lines(lines: list) -> list:
 
 
 def sanitize_env_file() -> int:
-    """Read, sanitize, and rewrite ~/.zhenguo/.env in place.
+    """Read, sanitize, and rewrite ~/.songshu/.env in place.
 
     Returns the number of lines that were fixed (concatenation splits +
     placeholder removals).  Returns 0 when no changes are needed.
@@ -4189,7 +4189,7 @@ def _check_non_ascii_credential(key: str, value: str) -> str:
 
 
 def save_env_value(key: str, value: str):
-    """Save or update a value in ~/.zhenguo/.env."""
+    """Save or update a value in ~/.songshu/.env."""
     if is_managed():
         managed_error(f"set {key}")
         return
@@ -4260,7 +4260,7 @@ def save_env_value(key: str, value: str):
 
 
 def remove_env_value(key: str) -> bool:
-    """Remove a key from ~/.zhenguo/.env and os.environ.
+    """Remove a key from ~/.songshu/.env and os.environ.
 
     Returns True if the key was found and removed, False otherwise.
     """
@@ -4348,7 +4348,7 @@ def save_env_value_secure(key: str, value: str) -> Dict[str, Any]:
 
 
 def reload_env() -> int:
-    """Re-read ~/.zhenguo/.env into os.environ. Returns count of vars updated.
+    """Re-read ~/.songshu/.env into os.environ. Returns count of vars updated.
 
     Adds/updates vars that changed and removes vars that were deleted from
     the .env file (but only vars known to Hermes — OPTIONAL_ENV_VARS and
@@ -4370,7 +4370,7 @@ def reload_env() -> int:
 
 
 def get_env_value(key: str) -> Optional[str]:
-    """Get a value from ~/.zhenguo/.env or environment."""
+    """Get a value from ~/.songshu/.env or environment."""
     # Check environment first
     if key in os.environ:
         return os.environ[key]

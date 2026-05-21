@@ -20,7 +20,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import IO, Callable, Protocol
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 from tools.interrupt import is_interrupted
 
 logger = logging.getLogger(__name__)
@@ -81,13 +81,13 @@ def touch_activity_if_due(
 def get_sandbox_dir() -> Path:
     """Return the host-side root for all sandbox storage (Singularity overlays/SIF cache, etc.).
 
-    Configurable via TERMINAL_SANDBOX_DIR. Defaults to {ZHENGUO_HOME}/sandboxes/.
+    Configurable via TERMINAL_SANDBOX_DIR. Defaults to {SONGSHU_HOME}/sandboxes/.
     """
     custom = os.getenv("TERMINAL_SANDBOX_DIR")
     if custom:
         p = Path(custom)
     else:
-        p = get_zhenguo_home() / "sandboxes"
+        p = get_songshu_home() / "sandboxes"
     p.mkdir(parents=True, exist_ok=True)
     return p
 

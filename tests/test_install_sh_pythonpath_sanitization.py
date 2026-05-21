@@ -27,4 +27,4 @@ def test_zhenguo_launcher_wrapper_clears_python_env_before_exec() -> None:
     assert 'cat > "$command_link_dir/songshu" <<EOF' in text
     assert 'unset PYTHONPATH' in text
     assert 'unset PYTHONHOME' in text
-    assert 'exec "$ZHENGUO_BIN" "\\$@"' in text
+    assert 'exec "$SONGSHU_BIN" "\\$@"' in text

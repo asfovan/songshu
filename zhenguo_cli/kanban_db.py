@@ -36,9 +36,9 @@ Board resolution order (highest precedence first, all optional):
   the "currently selected" board. Written by ``songshu kanban boards
   switch <slug>``. When absent, the active board is ``default``.
 
-In standard installs ``<root>`` is ``~/.zhenguo``. In custom
-deployments where ``ZHENGUO_HOME`` points outside ``~/.zhenguo`` (e.g.
-``/opt/hermes``), ``<root>`` is ``ZHENGUO_HOME``. Legacy env-var
+In standard installs ``<root>`` is ``~/.songshu``. In custom
+deployments where ``SONGSHU_HOME`` points outside ``~/.songshu`` (e.g.
+``/opt/hermes``), ``<root>`` is ``SONGSHU_HOME``. Legacy env-var
 overrides still work:
 
 * ``HERMES_KANBAN_DB`` — pin the database file path directly.
@@ -150,12 +150,12 @@ def kanban_home() -> Path:
     1. ``HERMES_KANBAN_HOME`` env var when set and non-empty (explicit
        override for tests and unusual deployments).
     2. ``get_default_zhenguo_root()``, which already returns ``<root>``
-       when ``ZHENGUO_HOME`` is ``<root>/profiles/<name>``, and returns
-       ``ZHENGUO_HOME`` directly for custom deployments.
+       when ``SONGSHU_HOME`` is ``<root>/profiles/<name>``, and returns
+       ``SONGSHU_HOME`` directly for custom deployments.
 
     The kanban board is shared across profiles **by design** (see the
     module docstring). Resolving the kanban paths through the active
-    profile's ``ZHENGUO_HOME`` would silently fork the board per profile,
+    profile's ``SONGSHU_HOME`` would silently fork the board per profile,
     which breaks the dispatcher / worker handoff.
     """
     override = os.environ.get("HERMES_KANBAN_HOME", "").strip()
@@ -3931,23 +3931,23 @@ def _default_spawn(
     prompt = f"work kanban task {task.id}"
     env = dict(os.environ)
 
-    # Inject ZHENGUO_HOME so the worker reads the profile-scoped config.yaml
+    # Inject SONGSHU_HOME so the worker reads the profile-scoped config.yaml
     # (fallback_providers, toolsets, agent settings, etc.) instead of the root
     # config.  Without this, `env = dict(os.environ)` copies only the parent's
     # env, and when the child process starts `songshu -p <name>` the
     # _apply_profile_override() runs *before* zhenguo_constants is imported.
-    # If ZHENGUO_HOME is absent from the child's env, get_zhenguo_home() falls
-    # back to Path.home() / ".zhenguo" (the DEFAULT profile root), ignoring the
+    # If SONGSHU_HOME is absent from the child's env, get_songshu_home() falls
+    # back to Path.home() / ".songshu" (the DEFAULT profile root), ignoring the
     # profile-specific config entirely.  Fixes profile-scoped fallback_providers
     # being invisible to kanban workers.
     from zhenguo_cli.profiles import resolve_profile_env
     try:
-        env["ZHENGUO_HOME"] = resolve_profile_env(profile_arg)
+        env["SONGSHU_HOME"] = resolve_profile_env(profile_arg)
     except FileNotFoundError:
         # Profile dir doesn't exist — defer resolution to the CLI's
         # _apply_profile_override() via HERMES_PROFILE (set below).
         # This only happens in test fixtures where the isolated
-        # ZHENGUO_HOME never had profiles created.
+        # SONGSHU_HOME never had profiles created.
         pass
     if task.tenant:
         env["HERMES_TENANT"] = task.tenant
@@ -3959,7 +3959,7 @@ def _default_spawn(
         env["HERMES_KANBAN_CLAIM_LOCK"] = task.claim_lock
     # Pin the shared board + workspaces root the dispatcher resolved, so
     # that even when the worker activates a profile (`songshu -p <name>`
-    # rewrites ZHENGUO_HOME), its kanban paths still match the
+    # rewrites SONGSHU_HOME), its kanban paths still match the
     # dispatcher's. Belt-and-braces with the `get_default_zhenguo_root()`
     # resolution in `kanban_home()` — symmetric resolution is the norm,
     # but unusual symlink / custom layouts are caught here too.

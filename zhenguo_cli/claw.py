@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from zhenguo_cli.config import get_zhenguo_home, get_config_path, load_config, save_config
+from zhenguo_cli.config import get_songshu_home, get_config_path, load_config, save_config
 from zhenguo_constants import get_optional_skills_dir
 from zhenguo_cli.setup import (
     Colors,
@@ -44,7 +44,7 @@ _OPENCLAW_SCRIPT = (
 
 # Fallback: user may have installed the skill from the Hub
 _OPENCLAW_SCRIPT_INSTALLED = (
-    get_zhenguo_home()
+    get_songshu_home()
     / "skills"
     / "migration"
     / "openclaw-migration"
@@ -377,7 +377,7 @@ def _cmd_migrate(args):
         return
 
     # Show what we're doing
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
     auto_yes = getattr(args, "yes", False)
     print()
     print_header("Migration Settings")
@@ -478,7 +478,7 @@ def _cmd_migrate(args):
             f"Plan has {preview_conflicts} conflict(s). Refusing to apply."
         )
         print_info(
-            "Each conflict is an item whose target already exists in ~/.zhenguo/. "
+            "Each conflict is an item whose target already exists in ~/.songshu/. "
             "Re-run with --overwrite to replace conflicting targets (item-level "
             "backups are written to the migration report directory)."
         )

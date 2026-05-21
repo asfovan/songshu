@@ -297,10 +297,10 @@ class TestBuildSessionContextPrompt:
         )
         ctx = build_session_context(source, config)
 
-        with patch("zhenguo_constants.display_zhenguo_home", return_value="~/.zhenguo/profiles/coder"):
+        with patch("zhenguo_constants.display_songshu_home", return_value="~/.songshu/profiles/coder"):
             prompt = build_session_context_prompt(ctx)
 
-        assert "~/.zhenguo/profiles/coder/cron/output/" in prompt
+        assert "~/.songshu/profiles/coder/cron/output/" in prompt
 
     def test_multi_user_thread_prompt(self):
         """Shared thread sessions show multi-user note instead of single user."""

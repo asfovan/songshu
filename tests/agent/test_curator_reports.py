@@ -1,6 +1,6 @@
 """Tests for the curator per-run report writer (run.json + REPORT.md).
 
-Reports live under ``~/.zhenguo/logs/curator/{YYYYMMDD-HHMMSS}/`` alongside
+Reports live under ``~/.songshu/logs/curator/{YYYYMMDD-HHMMSS}/`` alongside
 the standard log dir, not inside the user's ``skills/`` data directory.
 """
 
@@ -16,12 +16,12 @@ import pytest
 
 @pytest.fixture
 def curator_env(tmp_path, monkeypatch):
-    """Isolated ZHENGUO_HOME with a skills/ dir + reset curator module state."""
-    home = tmp_path / ".zhenguo"
+    """Isolated SONGSHU_HOME with a skills/ dir + reset curator module state."""
+    home = tmp_path / ".songshu"
     home.mkdir()
     (home / "skills").mkdir()
     (home / "logs").mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     import importlib

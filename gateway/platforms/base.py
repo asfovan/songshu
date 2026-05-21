@@ -475,7 +475,7 @@ from zhenguo_constants import get_zhenguo_dir
 
 GATEWAY_SECRET_CAPTURE_UNSUPPORTED_MESSAGE = (
     "Secure secret entry is not supported over messaging. "
-    "Load this skill in the local CLI to be prompted, or add the key to ~/.zhenguo/.env manually."
+    "Load this skill in the local CLI to be prompted, or add the key to ~/.songshu/.env manually."
 )
 
 
@@ -542,7 +542,7 @@ async def _ssrf_redirect_guard(response):
 # (e.g. Telegram file URLs expire after ~1 hour).
 # ---------------------------------------------------------------------------
 
-# Default location: {ZHENGUO_HOME}/cache/images/ (legacy: image_cache/)
+# Default location: {SONGSHU_HOME}/cache/images/ (legacy: image_cache/)
 IMAGE_CACHE_DIR = get_zhenguo_dir("cache/images", "image_cache")
 
 

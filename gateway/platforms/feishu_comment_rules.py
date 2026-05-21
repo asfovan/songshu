@@ -3,8 +3,8 @@ Feishu document comment access-control rules.
 
 3-tier rule resolution: exact doc > wildcard "*" > top-level > code defaults.
 Each field (enabled/policy/allow_from) falls back independently.
-Config: ~/.zhenguo/feishu_comment_rules.json (mtime-cached, hot-reload).
-Pairing store: ~/.zhenguo/feishu_comment_pairing.json.
+Config: ~/.songshu/feishu_comment_rules.json (mtime-cached, hot-reload).
+Pairing store: ~/.songshu/feishu_comment_pairing.json.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 logger = logging.getLogger(__name__)
 
@@ -24,13 +24,13 @@ logger = logging.getLogger(__name__)
 # Paths
 # ---------------------------------------------------------------------------
 #
-# Uses the canonical ``get_zhenguo_home()`` helper (ZHENGUO_HOME-aware and
+# Uses the canonical ``get_songshu_home()`` helper (SONGSHU_HOME-aware and
 # profile-safe). Resolved at import time; this module is lazy-imported by
 # the Feishu comment event handler, which runs long after profile overrides
 # have been applied, so freezing paths here is safe.
 
-RULES_FILE = get_zhenguo_home() / "feishu_comment_rules.json"
-PAIRING_FILE = get_zhenguo_home() / "feishu_comment_pairing.json"
+RULES_FILE = get_songshu_home() / "feishu_comment_rules.json"
+PAIRING_FILE = get_songshu_home() / "feishu_comment_pairing.json"
 
 # ---------------------------------------------------------------------------
 # Data models

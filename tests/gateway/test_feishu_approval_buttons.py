@@ -661,8 +661,8 @@ class TestResolveUpdatePrompt:
     @pytest.mark.asyncio
     async def test_writes_response_file(self, tmp_path, monkeypatch):
         adapter = _make_adapter()
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path / ".zhenguo"))
-        (tmp_path / ".zhenguo").mkdir()
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path / ".songshu"))
+        (tmp_path / ".songshu").mkdir()
         adapter._update_prompt_state[1] = {
             "session_key": "sess-up-1",
             "message_id": "msg_up_003",
@@ -671,14 +671,14 @@ class TestResolveUpdatePrompt:
 
         await adapter._resolve_update_prompt(1, "y", "Alice")
 
-        assert (tmp_path / ".zhenguo" / ".update_response").read_text() == "y"
+        assert (tmp_path / ".songshu" / ".update_response").read_text() == "y"
         assert 1 not in adapter._update_prompt_state
 
     @pytest.mark.asyncio
     async def test_overwrites_existing_response_file(self, tmp_path, monkeypatch):
         adapter = _make_adapter()
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path / ".zhenguo"))
-        home = tmp_path / ".zhenguo"
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path / ".songshu"))
+        home = tmp_path / ".songshu"
         home.mkdir()
         (home / ".update_response").write_text("n")
         adapter._update_prompt_state[2] = {
@@ -694,9 +694,9 @@ class TestResolveUpdatePrompt:
     @pytest.mark.asyncio
     async def test_unknown_prompt_id_drops_silently(self, tmp_path, monkeypatch):
         adapter = _make_adapter()
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path / ".zhenguo"))
-        (tmp_path / ".zhenguo").mkdir()
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path / ".songshu"))
+        (tmp_path / ".songshu").mkdir()
 
         await adapter._resolve_update_prompt(99, "n", "Nobody")
 
-        assert not (tmp_path / ".zhenguo" / ".update_response").exists()
+        assert not (tmp_path / ".songshu" / ".update_response").exists()
