@@ -212,7 +212,7 @@ class CodexAppServerSession:
         self._client.initialize(
             client_name="songshu",
             client_title="songshu",
-            client_version=_get_zhenguo_version(),
+            client_version=_get_songshu_version(),
         )
         # Permission selection is intentionally NOT sent on thread/start.
         # Two reasons (live-tested against codex 0.130.0):
@@ -627,14 +627,14 @@ class CodexAppServerSession:
         elif method == "mcpServer/elicitation/request":
             # Codex's MCP layer asks the user for structured input on
             # behalf of an MCP server (e.g. tool-call confirmation,
-            # OAuth, form data). For our own zhenguo-tools callback we
+            # OAuth, form data). For our own songshu-tools callback we
             # auto-accept — the user already approved songshu's tools
             # by enabling the runtime, and we never expose anything
             # codex's built-in shell can't already do. For other MCP
             # servers we decline so the user explicitly opts in via
             # codex's own auth flow.
             server_name = params.get("serverName") or ""
-            if server_name == "zhenguo-tools":
+            if server_name == "songshu-tools":
                 self._client.respond(
                     rid,
                     {"action": "accept", "content": None, "_meta": None},
@@ -800,7 +800,7 @@ def _has_turn_aborted_marker(text: str) -> bool:
     return False
 
 
-def _get_zhenguo_version() -> str:
+def _get_songshu_version() -> str:
     """Best-effort songshu version string for codex's userAgent line."""
     try:
         from importlib.metadata import version

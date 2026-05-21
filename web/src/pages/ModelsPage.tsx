@@ -21,11 +21,11 @@ import type {
 } from "@/lib/api";
 import { timeAgo } from "@/lib/utils";
 import { formatTokenCount } from "@/lib/format";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
-import { Stats } from "@zhenguo/ui/ui/components/stats";
+import { Button } from "@songshu/ui/ui/components/button";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
+import { Stats } from "@songshu/ui/ui/components/stats";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@zhenguo/ui/ui/components/badge";
+import { Badge } from "@songshu/ui/ui/components/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useModalBehavior } from "@/hooks/useModalBehavior";
 import { usePageHeader } from "@/contexts/usePageHeader";

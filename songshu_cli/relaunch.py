@@ -5,7 +5,7 @@ Preserves critical flags (--tui, --dev, --profile, --model, etc.) across
 process replacement so that ``songshu sessions browse`` or post-setup relaunch
 doesn't silently drop the user's UI mode or other preferences.
 
-Also works when ``zhenguo`` is not on PATH (e.g. ``nix run`` or ``python -m``).
+Also works when ``songshu`` is not on PATH (e.g. ``nix run`` or ``python -m``).
 """
 
 import os
@@ -22,7 +22,7 @@ from songshu_cli._parser import (
 def _build_inherited_flag_table() -> list[tuple[str, bool]]:
     """Build the ``(option_string, takes_value)`` table of flags that must
     survive a self-relaunch, by introspecting the real parser used by
-    ``zhenguo`` itself.
+    ``songshu`` itself.
 
     A flag participates if its argparse Action carries
     ``inherit_on_relaunch = True`` — set by ``_parser._inherited_flag``.
@@ -77,7 +77,7 @@ def _extract_inherited_flags(argv: Sequence[str]) -> list[str]:
     return flags
 
 
-def resolve_zhenguo_bin() -> Optional[str]:
+def resolve_songshu_bin() -> Optional[str]:
     """Find the songshu entry point.
 
     Priority:
@@ -136,7 +136,7 @@ def build_relaunch_argv(
         original_argv: The original argv to scan for flags (defaults to
             ``sys.argv[1:]``).
     """
-    bin_path = resolve_zhenguo_bin()
+    bin_path = resolve_songshu_bin()
 
     if bin_path:
         argv = [bin_path]
@@ -168,7 +168,7 @@ def relaunch(
     Windows has no native exec semantics — ``os.execvp`` on Windows
     *emulates* exec by spawning the child and exiting the parent, but
     only works when the target is a real Win32 executable.  Our target
-    is usually ``zhenguo.exe`` (a Python console-script shim that wraps
+    is usually ``songshu.exe`` (a Python console-script shim that wraps
     ``python -m songshu_cli.main``) or a ``.cmd`` batch file, and both
     raise ``OSError(8, "Exec format error")`` on Windows' execvp.
 
@@ -192,7 +192,7 @@ def relaunch(
         except OSError as exc:
             # Surface a helpful error rather than the raw OSError — the
             # caller used to see ``[Errno 8] Exec format error`` which is
-            # cryptic.  Common causes: ``zhenguo`` not on PATH yet (install
+            # cryptic.  Common causes: ``songshu`` not on PATH yet (install
             # hasn't propagated User PATH into this shell) or a stale shim.
             print(
                 f"\nHermes relaunch failed: {exc}\n"

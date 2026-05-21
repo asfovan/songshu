@@ -6,7 +6,7 @@ author: songshu
 license: MIT
 platforms: [macos]
 metadata:
-  zhenguo:
+  songshu:
     tags: [Notes, Apple, macOS, note-taking]
     related_skills: [obsidian]
 prerequisites:

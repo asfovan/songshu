@@ -274,7 +274,7 @@ _PROVIDERS_WITHOUT_VISION: frozenset = frozenset({
 # `X-Title` is the canonical attribution header OpenRouter's dashboard
 # reads; the previous `X-OpenRouter-Title` label was not recognized there.
 _OR_HEADERS_BASE = {
-    "HTTP-Referer": "https://github.com/asfovan/zhenguo",
+    "HTTP-Referer": "https://github.com/asfovan/songshu",
     "X-Title": "songshu",
     "X-OpenRouter-Categories": "productivity,cli-agent",
 }
@@ -354,7 +354,7 @@ def build_nvidia_nim_headers(base_url: str | None) -> dict:
 from songshu_cli import __version__ as _HERMES_VERSION
 
 _AI_GATEWAY_HEADERS = {
-    "HTTP-Referer": "https://github.com/asfovan/zhenguo",
+    "HTTP-Referer": "https://github.com/asfovan/songshu",
     "X-Title": "songshu",
     "User-Agent": f"songshu/{_HERMES_VERSION}",
 }

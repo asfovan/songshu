@@ -203,7 +203,7 @@ def test_dotenv_redact_secrets_beats_config_yaml(tmp_path):
     assert "ENV_VAR=true" in result.stdout
 
 
-def test_legacy_hermes_redact_secrets_aliases_to_zhenguo(tmp_path):
+def test_legacy_hermes_redact_secrets_aliases_to_songshu(tmp_path):
     """Legacy `HERMES_REDACT_SECRETS=false` in .env must still disable
     redaction even after the env-var rename to `SONGSHU_REDACT_SECRETS`.
 

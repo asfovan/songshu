@@ -11,7 +11,7 @@ from songshu_cli.timeouts import (
 
 
 @pytest.fixture(autouse=True)
-def _clear_zhenguo_home(monkeypatch):
+def _clear_songshu_home(monkeypatch):
     monkeypatch.delenv("SONGSHU_HOME", raising=False)
 
 

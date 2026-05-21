@@ -40,8 +40,8 @@ const DEFAULT_LAYOUT: ThemeLayout = {
 
 export const defaultTheme: DashboardTheme = {
   name: "default",
-  label: "ZhenGuo Teal",
-  description: "Classic dark teal — the canonical ZhenGuo look",
+  label: "Songshu Teal",
+  description: "Classic dark teal — the canonical Songshu look",
   palette: {
     background: { hex: "#041c1c", alpha: 1 },
     midground: { hex: "#ffe6cb", alpha: 1 },
@@ -190,8 +190,8 @@ export const roseTheme: DashboardTheme = {
  */
 export const defaultLargeTheme: DashboardTheme = {
   name: "default-large",
-  label: "ZhenGuo Teal (Large)",
-  description: "ZhenGuo Teal with bigger fonts and roomier spacing",
+  label: "Songshu Teal (Large)",
+  description: "Songshu Teal with bigger fonts and roomier spacing",
   palette: defaultTheme.palette,
   typography: {
     ...DEFAULT_TYPOGRAPHY,

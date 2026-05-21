@@ -34,4 +34,4 @@ def test_recommended_update_command_pip():
     cmd = recommended_update_command_for_method("pip")
     assert "pip install" in cmd or "uv pip install" in cmd
     assert "--upgrade" in cmd
-    assert "zhenguo" in cmd
+    assert "songshu" in cmd

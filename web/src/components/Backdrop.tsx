@@ -1,11 +1,11 @@
-import { useGpuTier } from "@zhenguo/ui/hooks/use-gpu-tier";
+import { useGpuTier } from "@songshu/ui/hooks/use-gpu-tier";
 
 /**
  * Replicates the visual layer stack of `<Overlays dark />` from
- * `@zhenguo/ui` without pulling in its leva / gsap / three peer deps.
+ * `@songshu/ui` without pulling in its leva / gsap / three peer deps.
  *
  * See `design-language/src/ui/components/overlays/index.tsx` for the source of
- * truth. Defaults match LENS_0 (the ZhenGuo teal dark preset); the deep canvas
+ * truth. Defaults match LENS_0 (the Songshu teal dark preset); the deep canvas
  * and the warm vignette both read theme-switchable CSS custom properties so
  * `ThemeProvider` can repaint the stack without remounting.
  *

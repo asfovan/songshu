@@ -11,7 +11,7 @@
 
 ## Environment
 
-- Host: WSL/Linux, working directory `/home/asfos/zhenguo`
+- Host: WSL/Linux, working directory `/home/asfos/songshu`
 - Python: CPython 3.11.15 via `uv run python --version`
 - `uv`: 0.11.9
 - Node.js: v22.19.0
@@ -66,9 +66,9 @@ Major baseline issues include missing optional `acp` imports and API/webhook imp
   - dashboard on `127.0.0.1:9119`
   - gateway/API on `127.0.0.1:8642` / `127.0.0.1:8643`
 - Temporary benchmark and smoke homes were removed after use:
-  - `/tmp/zhenguo-z0-bench-custom`
-  - `/tmp/zhenguo-z0-bench-deepseek`
-  - `/tmp/zhenguo-z0-gateway`
+  - `/tmp/songshu-z0-bench-custom`
+  - `/tmp/songshu-z0-bench-deepseek`
+  - `/tmp/songshu-z0-gateway`
 - Port `8652` was confirmed no longer listening after the API smoke test.
 - No `origin` remote was created or pushed in Z0.
 

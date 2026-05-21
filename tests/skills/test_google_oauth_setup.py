@@ -258,36 +258,36 @@ class TestExchangeAuthCode:
         assert not setup_module.PENDING_AUTH_PATH.exists()
 
 
-class TestZhenguoConstantsFallback:
-    """Tests for _zhenguo_home.py fallback when songshu_constants is unavailable."""
+class TestSongshuConstantsFallback:
+    """Tests for _songshu_home.py fallback when songshu_constants is unavailable."""
 
     HELPER_PATH = (
         Path(__file__).resolve().parents[2]
-        / "skills/productivity/google-workspace/scripts/_zhenguo_home.py"
+        / "skills/productivity/google-workspace/scripts/_songshu_home.py"
     )
 
     def _load_helper(self, monkeypatch):
-        """Load _zhenguo_home.py with songshu_constants blocked."""
+        """Load _songshu_home.py with songshu_constants blocked."""
         monkeypatch.setitem(sys.modules, "songshu_constants", None)
-        spec = importlib.util.spec_from_file_location("_zhenguo_home_test", self.HELPER_PATH)
+        spec = importlib.util.spec_from_file_location("_songshu_home_test", self.HELPER_PATH)
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
         spec.loader.exec_module(module)
         return module
 
-    def test_fallback_uses_zhenguo_home_env_var(self, monkeypatch, tmp_path):
+    def test_fallback_uses_songshu_home_env_var(self, monkeypatch, tmp_path):
         """When songshu_constants is missing, SONGSHU_HOME comes from env var."""
-        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path / "custom-zhenguo"))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path / "custom-songshu"))
         module = self._load_helper(monkeypatch)
-        assert module.get_songshu_home() == tmp_path / "custom-zhenguo"
+        assert module.get_songshu_home() == tmp_path / "custom-songshu"
 
-    def test_fallback_defaults_to_dot_zhenguo(self, monkeypatch):
+    def test_fallback_defaults_to_dot_songshu(self, monkeypatch):
         """When songshu_constants is missing and SONGSHU_HOME unset, default to ~/.songshu."""
         monkeypatch.delenv("SONGSHU_HOME", raising=False)
         module = self._load_helper(monkeypatch)
         assert module.get_songshu_home() == Path.home() / ".songshu"
 
-    def test_fallback_ignores_empty_zhenguo_home(self, monkeypatch):
+    def test_fallback_ignores_empty_songshu_home(self, monkeypatch):
         """Empty/whitespace SONGSHU_HOME is treated as unset."""
         monkeypatch.setenv("SONGSHU_HOME", "  ")
         module = self._load_helper(monkeypatch)
@@ -307,14 +307,14 @@ class TestZhenguoConstantsFallback:
 
     def test_fallback_display_songshu_home_custom_path(self, monkeypatch):
         """Fallback display_songshu_home() returns full path for non-home locations."""
-        monkeypatch.setenv("SONGSHU_HOME", "/opt/zhenguo-custom")
+        monkeypatch.setenv("SONGSHU_HOME", "/opt/songshu-custom")
         module = self._load_helper(monkeypatch)
-        assert module.display_songshu_home() == "/opt/zhenguo-custom"
+        assert module.display_songshu_home() == "/opt/songshu-custom"
 
-    def test_delegates_to_zhenguo_constants_when_available(self):
-        """When songshu_constants IS importable, _zhenguo_home delegates to it."""
+    def test_delegates_to_songshu_constants_when_available(self):
+        """When songshu_constants IS importable, _songshu_home delegates to it."""
         spec = importlib.util.spec_from_file_location(
-            "_zhenguo_home_happy", self.HELPER_PATH
+            "_songshu_home_happy", self.HELPER_PATH
         )
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None

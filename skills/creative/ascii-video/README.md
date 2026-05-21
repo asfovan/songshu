@@ -2,7 +2,7 @@
 
 Renders any content as colored ASCII character video. Audio, video, images, text, or pure math in, MP4/GIF/PNG sequence out. Full RGB color per character cell, 1080p 24fps default. No GPU.
 
-Built for [zhenguo](https://github.com/asfovan/zhenguo). Usable in any coding agent. Canonical source lives under `skills/creative/ascii-video` in this repository.
+Built for [songshu](https://github.com/asfovan/songshu). Usable in any coding agent. Canonical source lives under `skills/creative/ascii-video` in this repository.
 
 ## What this is
 

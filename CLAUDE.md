@@ -6,7 +6,7 @@
 
 - 开始任何任务前,先读取 `AGENTS.md`
 - 按 `AGENTS.md` 中引用的顺序继续读取 `rules/` 下的相关规则文件
-- 项目当前主大纲:`docs/development/zhenguo-立项大纲.md`
+- 项目当前主大纲:`docs/development/songshu-立项大纲.md`
 
 ## 本文件维护规则
 

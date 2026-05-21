@@ -10,7 +10,7 @@ import {
 
 const ACTION_NAMES: Record<SystemAction, string> = {
   restart: "gateway-restart",
-  update: "zhenguo-update",
+  update: "songshu-update",
 };
 
 export function SystemActionsProvider({
@@ -72,7 +72,7 @@ export function SystemActionsProvider({
         if (action === "restart") {
           await api.restartGateway();
         } else {
-          await api.updateZhenguo();
+          await api.updateSongshu();
         }
         setActiveAction(action);
       } catch (err) {

@@ -18,7 +18,7 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _clear_zhenguo_home(monkeypatch):
+def _clear_songshu_home(monkeypatch):
     monkeypatch.delenv("SONGSHU_HOME", raising=False)
 
 
@@ -316,7 +316,7 @@ def test_classic_mode_does_not_double_read_same_file(tmp_path, monkeypatch):
     from songshu_cli.auth import read_credential_pool, _global_auth_file_path
 
     # Classic mode: SONGSHU_HOME is set to a custom path that is NOT under
-    # ~/.songshu/profiles/ — get_default_zhenguo_root() returns SONGSHU_HOME
+    # ~/.songshu/profiles/ — get_default_songshu_root() returns SONGSHU_HOME
     # itself, so the profile root and global root are the same directory,
     # and the helper correctly returns None (no fallback).
     assert _global_auth_file_path() is None

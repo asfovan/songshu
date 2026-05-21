@@ -12,7 +12,7 @@ class FakeAgent:
     def __init__(self):
         self.model = "fake-model"
         self.provider = "fake-provider"
-        self.enabled_toolsets = ["zhenguo-acp"]
+        self.enabled_toolsets = ["songshu-acp"]
         self.disabled_toolsets = []
         self.tools = []
         self.valid_tool_names = set()

@@ -1,5 +1,0 @@
-name: zhenguo-api-provider
-kind: model-provider
-version: 1.0.0
-description: ZhenGuo API (榛果) — unified gateway for Anthropic + OpenAI Responses
-author: ZhenGuo

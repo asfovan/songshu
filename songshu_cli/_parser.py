@@ -58,7 +58,7 @@ Examples:
     songshu config edit            Edit config in $EDITOR
     songshu config set model gpt-4 Set a config value
     songshu gateway                Run messaging gateway
-    songshu -s zhenguo-agent-dev,github-auth
+    songshu -s songshu-agent-dev,github-auth
     songshu -w                     Start in isolated git worktree
     songshu gateway install        Install gateway background service
     songshu sessions list          List past sessions

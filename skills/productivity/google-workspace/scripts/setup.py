@@ -30,12 +30,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Ensure sibling modules (_zhenguo_home) are importable when run standalone.
+# Ensure sibling modules (_songshu_home) are importable when run standalone.
 _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
-from _zhenguo_home import display_songshu_home, get_songshu_home
+from _songshu_home import display_songshu_home, get_songshu_home
 
 SONGSHU_HOME = get_songshu_home()
 TOKEN_PATH = SONGSHU_HOME / "google_token.json"

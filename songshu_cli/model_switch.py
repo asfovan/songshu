@@ -1049,7 +1049,7 @@ def list_authenticated_providers(
         "zai",
         "kimi-coding",
         "minimax-cn",
-        "zhenguo-api",
+        "songshu-api",
     }
     seen_slugs: set = set()  # lowercase-normalized to catch case variants (#9545)
     seen_mdev_ids: set = set()  # prevent duplicate entries for aliases (e.g. kimi-coding + kimi-coding-cn)

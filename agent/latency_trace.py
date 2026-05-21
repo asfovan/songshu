@@ -25,7 +25,7 @@ _FLUSH_EVERY = 100
 _FLUSH_INTERVAL_SECS = 60.0
 
 _current_trace: contextvars.ContextVar["LatencyTrace | None"] = contextvars.ContextVar(
-    "zhenguo_latency_trace",
+    "songshu_latency_trace",
     default=None,
 )
 _recent_traces: deque[dict[str, Any]] = deque(maxlen=_MAX_RECENT)

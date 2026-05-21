@@ -4,12 +4,12 @@ import type { Translations } from "@/i18n/types";
 import { Link } from "react-router-dom";
 import { api } from "@/lib/api";
 import type { HubAgentPluginRow, PluginsHubResponse } from "@/lib/api";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { Badge } from "@zhenguo/ui/ui/components/badge";
-import { Select, SelectOption } from "@zhenguo/ui/ui/components/select";
-import { Switch } from "@zhenguo/ui/ui/components/switch";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
-import { CommandBlock } from "@zhenguo/ui/ui/components/command-block";
+import { Button } from "@songshu/ui/ui/components/button";
+import { Badge } from "@songshu/ui/ui/components/badge";
+import { Select, SelectOption } from "@songshu/ui/ui/components/select";
+import { Switch } from "@songshu/ui/ui/components/switch";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
+import { CommandBlock } from "@songshu/ui/ui/components/command-block";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { usePageHeader } from "@/contexts/usePageHeader";
 
 /** Select value for built-in memory (`config` uses empty string). Never use `""` — UI Select maps empty value to an empty label. */
-const MEMORY_PROVIDER_BUILTIN = "__zhenguo_memory_builtin__";
+const MEMORY_PROVIDER_BUILTIN = "__songshu_memory_builtin__";
 
 export default function PluginsPage() {
   const [hub, setHub] = useState<PluginsHubResponse | null>(null);

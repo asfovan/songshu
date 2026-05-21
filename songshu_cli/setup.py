@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 
-_DOCS_BASE = "https://github.com/asfovan/zhenguo"
+_DOCS_BASE = "https://github.com/asfovan/songshu"
 
 
 def _model_config_dict(config: Dict[str, Any]) -> Dict[str, Any]:
@@ -621,7 +621,7 @@ def _print_setup_summary(config: dict, hermes_home):
     print()
     print(color("🚀 Ready to go!", Colors.CYAN, Colors.BOLD))
     print()
-    print(f"   {color('zhenguo', Colors.GREEN)}              Start chatting")
+    print(f"   {color('songshu', Colors.GREEN)}              Start chatting")
     print(f"   {color('songshu gateway', Colors.GREEN)}      Start messaging gateway")
     print(f"   {color('songshu doctor', Colors.GREEN)}       Check for issues")
     print()
@@ -1583,7 +1583,7 @@ def setup_terminal_backend(config: dict):
     elif selected_backend == "vercel_sandbox":
         print_success("Terminal backend: Vercel Sandbox")
         print_info("Cloud microVM sandboxes with snapshot-backed filesystem persistence.")
-        print_info("Requires the optional SDK: pip install 'zhenguo[vercel]'")
+        print_info("Requires the optional SDK: pip install 'songshu[vercel]'")
 
         try:
             __import__("vercel")
@@ -1607,7 +1607,7 @@ def setup_terminal_backend(config: dict):
             if result.returncode == 0:
                 print_success("vercel SDK installed")
             else:
-                print_warning("Install failed — run manually: pip install 'zhenguo[vercel]'")
+                print_warning("Install failed — run manually: pip install 'songshu[vercel]'")
                 if result.stderr:
                     print_info(f"  Error: {result.stderr.strip().splitlines()[-1]}")
 
@@ -1969,7 +1969,7 @@ def _setup_webhooks():
     print_warning("   internet. For security, run the gateway on a hardened host")
     print_warning("   or VM to limit blast radius from prompt injection.")
     print()
-    print_info("   Full guide: https://github.com/asfovan/zhenguo/user-guide/messaging/webhooks/")
+    print_info("   Full guide: https://github.com/asfovan/songshu/user-guide/messaging/webhooks/")
     print()
 
     port = prompt("Webhook port (default 8644)")
@@ -1996,7 +1996,7 @@ def _setup_webhooks():
     print_info("      http://your-server:8644/webhooks/<route-name>")
     print()
     print_info("   Route configuration guide:")
-    print_info("   https://github.com/asfovan/zhenguo/user-guide/messaging/webhooks/#configuring-routes")
+    print_info("   https://github.com/asfovan/songshu/user-guide/messaging/webhooks/#configuring-routes")
     print()
     print_info("   Open config in your editor:  songshu config edit")
     print_info("   Open config in your editor:  songshu config edit")

@@ -1,9 +1,9 @@
 @import 'tailwindcss';
-@import '@zhenguo/ui/styles/globals.css';
+@import '@songshu/ui/styles/globals.css';
 
 /* Scan the published design-system bundle so its utility classes survive
    Tailwind's JIT purge. */
-@source '../node_modules/@zhenguo/ui/dist';
+@source '../node_modules/@songshu/ui/dist';
 
 /* ------------------------------------------------------------------ */
 /* JetBrains Mono — bundled for the embedded TUI (/chat tab).          */
@@ -36,14 +36,14 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* ZhenGuo dashboard theme with the LENS_0 (ZhenGuo teal) lens applied */
-/* canonical ZhenGuo palette is the default — teal canvas + cream      */
+/* Songshu dashboard theme with the LENS_0 (Songshu teal) lens applied */
+/* canonical Songshu palette is the default — teal canvas + cream      */
 /* accent — without relying on leva/gsap at runtime.                  */
 /* ------------------------------------------------------------------ */
 
 :root {
   /* LENS_0 — from design-language/src/ui/components/overlays/index.tsx.
-     These are the defaults for the `default` (ZhenGuo Teal) dashboard theme;
+     These are the defaults for the `default` (Songshu Teal) dashboard theme;
      ThemeProvider rewrites them as inline styles when a user switches themes. */
   --foreground: color-mix(in srgb, #ffffff 0%, transparent);
   --foreground-base: #ffffff;

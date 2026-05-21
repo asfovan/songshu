@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
-import { Button } from "@zhenguo/ui/ui/components/button";
+import { Button } from "@songshu/ui/ui/components/button";
 import { cn } from "@/lib/utils";
 
 export function ConfirmDialog({

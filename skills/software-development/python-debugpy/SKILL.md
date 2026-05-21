@@ -2,13 +2,13 @@
 name: python-debugpy
 description: "Debug Python: pdb REPL + debugpy remote (DAP)."
 version: 1.0.0
-author: zhenguo
+author: songshu
 license: MIT
 platforms: [linux, macos]
 metadata:
-  zhenguo:
+  songshu:
     tags: [debugging, python, pdb, debugpy, breakpoints, dap, post-mortem]
-    related_skills: [systematic-debugging, node-inspect-debugger, debugging-zhenguo-tui-commands]
+    related_skills: [systematic-debugging, node-inspect-debugger, debugging-songshu-tui-commands]
 ---
 
 # Python Debugger (pdb + debugpy)
@@ -94,7 +94,7 @@ python -m pdb path/to/script.py arg1 arg2
 
 ## Recipe 3: Debug a pytest test
 
-The zhenguo test runner and pytest both support this:
+The songshu test runner and pytest both support this:
 
 ```bash
 # Drop to pdb on failure (or on any raised exception):
@@ -151,7 +151,7 @@ For long-lived processes: songshu gateway, tui_gateway, a daemon, a process that
 ### Setup
 
 ```bash
-source /home/bb/zhenguo-agent/.venv/bin/activate
+source /home/bb/songshu-agent/.venv/bin/activate
 pip install debugpy
 ```
 
@@ -197,7 +197,7 @@ echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
 
 ### Connecting a client from the terminal
 
-The easiest terminal-side DAP client is VS Code CLI or a small script. From inside zhenguo you have two practical options:
+The easiest terminal-side DAP client is VS Code CLI or a small script. From inside songshu you have two practical options:
 
 **Option 1: `debugpy`'s own CLI REPL** — not an official feature, but a tiny DAP client script:
 
@@ -242,13 +242,13 @@ This is fine for one-off automation but painful as an interactive UX.
 
 ```json
 {
-  "name": "Attach to zhenguo",
+  "name": "Attach to songshu",
   "type": "debugpy",
   "request": "attach",
   "connect": { "host": "127.0.0.1", "port": 5678 },
   "justMyCode": false,
   "pathMappings": [
-    { "localRoot": "${workspaceFolder}", "remoteRoot": "/home/bb/zhenguo-agent" }
+    { "localRoot": "${workspaceFolder}", "remoteRoot": "/home/bb/songshu-agent" }
   ]
 }
 ```
@@ -273,13 +273,13 @@ nc 127.0.0.1 4444
 
 `remote-pdb` is the cleanest agent-friendly choice when `debugpy`'s DAP protocol is overkill. Use `debugpy` only when you actually need IDE integration.
 
-## Debugging zhenguo-specific Processes
+## Debugging songshu-specific Processes
 
 ### Tests
 See Recipe 3. Always add `-p no:xdist` or run single tests without xdist.
 
 ### `run_agent.py` / CLI — one-shot
-Easiest: add `breakpoint()` near the suspect line, then run `zhenguo` normally. Control returns to your terminal at the pause point.
+Easiest: add `breakpoint()` near the suspect line, then run `songshu` normally. Control returns to your terminal at the pause point.
 
 ### `tui_gateway` subprocess (spawned by `songshu --tui`)
 The gateway runs as a child of the Node TUI. Options:
@@ -327,7 +327,7 @@ Long-lived. Use `remote-pdb` at a handler, or `debugpy` with `--wait-for-client`
 
 8. **`scripts/run_tests.sh` strips credentials and sets `HOME=<tmpdir>`.** If your bug depends on user config or real API keys, it won't reproduce under the wrapper. Debug with raw `pytest` first to repro, then re-confirm under the wrapper.
 
-9. **Forking / multiprocessing.** pdb does not follow forks. Each child needs its own `breakpoint()` or `set_trace()`. For zhenguo subagents, debug one process at a time.
+9. **Forking / multiprocessing.** pdb does not follow forks. Each child needs its own `breakpoint()` or `set_trace()`. For songshu subagents, debug one process at a time.
 
 ## Verification Checklist
 

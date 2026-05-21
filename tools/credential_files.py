@@ -341,7 +341,7 @@ def iter_skills_files(
 # ---------------------------------------------------------------------------
 
 # The four cache subdirectories that should be mirrored into remote backends.
-# Each tuple is (new_subpath, old_name) matching songshu_constants.get_zhenguo_dir().
+# Each tuple is (new_subpath, old_name) matching songshu_constants.get_songshu_dir().
 _CACHE_DIRS: list[tuple[str, str]] = [
     ("cache/documents", "document_cache"),
     ("cache/images", "image_cache"),
@@ -356,13 +356,13 @@ def get_cache_directory_mounts(
     """Return mount entries for each cache directory that exists on disk.
 
     Each entry has ``host_path`` and ``container_path`` keys. The host path is resolved via
-    ``get_zhenguo_dir()`` for backward compatibility with old directory layouts.
+    ``get_songshu_dir()`` for backward compatibility with old directory layouts.
     """
-    from songshu_constants import get_zhenguo_dir
+    from songshu_constants import get_songshu_dir
 
     mounts: List[Dict[str, str]] = []
     for new_subpath, old_name in _CACHE_DIRS:
-        host_dir = get_zhenguo_dir(new_subpath, old_name)
+        host_dir = get_songshu_dir(new_subpath, old_name)
         if host_dir.is_dir():
             # Always map to the *new* container layout regardless of host layout.
             container_path = f"{container_base.rstrip('/')}/{new_subpath}"
@@ -393,11 +393,11 @@ def iter_cache_files(
     Used by Modal to upload files individually and resync before each command.
     Skips symlinks.  The container paths use the new ``cache/<subdir>`` layout.
     """
-    from songshu_constants import get_zhenguo_dir
+    from songshu_constants import get_songshu_dir
 
     result: List[Dict[str, str]] = []
     for new_subpath, old_name in _CACHE_DIRS:
-        host_dir = get_zhenguo_dir(new_subpath, old_name)
+        host_dir = get_songshu_dir(new_subpath, old_name)
         if not host_dir.is_dir():
             continue
         container_root = f"{container_base.rstrip('/')}/{new_subpath}"

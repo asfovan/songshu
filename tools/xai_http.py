@@ -24,7 +24,7 @@ def get_env_value(name: str, default=None):
     return os.environ.get(name, default)
 
 
-def zhenguo_xai_user_agent() -> str:
+def songshu_xai_user_agent() -> str:
     """Return a stable songshu-specific User-Agent for xAI HTTP calls."""
     try:
         from songshu_cli import __version__

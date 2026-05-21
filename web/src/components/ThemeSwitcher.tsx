@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Palette, Check } from "lucide-react";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { ListItem } from "@zhenguo/ui/ui/components/list-item";
+import { Button } from "@songshu/ui/ui/components/button";
+import { ListItem } from "@songshu/ui/ui/components/list-item";
 import { Typography } from "@/components/NouiTypography";
 import { BUILTIN_THEMES, useTheme } from "@/themes";
 import type { DashboardTheme } from "@/themes";

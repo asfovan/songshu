@@ -19,7 +19,7 @@ const DESIGN_SYSTEM_PACKAGE = "@no" + "us-research/ui";
  * load, scrapes the `window.__SONGSHU_SESSION_TOKEN__` assignment, and
  * re-injects it into the dev HTML. No-op in production builds.
  */
-function zhenguoDevToken(): Plugin {
+function songshuDevToken(): Plugin {
   const TOKEN_RE = /window\.__SONGSHU_SESSION_TOKEN__\s*=\s*"([^"]+)"/;
   const EMBEDDED_RE =
     /window\.__SONGSHU_DASHBOARD_EMBEDDED_CHAT__\s*=\s*(true|false)/;
@@ -69,12 +69,11 @@ function zhenguoDevToken(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), zhenguoDevToken()],
+  plugins: [react(), tailwindcss(), songshuDevToken()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "@songshu/ui": DESIGN_SYSTEM_PACKAGE,
-      "@zhenguo/ui": DESIGN_SYSTEM_PACKAGE,
     },
     // When the design-system package is symlinked via `file:../../design-language`,
     // Node's module resolution would pick up shared deps from

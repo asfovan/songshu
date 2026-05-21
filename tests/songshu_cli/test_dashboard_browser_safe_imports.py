@@ -1,4 +1,4 @@
-"""Static dashboard tests for browser-safe @zhenguo/ui imports."""
+"""Static dashboard tests for browser-safe @songshu/ui imports."""
 from pathlib import Path
 
 
@@ -10,7 +10,7 @@ def test_dashboard_does_not_import_design_system_root_barrel():
     for ext in ("*.tsx", "*.ts"):
         for path in WEB_SRC.rglob(ext):
             content = path.read_text(encoding="utf-8")
-            if 'from "@zhenguo/ui"' in content or "from '@zhenguo/ui'" in content:
+            if 'from "@songshu/ui"' in content or "from '@songshu/ui'" in content:
                 offenders.append(str(path.relative_to(WEB_SRC)))
 
     assert offenders == []

@@ -724,7 +724,7 @@ async def get_status():
     return {
         "version": __version__,
         "release_date": __release_date__,
-        "zhenguo_home": str(get_songshu_home()),
+        "songshu_home": str(get_songshu_home()),
         "config_path": str(get_config_path()),
         "env_path": str(get_env_path()),
         "config_version": current_ver,
@@ -758,7 +758,7 @@ _ACTION_LOG_DIR: Path = get_songshu_home() / "logs"
 # Short ``name`` (from the URL) → absolute log file path.
 _ACTION_LOG_FILES: Dict[str, str] = {
     "gateway-restart": "gateway-restart.log",
-    "zhenguo-update": "zhenguo-update.log",
+    "songshu-update": "songshu-update.log",
 }
 
 # ``name`` → most recently spawned Popen handle.  Used so ``status`` can
@@ -766,8 +766,8 @@ _ACTION_LOG_FILES: Dict[str, str] = {
 _ACTION_PROCS: Dict[str, subprocess.Popen] = {}
 
 
-def _spawn_zhenguo_action(subcommand: List[str], name: str) -> subprocess.Popen:
-    """Spawn ``zhenguo <subcommand>`` detached and record the Popen handle.
+def _spawn_songshu_action(subcommand: List[str], name: str) -> subprocess.Popen:
+    """Spawn ``songshu <subcommand>`` detached and record the Popen handle.
 
     Uses the running interpreter's ``songshu_cli.main`` module so the action
     inherits the same venv/PYTHONPATH the web server is using.
@@ -820,7 +820,7 @@ def _tail_lines(path: Path, n: int) -> List[str]:
 async def restart_gateway():
     """Kick off a ``songshu gateway restart`` in the background."""
     try:
-        proc = _spawn_zhenguo_action(["gateway", "restart"], "gateway-restart")
+        proc = _spawn_songshu_action(["gateway", "restart"], "gateway-restart")
     except Exception as exc:
         _log.exception("Failed to spawn gateway restart")
         raise HTTPException(status_code=500, detail=f"Failed to restart gateway: {exc}")
@@ -831,18 +831,18 @@ async def restart_gateway():
     }
 
 
-@app.post("/api/zhenguo/update")
-async def update_zhenguo():
+@app.post("/api/songshu/update")
+async def update_songshu():
     """Kick off ``songshu update`` in the background."""
     try:
-        proc = _spawn_zhenguo_action(["update"], "zhenguo-update")
+        proc = _spawn_songshu_action(["update"], "songshu-update")
     except Exception as exc:
         _log.exception("Failed to spawn songshu update")
         raise HTTPException(status_code=500, detail=f"Failed to start update: {exc}")
     return {
         "ok": True,
         "pid": proc.pid,
-        "name": "zhenguo-update",
+        "name": "songshu-update",
     }
 
 
@@ -1815,7 +1815,7 @@ def _submit_anthropic_pkce(session_id: str, code_input: str) -> Dict[str, Any]:
         data=exchange_data,
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "zhenguo-dashboard/1.0",
+            "User-Agent": "songshu-dashboard/1.0",
         },
         method="POST",
     )
@@ -3376,7 +3376,7 @@ async def events_ws(ws: WebSocket) -> None:
 def _normalise_prefix(raw: Optional[str]) -> str:
     """Normalise an X-Forwarded-Prefix header value.
 
-    Returns a string like ``"/zhenguo"`` (no trailing slash) or ``""`` when
+    Returns a string like ``"/songshu"`` (no trailing slash) or ``""`` when
     no prefix is set / the header is malformed. We deliberately reject
     anything containing ``..`` or non-printable bytes so a hostile proxy
     can't inject HTML via the prefix.
@@ -3404,8 +3404,8 @@ def mount_spa(application: FastAPI):
     separate (unauthenticated) token-dispensing endpoint.
 
     When served behind a path-prefix reverse proxy (e.g.
-    ``mission-control.example.com/zhenguo/*`` -> local Caddy -> :9119), the
-    proxy injects ``X-Forwarded-Prefix: /zhenguo`` on every request. We
+    ``mission-control.example.com/songshu/*`` -> local Caddy -> :9119), the
+    proxy injects ``X-Forwarded-Prefix: /songshu`` on every request. We
     rewrite the served ``index.html`` so absolute asset URLs (``/assets/...``)
     and the SPA's runtime ``__SONGSHU_BASE_PATH__`` honour that prefix
     without rebuilding the bundle.
@@ -3449,7 +3449,7 @@ def mount_spa(application: FastAPI):
     def _serve_index(prefix: str = "", request: Request | None = None):
         """Return index.html with the session token + base-path injected.
 
-        ``prefix`` is the normalised ``X-Forwarded-Prefix`` (e.g. ``/zhenguo``)
+        ``prefix`` is the normalised ``X-Forwarded-Prefix`` (e.g. ``/songshu``)
         or empty string when served at root.
         """
         html = _index_path.read_text()
@@ -3488,7 +3488,7 @@ def mount_spa(application: FastAPI):
     # When served behind a path-prefix proxy, the built CSS contains
     # absolute ``url(/fonts/...)`` and ``url(/ds-assets/...)`` references.
     # Browsers resolve those against the document origin, which means
-    # under ``/zhenguo`` they'd hit ``mission-control.example.com/fonts/...``
+    # under ``/songshu`` they'd hit ``mission-control.example.com/fonts/...``
     # (the MC Pages app), not the Songshu backend. Intercept CSS asset
     # requests BEFORE the StaticFiles mount and rewrite the absolute paths
     # when a prefix is in play.
@@ -4260,7 +4260,7 @@ def _mount_plugin_api_routes():
             _log.warning("Plugin %s declares api=%s but file not found", plugin["name"], api_file_name)
             continue
         try:
-            module_name = f"zhenguo_dashboard_plugin_{plugin['name']}"
+            module_name = f"songshu_dashboard_plugin_{plugin['name']}"
             spec = importlib.util.spec_from_file_location(module_name, api_path)
             if spec is None or spec.loader is None:
                 continue

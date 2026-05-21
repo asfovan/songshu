@@ -51,7 +51,7 @@ def _run_apply_profile_override(
     return os.environ.get("SONGSHU_HOME")
 
 
-class TestApplyProfileOverrideZhenGuoHomeGuard:
+class TestApplyProfileOverrideSongshuHomeGuard:
     """Regression guard for issue #22502.
 
     Verifies that SONGSHU_HOME pointing to the songshu root does NOT suppress

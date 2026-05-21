@@ -5,7 +5,7 @@
 # Uses uv for fast Python provisioning and package management.
 #
 # Usage:
-#   irm https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/asfovan/songshu/main/scripts/install.ps1 | iex
 #
 # Or download and run with options:
 #   .\install.ps1 -NoVenv -SkipSetup
@@ -26,8 +26,8 @@ $ErrorActionPreference = "Stop"
 # Configuration
 # ============================================================================
 
-$RepoUrlSsh = "git@github.com:asfovan/zhenguo.git"
-$RepoUrlHttps = "https://github.com/asfovan/zhenguo.git"
+$RepoUrlSsh = "git@github.com:asfovan/songshu.git"
+$RepoUrlHttps = "https://github.com/asfovan/songshu.git"
 $PythonVersion = "3.11"
 $NodeVersion = "22"
 
@@ -752,7 +752,7 @@ function Install-Repository {
             if (Test-Path $InstallDir) { Remove-Item -Recurse -Force $InstallDir -ErrorAction SilentlyContinue }
             Write-Warn "Git clone failed — downloading ZIP archive instead..."
             try {
-                $zipUrl = "https://github.com/asfovan/zhenguo/archive/refs/heads/$Branch.zip"
+                $zipUrl = "https://github.com/asfovan/songshu/archive/refs/heads/$Branch.zip"
                 $zipPath = "$env:TEMP\songshu-$Branch.zip"
                 $extractPath = "$env:TEMP\songshu-extract"
 
@@ -1014,22 +1014,22 @@ function Set-PathVariable {
     Write-Info "Setting up songshu command..."
 
     if ($NoVenv) {
-        $zhenguoBin = "$InstallDir"
+        $songshuBin = "$InstallDir"
     } else {
-        $zhenguoBin = "$InstallDir\venv\Scripts"
+        $songshuBin = "$InstallDir\venv\Scripts"
     }
 
     # Add the venv Scripts dir to user PATH so songshu is globally available
     # On Windows, the songshu.exe in venv\Scripts\ has the venv Python baked in
     $currentPath = [Environment]::GetEnvironmentVariable("Path", "User")
     
-    if ($currentPath -notlike "*$zhenguoBin*") {
+    if ($currentPath -notlike "*$songshuBin*") {
         [Environment]::SetEnvironmentVariable(
             "Path",
-            "$zhenguoBin;$currentPath",
+            "$songshuBin;$currentPath",
             "User"
         )
-        Write-Success "Added to user PATH: $zhenguoBin"
+        Write-Success "Added to user PATH: $songshuBin"
     } else {
         Write-Info "PATH already configured"
     }
@@ -1045,7 +1045,7 @@ function Set-PathVariable {
     $env:SONGSHU_HOME = $SongshuHome
     
     # Update current session
-    $env:Path = "$zhenguoBin;$env:Path"
+    $env:Path = "$songshuBin;$env:Path"
     
     Write-Success "songshu command ready"
 }
@@ -1442,9 +1442,9 @@ function Start-GatewayIfConfigured {
 
     if (-not $hasMessaging) { return }
 
-    $zhenguoCmd = "$InstallDir\venv\Scripts\songshu.exe"
-    if (-not (Test-Path $zhenguoCmd)) {
-        $zhenguoCmd = "songshu"
+    $songshuCmd = "$InstallDir\venv\Scripts\songshu.exe"
+    if (-not (Test-Path $songshuCmd)) {
+        $songshuCmd = "songshu"
     }
 
     # If WhatsApp is enabled but not yet paired, run foreground for QR scan
@@ -1458,7 +1458,7 @@ function Start-GatewayIfConfigured {
         $response = Read-Host "Pair WhatsApp now? [Y/n]"
         if ($response -eq "" -or $response -match "^[Yy]") {
             try {
-                & $zhenguoCmd whatsapp
+                & $songshuCmd whatsapp
             } catch {
                 # Expected after pairing completes
             }
@@ -1475,7 +1475,7 @@ function Start-GatewayIfConfigured {
         Write-Info "Starting gateway in background..."
         try {
             $logFile = "$SongshuHome\logs\gateway.log"
-            Start-Process -FilePath $zhenguoCmd -ArgumentList "gateway" `
+            Start-Process -FilePath $songshuCmd -ArgumentList "gateway" `
                 -RedirectStandardOutput $logFile `
                 -RedirectStandardError "$SongshuHome\logs\gateway-error.log" `
                 -WindowStyle Hidden
@@ -1605,7 +1605,7 @@ try {
     Write-Err "Installation failed: $_"
     Write-Host ""
     Write-Info "If the error is unclear, try downloading and running the script directly:"
-    Write-Host "  Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.ps1' -OutFile install.ps1" -ForegroundColor Yellow
+    Write-Host "  Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/asfovan/songshu/main/scripts/install.ps1' -OutFile install.ps1" -ForegroundColor Yellow
     Write-Host "  .\install.ps1" -ForegroundColor Yellow
     Write-Host ""
 }

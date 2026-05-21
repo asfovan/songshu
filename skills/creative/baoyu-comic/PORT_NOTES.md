@@ -6,16 +6,16 @@ Ported from [JimLiu/baoyu-skills](https://github.com/JimLiu/baoyu-skills) v1.56.
 
 ### SKILL.md adaptations
 
-| Change | Upstream | zhenguo |
+| Change | Upstream | songshu |
 |--------|----------|--------|
-| Metadata namespace | `openclaw` | `zhenguo` (with `tags` + `homepage`) |
+| Metadata namespace | `openclaw` | `songshu` (with `tags` + `homepage`) |
 | Trigger | Slash commands / CLI flags | Natural language skill matching |
-| User config | EXTEND.md file (project/user/XDG paths) | Removed — not part of zhenguo infra |
+| User config | EXTEND.md file (project/user/XDG paths) | Removed — not part of songshu infra |
 | User prompts | `AskUserQuestion` (batched) | `clarify` tool (one question at a time) |
 | Image generation | baoyu-imagine (Bun/TypeScript, supports `--ref`) | `image_generate` — **prompt-only**, returns a URL; no reference image input; agent must download the URL to the output directory |
 | PDF assembly | `scripts/merge-to-pdf.ts` (Bun + `pdf-lib`) | Removed — the PDF merge step is out of scope for this port; pages are delivered as PNGs only |
 | Platform support | Linux/macOS/Windows/WSL/PowerShell | Linux/macOS only |
-| File operations | Generic instructions | zhenguo file tools (`write_file`, `read_file`) |
+| File operations | Generic instructions | songshu file tools (`write_file`, `read_file`) |
 
 ### Structural removals
 
@@ -72,6 +72,6 @@ diff <(curl -sL https://raw.githubusercontent.com/JimLiu/baoyu-skills/main/skill
      references/art-styles/manga.md
 ```
 
-Art-style, tone, and layout reference files can usually be overwritten directly (they're upstream-verbatim). `SKILL.md`, `references/workflow.md`, `references/partial-workflows.md`, `references/auto-selection.md`, `references/analysis-framework.md`, `references/ohmsha-guide.md`, and `references/presets/*.md` must be manually merged since they contain zhenguo-specific adaptations.
+Art-style, tone, and layout reference files can usually be overwritten directly (they're upstream-verbatim). `SKILL.md`, `references/workflow.md`, `references/partial-workflows.md`, `references/auto-selection.md`, `references/analysis-framework.md`, `references/ohmsha-guide.md`, and `references/presets/*.md` must be manually merged since they contain songshu-specific adaptations.
 
-If upstream adds a zhenguo-compatible PDF merge step (no extra npm deps), restore `scripts/` and reintroduce Step 8 in `workflow.md`.
+If upstream adds a songshu-compatible PDF merge step (no extra npm deps), restore `scripts/` and reintroduce Step 8 in `workflow.md`.

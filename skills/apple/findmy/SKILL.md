@@ -6,7 +6,7 @@ author: songshu
 license: MIT
 platforms: [macos]
 metadata:
-  zhenguo:
+  songshu:
     tags: [FindMy, AirTag, location, tracking, macOS, Apple]
 ---
 

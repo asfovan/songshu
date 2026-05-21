@@ -1,4 +1,4 @@
-> songshu is a fork of [hermes-agent](https://github.com/NousResearch/hermes-agent). The upstream baseline is recorded in [UPSTREAM.md](./UPSTREAM.md); the current project outline is [docs/development/zhenguo-立项大纲.md](./docs/development/zhenguo-立项大纲.md).
+> songshu is a fork of [hermes-agent](https://github.com/NousResearch/hermes-agent). The upstream baseline is recorded in [UPSTREAM.md](./UPSTREAM.md); the current project outline is [docs/development/songshu-立项大纲.md](./docs/development/songshu-立项大纲.md).
 
 # songshu
 
@@ -17,7 +17,7 @@ The current repository has completed the core Z-series reduction work and is now
 ## Development Setup
 
 ```bash
-cd /home/asfos/zhenguo
+cd /home/asfos/songshu
 uv sync
 cd web && npm install && cd ..
 ```
@@ -43,7 +43,7 @@ The repository also includes `setup-songshu.sh` for local editable installs:
 ## Install URL
 
 ```text
-https://github.com/asfovan/zhenguo.git
+https://github.com/asfovan/songshu.git
 ```
 
 ## Documentation

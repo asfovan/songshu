@@ -1,4 +1,4 @@
-> Songshu 是 [hermes-agent](https://github.com/NousResearch/hermes-agent) 的 fork。上游基线记录在 [UPSTREAM.md](./UPSTREAM.md)，当前长期开发大纲见 [docs/development/zhenguo-立项大纲.md](./docs/development/zhenguo-立项大纲.md)。
+> Songshu 是 [hermes-agent](https://github.com/NousResearch/hermes-agent) 的 fork。上游基线记录在 [UPSTREAM.md](./UPSTREAM.md)，当前长期开发大纲见 [docs/development/songshu-立项大纲.md](./docs/development/songshu-立项大纲.md)。
 
 # Songshu
 
@@ -17,7 +17,7 @@ Songshu 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基�
 ## 开发环境
 
 ```bash
-cd /home/asfos/zhenguo
+cd /home/asfos/songshu
 uv sync
 cd web && npm install && cd ..
 ```
@@ -43,7 +43,7 @@ uv run pytest
 ## 安装 URL
 
 ```text
-https://github.com/asfovan/zhenguo.git
+https://github.com/asfovan/songshu.git
 ```
 
 ## 文档

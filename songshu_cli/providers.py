@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 # Songshu-specific metadata that models.dev doesn't provide.
 
 @dataclass(frozen=True)
-class ZhenGuoOverlay:
+class SongshuOverlay:
     """Songshu-specific provider metadata layered on top of models.dev."""
 
     transport: str = "openai_chat"        # openai_chat | anthropic_messages | codex_responses
@@ -43,30 +43,30 @@ class ZhenGuoOverlay:
     base_url_env_var: str = ""            # env var for user-custom base URL
 
 
-HERMES_OVERLAYS: Dict[str, ZhenGuoOverlay] = {
-    "openai-codex": ZhenGuoOverlay(
+HERMES_OVERLAYS: Dict[str, SongshuOverlay] = {
+    "openai-codex": SongshuOverlay(
         transport="codex_responses",
         auth_type="oauth_external",
         base_url_override="https://chatgpt.com/backend-api/codex",
     ),
-    "anthropic": ZhenGuoOverlay(
+    "anthropic": SongshuOverlay(
         transport="anthropic_messages",
         extra_env_vars=("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"),
     ),
-    "zai": ZhenGuoOverlay(
+    "zai": SongshuOverlay(
         transport="openai_chat",
         extra_env_vars=("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY"),
         base_url_env_var="GLM_BASE_URL",
     ),
-    "kimi-for-coding": ZhenGuoOverlay(
+    "kimi-for-coding": SongshuOverlay(
         transport="openai_chat",
         base_url_env_var="KIMI_BASE_URL",
     ),
-    "minimax-cn": ZhenGuoOverlay(
+    "minimax-cn": SongshuOverlay(
         transport="anthropic_messages",
         base_url_env_var="MINIMAX_CN_BASE_URL",
     ),
-    "deepseek": ZhenGuoOverlay(
+    "deepseek": SongshuOverlay(
         transport="openai_chat",
         base_url_env_var="DEEPSEEK_BASE_URL",
     ),

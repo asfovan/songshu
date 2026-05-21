@@ -23,7 +23,7 @@ source ~/.songshu-bench/bench.env
 HERMES_HOME="$BENCH_ROOT/custom" \
   API_SERVER_ENABLED=true API_SERVER_KEY="$SONGSHU_BENCH_KEY" \
   API_SERVER_HOST=127.0.0.1 API_SERVER_PORT=8662 \
-  uv run zhenguo gateway run &
+  uv run songshu gateway run &
 
 uv run python docs/benchmarks/bench_first_token.py \
   --base-url http://127.0.0.1:8662/v1 \

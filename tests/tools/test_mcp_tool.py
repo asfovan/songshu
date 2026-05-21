@@ -1034,7 +1034,7 @@ class TestToolsetInjection:
             return server
 
         fake_toolsets = {
-            "zhenguo-cli": {"tools": ["terminal"], "description": "CLI", "includes": []},
+            "songshu-cli": {"tools": ["terminal"], "description": "CLI", "includes": []},
             # Built-in toolset named "terminal" — must not be overwritten
             "terminal": {"tools": ["terminal"], "description": "Terminal tools", "includes": []},
         }
@@ -1079,7 +1079,7 @@ class TestToolsetInjection:
             "good": {"command": "npx", "args": []},
         }
         fake_toolsets = {
-            "zhenguo-cli": {"tools": [], "description": "CLI", "includes": []},
+            "songshu-cli": {"tools": [], "description": "CLI", "includes": []},
         }
 
         with patch("tools.mcp_tool._MCP_AVAILABLE", True), \
@@ -1121,7 +1121,7 @@ class TestToolsetInjection:
             "good": {"command": "npx", "args": []},
         }
         fake_toolsets = {
-            "zhenguo-cli": {"tools": [], "description": "CLI", "includes": []},
+            "songshu-cli": {"tools": [], "description": "CLI", "includes": []},
         }
 
         with patch("tools.mcp_tool._MCP_AVAILABLE", True), \
@@ -3428,7 +3428,7 @@ class TestMCPSelectiveToolLoading:
             }
         }
         fake_toolsets = {
-            "zhenguo-cli": {"tools": [], "description": "CLI", "includes": []},
+            "songshu-cli": {"tools": [], "description": "CLI", "includes": []},
         }
 
         with patch("tools.mcp_tool._MCP_AVAILABLE", True), \

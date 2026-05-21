@@ -401,7 +401,7 @@ class TestCacheDirectoryMounts:
         """Old-style dir names (e.g. document_cache) are resolved correctly."""
         hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        # Use legacy dir name — get_zhenguo_dir prefers old if it exists
+        # Use legacy dir name — get_songshu_dir prefers old if it exists
         (hermes_home / "document_cache").mkdir()
         (hermes_home / "image_cache").mkdir()
         monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))

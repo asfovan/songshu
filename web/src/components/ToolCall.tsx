@@ -1,4 +1,4 @@
-import { ListItem } from "@zhenguo/ui/ui/components/list-item";
+import { ListItem } from "@songshu/ui/ui/components/list-item";
 import {
   AlertCircle,
   Check,

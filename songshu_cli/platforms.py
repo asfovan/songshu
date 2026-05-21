@@ -19,15 +19,15 @@ class PlatformInfo(NamedTuple):
 
 # Ordered so that TUI menus are deterministic.
 PLATFORMS: OrderedDict[str, PlatformInfo] = OrderedDict([
-    ("cli",            PlatformInfo(label="🖥️  CLI",            default_toolset="zhenguo-cli")),
-    ("telegram",       PlatformInfo(label="📱 Telegram",        default_toolset="zhenguo-telegram")),
-    ("email",          PlatformInfo(label="📧 Email",           default_toolset="zhenguo-email")),
-    ("feishu",         PlatformInfo(label="🪽 Feishu",          default_toolset="zhenguo-feishu")),
-    ("wecom",          PlatformInfo(label="💬 WeCom",           default_toolset="zhenguo-wecom")),
-    ("wecom_callback", PlatformInfo(label="💬 WeCom Callback",  default_toolset="zhenguo-wecom-callback")),
-    ("webhook",        PlatformInfo(label="🔗 Webhook",         default_toolset="zhenguo-webhook")),
-    ("api_server",     PlatformInfo(label="🌐 API Server",      default_toolset="zhenguo-api-server")),
-    ("cron",           PlatformInfo(label="⏰ Cron",            default_toolset="zhenguo-cron")),
+    ("cli",            PlatformInfo(label="🖥️  CLI",            default_toolset="songshu-cli")),
+    ("telegram",       PlatformInfo(label="📱 Telegram",        default_toolset="songshu-telegram")),
+    ("email",          PlatformInfo(label="📧 Email",           default_toolset="songshu-email")),
+    ("feishu",         PlatformInfo(label="🪽 Feishu",          default_toolset="songshu-feishu")),
+    ("wecom",          PlatformInfo(label="💬 WeCom",           default_toolset="songshu-wecom")),
+    ("wecom_callback", PlatformInfo(label="💬 WeCom Callback",  default_toolset="songshu-wecom-callback")),
+    ("webhook",        PlatformInfo(label="🔗 Webhook",         default_toolset="songshu-webhook")),
+    ("api_server",     PlatformInfo(label="🌐 API Server",      default_toolset="songshu-api-server")),
+    ("cron",           PlatformInfo(label="⏰ Cron",            default_toolset="songshu-cron")),
 ])
 
 

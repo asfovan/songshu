@@ -89,7 +89,7 @@ def test_get_platform_tools_default_telegram_includes_web():
 
 def test_get_platform_tools_homeassistant_toolset_can_be_enabled_explicitly():
     enabled = _get_platform_tools(
-        {"platform_toolsets": {"cli": ["zhenguo-cli", "homeassistant"]}},
+        {"platform_toolsets": {"cli": ["songshu-cli", "homeassistant"]}},
         "cli",
     )
 
@@ -127,18 +127,18 @@ def test_get_platform_tools_homeassistant_toolset_off_for_cron_when_hass_token_m
 
 
 def test_get_platform_tools_expands_composite_when_mixed_with_configurable():
-    """``[zhenguo-cli, spotify]`` (composite + configurable) must keep the full
-    ``zhenguo-cli`` toolset alongside the explicit Spotify opt-in. The
-    has_explicit_config branch used to drop ``zhenguo-cli`` on the floor,
+    """``[songshu-cli, spotify]`` (composite + configurable) must keep the full
+    ``songshu-cli`` toolset alongside the explicit Spotify opt-in. The
+    has_explicit_config branch used to drop ``songshu-cli`` on the floor,
     leaving sessions with only ``{spotify, kanban}``."""
-    config = {"platform_toolsets": {"cli": ["zhenguo-cli", "spotify"]}}
+    config = {"platform_toolsets": {"cli": ["songshu-cli", "spotify"]}}
 
     enabled = _get_platform_tools(config, "cli", include_default_mcp_servers=False)
 
     # Native tools must reappear.
     for ts in ("terminal", "file", "web", "browser", "memory", "delegation",
                "code_execution", "todo", "session_search", "skills"):
-        assert ts in enabled, f"{ts} should be enabled when zhenguo-cli is listed"
+        assert ts in enabled, f"{ts} should be enabled when songshu-cli is listed"
     # User explicitly opted into Spotify — must survive _DEFAULT_OFF_TOOLSETS subtraction.
     assert "spotify" in enabled
 
@@ -148,7 +148,7 @@ def test_get_platform_tools_composite_only_unchanged():
     else-branch path and produce the full toolset — guards against the new
     code accidentally hijacking the composite-only case."""
     composite_only = _get_platform_tools(
-        {"platform_toolsets": {"cli": ["zhenguo-cli"]}},
+        {"platform_toolsets": {"cli": ["songshu-cli"]}},
         "cli",
         include_default_mcp_servers=False,
     )
@@ -173,9 +173,9 @@ def test_get_platform_tools_configurable_only_no_expansion():
 
 def test_get_platform_tools_mixed_does_not_resurrect_default_off():
     """Expansion must subtract _DEFAULT_OFF_TOOLSETS from the implicit
-    pull-in. Without this, ``zhenguo-cli`` expansion would re-enable
+    pull-in. Without this, ``songshu-cli`` expansion would re-enable
     ``moa`` / ``rl`` / ``homeassistant`` for users who never opted in."""
-    config = {"platform_toolsets": {"cli": ["zhenguo-cli", "terminal"]}}
+    config = {"platform_toolsets": {"cli": ["songshu-cli", "terminal"]}}
 
     enabled = _get_platform_tools(config, "cli", include_default_mcp_servers=False)
 
@@ -392,7 +392,7 @@ def test_save_platform_tools_handles_invalid_existing_config():
 
 
 def test_save_platform_tools_does_not_preserve_platform_default_toolsets():
-    """Platform default toolsets (zhenguo-cli, zhenguo-telegram, etc.) must NOT
+    """Platform default toolsets (songshu-cli, songshu-telegram, etc.) must NOT
     be preserved across saves.
 
     These "super" toolsets resolve to ALL tools, so if they survive in the
@@ -402,14 +402,14 @@ def test_save_platform_tools_does_not_preserve_platform_default_toolsets():
     (like MCP server names), causing them to be kept unconditionally.
 
     Regression test: user unchecks image_gen and homeassistant via
-    ``songshu tools``, but zhenguo-cli stays in the config and re-enables
+    ``songshu tools``, but songshu-cli stays in the config and re-enables
     everything on the next read.
     """
     config = {
         "platform_toolsets": {
             "cli": [
                 "browser", "clarify", "code_execution", "cronjob",
-                "delegation", "file", "zhenguo-cli",  # <-- the culprit
+                "delegation", "file", "songshu-cli",  # <-- the culprit
                 "memory", "session_search", "skills", "terminal",
                 "todo", "tts", "vision", "web",
             ]
@@ -428,8 +428,8 @@ def test_save_platform_tools_does_not_preserve_platform_default_toolsets():
 
     saved = config["platform_toolsets"]["cli"]
 
-    # zhenguo-cli must NOT survive — it's a platform default, not an MCP server
-    assert "zhenguo-cli" not in saved
+    # songshu-cli must NOT survive — it's a platform default, not an MCP server
+    assert "songshu-cli" not in saved
 
     # The individual toolset keys the user selected must be present
     assert "web" in saved
@@ -442,12 +442,12 @@ def test_save_platform_tools_does_not_preserve_platform_default_toolsets():
     assert "moa" not in saved
 
 
-def test_save_platform_tools_does_not_preserve_zhenguo_telegram():
-    """Same bug for Telegram — zhenguo-telegram must not be preserved."""
+def test_save_platform_tools_does_not_preserve_songshu_telegram():
+    """Same bug for Telegram — songshu-telegram must not be preserved."""
     config = {
         "platform_toolsets": {
             "telegram": [
-                "browser", "file", "zhenguo-telegram", "terminal", "web",
+                "browser", "file", "songshu-telegram", "terminal", "web",
             ]
         }
     }
@@ -458,7 +458,7 @@ def test_save_platform_tools_does_not_preserve_zhenguo_telegram():
         _save_platform_tools(config, "telegram", new_selection)
 
     saved = config["platform_toolsets"]["telegram"]
-    assert "zhenguo-telegram" not in saved
+    assert "songshu-telegram" not in saved
     assert "web" in saved
 
 
@@ -468,7 +468,7 @@ def test_save_platform_tools_still_preserves_mcp_with_platform_default_present()
     config = {
         "platform_toolsets": {
             "cli": [
-                "web", "terminal", "zhenguo-cli", "my-mcp-server", "github-tools",
+                "web", "terminal", "songshu-cli", "my-mcp-server", "github-tools",
             ]
         }
     }
@@ -485,7 +485,7 @@ def test_save_platform_tools_still_preserves_mcp_with_platform_default_present()
     assert "github-tools" in saved
 
     # Platform default stripped
-    assert "zhenguo-cli" not in saved
+    assert "songshu-cli" not in saved
 
     # User selections present
     assert "web" in saved
@@ -555,11 +555,11 @@ class TestPlatformToolsetConsistency:
             )
 
     def test_gateway_toolset_includes_all_messaging_platforms(self):
-        """zhenguo-gateway includes list should cover all messaging platforms."""
+        """songshu-gateway includes list should cover all messaging platforms."""
         from songshu_cli.tools_config import PLATFORMS
         from toolsets import TOOLSETS
 
-        gateway_includes = set(TOOLSETS["zhenguo-gateway"]["includes"])
+        gateway_includes = set(TOOLSETS["songshu-gateway"]["includes"])
         # Exclude non-messaging platforms from the check
         non_messaging = {"cli", "api_server", "cron"}
         for platform, meta in PLATFORMS.items():
@@ -568,7 +568,7 @@ class TestPlatformToolsetConsistency:
             ts_name = meta["default_toolset"]
             assert ts_name in gateway_includes, (
                 f"Platform {platform!r} toolset {ts_name!r} missing from "
-                f"zhenguo-gateway includes"
+                f"songshu-gateway includes"
             )
 
     def test_skills_config_covers_tools_config_platforms(self):
@@ -790,7 +790,7 @@ def test_get_platform_tools_recovers_non_configurable_toolsets_from_composite():
 
 def test_get_platform_tools_second_pass_skips_fully_claimed_toolsets():
     """Toolsets whose tools are fully covered by configurable keys should NOT
-    be added by the second pass (prevents 'search', 'zhenguo-acp' noise).
+    be added by the second pass (prevents 'search', 'songshu-acp' noise).
     """
     enabled = _get_platform_tools({}, "cli")
 

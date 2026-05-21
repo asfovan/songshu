@@ -170,7 +170,7 @@ def get_managed_update_command() -> Optional[str]:
     """Return the preferred upgrade command for a managed install."""
     managed_system = get_managed_system()
     if managed_system == "Homebrew":
-        return "brew upgrade zhenguo"
+        return "brew upgrade songshu"
     if managed_system == "NixOS":
         return "sudo nixos-rebuild switch"
     return None
@@ -193,13 +193,13 @@ def recommended_update_command_for_method(method: str) -> str:
     if method == "nixos":
         return "sudo nixos-rebuild switch"
     if method == "homebrew":
-        return "brew upgrade zhenguo"
+        return "brew upgrade songshu"
     if method == "pip":
         import shutil
         uv = shutil.which("uv")
         if uv:
-            return "uv pip install --upgrade zhenguo"
-        return "pip install --upgrade zhenguo"
+            return "uv pip install --upgrade songshu"
+        return "pip install --upgrade songshu"
     return "songshu update"
 
 
@@ -232,7 +232,7 @@ def format_managed_message(action: str = "modify this Songshu installation") -> 
             f"Cannot {action}: this Songshu installation is managed by Homebrew "
             f"(SONGSHU_MANAGED={env_hint}).\n"
             "Use:\n"
-            "  brew upgrade zhenguo"
+            "  brew upgrade songshu"
         )
 
     return (
@@ -373,7 +373,7 @@ DEFAULT_CONFIG = {
     "providers": {},
     "fallback_providers": [],
     "credential_pool_strategies": {},
-    "toolsets": ["zhenguo-cli"],
+    "toolsets": ["songshu-cli"],
     "agent": {
         "max_turns": 90,
         # Inactivity timeout for gateway agent execution (seconds).
@@ -1255,7 +1255,7 @@ DEFAULT_CONFIG = {
         #     with the active virtualenv/conda env's python, so project deps
         #     (pandas, torch, project packages) and relative paths resolve.
         #   strict            — scripts run in an isolated temp directory with
-        #     zhenguo's own python (sys.executable). Maximum isolation
+        #     songshu's own python (sys.executable). Maximum isolation
         #     and reproducibility; project deps and relative paths won't work.
         # Env scrubbing (strips *_API_KEY, *_TOKEN, *_SECRET, ...) and the
         # tool whitelist apply identically in both modes.
@@ -1277,7 +1277,7 @@ DEFAULT_CONFIG = {
     # The default URL is served by the docs site GitHub Pages deploy.
     "model_catalog": {
         "enabled": True,
-        "url": "https://asfovan.github.io/zhenguo/api/model-catalog.json",
+        "url": "https://asfovan.github.io/songshu/api/model-catalog.json",
         # Disk cache TTL in hours.  Beyond this, the CLI refetches on the
         # next /model or `songshu model` invocation; network failures
         # silently fall back to the stale cache.
@@ -2088,7 +2088,7 @@ OPTIONAL_ENV_VARS = {
         "advanced": True,
     },
     "API_SERVER_MODEL_NAME": {
-        "description": "Model name advertised on /v1/models. Defaults to the profile name (or 'zhenguo' for the default profile). Useful for multi-user setups with OpenWebUI.",
+        "description": "Model name advertised on /v1/models. Defaults to the profile name (or 'songshu' for the default profile). Useful for multi-user setups with OpenWebUI.",
         "prompt": "API server model name",
         "url": None,
         "password": False,
@@ -3665,22 +3665,22 @@ def _normalize_max_turns_config(config: Dict[str, Any]) -> Dict[str, Any]:
 
 
 _TOOLSET_KEY_MIGRATION = {
-    "hermes-cli": "zhenguo-cli",
-    "hermes-cron": "zhenguo-cron",
-    "hermes-telegram": "zhenguo-telegram",
-    "hermes-email": "zhenguo-email",
-    "hermes-feishu": "zhenguo-feishu",
-    "hermes-wecom": "zhenguo-wecom",
-    "hermes-wecom-callback": "zhenguo-wecom-callback",
-    "hermes-acp": "zhenguo-acp",
-    "hermes-api-server": "zhenguo-api-server",
-    "hermes-webhook": "zhenguo-webhook",
-    "hermes-gateway": "zhenguo-gateway",
+    "hermes-cli": "songshu-cli",
+    "hermes-cron": "songshu-cron",
+    "hermes-telegram": "songshu-telegram",
+    "hermes-email": "songshu-email",
+    "hermes-feishu": "songshu-feishu",
+    "hermes-wecom": "songshu-wecom",
+    "hermes-wecom-callback": "songshu-wecom-callback",
+    "hermes-acp": "songshu-acp",
+    "hermes-api-server": "songshu-api-server",
+    "hermes-webhook": "songshu-webhook",
+    "hermes-gateway": "songshu-gateway",
 }
 
 
 def _migrate_legacy_toolset_keys(config: Dict[str, Any]) -> Dict[str, Any]:
-    """Rewrite Z1-era hermes-* toolset keys to zhenguo-* names in memory."""
+    """Rewrite Z1-era hermes-* toolset keys to songshu-* names in memory."""
     config = dict(config)
 
     def _rewrite(seq: list) -> list:
@@ -3689,7 +3689,7 @@ def _migrate_legacy_toolset_keys(config: Dict[str, Any]) -> Dict[str, Any]:
             if item in _TOOLSET_KEY_MIGRATION:
                 migrated.append(_TOOLSET_KEY_MIGRATION[item])
             elif isinstance(item, str) and item.startswith("hermes-"):
-                migrated.append(f"zhenguo-{item[len('hermes-'):]}")
+                migrated.append(f"songshu-{item[len('hermes-'):]}")
             else:
                 migrated.append(item)
         return migrated

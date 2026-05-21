@@ -1,4 +1,4 @@
-"""Tests for the zhenguo-tools-as-MCP server module surface.
+"""Tests for the songshu-tools-as-MCP server module surface.
 
 We don't run a live MCP session in unit tests — that requires the codex
 subprocess + client + an event loop. These tests pin the static
@@ -37,8 +37,8 @@ class TestModuleSurface:
             f"because codex has built-in equivalents: {leaked}"
         )
 
-    def test_expected_zhenguo_specific_tools_listed(self):
-        """The zhenguo-specific tools should be present so users on the
+    def test_expected_songshu_specific_tools_listed(self):
+        """The songshu-specific tools should be present so users on the
         codex runtime keep access to them."""
         from agent.transports.songshu_tools_mcp_server import EXPOSED_TOOLS
         for required in (

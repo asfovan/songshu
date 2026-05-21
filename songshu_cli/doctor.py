@@ -24,7 +24,7 @@ _env_path = get_env_path()
 load_hermes_dotenv(hermes_home=_env_path.parent, project_env=PROJECT_ROOT / ".env")
 
 from songshu_cli.colors import Colors, color
-from songshu_cli.models import _ZHENGUO_USER_AGENT
+from songshu_cli.models import _SONGSHU_USER_AGENT
 from songshu_cli.vercel_auth import describe_vercel_auth
 from utils import base_url_host_matches
 
@@ -865,7 +865,7 @@ def run_doctor(args):
         # Determine the venv entry point location
         _venv_bin = None
         for _venv_name in ("venv", ".venv"):
-            _candidate = PROJECT_ROOT / _venv_name / "bin" / "zhenguo"
+            _candidate = PROJECT_ROOT / _venv_name / "bin" / "songshu"
             if _candidate.exists():
                 _venv_bin = _candidate
                 break
@@ -879,7 +879,7 @@ def run_doctor(args):
         else:
             _cmd_link_dir = Path.home() / ".local" / "bin"
             _cmd_link_display = "~/.local/bin"
-        _cmd_link = _cmd_link_dir / "zhenguo"
+        _cmd_link = _cmd_link_dir / "songshu"
 
         if _venv_bin is None:
             check_warn(
@@ -897,31 +897,31 @@ def run_doctor(args):
                 _target = _cmd_link.resolve()
                 _expected = _venv_bin.resolve()
                 if _target == _expected:
-                    check_ok(f"{_cmd_link_display}/zhenguo → correct target")
+                    check_ok(f"{_cmd_link_display}/songshu → correct target")
                 else:
                     check_warn(
-                        f"{_cmd_link_display}/zhenguo points to wrong target",
+                        f"{_cmd_link_display}/songshu points to wrong target",
                         f"(→ {_target}, expected → {_expected})"
                     )
                     if should_fix:
                         _cmd_link.unlink()
                         _cmd_link.symlink_to(_venv_bin)
-                        check_ok(f"Fixed symlink: {_cmd_link_display}/zhenguo → {_venv_bin}")
+                        check_ok(f"Fixed symlink: {_cmd_link_display}/songshu → {_venv_bin}")
                         fixed_count += 1
                     else:
-                        issues.append(f"Broken symlink at {_cmd_link_display}/zhenguo — run 'songshu doctor --fix'")
+                        issues.append(f"Broken symlink at {_cmd_link_display}/songshu — run 'songshu doctor --fix'")
             elif _cmd_link.exists():
                 # It's a regular file, not a symlink — possibly a wrapper script
-                check_ok(f"{_cmd_link_display}/zhenguo exists (non-symlink)")
+                check_ok(f"{_cmd_link_display}/songshu exists (non-symlink)")
             else:
                 check_fail(
-                    f"{_cmd_link_display}/zhenguo not found",
+                    f"{_cmd_link_display}/songshu not found",
                     "(songshu command may not work outside the venv)"
                 )
                 if should_fix:
                     _cmd_link_dir.mkdir(parents=True, exist_ok=True)
                     _cmd_link.symlink_to(_venv_bin)
-                    check_ok(f"Created symlink: {_cmd_link_display}/zhenguo → {_venv_bin}")
+                    check_ok(f"Created symlink: {_cmd_link_display}/songshu → {_venv_bin}")
                     fixed_count += 1
 
                     # Check if the link dir is on PATH
@@ -933,7 +933,7 @@ def run_doctor(args):
                         )
                         manual_issues.append(f"Add {_cmd_link_display} to your PATH")
                 else:
-                    issues.append(f"Missing {_cmd_link_display}/zhenguo symlink — run 'songshu doctor --fix'")
+                    issues.append(f"Missing {_cmd_link_display}/songshu symlink — run 'songshu doctor --fix'")
 
     # =========================================================================
     # Check: External tools
@@ -1015,8 +1015,8 @@ def run_doctor(args):
         if importlib.util.find_spec("vercel") is not None:
             check_ok("vercel SDK", "(installed)")
         else:
-            check_fail("vercel SDK not installed", "(pip install 'zhenguo[vercel]')")
-            issues.append("Install the Vercel optional dependency: pip install 'zhenguo[vercel]'")
+            check_fail("vercel SDK not installed", "(pip install 'songshu[vercel]')")
+            issues.append("Install the Vercel optional dependency: pip install 'songshu[vercel]'")
 
         auth_status = describe_vercel_auth()
         if auth_status.ok:
@@ -1287,7 +1287,7 @@ def run_doctor(args):
             url = (base.rstrip("/") + "/models") if base else default_url
             headers = {
                 "Authorization": f"Bearer {key}",
-                "User-Agent": _ZHENGUO_USER_AGENT,
+                "User-Agent": _SONGSHU_USER_AGENT,
             }
             r = httpx.get(url, headers=headers, timeout=10)
             if r.status_code == 200:

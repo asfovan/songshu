@@ -1,5 +1,5 @@
 """
-Timezone-aware clock for ZhenGuo.
+Timezone-aware clock for Songshu.
 
 Provides a single ``now()`` helper that returns a timezone-aware datetime
 based on the user's configured IANA timezone (e.g. ``Asia/Kolkata``).
@@ -9,7 +9,7 @@ Resolution order:
   2. ``timezone`` key in ``~/.songshu/config.yaml``
   3. Falls back to the server's local time (``datetime.now().astimezone()``)
 
-Invalid timezone values log a warning and fall back safely — ZhenGuo never
+Invalid timezone values log a warning and fall back safely — Songshu never
 crashes due to a bad timezone string.
 """
 
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 try:
     from zoneinfo import ZoneInfo
 except ImportError:
-    # Python 3.8 fallback (shouldn't be needed — ZhenGuo requires 3.9+)
+    # Python 3.8 fallback (shouldn't be needed — Songshu requires 3.9+)
     from backports.zoneinfo import ZoneInfo  # type: ignore[no-redef]
 
 # Cached state — resolved once, reused on every call.

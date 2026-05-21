@@ -61,7 +61,7 @@ while [ $# -gt 0 ]; do
         --yes|-y)        ASSUME_YES=true ;;
         -h|--help)
             cat <<EOF
-Bootstrap ZhenGuo browser tools.
+Bootstrap Songshu browser tools.
 
 Installs Node.js (into ~/.songshu/node/), the agent-browser npm package,
 and the Playwright Chromium browser engine.
@@ -72,7 +72,7 @@ Options:
   -h, --help        Show this help
 
 Environment:
-  SONGSHU_HOME       Override ZhenGuo data dir (default: \$HOME/.songshu)
+  SONGSHU_HOME       Override Songshu data dir (default: \$HOME/.songshu)
 EOF
             exit 0
             ;;
@@ -144,7 +144,7 @@ ensure_node() {
         local found_ver
         found_ver=$("$NODE_PREFIX/bin/node" --version 2>/dev/null || echo "?")
         export PATH="$NODE_PREFIX/bin:$PATH"
-        log_success "Node.js $found_ver found (ZhenGuo-managed at $NODE_PREFIX)"
+        log_success "Node.js $found_ver found (Songshu-managed at $NODE_PREFIX)"
         return 0
     fi
 
@@ -222,7 +222,7 @@ ensure_agent_browser() {
 
     # When the system's `npm` resolves to a root-owned prefix (e.g.
     # /usr/lib/node_modules), `npm install -g` fails with EACCES without
-    # sudo. Force the prefix to the user-writable ZhenGuo-managed Node
+    # sudo. Force the prefix to the user-writable Songshu-managed Node
     # directory so we never need sudo and the agent can always find the
     # result. If we installed Node ourselves above, this is a no-op
     # (managed Node already uses $NODE_PREFIX). If the user has system
@@ -299,7 +299,7 @@ write_browser_env() {
     fi
     {
         echo ""
-        echo "# ZhenGuo browser tools — use the system Chrome/Chromium binary."
+        echo "# Songshu browser tools — use the system Chrome/Chromium binary."
         echo "AGENT_BROWSER_EXECUTABLE_PATH=$browser_path"
     } >> "$env_file"
     log_success "Configured browser tools to use $browser_path"
@@ -384,7 +384,7 @@ ensure_chromium() {
 # ─────────────────────────────────────────────────────────────────────────
 
 main() {
-    log_info "ZhenGuo: bootstrapping browser tools"
+    log_info "Songshu: bootstrapping browser tools"
     log_info "  SONGSHU_HOME = $SONGSHU_HOME"
     log_info "  OS / arch   = $NODE_OS-$NODE_ARCH ${DISTRO:+($DISTRO)}"
 
@@ -393,7 +393,7 @@ main() {
     ensure_chromium
 
     log_success "Browser tools setup complete."
-    log_info "ZhenGuo will pick up agent-browser from $NODE_PREFIX/bin/ on next launch."
+    log_info "Songshu will pick up agent-browser from $NODE_PREFIX/bin/ on next launch."
 }
 
 main

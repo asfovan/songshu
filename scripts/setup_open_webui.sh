@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Bootstrap Open WebUI against ZhenGuo's OpenAI-compatible API server.
+# Bootstrap Open WebUI against Songshu's OpenAI-compatible API server.
 #
 # Idempotent by design:
 # - ensures ~/.songshu/.env has API server settings
 # - installs Open WebUI into ~/.local/open-webui-venv
-# - writes a reusable launcher at ~/.local/bin/start-open-webui-zhenguo.sh
+# - writes a reusable launcher at ~/.local/bin/start-open-webui-songshu.sh
 # - optionally installs a user service (launchd on macOS, systemd --user on Linux)
 #
 # Usage:
@@ -15,18 +15,18 @@ set -euo pipefail
 # Optional environment overrides:
 #   OPEN_WEBUI_PORT=8080
 #   OPEN_WEBUI_HOST=127.0.0.1
-#   OPEN_WEBUI_NAME='ZhenGuo Agent'
+#   OPEN_WEBUI_NAME='Songshu Agent'
 #   OPEN_WEBUI_ENABLE_SIGNUP=true
 #   OPEN_WEBUI_ENABLE_SERVICE=auto   # auto|true|false
 #   OPEN_WEBUI_VENV=~/.local/open-webui-venv
 #   OPEN_WEBUI_DATA_DIR=~/.local/share/open-webui/data
 #   SONGSHU_API_PORT=8642
 #   SONGSHU_API_HOST=127.0.0.1
-#   SONGSHU_API_MODEL_NAME='ZhenGuo Agent'
+#   SONGSHU_API_MODEL_NAME='Songshu Agent'
 
 OPEN_WEBUI_PORT="${OPEN_WEBUI_PORT:-8080}"
 OPEN_WEBUI_HOST="${OPEN_WEBUI_HOST:-127.0.0.1}"
-OPEN_WEBUI_NAME="${OPEN_WEBUI_NAME:-ZhenGuo Agent WebUI}"
+OPEN_WEBUI_NAME="${OPEN_WEBUI_NAME:-Songshu Agent WebUI}"
 OPEN_WEBUI_ENABLE_SIGNUP="${OPEN_WEBUI_ENABLE_SIGNUP:-true}"
 OPEN_WEBUI_ENABLE_SERVICE="${OPEN_WEBUI_ENABLE_SERVICE:-auto}"
 OPEN_WEBUI_VENV="${OPEN_WEBUI_VENV:-$HOME/.local/open-webui-venv}"
@@ -35,9 +35,9 @@ SONGSHU_ENV_FILE="${SONGSHU_ENV_FILE:-$HOME/.songshu/.env}"
 SONGSHU_API_PORT="${SONGSHU_API_PORT:-8642}"
 SONGSHU_API_HOST="${SONGSHU_API_HOST:-127.0.0.1}"
 SONGSHU_API_CONNECT_HOST="${SONGSHU_API_CONNECT_HOST:-127.0.0.1}"
-SONGSHU_API_MODEL_NAME="${SONGSHU_API_MODEL_NAME:-ZhenGuo Agent}"
+SONGSHU_API_MODEL_NAME="${SONGSHU_API_MODEL_NAME:-Songshu Agent}"
 SONGSHU_API_BASE_URL="http://${SONGSHU_API_CONNECT_HOST}:${SONGSHU_API_PORT}/v1"
-LAUNCHER_PATH="$HOME/.local/bin/start-open-webui-zhenguo.sh"
+LAUNCHER_PATH="$HOME/.local/bin/start-open-webui-songshu.sh"
 LOG_DIR="$HOME/.songshu/logs"
 
 log() {
@@ -258,16 +258,16 @@ EOF
 install_systemd_user_service() {
   require_cmd systemctl
   local unit_dir="$HOME/.config/systemd/user"
-  local unit="$unit_dir/openwebui-zhenguo.service"
+  local unit="$unit_dir/openwebui-songshu.service"
   mkdir -p "$unit_dir"
   cat > "$unit" <<EOF
 [Unit]
-Description=Open WebUI connected to ZhenGuo
+Description=Open WebUI connected to Songshu
 After=default.target
 
 [Service]
 Type=simple
-ExecStart=/bin/bash %h/.local/bin/start-open-webui-zhenguo.sh
+ExecStart=/bin/bash %h/.local/bin/start-open-webui-songshu.sh
 Restart=always
 RestartSec=3
 WorkingDirectory=%h
@@ -278,7 +278,7 @@ StandardError=append:%h/.songshu/logs/openwebui.error.log
 WantedBy=default.target
 EOF
   systemctl --user daemon-reload
-  systemctl --user enable --now openwebui-zhenguo.service
+  systemctl --user enable --now openwebui-songshu.service
 }
 
 start_foreground_hint() {
@@ -299,7 +299,7 @@ main() {
     api_key="$(generate_secret)"
   fi
 
-  log 'Ensuring ZhenGuo API server is configured...'
+  log 'Ensuring Songshu API server is configured...'
   upsert_env API_SERVER_ENABLED true "$SONGSHU_ENV_FILE"
   upsert_env API_SERVER_HOST "$SONGSHU_API_HOST" "$SONGSHU_ENV_FILE"
   upsert_env API_SERVER_PORT "$SONGSHU_API_PORT" "$SONGSHU_ENV_FILE"
@@ -307,11 +307,11 @@ main() {
   upsert_env API_SERVER_KEY "$api_key" "$SONGSHU_ENV_FILE"
   ensure_env_permissions
 
-  log 'Restarting ZhenGuo gateway so API server settings take effect...'
+  log 'Restarting Songshu gateway so API server settings take effect...'
   songshu gateway restart >/dev/null 2>&1 || true
   sleep 4
   if ! curl -fsS "http://${SONGSHU_API_CONNECT_HOST}:${SONGSHU_API_PORT}/health" >/dev/null; then
-    log 'ZhenGuo API server did not answer on the first check. Trying to start gateway in the background...'
+    log 'Songshu API server did not answer on the first check. Trying to start gateway in the background...'
     nohup songshu gateway run >/dev/null 2>&1 &
     sleep 6
   fi
@@ -342,7 +342,7 @@ main() {
   esac
 
   log "Done. Open WebUI should be available at: http://${OPEN_WEBUI_HOST}:${OPEN_WEBUI_PORT}"
-  log "ZhenGuo API endpoint: ${SONGSHU_API_BASE_URL}"
+  log "Songshu API endpoint: ${SONGSHU_API_BASE_URL}"
   log 'Important: Open WebUI persists connection settings after first launch. If you later save a wrong API key in the Admin UI, update/delete that connection there or reset its database.'
 }
 

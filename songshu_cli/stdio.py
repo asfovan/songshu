@@ -2,7 +2,7 @@
 
 On Windows, Python's ``sys.stdout``/``sys.stderr`` default to the console's
 active code page (often ``cp1252``, sometimes ``cp437``, occasionally ``cp932``
-on Japanese locales, etc.).  zhenguo's banners, tool output feed, and slash
+on Japanese locales, etc.).  songshu's banners, tool output feed, and slash
 command listings all contain Unicode: box-drawing characters (``─┌┐└┘├┤``),
 mathematical and geometric symbols (``◆ ◇ ◎ ▣ ⚔ ⚖ →``), and user-supplied
 text in any language.  Printing those to a cp1252 console raises
@@ -149,7 +149,7 @@ def configure_windows_stdio() -> bool:
     # degraded output over a stack trace.
     _reconfigure_stream(sys.stdout)
     _reconfigure_stream(sys.stderr)
-    # stdin is re-configured for completeness; zhenguo's interactive
+    # stdin is re-configured for completeness; songshu's interactive
     # input path uses prompt_toolkit which manages its own encoding,
     # but batch/pipe input benefits from UTF-8 decoding on stdin too.
     _reconfigure_stream(sys.stdin)
@@ -167,7 +167,7 @@ def _default_windows_editor() -> str:
        blocking editor (``subprocess.call(["notepad", file])`` blocks until
        the user closes the window).  This is the "always-works" default.
 
-    The prompt_toolkit buffer's ``open_in_editor`` and zhenguo's
+    The prompt_toolkit buffer's ``open_in_editor`` and songshu's
     ``songshu config edit`` both honour ``$EDITOR``.  Users who prefer a
     different editor can override:
 
@@ -176,7 +176,7 @@ def _default_windows_editor() -> str:
     - Notepad++: ``$env:EDITOR = "'C:\\Program Files\\Notepad++\\notepad++.exe' -multiInst -nosession"``
     - Neovim: ``$env:EDITOR = "nvim"``  (if installed)
 
-    Set this before launching zhenguo (User env var in Windows Settings, or
+    Set this before launching songshu (User env var in Windows Settings, or
     export in a PowerShell profile) and songshu picks it up automatically.
     """
     import shutil
@@ -200,7 +200,7 @@ def _augment_path_with_known_tools() -> None:
     ``%LOCALAPPDATA%\\hermes\\git\\bin`` to the User PATH via
     ``SetEnvironmentVariable(..., "User")``.  That write propagates to newly
     *spawned* processes only — already-running shells (including the one the
-    user invokes ``zhenguo`` from right after install) retain their old PATH.
+    user invokes ``songshu`` from right after install) retain their old PATH.
 
     Any subprocess songshu spawns — bash, ``rg``, ``grep``, ``npm`` — inherits
     that stale PATH and reports commands as missing even though they're on
@@ -227,13 +227,13 @@ def _augment_path_with_known_tools() -> None:
     # should match so this prefill fully mirrors what a fresh shell would
     # see on next launch.
     candidate_dirs = [
-        os.path.join(local_appdata, "zhenguo", "git", "cmd"),
-        os.path.join(local_appdata, "zhenguo", "git", "bin"),
-        os.path.join(local_appdata, "zhenguo", "git", "usr", "bin"),
-        # Songshu venv Scripts directory — host of the zhenguo.exe shim itself,
+        os.path.join(local_appdata, "songshu", "git", "cmd"),
+        os.path.join(local_appdata, "songshu", "git", "bin"),
+        os.path.join(local_appdata, "songshu", "git", "usr", "bin"),
+        # Songshu venv Scripts directory — host of the songshu.exe shim itself,
         # also where any pip-installed console scripts land.  Usually already
-        # on PATH when the user invokes zhenguo, but harmless to include.
-        os.path.join(local_appdata, "zhenguo", "zhenguo", "venv", "Scripts"),
+        # on PATH when the user invokes songshu, but harmless to include.
+        os.path.join(local_appdata, "songshu", "songshu", "venv", "Scripts"),
         # WinGet packages directory — where ``winget install`` drops CLI
         # shims by default (ripgrep lands here as rg.exe).  Covers the case
         # of a system-Git install + ripgrep-via-winget that isn't yet on

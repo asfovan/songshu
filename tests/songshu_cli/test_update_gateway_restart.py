@@ -73,13 +73,13 @@ def _make_run_side_effect(
             if "--user" in joined and systemd_active:
                 return subprocess.CompletedProcess(
                     cmd, 0,
-                    stdout="zhenguo-gateway.service loaded active running Hermes Gateway\n",
+                    stdout="songshu-gateway.service loaded active running Hermes Gateway\n",
                     stderr="",
                 )
             elif "--user" not in joined and system_service_active:
                 return subprocess.CompletedProcess(
                     cmd, 0,
-                    stdout="zhenguo-gateway.service loaded active running Hermes Gateway\n",
+                    stdout="songshu-gateway.service loaded active running Hermes Gateway\n",
                     stderr="",
                 )
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -502,7 +502,7 @@ class TestCmdUpdateLaunchdRestart:
             cmd_update(mock_args)
 
         captured = capsys.readouterr().out
-        assert "Restarted zhenguo-gateway" in captured
+        assert "Restarted songshu-gateway" in captured
         # Verify systemctl restart was called
         restart_calls = [
             c for c in mock_run.call_args_list
@@ -543,7 +543,7 @@ class TestCmdUpdateLaunchdRestart:
                 if "--user" in joined:
                     return subprocess.CompletedProcess(
                         cmd, 0,
-                        stdout="zhenguo-gateway.service loaded active running\n",
+                        stdout="songshu-gateway.service loaded active running\n",
                         stderr="",
                     )
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -606,7 +606,7 @@ class TestCmdUpdateLaunchdRestart:
 
         captured = capsys.readouterr().out
         assert "draining" in captured.lower()
-        assert "Restarted zhenguo-gateway" in captured
+        assert "Restarted songshu-gateway" in captured
 
     @patch("shutil.which", return_value=None)
     @patch("subprocess.run")
@@ -684,7 +684,7 @@ class TestCmdUpdateLaunchdRestart:
                 if "--user" in joined:
                     return subprocess.CompletedProcess(
                         cmd, 0,
-                        stdout="zhenguo-gateway.service loaded active running\n",
+                        stdout="songshu-gateway.service loaded active running\n",
                         stderr="",
                     )
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -714,10 +714,10 @@ class TestCmdUpdateLaunchdRestart:
 
         # Must have called ``reset-failed hermes-gateway`` AND ``start
         # hermes-gateway`` explicitly so systemd bypasses RestartSec.
-        reset_calls = [c for c in calls if "reset-failed" in c and "zhenguo-gateway" in c]
+        reset_calls = [c for c in calls if "reset-failed" in c and "songshu-gateway" in c]
         start_calls = [
             c for c in calls
-            if "start" in c and "zhenguo-gateway" in c and "restart" not in c
+            if "start" in c and "songshu-gateway" in c and "restart" not in c
         ]
         assert reset_calls, (
             f"Expected explicit `reset-failed hermes-gateway` after graceful drain; "
@@ -780,7 +780,7 @@ class TestCmdUpdateSystemService:
             cmd_update(mock_args)
 
         captured = capsys.readouterr().out
-        assert "Restarted zhenguo-gateway" in captured
+        assert "Restarted songshu-gateway" in captured
         # Verify systemctl restart (no --user) was called
         restart_calls = [
             c for c in mock_run.call_args_list
@@ -834,7 +834,7 @@ class TestCmdUpdateSystemService:
 
         captured = capsys.readouterr().out
         # Both scopes are discovered and restarted
-        assert "Restarted zhenguo-gateway" in captured
+        assert "Restarted songshu-gateway" in captured
 
 
 # ---------------------------------------------------------------------------
@@ -926,7 +926,7 @@ class TestServicePidExclusion:
             cmd_update(mock_args)
 
         captured = capsys.readouterr().out
-        assert "Restarted zhenguo-gateway" in captured
+        assert "Restarted songshu-gateway" in captured
         # Service PID must not be killed
         kill_calls = [
             c for c in mock_kill.call_args_list
@@ -1003,7 +1003,7 @@ class TestGetServicePids:
             if "list-units" in joined:
                 return subprocess.CompletedProcess(
                     cmd, 0,
-                    stdout="zhenguo-gateway.service loaded active running Hermes Gateway\n",
+                    stdout="songshu-gateway.service loaded active running Hermes Gateway\n",
                     stderr="",
                 )
             if "show" in joined and "MainPID" in joined:
@@ -1053,7 +1053,7 @@ class TestGetServicePids:
             if "list-units" in joined:
                 return subprocess.CompletedProcess(
                     cmd, 0,
-                    stdout="zhenguo-gateway.service loaded inactive dead Hermes Gateway\n",
+                    stdout="songshu-gateway.service loaded inactive dead Hermes Gateway\n",
                     stderr="",
                 )
             if "show" in joined and "MainPID" in joined:
@@ -1331,7 +1331,7 @@ class TestCmdUpdateResetFailedBeforeRestart:
         restart_calls = _systemctl_calls(mock_run, "restart")
 
         assert any(
-            "zhenguo-gateway" in " ".join(str(c) for c in call)
+            "songshu-gateway" in " ".join(str(c) for c in call)
             for call in reset_calls
         ), (
             "Expected `systemctl reset-failed hermes-gateway` before the "
@@ -1346,7 +1346,7 @@ class TestCmdUpdateResetFailedBeforeRestart:
             joined = " ".join(str(c) for c in call.args[0])
             if "systemctl" in joined and "reset-failed" in joined and first_reset_idx is None:
                 first_reset_idx = idx
-            if "systemctl" in joined and "restart" in joined and "zhenguo-gateway" in joined:
+            if "systemctl" in joined and "restart" in joined and "songshu-gateway" in joined:
                 if first_restart_idx is None:
                     first_restart_idx = idx
         assert first_reset_idx is not None and first_restart_idx is not None
@@ -1388,7 +1388,7 @@ class TestCmdUpdateResetFailedBeforeRestart:
                 if "--user" in joined:
                     return subprocess.CompletedProcess(
                         cmd, 0,
-                        stdout="zhenguo-gateway.service loaded active running\n",
+                        stdout="songshu-gateway.service loaded active running\n",
                         stderr="",
                     )
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -1420,11 +1420,11 @@ class TestCmdUpdateResetFailedBeforeRestart:
         # Two restart attempts (initial + retry), two reset-failed calls.
         gateway_restarts = [
             c for c in restart_calls
-            if "zhenguo-gateway" in " ".join(str(a) for a in c)
+            if "songshu-gateway" in " ".join(str(a) for a in c)
         ]
         gateway_resets = [
             c for c in reset_calls
-            if "zhenguo-gateway" in " ".join(str(a) for a in c)
+            if "songshu-gateway" in " ".join(str(a) for a in c)
         ]
         assert len(gateway_restarts) >= 2, (
             f"Expected both initial + retry restart calls, got {len(gateway_restarts)}"
@@ -1461,7 +1461,7 @@ class TestCmdUpdateResetFailedBeforeRestart:
                 if "--user" in joined:
                     return subprocess.CompletedProcess(
                         cmd, 0,
-                        stdout="zhenguo-gateway.service loaded active running\n",
+                        stdout="songshu-gateway.service loaded active running\n",
                         stderr="",
                     )
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -1493,4 +1493,4 @@ class TestCmdUpdateResetFailedBeforeRestart:
             "know how to escape systemd's parked failed state.  Got:\n"
             f"{captured}"
         )
-        assert "zhenguo-gateway" in captured
+        assert "songshu-gateway" in captured

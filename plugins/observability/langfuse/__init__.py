@@ -703,7 +703,7 @@ def on_pre_llm_call(*, task_id: str = "", session_id: str = "", platform: str = 
         return
 
     # messages is a list only for legacy branches that fired
-    # pre_llm_call with API messages directly. Current ZhenGuo fires
+    # pre_llm_call with API messages directly. Current Songshu fires
     # pre_llm_call for context injection (conversation_history/user_message,
     # no messages list) — tracing that would create orphan traces.
     task_key = _trace_key(task_id, session_id)

@@ -119,7 +119,7 @@ _SHARED_OPENAI_CLIENT_CACHE_MAX = 8
 _shared_openai_client_cache: "_OrderedDict[tuple, Any]" = _OrderedDict()
 _shared_openai_client_cache_lock = threading.Lock()
 _shared_openai_client_cache_stats = {"hits": 0, "misses": 0, "evictions": 0}
-_SHARED_OPENAI_CLIENT_CACHE_TAG = "_zhenguo_cached_shared_client"
+_SHARED_OPENAI_CLIENT_CACHE_TAG = "_songshu_cached_shared_client"
 
 
 def _shared_openai_client_cache_key(
@@ -1105,10 +1105,10 @@ _QWEN_CODE_VERSION = "0.14.1"
 
 def _routermint_headers() -> dict:
     """Return the User-Agent RouterMint needs to avoid Cloudflare 1010 blocks."""
-    from songshu_cli import __version__ as _ZHENGUO_VERSION
+    from songshu_cli import __version__ as _SONGSHU_VERSION
 
     return {
-        "User-Agent": f"zhenguo/{_ZHENGUO_VERSION}",
+        "User-Agent": f"songshu/{_SONGSHU_VERSION}",
     }
 
 
@@ -1556,7 +1556,7 @@ class AIAgent:
         # both live under ~/.songshu/logs/.  Idempotent, so gateway mode
         # (which creates a new AIAgent per message) won't duplicate handlers.
         from songshu_logging import setup_logging, setup_verbose_logging
-        setup_logging(zhenguo_home=_hermes_home)
+        setup_logging(songshu_home=_hermes_home)
 
         if self.verbose_logging:
             setup_verbose_logging()
@@ -6066,7 +6066,7 @@ class AIAgent:
             # Fallback to hardcoded identity
             stable_parts.append(DEFAULT_AGENT_IDENTITY)
 
-        # Pointer to the zhenguo-agent skill + docs for user questions about songshu itself.
+        # Pointer to the songshu-agent skill + docs for user questions about songshu itself.
         stable_parts.append(SONGSHU_AGENT_HELP_GUIDANCE)
 
         # Tool-aware behavioral guidance: only inject when the tools are loaded

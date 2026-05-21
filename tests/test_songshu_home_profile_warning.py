@@ -29,7 +29,7 @@ def fresh_constants(monkeypatch, tmp_path):
     return songshu_constants
 
 
-class TestGetZhenGuoHomeProfileWarning:
+class TestGetSongshuHomeProfileWarning:
     def test_classic_mode_no_active_profile_no_warning(
         self, fresh_constants, tmp_path, capsys
     ):
@@ -72,7 +72,7 @@ class TestGetZhenGuoHomeProfileWarning:
         err2 = capsys.readouterr().err
         assert "SONGSHU_HOME fallback" not in err2
 
-    def test_zhenguo_home_set_suppresses_warning(
+    def test_songshu_home_set_suppresses_warning(
         self, fresh_constants, tmp_path, capsys, monkeypatch
     ):
         """Even if active_profile is 'coder', setting SONGSHU_HOME suppresses warning."""

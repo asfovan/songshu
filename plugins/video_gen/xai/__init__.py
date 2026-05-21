@@ -96,9 +96,9 @@ def _resolve_xai_credentials() -> Tuple[str, str]:
 
 def _xai_user_agent() -> str:
     try:
-        from tools.xai_http import zhenguo_xai_user_agent
+        from tools.xai_http import songshu_xai_user_agent
 
-        return zhenguo_xai_user_agent()
+        return songshu_xai_user_agent()
     except Exception:
         return "songshu/video_gen"
 

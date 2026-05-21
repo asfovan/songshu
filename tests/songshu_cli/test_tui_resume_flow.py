@@ -218,7 +218,7 @@ def test_cmd_chat_tui_forwards_chat_flags(monkeypatch, main_mod):
 def test_main_top_level_tui_accepts_toolsets(monkeypatch, main_mod):
     captured = {}
 
-    monkeypatch.setattr(sys, "argv", ["zhenguo", "--tui", "--toolsets", "web,terminal"])
+    monkeypatch.setattr(sys, "argv", ["songshu", "--tui", "--toolsets", "web,terminal"])
     monkeypatch.setitem(
         sys.modules,
         "songshu_cli.plugins",
@@ -254,7 +254,7 @@ def test_main_top_level_oneshot_accepts_toolsets(monkeypatch, main_mod):
     captured = {}
 
     monkeypatch.setattr(
-        sys, "argv", ["zhenguo", "-z", "hello", "--toolsets", "web,terminal"]
+        sys, "argv", ["songshu", "-z", "hello", "--toolsets", "web,terminal"]
     )
     monkeypatch.setitem(
         sys.modules,

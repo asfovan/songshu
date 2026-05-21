@@ -65,10 +65,10 @@ def remove_path_from_shell_configs():
             
             for line in content.split('\n'):
                 # Skip the "# Songshu" comment and following line
-                if '# Songshu' in line or '# zhenguo' in line:
+                if '# Songshu' in line or '# songshu' in line:
                     skip_next = True
                     continue
-                if skip_next and ('zhenguo' in line.lower() and 'PATH' in line):
+                if skip_next and ('songshu' in line.lower() and 'PATH' in line):
                     skip_next = False
                     continue
                 skip_next = False
@@ -108,7 +108,7 @@ def remove_wrapper_script():
             try:
                 # Check if it's our wrapper (contains songshu_cli reference)
                 content = wrapper.read_text()
-                if 'songshu_cli' in content or 'zhenguo' in content:
+                if 'songshu_cli' in content or 'songshu' in content:
                     wrapper.unlink()
                     removed.append(wrapper)
             except Exception as e:
@@ -265,7 +265,7 @@ def _hermes_path_markers(hermes_home: Path) -> list[str]:
     root = str(hermes_home).rstrip("\\/")
     # Match on prefix so sub-entries (git\cmd, git\bin, git\usr\bin, node, etc.)
     # all get swept.  Also match the default songshu install dir.
-    markers = [root + "\\zhenguo", root + "\\git", root + "\\node", root + "\\venv"]
+    markers = [root + "\\songshu", root + "\\git", root + "\\node", root + "\\venv"]
     # Also match if SONGSHU_HOME was customised to somewhere else — find-and-nuke
     # any entry whose path component contains "hermes".  We don't want to catch
     # unrelated entries like "chermes-foo" or "ephermeral", so we look for
@@ -362,8 +362,8 @@ def _is_windows() -> bool:
 def _is_default_hermes_home(hermes_home: Path) -> bool:
     """Return True when ``hermes_home`` points at the default (non-profile) root."""
     try:
-        from songshu_constants import get_default_zhenguo_root
-        return hermes_home.resolve() == get_default_zhenguo_root().resolve()
+        from songshu_constants import get_default_songshu_root
+        return hermes_home.resolve() == get_default_songshu_root().resolve()
     except Exception:
         return False
 
@@ -398,7 +398,7 @@ def _uninstall_profile(profile) -> None:
     log_info(f"Uninstalling profile '{name}'...")
 
     # 1. Stop and remove this profile's gateway service.
-    #    Use `python -m songshu_cli.main` so we don't depend on a `zhenguo`
+    #    Use `python -m songshu_cli.main` so we don't depend on a `songshu`
     #    wrapper that may be half-removed mid-uninstall.
     hermes_invocation = [_sys.executable, "-m", "songshu_cli.main", "--profile", name]
     for subcmd in ("stop", "uninstall"):
@@ -584,7 +584,7 @@ def run_uninstall(args):
             for name in removed_env:
                 log_success(f"Removed User env var: {name}")
         else:
-            log_info("No zhenguo-set User env vars to remove")
+            log_info("No songshu-set User env vars to remove")
     
     # 3. Remove wrapper script
     log_info("Removing songshu command...")
@@ -664,9 +664,9 @@ def run_uninstall(args):
         print()
         print("To reinstall later with your existing settings:")
         if _is_windows():
-            print(color("  irm https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.ps1 | iex", Colors.DIM))
+            print(color("  irm https://raw.githubusercontent.com/asfovan/songshu/main/scripts/install.ps1 | iex", Colors.DIM))
         else:
-            print(color("  curl -fsSL https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.sh | bash", Colors.DIM))
+            print(color("  curl -fsSL https://raw.githubusercontent.com/asfovan/songshu/main/scripts/install.sh | bash", Colors.DIM))
         print()
 
     if _is_windows():

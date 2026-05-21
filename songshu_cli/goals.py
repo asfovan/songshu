@@ -216,7 +216,8 @@ def _get_session_db() -> Optional[Any]:
         from songshu_constants import get_songshu_home
         from songshu_state import SessionDB
 
-        home = str(get_songshu_home())
+        home_path = get_songshu_home()
+        home = str(home_path)
     except Exception as exc:  # pragma: no cover
         logger.debug("GoalManager: SessionDB bootstrap failed (%s)", exc)
         return None
@@ -225,7 +226,7 @@ def _get_session_db() -> Optional[Any]:
     if cached is not None:
         return cached
     try:
-        db = SessionDB()
+        db = SessionDB(home_path / "state.db")
     except Exception as exc:  # pragma: no cover
         logger.debug("GoalManager: SessionDB() raised (%s)", exc)
         return None

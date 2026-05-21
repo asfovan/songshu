@@ -1,6 +1,6 @@
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { ListItem } from "@zhenguo/ui/ui/components/list-item";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
+import { Button } from "@songshu/ui/ui/components/button";
+import { ListItem } from "@songshu/ui/ui/components/list-item";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
 import { Input } from "@/components/ui/input";
 import type { GatewayClient } from "@/lib/gatewayClient";
 import { Check, Search, X } from "lucide-react";

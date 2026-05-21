@@ -1,6 +1,6 @@
-# ZhenGuo — Web UI
+# Songshu — Web UI
 
-Browser-based dashboard for managing ZhenGuo configuration, API keys, and monitoring active sessions.
+Browser-based dashboard for managing Songshu configuration, API keys, and monitoring active sessions.
 
 ## Stack
 

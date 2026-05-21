@@ -8,7 +8,7 @@ license: MIT
 dependencies: [semanticscholar, arxiv, habanero, requests, scipy, numpy, matplotlib, SciencePlots]
 platforms: [linux, macos]
 metadata:
-  zhenguo:
+  songshu:
     tags: [Research, Paper Writing, Experiments, ML, AI, NeurIPS, ICML, ICLR, ACL, AAAI, COLM, LaTeX, Citations, Statistical Analysis]
     category: research
     related_skills: [arxiv, ml-paper-writing, subagent-driven-development, plan]
@@ -2114,9 +2114,9 @@ The main pipeline above targets empirical ML papers. Other paper types require d
 
 ---
 
-## zhenguo Integration
+## songshu Integration
 
-This skill is designed for the zhenguo agent. It uses songshu tools, delegation, scheduling, and memory for the full research lifecycle.
+This skill is designed for the songshu agent. It uses songshu tools, delegation, scheduling, and memory for the full research lifecycle.
 
 ### Related Skills
 
@@ -2133,7 +2133,7 @@ Compose this skill with other songshu skills for specific phases:
 
 **This skill supersedes `ml-paper-writing`** — it contains all of ml-paper-writing's content plus the full experiment/analysis pipeline and autoreason methodology.
 
-### zhenguo Tools Reference
+### songshu Tools Reference
 
 | Tool | Usage in This Pipeline |
 |------|----------------------|

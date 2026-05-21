@@ -26,12 +26,12 @@ from songshu_cli.config import (
 
 
 @pytest.fixture(autouse=True)
-def _isolate_zhenguo_home_env(monkeypatch):
+def _isolate_songshu_home_env(monkeypatch):
     """Keep SONGSHU_HOME tests from inheriting the developer profile."""
     monkeypatch.delenv("SONGSHU_HOME", raising=False)
 
 
-class TestGetZhenGuoHome:
+class TestGetSongshuHome:
     def test_default_path(self):
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop("SONGSHU_HOME", None)
@@ -45,9 +45,9 @@ class TestGetZhenGuoHome:
 
     def test_songshu_env_override_takes_precedence(self):
         legacy_home = "HERMES" + "_HOME"
-        with patch.dict(os.environ, {"SONGSHU_HOME": "/zhenguo", legacy_home: "/legacy"}):
+        with patch.dict(os.environ, {"SONGSHU_HOME": "/songshu", legacy_home: "/legacy"}):
             home = get_songshu_home()
-            assert home == Path("/zhenguo")
+            assert home == Path("/songshu")
 
     def test_legacy_hermes_home_is_ignored(self):
         legacy_home = "HERMES" + "_HOME"
@@ -58,7 +58,7 @@ class TestGetZhenGuoHome:
             assert home == Path.home() / ".songshu"
 
 
-class TestEnsureZhenGuoHome:
+class TestEnsureSongshuHome:
     def test_creates_subdirs(self, tmp_path):
         with patch.dict(os.environ, {"SONGSHU_HOME": str(tmp_path)}):
             ensure_hermes_home()
@@ -126,24 +126,24 @@ class TestLoadConfigDefaults:
             config = load_config()
 
         assert config["toolsets"] == [
-            "zhenguo-cli",
+            "songshu-cli",
             "spotify",
-            "zhenguo-acp",
-            "zhenguo-api-server",
-            "zhenguo-webhook",
-            "zhenguo-gateway",
-            "zhenguo-custom-plugin",
+            "songshu-acp",
+            "songshu-api-server",
+            "songshu-webhook",
+            "songshu-gateway",
+            "songshu-custom-plugin",
         ]
-        assert config["disabled_toolsets"] == ["zhenguo-telegram"]
-        assert config["platform_toolsets"]["cli"] == ["zhenguo-cli", "homeassistant"]
+        assert config["disabled_toolsets"] == ["songshu-telegram"]
+        assert config["platform_toolsets"]["cli"] == ["songshu-cli", "homeassistant"]
 
     def test_migrate_legacy_toolset_keys_idempotent(self):
-        config = {"toolsets": ["zhenguo-cli"]}
+        config = {"toolsets": ["songshu-cli"]}
 
         once = _migrate_legacy_toolset_keys(config)
         twice = _migrate_legacy_toolset_keys(once)
 
-        assert twice["toolsets"] == ["zhenguo-cli"]
+        assert twice["toolsets"] == ["songshu-cli"]
 
 
 class TestLoadConfigParseFailure:

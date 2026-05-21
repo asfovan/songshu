@@ -1,5 +1,5 @@
-import { Select, SelectOption } from "@zhenguo/ui/ui/components/select";
-import { Switch } from "@zhenguo/ui/ui/components/switch";
+import { Select, SelectOption } from "@songshu/ui/ui/components/select";
+import { Switch } from "@songshu/ui/ui/components/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
