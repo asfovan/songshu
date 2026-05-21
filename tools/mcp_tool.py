@@ -126,7 +126,7 @@ def _get_mcp_stderr_log() -> Any:
         if _mcp_stderr_log_fh is not None:
             return _mcp_stderr_log_fh
         try:
-            from zhenguo_constants import get_songshu_home
+            from songshu_constants import get_songshu_home
             log_dir = get_songshu_home() / "logs"
             log_dir.mkdir(parents=True, exist_ok=True)
             log_path = log_dir / "mcp-stderr.log"
@@ -2145,14 +2145,14 @@ def _load_mcp_config() -> Dict[str, dict]:
     ``os.environ`` (which includes ``~/.songshu/.env`` loaded at startup).
     """
     try:
-        from zhenguo_cli.config import load_config
+        from songshu_cli.config import load_config
         config = load_config()
         servers = config.get("mcp_servers")
         if not servers or not isinstance(servers, dict):
             return {}
         # Ensure .env vars are available for interpolation
         try:
-            from zhenguo_cli.env_loader import load_hermes_dotenv
+            from songshu_cli.env_loader import load_hermes_dotenv
             load_hermes_dotenv()
         except Exception:
             pass

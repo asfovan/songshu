@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 
 logger = logging.getLogger(__name__)
 
@@ -351,7 +351,7 @@ def _main() -> int:
     import sys
 
     try:
-        from zhenguo_cli.env_loader import load_hermes_dotenv
+        from songshu_cli.env_loader import load_hermes_dotenv
         load_hermes_dotenv()
     except Exception:
         pass

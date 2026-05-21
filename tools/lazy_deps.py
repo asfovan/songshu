@@ -197,7 +197,7 @@ def _allow_lazy_installs() -> bool:
     if os.environ.get("HERMES_DISABLE_LAZY_INSTALLS") == "1":
         return False
     try:
-        from zhenguo_cli.config import load_config
+        from songshu_cli.config import load_config
         cfg = load_config()
     except Exception:
         return True
@@ -308,7 +308,7 @@ def _is_present(spec: str) -> bool:
 def _venv_pip_install(specs: tuple[str, ...], *, timeout: int = 300) -> _InstallResult:
     """Install ``specs`` into the active venv using uv → pip → ensurepip ladder.
 
-    Mirrors the strategy in ``zhenguo_cli.tools_config._pip_install`` but
+    Mirrors the strategy in ``songshu_cli.tools_config._pip_install`` but
     kept independent here so this module has no CLI dependency.
     """
     if not specs:

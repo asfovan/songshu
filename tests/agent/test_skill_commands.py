@@ -16,7 +16,7 @@ from agent.skill_commands import (
 
 
 def _enable_skills(*names: str) -> None:
-    from zhenguo_constants import get_config_path
+    from songshu_constants import get_config_path
 
     config_path = get_config_path()
     try:

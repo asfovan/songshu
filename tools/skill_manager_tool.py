@@ -39,11 +39,11 @@ import re
 import shutil
 import tempfile
 from pathlib import Path
-from zhenguo_constants import get_songshu_home, display_songshu_home
+from songshu_constants import get_songshu_home, display_songshu_home
 from typing import Dict, Any, Optional, Tuple
 
 from utils import atomic_replace, is_truthy_value
-from zhenguo_cli.config import cfg_get
+from songshu_cli.config import cfg_get
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ def _guard_agent_created_enabled() -> bool:
     on via `hermes config set skills.guard_agent_created true`.
     """
     try:
-        from zhenguo_cli.config import load_config
+        from songshu_cli.config import load_config
         cfg = load_config()
         return is_truthy_value(
             cfg_get(cfg, "skills", "guard_agent_created"),

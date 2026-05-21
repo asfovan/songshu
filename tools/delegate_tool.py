@@ -1057,7 +1057,7 @@ def _build_child_agent(
     try:
         delegation_effort = str(delegation_cfg.get("reasoning_effort") or "").strip()
         if delegation_effort:
-            from zhenguo_constants import parse_reasoning_effort
+            from songshu_constants import parse_reasoning_effort
 
             parsed = parse_reasoning_effort(delegation_effort)
             if parsed is not None:
@@ -1189,7 +1189,7 @@ def _dump_subagent_timeout_diagnostic(
     Returns the absolute path to the diagnostic file, or None on failure.
     """
     try:
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
         import datetime as _dt
         import sys as _sys
         import traceback as _traceback
@@ -2239,7 +2239,7 @@ def delegate_task(
     # child was closed.
     _parent_session_id = getattr(parent_agent, "session_id", None)
     try:
-        from zhenguo_cli.plugins import invoke_hook as _invoke_hook
+        from songshu_cli.plugins import invoke_hook as _invoke_hook
     except Exception:
         _invoke_hook = None
     # Aggregate child spend here so the parent's footer/UI reflect the true
@@ -2407,7 +2407,7 @@ def _resolve_delegation_credentials(cfg: dict, parent_agent) -> dict:
 
     # Provider is configured — resolve full credentials
     try:
-        from zhenguo_cli.runtime_provider import resolve_runtime_provider
+        from songshu_cli.runtime_provider import resolve_runtime_provider
 
         runtime = resolve_runtime_provider(requested=configured_provider, target_model=configured_model)
     except Exception as exc:
@@ -2440,7 +2440,7 @@ def _load_config() -> dict:
     """Load delegation config from CLI_CONFIG or persistent config.
 
     Checks the runtime config (cli.py CLI_CONFIG) first, then falls back
-    to the persistent config (zhenguo_cli/config.py load_config()) so that
+    to the persistent config (songshu_cli/config.py load_config()) so that
     ``delegation.model`` / ``delegation.provider`` are picked up regardless
     of the entry point (CLI, gateway, cron).
     """
@@ -2453,7 +2453,7 @@ def _load_config() -> dict:
     except Exception:
         pass
     try:
-        from zhenguo_cli.config import load_config
+        from songshu_cli.config import load_config
 
         full = load_config()
         return full.get("delegation") or {}

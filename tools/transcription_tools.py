@@ -43,12 +43,12 @@ logger = logging.getLogger(__name__)
 def get_env_value(name, default=None):
     """Read env values through the live config module.
 
-    Tests may monkeypatch and later restore ``zhenguo_cli.config.get_env_value``
+    Tests may monkeypatch and later restore ``songshu_cli.config.get_env_value``
     before this module is imported. Resolve the helper at call time so STT does
     not keep a stale imported function for the rest of the test process.
     """
     try:
-        from zhenguo_cli.config import get_env_value as _get_env_value
+        from songshu_cli.config import get_env_value as _get_env_value
     except ImportError:
         return os.getenv(name, default)
     value = _get_env_value(name)
@@ -111,7 +111,7 @@ _local_model_name: Optional[str] = None
 def _load_stt_config() -> dict:
     """Load the ``stt`` section from user config, falling back to defaults."""
     try:
-        from zhenguo_cli.config import load_config
+        from songshu_cli.config import load_config
         return load_config().get("stt", {})
     except Exception:
         return {}

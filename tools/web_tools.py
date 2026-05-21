@@ -116,7 +116,7 @@ def _has_env(name: str) -> bool:
 def _load_web_config() -> dict:
     """Load the ``web:`` section from ~/.songshu/config.yaml."""
     try:
-        from zhenguo_cli.config import load_config
+        from songshu_cli.config import load_config
         return load_config().get("web", {})
     except (ImportError, Exception):
         return {}

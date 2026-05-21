@@ -91,7 +91,7 @@ def list_providers() -> list[ProviderProfile]:
 def _user_plugins_dir() -> Path | None:
     """Return ``$SONGSHU_HOME/plugins/model-providers/`` if it exists."""
     try:
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
 
         d = get_songshu_home() / "plugins" / "model-providers"
         return d if d.is_dir() else None

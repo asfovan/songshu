@@ -20,7 +20,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import IO, Callable, Protocol
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 from tools.interrupt import is_interrupted
 
 logger = logging.getLogger(__name__)

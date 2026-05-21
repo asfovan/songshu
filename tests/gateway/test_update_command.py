@@ -100,7 +100,7 @@ class TestHandleUpdateCommand:
 
     @pytest.mark.asyncio
     async def test_no_hermes_binary(self, tmp_path):
-        """Returns error when songshu is not on PATH and zhenguo_cli is not importable."""
+        """Returns error when songshu is not on PATH and songshu_cli is not importable."""
         runner = _make_runner()
         event = _make_event()
 
@@ -123,7 +123,7 @@ class TestHandleUpdateCommand:
 
     @pytest.mark.asyncio
     async def test_fallback_to_sys_executable(self, tmp_path):
-        """Falls back to sys.executable -m zhenguo_cli.main when songshu is not on PATH."""
+        """Falls back to sys.executable -m songshu_cli.main when songshu is not on PATH."""
         runner = _make_runner()
         event = _make_event()
 
@@ -148,9 +148,9 @@ class TestHandleUpdateCommand:
 
         assert "Starting Songshu update" in result
         call_args = mock_popen.call_args[0][0]
-        # The update_cmd uses sys.executable -m zhenguo_cli.main
+        # The update_cmd uses sys.executable -m songshu_cli.main
         joined = " ".join(call_args) if isinstance(call_args, list) else call_args
-        assert "zhenguo_cli.main" in joined or "bash" in call_args[0]
+        assert "songshu_cli.main" in joined or "bash" in call_args[0]
 
     @pytest.mark.asyncio
     async def test_resolve_zhenguo_bin_prefers_which(self, tmp_path):
@@ -173,7 +173,7 @@ class TestHandleUpdateCommand:
              patch("importlib.util.find_spec", return_value=fake_spec):
             result = _resolve_zhenguo_bin()
 
-        assert result == [sys.executable, "-m", "zhenguo_cli.main"]
+        assert result == [sys.executable, "-m", "songshu_cli.main"]
 
     @pytest.mark.asyncio
     async def test_resolve_zhenguo_bin_returns_none_when_both_fail(self):

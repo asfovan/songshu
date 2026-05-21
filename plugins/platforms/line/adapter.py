@@ -1282,7 +1282,7 @@ class LineAdapter(BasePlatformAdapter):
             return web.Response(status=404, text="not found")
 
         try:
-            from zhenguo_constants import get_songshu_home
+            from songshu_constants import get_songshu_home
             hermes_home = Path(get_songshu_home()).resolve()
         except Exception:
             hermes_home = Path.home().joinpath(".songshu").resolve()
@@ -1565,7 +1565,7 @@ def interactive_setup() -> None:
     """Minimal stdin wizard for ``hermes setup line``.
 
     Mirrors the irc/teams style: prompts for the two required vars, plus
-    one optional public URL. Writes to ``~/.songshu/.env`` via ``zhenguo_cli.config``.
+    one optional public URL. Writes to ``~/.songshu/.env`` via ``songshu_cli.config``.
     """
     print()
     print("LINE Messaging API setup")
@@ -1575,9 +1575,9 @@ def interactive_setup() -> None:
     print()
 
     try:
-        from zhenguo_cli.config import get_env_var, set_env_var
+        from songshu_cli.config import get_env_var, set_env_var
     except ImportError:
-        print("zhenguo_cli.config not available; set LINE_* vars manually in ~/.songshu/.env")
+        print("songshu_cli.config not available; set LINE_* vars manually in ~/.songshu/.env")
         return
 
     def _prompt(var: str, prompt: str, *, secret: bool = False) -> None:

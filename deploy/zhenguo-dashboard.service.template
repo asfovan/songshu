@@ -6,7 +6,7 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-@IDENTITY_BLOCK@ExecStart=@CMD_PATH@ -m zhenguo_cli.main dashboard --port @PORT@ --host @HOST@ --no-open --skip-build
+@IDENTITY_BLOCK@ExecStart=@CMD_PATH@ -m songshu_cli.main dashboard --port @PORT@ --host @HOST@ --no-open --skip-build
 WorkingDirectory=@INSTALL_DIR@
 @SYSTEM_ENV_BLOCK@Environment="PATH=@PATH@"
 Environment="VIRTUAL_ENV=@VIRTUAL_ENV@"

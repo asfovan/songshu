@@ -341,7 +341,7 @@ def _hermetic_environment(tmp_path, monkeypatch):
     #    ~/.songshu/plugins/ (which, per step 3, is now empty — but the
     #    singleton might still be cached from a previous test).
     try:
-        import zhenguo_cli.plugins as _plugins_mod
+        import songshu_cli.plugins as _plugins_mod
         monkeypatch.setattr(_plugins_mod, "_plugin_manager", None)
     except Exception:
         pass
@@ -385,7 +385,7 @@ def _reset_module_state():
     """
     # --- logging — quiet/one-shot paths mutate process-global logger state ---
     logging.disable(logging.NOTSET)
-    for _logger_name in ("tools", "run_agent", "trajectory_compressor", "cron", "zhenguo_cli"):
+    for _logger_name in ("tools", "run_agent", "trajectory_compressor", "cron", "songshu_cli"):
         _logger = logging.getLogger(_logger_name)
         _logger.disabled = False
         _logger.setLevel(logging.NOTSET)
@@ -623,7 +623,7 @@ def _reset_tool_registry_caches():
 # environment and finds the developer's live ``hermes-gateway`` process
 # via ``psutil`` — sending it SIGTERM mid-test. The shutdown forensics in
 # PR #23285 caught this happening 5+ times in 3 days, every time
-# correlated with a ``tests/zhenguo_cli/`` pytest run starting up.
+# correlated with a ``tests/songshu_cli/`` pytest run starting up.
 #
 # This fixture makes the leak impossible by intercepting the two
 # primitives that actually do damage:
@@ -766,8 +766,8 @@ def _live_system_guard(request, monkeypatch):
     # ── Subprocess command-string inspection (whole-line) ──────────
     _HERMES_TOKENS = (
         "hermes-gateway",
-        "zhenguo_cli.main gateway",
-        "zhenguo_cli/main.py gateway",
+        "songshu_cli.main gateway",
+        "songshu_cli/main.py gateway",
         "gateway/run.py",
         "hermes gateway",
     )
@@ -825,7 +825,7 @@ def _live_system_guard(request, monkeypatch):
                 low = cmd_str.lower()
                 # pkill -f pattern: catch hermes-themed patterns + a
                 # plain "python" -f which would catch the live gateway
-                # whose cmdline contains "python -m zhenguo_cli.main".
+                # whose cmdline contains "python -m songshu_cli.main".
                 if (
                     "hermes" in low
                     or "gateway" in low

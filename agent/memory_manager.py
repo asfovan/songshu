@@ -543,7 +543,7 @@ class MemoryManager:
         ``get_songshu_home()`` themselves.
         """
         if "hermes_home" not in kwargs:
-            from zhenguo_constants import get_songshu_home
+            from songshu_constants import get_songshu_home
             kwargs["hermes_home"] = str(get_songshu_home())
         for provider in self._providers:
             try:

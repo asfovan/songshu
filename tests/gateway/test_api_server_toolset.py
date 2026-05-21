@@ -62,7 +62,7 @@ class TestZhenGuoApiServerToolset:
 
 class TestApiServerPlatformConfig:
     def test_platforms_dict_includes_api_server(self):
-        from zhenguo_cli.tools_config import PLATFORMS
+        from songshu_cli.tools_config import PLATFORMS
         assert "api_server" in PLATFORMS
         assert PLATFORMS["api_server"]["default_toolset"] == "zhenguo-api-server"
 

@@ -12,7 +12,7 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
-from zhenguo_constants import get_songshu_home, get_skills_dir, is_wsl
+from songshu_constants import get_songshu_home, get_skills_dir, is_wsl
 from typing import Optional
 
 from agent.skill_utils import (
@@ -1260,7 +1260,7 @@ def load_soul_md() -> Optional[str]:
     ``skip_soul=True`` so SOUL.md isn't injected twice.
     """
     try:
-        from zhenguo_cli.config import ensure_hermes_home
+        from songshu_cli.config import ensure_hermes_home
         ensure_hermes_home()
     except Exception as e:
         logger.debug("Could not ensure SONGSHU_HOME before loading SOUL.md: %s", e)

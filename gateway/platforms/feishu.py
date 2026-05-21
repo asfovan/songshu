@@ -140,7 +140,7 @@ from gateway.platforms.base import (
     cache_image_from_bytes,
 )
 from gateway.status import acquire_scoped_lock, release_scoped_lock
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 from utils import atomic_json_write
 
 logger = logging.getLogger(__name__)
@@ -4730,7 +4730,7 @@ class FeishuAdapter(BasePlatformAdapter):
 #
 # Device-code flow: user scans a QR code with Feishu/Lark mobile app and the
 # platform creates a fully configured bot application automatically.
-# Called by `hermes gateway setup` via _setup_feishu() in zhenguo_cli/gateway.py.
+# Called by `hermes gateway setup` via _setup_feishu() in songshu_cli/gateway.py.
 # =============================================================================
 
 

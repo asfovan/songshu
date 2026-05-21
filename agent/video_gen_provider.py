@@ -203,7 +203,7 @@ class VideoGenProvider(abc.ABC):
 
 def _videos_cache_dir() -> Path:
     """Return ``$SONGSHU_HOME/cache/videos/``, creating parents as needed."""
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
 
     path = get_songshu_home() / "cache" / "videos"
     path.mkdir(parents=True, exist_ok=True)

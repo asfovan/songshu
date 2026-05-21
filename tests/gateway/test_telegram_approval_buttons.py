@@ -431,7 +431,7 @@ class TestTelegramApprovalCallback:
         context = MagicMock()
 
         with patch("tools.approval.resolve_gateway_approval") as mock_resolve:
-            with patch("zhenguo_constants.get_songshu_home", return_value=tmp_path):
+            with patch("songshu_constants.get_songshu_home", return_value=tmp_path):
                 with patch.dict(os.environ, {"TELEGRAM_ALLOWED_USERS": ""}):
                     await adapter._handle_callback_query(update, context)
 
@@ -457,7 +457,7 @@ class TestTelegramApprovalCallback:
         update.callback_query = query
         context = MagicMock()
 
-        with patch("zhenguo_constants.get_songshu_home", return_value=tmp_path):
+        with patch("songshu_constants.get_songshu_home", return_value=tmp_path):
             with patch.dict(os.environ, {"TELEGRAM_ALLOWED_USERS": "111"}):
                 await adapter._handle_callback_query(update, context)
 
@@ -487,7 +487,7 @@ class TestTelegramApprovalCallback:
         update.callback_query = query
         context = MagicMock()
 
-        with patch("zhenguo_constants.get_songshu_home", return_value=tmp_path):
+        with patch("songshu_constants.get_songshu_home", return_value=tmp_path):
             with patch.dict(os.environ, {"TELEGRAM_ALLOWED_USERS": ""}):
                 await adapter._handle_callback_query(update, context)
 
@@ -517,7 +517,7 @@ class TestTelegramApprovalCallback:
         update.callback_query = query
         context = MagicMock()
 
-        with patch("zhenguo_constants.get_songshu_home", return_value=tmp_path):
+        with patch("songshu_constants.get_songshu_home", return_value=tmp_path):
             with patch.dict(os.environ, {"TELEGRAM_ALLOWED_USERS": "111"}):
                 await adapter._handle_callback_query(update, context)
 

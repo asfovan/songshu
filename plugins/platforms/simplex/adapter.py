@@ -664,7 +664,7 @@ def interactive_setup() -> None:
     """Minimal stdin wizard for ``hermes setup gateway`` → SimpleX.
 
     Prompts for the WebSocket URL and the optional allowlist / home channel.
-    Writes to ``~/.songshu/.env`` via ``zhenguo_cli.config``.
+    Writes to ``~/.songshu/.env`` via ``songshu_cli.config``.
     """
     print()
     print("SimpleX Chat setup")
@@ -675,9 +675,9 @@ def interactive_setup() -> None:
     print()
 
     try:
-        from zhenguo_cli.config import get_env_value, save_env_value
+        from songshu_cli.config import get_env_value, save_env_value
     except ImportError:
-        print("zhenguo_cli.config not available; set SIMPLEX_* vars manually in ~/.songshu/.env")
+        print("songshu_cli.config not available; set SIMPLEX_* vars manually in ~/.songshu/.env")
         return
 
     def _prompt(var: str, prompt: str, *, secret: bool = False) -> None:

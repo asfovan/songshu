@@ -60,7 +60,7 @@ _SENSITIVE_BODY_KEYS = frozenset({
 # mid-session.  ON by default — secure default per issue #17691. Users who
 # need raw credential values in tool output (e.g. working on the redactor
 # itself) can opt out via `security.redact_secrets: false` in config.yaml
-# (bridged to this env var in zhenguo_cli/main.py, gateway/run.py, and
+# (bridged to this env var in songshu_cli/main.py, gateway/run.py, and
 # cli.py) or `SONGSHU_REDACT_SECRETS=false` in ~/.songshu/.env.
 # Legacy HERMES_REDACT_SECRETS is honored as a back-compat fallback so
 # pre-rename .env files keep working. An opt-out warning is logged at

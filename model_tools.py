@@ -186,13 +186,13 @@ discover_builtin_tools()
 #
 # Each entry point now runs discovery explicitly at its own startup:
 #   - gateway/run.py            -> start_gateway() uses run_in_executor
-#   - cli.py, zhenguo_cli/*      -> inline on startup (no event loop)
+#   - cli.py, songshu_cli/*      -> inline on startup (no event loop)
 #   - tui_gateway/server.py     -> inline on startup (no event loop)
 #   - acp_adapter/server.py     -> asyncio.to_thread on session init
 
 # Plugin tool discovery (user/project/pip plugins)
 try:
-    from zhenguo_cli.plugins import discover_plugins
+    from songshu_cli.plugins import discover_plugins
     discover_plugins()
 except Exception as e:
     logger.debug("Plugin discovery failed: %s", e)
@@ -286,7 +286,7 @@ def get_tool_definitions(
     # invalidate hook on every config-writer.
     if quiet_mode:
         try:
-            from zhenguo_cli.config import get_config_path
+            from songshu_cli.config import get_config_path
             cfg_path = get_config_path()
             cfg_stat = cfg_path.stat()
             cfg_fp = (cfg_stat.st_mtime_ns, cfg_stat.st_size)
@@ -378,6 +378,24 @@ def _compute_tool_definitions(
 
     # Ask the registry for schemas (only returns tools whose check_fn passes)
     filtered_tools = registry.get_definitions(tools_to_include, quiet=quiet_mode)
+
+    # Defensive guard for test/runtime module reloads: registry entries hold
+    # the check_fn object captured at registration time, while terminal config
+    # tests and plugin reload paths can mutate/reload tools.terminal_tool in
+    # the live module graph. Re-check the current module before exposing the
+    # shell tool.
+    if "terminal" in tools_to_include:
+        try:
+            from tools.terminal_tool import check_terminal_requirements
+            terminal_available = bool(check_terminal_requirements())
+        except Exception:
+            terminal_available = False
+        if not terminal_available:
+            filtered_tools = [
+                td
+                for td in filtered_tools
+                if td.get("function", {}).get("name") != "terminal"
+            ]
 
     # The set of tool names that actually passed check_fn filtering.
     # Use this (not tools_to_include) for any downstream schema that references
@@ -701,7 +719,7 @@ def handle_function_call(
         if not skip_pre_tool_call_hook:
             block_message: Optional[str] = None
             try:
-                from zhenguo_cli.plugins import get_pre_tool_call_block_message
+                from songshu_cli.plugins import get_pre_tool_call_block_message
                 block_message = get_pre_tool_call_block_message(
                     function_name,
                     function_args,
@@ -750,7 +768,7 @@ def handle_function_call(
         duration_ms = int((time.monotonic() - _dispatch_start) * 1000)
 
         try:
-            from zhenguo_cli.plugins import invoke_hook
+            from songshu_cli.plugins import invoke_hook
             invoke_hook(
                 "post_tool_call",
                 tool_name=function_name,
@@ -771,7 +789,7 @@ def handle_function_call(
         # is appended back into conversation context. Fail-open; the first
         # valid string return wins; non-string returns are ignored.
         try:
-            from zhenguo_cli.plugins import invoke_hook
+            from songshu_cli.plugins import invoke_hook
             hook_results = invoke_hook(
                 "transform_tool_result",
                 tool_name=function_name,

@@ -30,8 +30,8 @@ def hermes_env(tmp_path, monkeypatch):
 
     # Reload modules that cache get_songshu_home() at import time.
     import importlib
-    import zhenguo_constants
-    importlib.reload(zhenguo_constants)
+    import songshu_constants
+    importlib.reload(songshu_constants)
     import cron.jobs
     importlib.reload(cron.jobs)
     import cron.scheduler

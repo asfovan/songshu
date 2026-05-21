@@ -300,7 +300,7 @@ def build_session_context_prompt(
     lines.append("")
     lines.append("**Delivery options for scheduled tasks:**")
 
-    from zhenguo_constants import display_songshu_home
+    from songshu_constants import display_songshu_home
 
     # Origin delivery
     if context.source.platform == Platform.LOCAL:
@@ -584,7 +584,7 @@ class SessionStore:
         # Initialize SQLite session database
         self._db = None
         try:
-            from zhenguo_state import SessionDB
+            from songshu_state import SessionDB
             self._db = SessionDB()
         except Exception as e:
             print(f"[gateway] Warning: SQLite session store unavailable, falling back to JSONL: {e}")

@@ -11,7 +11,7 @@ const DESIGN_SYSTEM_PACKAGE = "@no" + "us-research/ui";
 
 /**
  * In production the Python `songshu dashboard` server injects a one-shot
- * session token into `index.html` (see `zhenguo_cli/web_server.py`). The
+ * session token into `index.html` (see `songshu_cli/web_server.py`). The
  * Vite dev server serves its own `index.html`, so unless we forward that
  * token, every protected `/api/*` call 401s.
  *
@@ -96,7 +96,7 @@ export default defineConfig({
     ],
   },
   build: {
-    outDir: "../zhenguo_cli/web_dist",
+    outDir: "../songshu_cli/web_dist",
     emptyOutDir: true,
   },
   server: {

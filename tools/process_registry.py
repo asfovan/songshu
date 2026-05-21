@@ -45,7 +45,7 @@ from tools.environments.local import _find_shell, _resolve_safe_cwd, _sanitize_s
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from zhenguo_cli.config import get_songshu_home
+from songshu_cli.config import get_songshu_home
 
 logger = logging.getLogger(__name__)
 

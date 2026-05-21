@@ -13,12 +13,12 @@ Usage::
     songshu-acp
 """
 
-# IMPORTANT: zhenguo_bootstrap must be the very first import — UTF-8 stdio
-# on Windows.  No-op on POSIX.  See zhenguo_bootstrap.py for full rationale.
+# IMPORTANT: songshu_bootstrap must be the very first import — UTF-8 stdio
+# on Windows.  No-op on POSIX.  See songshu_bootstrap.py for full rationale.
 try:
-    import zhenguo_bootstrap  # noqa: F401
+    import songshu_bootstrap  # noqa: F401
 except ModuleNotFoundError:
-    # Graceful fallback when zhenguo_bootstrap isn't registered in the venv
+    # Graceful fallback when songshu_bootstrap isn't registered in the venv
     # yet — happens during partial ``hermes update`` where git-reset landed
     # new code but ``uv pip install -e .`` didn't finish.  Missing bootstrap
     # means UTF-8 stdio setup is skipped on Windows; POSIX is unaffected.
@@ -29,7 +29,7 @@ import asyncio
 import logging
 import sys
 from pathlib import Path
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 
 
 # Methods clients send as periodic liveness probes. They are not part of the
@@ -95,7 +95,7 @@ def _setup_logging() -> None:
 
 def _load_env() -> None:
     """Load .env from SONGSHU_HOME."""
-    from zhenguo_cli.env_loader import load_hermes_dotenv
+    from songshu_cli.env_loader import load_hermes_dotenv
 
     hermes_home = get_songshu_home()
     loaded = load_hermes_dotenv(hermes_home=hermes_home)
@@ -142,7 +142,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _print_version() -> None:
-    from zhenguo_cli import __version__ as zhenguo_version
+    from songshu_cli import __version__ as zhenguo_version
 
     print(zhenguo_version)
 
@@ -155,7 +155,7 @@ def _run_check() -> None:
 
 
 def _run_setup() -> None:
-    from zhenguo_cli.main import main as zhenguo_main
+    from songshu_cli.main import main as zhenguo_main
 
     old_argv = sys.argv[:]
     try:

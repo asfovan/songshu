@@ -105,7 +105,7 @@ def _get_token_dir() -> Path:
     Layout: ``SONGSHU_HOME/mcp-tokens/``
     """
     try:
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
         base = Path(get_songshu_home())
     except ImportError:
         base = Path(os.environ.get("SONGSHU_HOME", str(Path.home() / ".songshu")))

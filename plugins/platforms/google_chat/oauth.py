@@ -73,9 +73,9 @@ logger = logging.getLogger("gateway.platforms.google_chat_user_oauth")
 # Use the project's SONGSHU_HOME helper so the token follows the user's
 # profile (e.g. tests can override via SONGSHU_HOME=/tmp/...).
 try:
-    from zhenguo_constants import display_songshu_home, get_songshu_home
+    from songshu_constants import display_songshu_home, get_songshu_home
 except (ModuleNotFoundError, ImportError):
-    # Fallback for environments where zhenguo_constants isn't importable
+    # Fallback for environments where songshu_constants isn't importable
     # (mirrors the same fallback used by the google-workspace skill's
     # _hermes_home.py shim).
     def get_songshu_home() -> Path:

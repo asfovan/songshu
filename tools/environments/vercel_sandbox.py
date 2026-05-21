@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any
 
 import httpx
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 from tools.environments.base import (
     BaseEnvironment,
     _ThreadedProcessHandle,

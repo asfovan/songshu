@@ -340,7 +340,7 @@ def _resolve_path(cwd: Path, target: str, *, allowed_root: Path | None = None) -
 
 
 def _ensure_reference_path_allowed(path: Path) -> None:
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
     home = Path(os.path.expanduser("~")).resolve()
     hermes_home = get_songshu_home().resolve()
 

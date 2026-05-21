@@ -164,7 +164,7 @@ def resolve_aspect_ratio(value: Optional[str]) -> str:
 
 def _images_cache_dir() -> Path:
     """Return ``$SONGSHU_HOME/cache/images/``, creating parents as needed."""
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
 
     path = get_songshu_home() / "cache" / "images"
     path.mkdir(parents=True, exist_ok=True)

@@ -115,7 +115,7 @@ def _run_brv(args: List[str], timeout: int = _QUERY_TIMEOUT,
 
 def _get_brv_cwd() -> Path:
     """Profile-scoped working directory for the brv context tree."""
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
     return get_songshu_home() / "byterover"
 
 

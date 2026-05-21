@@ -62,7 +62,7 @@ except ImportError:
 def _get_sessions_dir() -> Path:
     """Return the sessions directory using SONGSHU_HOME."""
     try:
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
         return get_songshu_home() / "sessions"
     except ImportError:
         return Path(os.environ.get("SONGSHU_HOME", Path.home() / ".songshu")) / "sessions"
@@ -71,7 +71,7 @@ def _get_sessions_dir() -> Path:
 def _get_session_db():
     """Get a SessionDB instance for reading message transcripts."""
     try:
-        from zhenguo_state import SessionDB
+        from songshu_state import SessionDB
         return SessionDB()
     except Exception as e:
         logger.debug("SessionDB unavailable: %s", e)
@@ -98,7 +98,7 @@ def _load_sessions_index() -> dict:
 def _load_channel_directory() -> dict:
     """Load the cached channel directory for available targets."""
     try:
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
         directory_file = get_songshu_home() / "channel_directory.json"
     except ImportError:
         directory_file = Path(
@@ -362,7 +362,7 @@ class EventBridge:
 
         # Check if state.db has changed
         try:
-            from zhenguo_constants import get_songshu_home
+            from songshu_constants import get_songshu_home
             db_file = get_songshu_home() / "state.db"
         except ImportError:
             db_file = Path(os.environ.get("SONGSHU_HOME", Path.home() / ".songshu")) / "state.db"

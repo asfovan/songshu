@@ -26,7 +26,7 @@ def hermes_home(tmp_path, monkeypatch):
     monkeypatch.setenv("SONGSHU_HOME", str(home))
 
     # Bust the goal-module DB cache so it re-resolves SONGSHU_HOME.
-    from zhenguo_cli import goals
+    from songshu_cli import goals
 
     goals._DB_CACHE.clear()
     yield home
@@ -38,8 +38,8 @@ def server(hermes_home):
     with patch.dict(
         "sys.modules",
         {
-            "zhenguo_cli.env_loader": MagicMock(),
-            "zhenguo_cli.banner": MagicMock(),
+            "songshu_cli.env_loader": MagicMock(),
+            "songshu_cli.banner": MagicMock(),
         },
     ):
         mod = importlib.import_module("tui_gateway.server")
@@ -108,7 +108,7 @@ def test_goal_set_returns_send_with_notice(server, session):
     assert "20-turn budget" in result["notice"]
 
     # Persisted in SessionDB
-    from zhenguo_cli.goals import GoalManager
+    from songshu_cli.goals import GoalManager
 
     mgr = GoalManager(session_key)
     assert mgr.state is not None
@@ -123,7 +123,7 @@ def test_goal_pause_after_set(server, session):
     assert r["result"]["type"] == "exec"
     assert "paused" in r["result"]["output"].lower()
 
-    from zhenguo_cli.goals import GoalManager
+    from songshu_cli.goals import GoalManager
 
     assert GoalManager(session_key).state.status == "paused"
 
@@ -136,7 +136,7 @@ def test_goal_resume_reactivates(server, session):
     assert r["result"]["type"] == "exec"
     assert "resumed" in r["result"]["output"].lower()
 
-    from zhenguo_cli.goals import GoalManager
+    from songshu_cli.goals import GoalManager
 
     assert GoalManager(session_key).state.status == "active"
 
@@ -148,7 +148,7 @@ def test_goal_clear_removes_active_goal(server, session):
     assert r["result"]["type"] == "exec"
     assert "cleared" in r["result"]["output"].lower()
 
-    from zhenguo_cli.goals import GoalManager
+    from songshu_cli.goals import GoalManager
 
     # After clear the row is marked status=cleared (kept for audit);
     # ``has_goal()`` / ``is_active()`` return False so the goal loop

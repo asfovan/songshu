@@ -6,7 +6,7 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-@IDENTITY_BLOCK@ExecStart=@CMD_PATH@ -m zhenguo_cli.main@PROFILE_ARG@ gateway run --replace
+@IDENTITY_BLOCK@ExecStart=@CMD_PATH@ -m songshu_cli.main@PROFILE_ARG@ gateway run --replace
 WorkingDirectory=@INSTALL_DIR@
 @SYSTEM_ENV_BLOCK@Environment="PATH=@PATH@"
 Environment="VIRTUAL_ENV=@VIRTUAL_ENV@"

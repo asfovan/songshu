@@ -248,7 +248,7 @@ class TestConfigMigration:
         monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         # Re-import to pick up the new SONGSHU_HOME
         import importlib
-        import zhenguo_cli.config as cfg_mod
+        import songshu_cli.config as cfg_mod
         importlib.reload(cfg_mod)
 
         result = cfg_mod.migrate_config(interactive=False, quiet=True)
@@ -274,7 +274,7 @@ class TestConfigMigration:
 
         monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         import importlib
-        import zhenguo_cli.config as cfg_mod
+        import songshu_cli.config as cfg_mod
         importlib.reload(cfg_mod)
 
         cfg_mod.migrate_config(interactive=False, quiet=True)

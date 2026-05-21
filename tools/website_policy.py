@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 
 logger = logging.getLogger(__name__)
 

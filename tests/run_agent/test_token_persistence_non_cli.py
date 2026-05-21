@@ -73,9 +73,9 @@ def test_session_search_lazily_opens_db_when_entrypoint_did_not_pass_one(monkeyp
         def __new__(cls):
             return sentinel_db
 
-    zhenguo_state = ModuleType("zhenguo_state")
-    zhenguo_state.SessionDB = FakeSessionDB
-    monkeypatch.setitem(sys.modules, "zhenguo_state", zhenguo_state)
+    songshu_state = ModuleType("songshu_state")
+    songshu_state.SessionDB = FakeSessionDB
+    monkeypatch.setitem(sys.modules, "songshu_state", songshu_state)
 
     session_search_mod = ModuleType("tools.session_search_tool")
 

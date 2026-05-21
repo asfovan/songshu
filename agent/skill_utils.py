@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from zhenguo_constants import get_config_path, get_skills_dir
+from songshu_constants import get_config_path, get_skills_dir
 
 logger = logging.getLogger(__name__)
 
@@ -293,7 +293,7 @@ def get_external_skills_dirs() -> List[Path]:
     if not isinstance(raw_dirs, list):
         return []
 
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
 
     hermes_home = get_songshu_home()
     local_skills = get_skills_dir().resolve()

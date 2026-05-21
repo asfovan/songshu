@@ -44,7 +44,7 @@ def _load_config() -> dict:
     individual keys.  This avoids a silent failure when the JSON file exists
     but is missing fields like ``api_key`` that the user set in ``.env``.
     """
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
 
     config = {
         "api_key": os.environ.get("MEM0_API_KEY", ""),

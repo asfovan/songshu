@@ -1421,9 +1421,9 @@ function Invoke-SetupWizard {
     
     # Run songshu setup using the venv Python directly (no activation needed)
     if (-not $NoVenv) {
-        & ".\venv\Scripts\python.exe" -m zhenguo_cli.main setup
+        & ".\venv\Scripts\python.exe" -m songshu_cli.main setup
     } else {
-        python -m zhenguo_cli.main setup
+        python -m songshu_cli.main setup
     }
     
     Pop-Location

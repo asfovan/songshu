@@ -31,16 +31,16 @@ consumer calls `get_provider_profile()` or `list_providers()`. See
 The registry is populated on first access. After that, every downstream
 layer reads from it:
 
-- `zhenguo_cli/auth.py` extends `PROVIDER_REGISTRY` with every api-key
+- `songshu_cli/auth.py` extends `PROVIDER_REGISTRY` with every api-key
   profile it sees (skipping `copilot`, `kimi-coding`, `kimi-coding-cn`,
   `zai`, `openrouter`, `custom` — those need bespoke token resolution).
-- `zhenguo_cli/models.py` extends `CANONICAL_PROVIDERS` and calls
+- `songshu_cli/models.py` extends `CANONICAL_PROVIDERS` and calls
   `profile.fetch_models()` inside `provider_model_ids()`.
-- `zhenguo_cli/doctor.py` adds a `/models` health check for each
+- `songshu_cli/doctor.py` adds a `/models` health check for each
   `auth_type="api_key"` profile.
-- `zhenguo_cli/config.py` injects every `env_var` into
+- `songshu_cli/config.py` injects every `env_var` into
   `OPTIONAL_ENV_VARS` so the setup wizard knows about it.
-- `zhenguo_cli/runtime_provider.py` reads `profile.api_mode` as a fallback
+- `songshu_cli/runtime_provider.py` reads `profile.api_mode` as a fallback
   when URL detection finds nothing.
 - `agent/model_metadata.py` maps hostname → provider via
   `profile.get_hostname()`.

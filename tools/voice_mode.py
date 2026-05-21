@@ -49,7 +49,7 @@ def _audio_available() -> bool:
         return False
 
 
-from zhenguo_constants import is_termux as _is_termux_environment
+from songshu_constants import is_termux as _is_termux_environment
 
 
 def _voice_capture_install_hint() -> str:
