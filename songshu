@@ -4,6 +4,6 @@ ZhenGuo CLI launcher.
 """
 
 if __name__ == "__main__":
-    from zhenguo_cli.main import main
+    from songshu_cli.main import main
 
     main()

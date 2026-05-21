@@ -24,7 +24,7 @@ except ImportError:
 from pathlib import Path
 from typing import Callable
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 from tools.environments.base import _file_mtime_key
 
 logger = logging.getLogger(__name__)

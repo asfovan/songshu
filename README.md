@@ -8,7 +8,7 @@ The current repository has completed the core Z-series reduction work and is now
 
 ## Current Scope
 
-- Python package: `zhenguo_cli`
+- Python package: `songshu_cli`
 - Primary CLI: `songshu`
 - Data directory: `~/.songshu`
 - Dashboard frontend: `web/`

@@ -30,8 +30,8 @@ def _isolate_hermes_home(tmp_path, monkeypatch):
     """Redirect SONGSHU_HOME to a temp directory."""
     monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     try:
-        import zhenguo_constants
-        monkeypatch.setattr(zhenguo_constants, "get_songshu_home", lambda: tmp_path)
+        import songshu_constants
+        monkeypatch.setattr(songshu_constants, "get_songshu_home", lambda: tmp_path)
     except (ImportError, AttributeError):
         pass
     return tmp_path
@@ -123,7 +123,7 @@ def populated_sessions_dir(sessions_dir, sample_sessions):
 
 
 def _create_test_db(db_path, session_id, messages):
-    """Create a minimal SQLite DB mimicking zhenguo_state schema."""
+    """Create a minimal SQLite DB mimicking songshu_state schema."""
     conn = sqlite3.connect(str(db_path))
     conn.execute("""
         CREATE TABLE IF NOT EXISTS sessions (
@@ -1011,7 +1011,7 @@ class TestCliIntegration:
 
         import argparse
         args = argparse.Namespace(mcp_action="serve", verbose=True)
-        from zhenguo_cli.mcp_config import mcp_command
+        from songshu_cli.mcp_config import mcp_command
         mcp_command(args)
         mock_run.assert_called_once_with(verbose=True)
 

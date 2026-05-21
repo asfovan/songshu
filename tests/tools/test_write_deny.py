@@ -37,7 +37,7 @@ class TestWriteDenyExactPaths:
         # ``~/.songshu``) must be write-denied. The hermetic test conftest
         # points SONGSHU_HOME at a tempdir — resolve via get_songshu_home()
         # to match the denylist.
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
         path = str(get_songshu_home() / ".env")
         assert _is_write_denied(path) is True
 

@@ -22,10 +22,10 @@ def _restore_stdout():
 @pytest.fixture()
 def server():
     with patch.dict("sys.modules", {
-        "zhenguo_constants": MagicMock(get_songshu_home=MagicMock(return_value="/tmp/hermes_test")),
-        "zhenguo_cli.env_loader": MagicMock(),
-        "zhenguo_cli.banner": MagicMock(),
-        "zhenguo_state": MagicMock(),
+        "songshu_constants": MagicMock(get_songshu_home=MagicMock(return_value="/tmp/hermes_test")),
+        "songshu_cli.env_loader": MagicMock(),
+        "songshu_cli.banner": MagicMock(),
+        "songshu_state": MagicMock(),
     }):
         import importlib
         mod = importlib.import_module("tui_gateway.server")
@@ -407,7 +407,7 @@ def test_slash_exec_handles_plugin_commands_in_live_gateway(server):
     server._sessions[sid] = {"session_key": sid, "agent": None, "slash_worker": worker}
 
     with patch(
-        "zhenguo_cli.plugins.get_plugin_command_handler",
+        "songshu_cli.plugins.get_plugin_command_handler",
         lambda name: (lambda arg: f"plugin:{arg}") if name == "plugin-cmd" else None,
     ):
         resp = server.handle_request({
@@ -437,7 +437,7 @@ def test_slash_exec_plugin_lookup_failure_falls_back_to_worker(server):
     server._sessions[sid] = {"session_key": sid, "agent": None, "slash_worker": worker}
 
     with patch(
-        "zhenguo_cli.plugins.get_plugin_command_handler",
+        "songshu_cli.plugins.get_plugin_command_handler",
         side_effect=RuntimeError("discovery boom"),
     ):
         resp = server.handle_request({
@@ -470,7 +470,7 @@ def test_slash_exec_plugin_handler_error_returns_output(server):
     server._sessions[sid] = {"session_key": sid, "agent": None, "slash_worker": worker}
 
     with patch(
-        "zhenguo_cli.plugins.get_plugin_command_handler",
+        "songshu_cli.plugins.get_plugin_command_handler",
         lambda name: handler if name == "plugin-cmd" else None,
     ):
         resp = server.handle_request({
@@ -692,7 +692,7 @@ def test_command_dispatch_awaits_async_plugin_handler(server):
         return f"async:{arg}"
 
     with patch(
-        "zhenguo_cli.plugins.get_plugin_command_handler",
+        "songshu_cli.plugins.get_plugin_command_handler",
         lambda name: _handler if name == "async-cmd" else None,
     ):
         resp = server.handle_request({

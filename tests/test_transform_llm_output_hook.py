@@ -19,8 +19,8 @@ from pathlib import Path
 
 import yaml
 
-import zhenguo_cli.plugins as plugins_mod
-from zhenguo_cli.plugins import PluginManager, VALID_HOOKS
+import songshu_cli.plugins as plugins_mod
+from songshu_cli.plugins import PluginManager, VALID_HOOKS
 
 
 def _make_enabled_plugin(hermes_home: Path, name: str, register_body: str) -> Path:

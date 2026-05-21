@@ -58,7 +58,7 @@ def main():
     os.environ["SONGSHU_HOME"] = home
     os.environ["HOME"] = home
     sys.path.insert(0, WT)
-    from zhenguo_cli import kanban_db as kb
+    from songshu_cli import kanban_db as kb
 
     kb.init_db()
 

@@ -8,7 +8,7 @@ history.
 """
 from __future__ import annotations
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 
 import copy
 import json
@@ -45,7 +45,7 @@ def _translate_acp_cwd(cwd: str) -> str:
     sessions all agree on the usable workspace. Native Linux/macOS keeps the
     original cwd unchanged.
     """
-    from zhenguo_constants import is_wsl
+    from songshu_constants import is_wsl
 
     if not is_wsl():
         return cwd
@@ -412,7 +412,7 @@ class SessionManager:
         if self._db_instance is not None:
             return self._db_instance
         try:
-            from zhenguo_state import SessionDB
+            from songshu_state import SessionDB
             hermes_home = get_songshu_home()
             self._db_instance = SessionDB(db_path=hermes_home / "state.db")
             return self._db_instance
@@ -574,8 +574,8 @@ class SessionManager:
             return self._agent_factory()
 
         from run_agent import AIAgent
-        from zhenguo_cli.config import load_config
-        from zhenguo_cli.runtime_provider import resolve_runtime_provider
+        from songshu_cli.config import load_config
+        from songshu_cli.runtime_provider import resolve_runtime_provider
 
         config = load_config()
         model_cfg = config.get("model")

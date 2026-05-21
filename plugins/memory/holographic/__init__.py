@@ -26,7 +26,7 @@ from agent.memory_provider import MemoryProvider
 from tools.registry import tool_error
 from .store import MemoryStore
 from .retrieval import FactRetriever
-from zhenguo_cli.config import cfg_get
+from songshu_cli.config import cfg_get
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +95,7 @@ FACT_FEEDBACK_SCHEMA = {
 # ---------------------------------------------------------------------------
 
 def _load_plugin_config() -> dict:
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
     config_path = get_songshu_home() / "config.yaml"
     if not config_path.exists():
         return {}
@@ -146,7 +146,7 @@ class HolographicMemoryProvider(MemoryProvider):
             pass
 
     def get_config_schema(self):
-        from zhenguo_constants import display_songshu_home
+        from songshu_constants import display_songshu_home
         _default_db = f"{display_songshu_home()}/memory_store.db"
         return [
             {"key": "db_path", "description": "SQLite database path", "default": _default_db},
@@ -156,7 +156,7 @@ class HolographicMemoryProvider(MemoryProvider):
         ]
 
     def initialize(self, session_id: str, **kwargs) -> None:
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
         _hermes_home = str(get_songshu_home())
         _default_db = _hermes_home + "/memory_store.db"
         db_path = self._config.get("db_path", _default_db)

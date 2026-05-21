@@ -14,7 +14,7 @@ from datetime import datetime
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Any
 
-from zhenguo_cli.config import get_songshu_home
+from songshu_cli.config import get_songshu_home
 
 logger = logging.getLogger(__name__)
 

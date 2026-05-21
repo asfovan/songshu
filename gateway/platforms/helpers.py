@@ -225,7 +225,7 @@ class ThreadParticipationTracker:
         }
 
     def _state_path(self) -> Path:
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
         return get_songshu_home() / f"{self._platform}_threads.json"
 
     def _load(self) -> list[str]:

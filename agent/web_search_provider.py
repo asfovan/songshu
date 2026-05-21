@@ -196,7 +196,7 @@ class WebSearchProvider(abc.ABC):
     def get_setup_schema(self) -> Dict[str, Any]:
         """Return provider metadata for the ``hermes tools`` picker.
 
-        Used by ``zhenguo_cli/tools_config.py`` to inject this provider as a
+        Used by ``songshu_cli/tools_config.py`` to inject this provider as a
         row in the Web Search / Web Extract picker. Shape::
 
             {

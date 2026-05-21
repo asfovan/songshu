@@ -75,7 +75,7 @@ def _send_imap_id(imap: "imaplib.IMAP4") -> None:
     """
     try:
         try:
-            from zhenguo_cli import __version__ as _zhenguo_version
+            from songshu_cli import __version__ as _zhenguo_version
         except Exception:  # noqa: BLE001 — keep ID best-effort if import fails
             _zhenguo_version = "0"
         imap.xatom(

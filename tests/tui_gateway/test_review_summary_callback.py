@@ -22,12 +22,12 @@ def server():
     with patch.dict(
         "sys.modules",
         {
-            "zhenguo_constants": MagicMock(
+            "songshu_constants": MagicMock(
                 get_songshu_home=MagicMock(return_value="/tmp/hermes_test_review_summary")
             ),
-            "zhenguo_cli.env_loader": MagicMock(),
-            "zhenguo_cli.banner": MagicMock(),
-            "zhenguo_state": MagicMock(),
+            "songshu_cli.env_loader": MagicMock(),
+            "songshu_cli.banner": MagicMock(),
+            "songshu_state": MagicMock(),
         },
     ):
         import importlib

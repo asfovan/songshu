@@ -163,7 +163,7 @@ class TestResolveProviderClientModelNormalization:
             "model": {"default": "zai/glm-5.1", "provider": "zai"},
         })
         with (
-            patch("zhenguo_cli.auth.resolve_api_key_provider_credentials", return_value={
+            patch("songshu_cli.auth.resolve_api_key_provider_credentials", return_value={
                 "api_key": "glm-key",
                 "base_url": "https://api.z.ai/api/paas/v4",
             }),
@@ -182,7 +182,7 @@ class TestResolveProviderClientModelNormalization:
             "model": {"default": "zai/glm-5.1", "provider": "zai"},
         })
         with (
-            patch("zhenguo_cli.auth.resolve_api_key_provider_credentials", return_value={
+            patch("songshu_cli.auth.resolve_api_key_provider_credentials", return_value={
                 "api_key": "glm-key",
                 "base_url": "https://api.z.ai/api/paas/v4",
             }),
@@ -204,7 +204,7 @@ class TestResolveVisionProviderClientModelNormalization:
             "model": {"default": "zai/glm-5.1", "provider": "zai"},
         })
         with (
-            patch("zhenguo_cli.auth.resolve_api_key_provider_credentials", return_value={
+            patch("songshu_cli.auth.resolve_api_key_provider_credentials", return_value={
                 "api_key": "glm-key",
                 "base_url": "https://api.z.ai/api/paas/v4",
             }),
@@ -265,7 +265,7 @@ class TestProvidersDictApiModeAnthropicMessages:
                 },
             },
         })
-        from zhenguo_cli.runtime_provider import _get_named_custom_provider
+        from songshu_cli.runtime_provider import _get_named_custom_provider
         entry = _get_named_custom_provider("myrelay")
         assert entry is not None
         assert entry.get("api_mode") == "anthropic_messages"
@@ -283,7 +283,7 @@ class TestProvidersDictApiModeAnthropicMessages:
                 },
             },
         })
-        from zhenguo_cli.runtime_provider import _get_named_custom_provider
+        from songshu_cli.runtime_provider import _get_named_custom_provider
         entry = _get_named_custom_provider("weird")
         assert entry is not None
         assert "api_mode" not in entry
@@ -299,7 +299,7 @@ class TestProvidersDictApiModeAnthropicMessages:
                 },
             },
         })
-        from zhenguo_cli.runtime_provider import _get_named_custom_provider
+        from songshu_cli.runtime_provider import _get_named_custom_provider
         entry = _get_named_custom_provider("localchat")
         assert entry is not None
         assert "api_mode" not in entry

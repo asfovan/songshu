@@ -10,7 +10,7 @@ Subcommands:
 - ``list`` — print the registry of supported servers.
 
 The handlers are kept here (rather than in
-``zhenguo_cli/main.py``) so the LSP module ships self-contained.
+``songshu_cli/main.py``) so the LSP module ships self-contained.
 """
 from __future__ import annotations
 

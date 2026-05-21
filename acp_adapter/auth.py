@@ -11,7 +11,7 @@ TERMINAL_SETUP_AUTH_METHOD_ID = "zhenguo-setup"
 def detect_provider() -> Optional[str]:
     """Resolve the active songshu runtime provider, or None if unavailable."""
     try:
-        from zhenguo_cli.runtime_provider import resolve_runtime_provider
+        from songshu_cli.runtime_provider import resolve_runtime_provider
         runtime = resolve_runtime_provider()
         api_key = runtime.get("api_key")
         provider = runtime.get("provider")

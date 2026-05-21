@@ -45,11 +45,11 @@ from utils import base_url_host_matches, base_url_hostname
 import fire
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn, TimeRemainingColumn
 from rich.console import Console
-from zhenguo_constants import OPENROUTER_BASE_URL, get_songshu_home
+from songshu_constants import OPENROUTER_BASE_URL, get_songshu_home
 from agent.retry_utils import jittered_backoff
 
 # Load .env from SONGSHU_HOME first, then project root as a dev fallback.
-from zhenguo_cli.env_loader import load_hermes_dotenv
+from songshu_cli.env_loader import load_hermes_dotenv
 
 _hermes_home = get_songshu_home()
 _project_env = Path(__file__).parent / ".env"

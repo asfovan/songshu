@@ -10,8 +10,8 @@ protocols under one base URL + one API key:
                                                canonical body shape)
 
 The per-model api_mode dispatch lives in
-``zhenguo_cli.models.songshu_api_model_api_mode`` and is invoked by
-``zhenguo_cli.runtime_provider._resolve_runtime_from_pool_entry`` —
+``songshu_cli.models.songshu_api_model_api_mode`` and is invoked by
+``songshu_cli.runtime_provider._resolve_runtime_from_pool_entry`` —
 same pattern as Azure Foundry / Copilot / OpenCode.
 
 ``fetch_models`` is intentionally a no-op: the gateway is not guaranteed

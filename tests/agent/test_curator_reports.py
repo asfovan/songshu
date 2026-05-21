@@ -25,8 +25,8 @@ def curator_env(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     import importlib
-    import zhenguo_constants
-    importlib.reload(zhenguo_constants)
+    import songshu_constants
+    importlib.reload(songshu_constants)
     from agent import curator
     importlib.reload(curator)
     from tools import skill_usage

@@ -470,7 +470,7 @@ sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
 
 from gateway.config import Platform, PlatformConfig
 from gateway.session import SessionSource, build_session_key
-from zhenguo_constants import get_zhenguo_dir
+from songshu_constants import get_zhenguo_dir
 
 
 GATEWAY_SECRET_CAPTURE_UNSUPPORTED_MESSAGE = (
@@ -1664,7 +1664,7 @@ class BasePlatformAdapter(ABC):
         auto-deletion.  Non-fatal if config is unreadable.
         """
         try:
-            from zhenguo_cli.config import load_config as _load_config
+            from songshu_cli.config import load_config as _load_config
         except Exception:
             return 0
         try:
@@ -2849,7 +2849,7 @@ class BasePlatformAdapter(ABC):
             # session lifecycle and its cleanup races with the running task
             # (see PR #4926).
             cmd = event.get_command()
-            from zhenguo_cli.commands import should_bypass_active_session
+            from songshu_cli.commands import should_bypass_active_session
 
             if should_bypass_active_session(cmd):
                 # /stop, /new, /reset must cancel the in-flight adapter task

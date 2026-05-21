@@ -26,7 +26,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 import yaml
 
-from zhenguo_cli.config import get_songshu_home
+from songshu_cli.config import get_songshu_home
 
 
 HOOKS_DIR = get_songshu_home() / "hooks"

@@ -184,7 +184,7 @@ _MODELS_DEV_TO_PROVIDER: Optional[Dict[str, str]] = None
 
 def _get_cache_path() -> Path:
     """Return path to disk cache file."""
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
     return get_songshu_home() / "models_dev_cache.json"
 
 
@@ -511,7 +511,7 @@ def list_provider_models(provider: str) -> List[str]:
 
     Returns an empty list if the provider is unknown or has no data.
     """
-    from zhenguo_cli.models import normalize_provider
+    from songshu_cli.models import normalize_provider
     provider = normalize_provider(provider) or provider
     
     models = _get_provider_models(provider)

@@ -1756,12 +1756,12 @@ install_node_deps() {
     fi
 
     # Build dashboard web UI (so the systemd dashboard unit's --skip-build can
-    # find zhenguo_cli/web_dist/ on first start). Doing this in install_node_deps
+    # find songshu_cli/web_dist/ on first start). Doing this in install_node_deps
     # keeps web/ symmetric with root and ui-tui — and means users who answer
     # "no" to the dashboard prompt later can still run `songshu dashboard
     # install` without falling back to the dashboard_service.py safety-net
     # rebuild.  maybe_start_dashboard re-checks this as a safety net.
-    if [ -f "$INSTALL_DIR/web/package.json" ] && [ ! -f "$INSTALL_DIR/zhenguo_cli/web_dist/index.html" ]; then
+    if [ -f "$INSTALL_DIR/web/package.json" ] && [ ! -f "$INSTALL_DIR/songshu_cli/web_dist/index.html" ]; then
         log_info "Building dashboard web UI (one-time, ~30s)..."
         (
             cd "$INSTALL_DIR/web" \
@@ -1799,9 +1799,9 @@ run_setup_wizard() {
     # Run songshu setup using the venv Python directly (no activation needed).
     # Redirect stdin from /dev/tty so interactive prompts work when piped from curl.
     if [ "$USE_VENV" = true ]; then
-        "$INSTALL_DIR/venv/bin/python" -m zhenguo_cli.main setup < /dev/tty
+        "$INSTALL_DIR/venv/bin/python" -m songshu_cli.main setup < /dev/tty
     else
-        python -m zhenguo_cli.main setup < /dev/tty
+        python -m songshu_cli.main setup < /dev/tty
     fi
 }
 
@@ -1926,7 +1926,7 @@ maybe_start_dashboard() {
     # missing here (e.g. install_node_deps was skipped via --ensure or the
     # build failed earlier), try once more before the systemd unit's
     # --skip-build can crashloop.  --silent dropped so real npm errors show.
-    if [ -f "$INSTALL_DIR/web/package.json" ] && [ ! -f "$INSTALL_DIR/zhenguo_cli/web_dist/index.html" ]; then
+    if [ -f "$INSTALL_DIR/web/package.json" ] && [ ! -f "$INSTALL_DIR/songshu_cli/web_dist/index.html" ]; then
         if command -v npm &> /dev/null; then
             log_info "Building web UI (one-time, ~30s)..."
             (
@@ -2125,7 +2125,7 @@ postinstall_mode() {
         "$SONGSHU_CMD" setup
     else
         log_warn "songshu command not found on PATH"
-        log_info "Try: python -m zhenguo_cli.main setup"
+        log_info "Try: python -m songshu_cli.main setup"
     fi
 }
 

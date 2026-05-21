@@ -536,10 +536,10 @@ def validate_config(config) -> bool:
 def interactive_setup() -> None:
     """Interactive `hermes gateway setup` flow for the IRC platform.
 
-    Lazy-imports ``zhenguo_cli.setup`` helpers so the plugin stays importable
+    Lazy-imports ``songshu_cli.setup`` helpers so the plugin stays importable
     in non-CLI contexts (gateway runtime, tests).
     """
-    from zhenguo_cli.setup import (
+    from songshu_cli.setup import (
         prompt,
         prompt_yes_no,
         save_env_value,

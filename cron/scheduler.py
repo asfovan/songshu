@@ -32,12 +32,12 @@ from typing import List, Optional
 
 # Add parent directory to path for imports BEFORE repo-level imports.
 # Without this, standalone invocations (e.g. after `hermes update` reloads
-# the module) fail with ModuleNotFoundError for zhenguo_time et al.
+# the module) fail with ModuleNotFoundError for songshu_time et al.
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from zhenguo_constants import get_songshu_home
-from zhenguo_cli.config import load_config, _expand_env_vars
-from zhenguo_time import now as _hermes_now
+from songshu_constants import get_songshu_home
+from songshu_cli.config import load_config, _expand_env_vars
+from songshu_time import now as _hermes_now
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,7 @@ def _resolve_cron_enabled_toolsets(job: dict, cfg: dict) -> list[str] | None:
     if per_job:
         return per_job
     try:
-        from zhenguo_cli.tools_config import _get_platform_tools  # lazy: avoid heavy import at cron module load
+        from songshu_cli.tools_config import _get_platform_tools  # lazy: avoid heavy import at cron module load
         return sorted(_get_platform_tools(cfg or {}, "cron"))
     except Exception as exc:
         logger.warning(
@@ -161,7 +161,7 @@ def _plugin_cron_env_var(platform_name: str) -> str:
     support without editing this module.
     """
     try:
-        from zhenguo_cli.plugins import discover_plugins
+        from songshu_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
         from gateway.platform_registry import platform_registry
         entry = platform_registry.get(platform_name.lower())
@@ -232,7 +232,7 @@ def _iter_home_target_platforms():
     for name in _HOME_TARGET_ENV_VARS:
         yield name
     try:
-        from zhenguo_cli.plugins import discover_plugins
+        from songshu_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
         from gateway.platform_registry import platform_registry
         for entry in platform_registry.plugin_entries():
@@ -718,7 +718,7 @@ def _run_job_script(script_path: str) -> tuple[bool, str]:
         (success, output) — on failure *output* contains the error message so the
         LLM can report the problem to the user.
     """
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
 
     scripts_dir = _get_songshu_home() / "scripts"
     scripts_dir.mkdir(parents=True, exist_ok=True)
@@ -1132,7 +1132,7 @@ def run_job(job: dict) -> tuple[bool, str, str, Optional[str]]:
     # and discoverable via session_search (same pattern as gateway/run.py).
     _session_db = None
     try:
-        from zhenguo_state import SessionDB
+        from songshu_state import SessionDB
         _session_db = SessionDB()
     except Exception as e:
         logger.debug("Job '%s': SQLite session store not available: %s", job.get("id", "?"), e)
@@ -1303,7 +1303,7 @@ def run_job(job: dict) -> tuple[bool, str, str, Optional[str]]:
 
         # Apply IPv4 preference if configured.
         try:
-            from zhenguo_constants import apply_ipv4_preference
+            from songshu_constants import apply_ipv4_preference
             _net_cfg = _cfg.get("network", {})
             if isinstance(_net_cfg, dict) and _net_cfg.get("force_ipv4"):
                 apply_ipv4_preference(force=True)
@@ -1311,7 +1311,7 @@ def run_job(job: dict) -> tuple[bool, str, str, Optional[str]]:
             pass
 
         # Reasoning config from config.yaml
-        from zhenguo_constants import parse_reasoning_effort
+        from songshu_constants import parse_reasoning_effort
         effort = str(_cfg.get("agent", {}).get("reasoning_effort", "")).strip()
         reasoning_config = parse_reasoning_effort(effort)
 
@@ -1338,11 +1338,11 @@ def run_job(job: dict) -> tuple[bool, str, str, Optional[str]]:
         # Provider routing
         pr = _cfg.get("provider_routing", {})
 
-        from zhenguo_cli.runtime_provider import (
+        from songshu_cli.runtime_provider import (
             resolve_runtime_provider,
             format_runtime_provider_error,
         )
-        from zhenguo_cli.auth import AuthError
+        from songshu_cli.auth import AuthError
         try:
             # Do not inject HERMES_INFERENCE_PROVIDER here. resolve_runtime_provider()
             # already prefers persisted config over stale shell/env overrides when

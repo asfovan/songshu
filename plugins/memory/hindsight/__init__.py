@@ -41,9 +41,9 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 from agent.memory_provider import MemoryProvider
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 from tools.registry import tool_error
-from zhenguo_cli.config import cfg_get
+from songshu_cli.config import cfg_get
 
 logger = logging.getLogger(__name__)
 
@@ -635,9 +635,9 @@ class HindsightMemoryProvider(MemoryProvider):
         import sys
         from pathlib import Path
 
-        from zhenguo_cli.config import save_config
+        from songshu_cli.config import save_config
 
-        from zhenguo_cli.memory_setup import _curses_select
+        from songshu_cli.memory_setup import _curses_select
 
         print("\n  Configuring Hindsight memory:\n")
 

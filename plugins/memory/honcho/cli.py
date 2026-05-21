@@ -10,9 +10,9 @@ import os
 import sys
 from pathlib import Path
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 from plugins.memory.honcho.client import resolve_active_host, resolve_config_path, HOST
-from zhenguo_cli.config import cfg_get
+from songshu_cli.config import cfg_get
 
 
 def clone_honcho_for_profile(profile_name: str) -> bool:
@@ -159,7 +159,7 @@ def cmd_sync(args) -> None:
     have one yet. Inherits settings from the default host block.
     """
     try:
-        from zhenguo_cli.profiles import list_profiles
+        from songshu_cli.profiles import list_profiles
         profiles = list_profiles()
     except Exception as e:
         print(f"  Could not list profiles: {e}\n")
@@ -204,7 +204,7 @@ def sync_honcho_profiles_quiet() -> int:
     Called from `hermes update` -- no output, no exceptions.
     """
     try:
-        from zhenguo_cli.profiles import list_profiles
+        from songshu_cli.profiles import list_profiles
         profiles = list_profiles()
     except Exception:
         return 0
@@ -541,7 +541,7 @@ def cmd_setup(args) -> None:
 
     # --- Auto-enable Honcho as memory provider in config.yaml ---
     try:
-        from zhenguo_cli.config import load_config, save_config
+        from songshu_cli.config import load_config, save_config
         hermes_config = load_config()
         hermes_config.setdefault("memory", {})["provider"] = "honcho"
         save_config(hermes_config)
@@ -590,7 +590,7 @@ def _active_profile_name() -> str:
     if _profile_override:
         return _profile_override
     try:
-        from zhenguo_cli.profiles import get_active_profile_name
+        from songshu_cli.profiles import get_active_profile_name
         return get_active_profile_name()
     except Exception:
         return "default"
@@ -602,7 +602,7 @@ def _all_profile_host_configs() -> list[tuple[str, str, dict]]:
     Reads honcho.json once and maps each profile to its host block.
     """
     try:
-        from zhenguo_cli.profiles import list_profiles
+        from songshu_cli.profiles import list_profiles
         profiles = list_profiles()
     except Exception:
         return [(_active_profile_name(), _host_key(), {})]
@@ -1315,7 +1315,7 @@ def honcho_command(args) -> None:
         # Redirect to memory setup — honcho setup goes through the unified path
         print("\n  Honcho is configured via the memory provider system.")
         print("  Running 'hermes memory setup'...\n")
-        from zhenguo_cli.memory_setup import cmd_setup_provider
+        from songshu_cli.memory_setup import cmd_setup_provider
         cmd_setup_provider("honcho")
         return
     elif sub is None:

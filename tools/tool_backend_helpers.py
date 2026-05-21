@@ -89,7 +89,7 @@ def prefers_gateway(config_section: str) -> bool:
     Reads ``<section>.use_gateway`` from config.yaml.  Never raises.
     """
     try:
-        from zhenguo_cli.config import load_config
+        from songshu_cli.config import load_config
         section = (load_config() or {}).get(config_section)
         if isinstance(section, dict):
             return is_truthy_value(section.get("use_gateway"), default=False)
@@ -102,7 +102,7 @@ def fal_key_is_configured() -> bool:
     """Return True when FAL_KEY is set to a non-whitespace value.
 
     Consults both ``os.environ`` and ``~/.songshu/.env`` (via
-    ``zhenguo_cli.config.get_env_value`` when available) so tool-side
+    ``songshu_cli.config.get_env_value`` when available) so tool-side
     checks and CLI setup-time checks agree.  A whitespace-only value
     is treated as unset everywhere.
     """
@@ -111,7 +111,7 @@ def fal_key_is_configured() -> bool:
         # Fall back to the .env file for CLI paths that may run before
         # dotenv is loaded into os.environ.
         try:
-            from zhenguo_cli.config import get_env_value
+            from songshu_cli.config import get_env_value
 
             value = get_env_value("FAL_KEY")
         except Exception:

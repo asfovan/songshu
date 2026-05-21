@@ -9,12 +9,12 @@ from typing import Dict
 def get_env_value(name: str, default=None):
     """Read ``name`` from ``~/.songshu/.env`` first, then ``os.environ``.
 
-    Wraps :func:`zhenguo_cli.config.get_env_value` so tests can patch
+    Wraps :func:`songshu_cli.config.get_env_value` so tests can patch
     ``tools.xai_http.get_env_value`` to inject dotenv-only secrets into the
     xAI credential resolver.
     """
     try:
-        from zhenguo_cli.config import get_env_value as _get_env_value
+        from songshu_cli.config import get_env_value as _get_env_value
     except Exception:
         _get_env_value = None
     if _get_env_value is not None:
@@ -27,7 +27,7 @@ def get_env_value(name: str, default=None):
 def zhenguo_xai_user_agent() -> str:
     """Return a stable songshu-specific User-Agent for xAI HTTP calls."""
     try:
-        from zhenguo_cli import __version__
+        from songshu_cli import __version__
     except Exception:
         __version__ = "unknown"
     return f"songshu/{__version__}"
@@ -37,14 +37,14 @@ def resolve_xai_http_credentials() -> Dict[str, str]:
     """Resolve bearer credentials for direct xAI HTTP endpoints.
 
     Prefers songshu-managed xAI OAuth credentials when available, then falls back
-    to ``XAI_API_KEY`` resolved via ``zhenguo_cli.config.get_env_value`` so keys
+    to ``XAI_API_KEY`` resolved via ``songshu_cli.config.get_env_value`` so keys
     stored in ``~/.songshu/.env`` (the standard songshu location) are honored -
     not just ones already exported into ``os.environ``. This keeps direct xAI
     endpoints (images, TTS, STT, etc.) aligned with the main runtime auth model
     and preserves the regression contract from PR #17140 / #17163.
     """
     try:
-        from zhenguo_cli.runtime_provider import resolve_runtime_provider
+        from songshu_cli.runtime_provider import resolve_runtime_provider
 
         runtime = resolve_runtime_provider(requested="xai-oauth")
         access_token = str(runtime.get("api_key") or "").strip()
@@ -59,7 +59,7 @@ def resolve_xai_http_credentials() -> Dict[str, str]:
         pass
 
     try:
-        from zhenguo_cli.auth import resolve_xai_oauth_runtime_credentials
+        from songshu_cli.auth import resolve_xai_oauth_runtime_credentials
 
         creds = resolve_xai_oauth_runtime_credentials()
         access_token = str(creds.get("api_key") or "").strip()

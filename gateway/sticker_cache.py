@@ -12,7 +12,7 @@ import json
 import time
 from typing import Optional
 
-from zhenguo_cli.config import get_songshu_home
+from songshu_cli.config import get_songshu_home
 
 
 CACHE_PATH = get_songshu_home() / "sticker_cache.json"

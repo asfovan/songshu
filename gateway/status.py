@@ -19,7 +19,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 from typing import Any, Optional
 from utils import atomic_json_write
 
@@ -171,8 +171,8 @@ def _looks_like_gateway_process(pid: int) -> bool:
         return False
 
     patterns = (
-        "zhenguo_cli.main gateway",
-        "zhenguo_cli/main.py gateway",
+        "songshu_cli.main gateway",
+        "songshu_cli/main.py gateway",
         "hermes gateway",
         "hermes-gateway",
         "gateway/run.py",
@@ -192,8 +192,8 @@ def _record_looks_like_gateway(record: dict[str, Any]) -> bool:
     # Normalize Windows backslashes so patterns match cross-platform.
     cmdline = " ".join(str(part) for part in argv).replace("\\", "/")
     patterns = (
-        "zhenguo_cli.main gateway",
-        "zhenguo_cli/main.py gateway",
+        "songshu_cli.main gateway",
+        "songshu_cli/main.py gateway",
         "hermes gateway",
         "gateway/run.py",
     )

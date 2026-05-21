@@ -305,12 +305,12 @@ class TestSysPathOrdering:
     """Test that sys.path is set before repo-level imports."""
 
     def test_hermes_time_importable(self):
-        """zhenguo_time should be importable when cron.scheduler loads."""
+        """songshu_time should be importable when cron.scheduler loads."""
         # This import would fail if sys.path.insert comes after the import
         from cron.scheduler import _hermes_now
         assert callable(_hermes_now)
 
     def test_hermes_constants_importable(self):
-        """zhenguo_constants should be importable from cron context."""
-        from zhenguo_constants import get_songshu_home
+        """songshu_constants should be importable from cron context."""
+        from songshu_constants import get_songshu_home
         assert callable(get_songshu_home)

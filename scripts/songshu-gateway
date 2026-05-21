@@ -47,7 +47,7 @@ if env_path.exists():
 
 # NOTE: SERVICE_NAME / launchd label stay as "hermes-gateway" / "ai.hermes.gateway"
 # because they are the live systemd unit name and macOS LaunchAgent label tracked
-# by zhenguo_cli/gateway.py and gateway/status.py (_GATEWAY_KIND). Renaming them
+# by songshu_cli/gateway.py and gateway/status.py (_GATEWAY_KIND). Renaming them
 # is a cross-file deployment-affecting change, owned by a later phase, not H1.
 SERVICE_NAME = "hermes-gateway"
 SERVICE_DESCRIPTION = "Songshu Gateway - Messaging Platform Integration"

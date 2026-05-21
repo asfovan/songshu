@@ -116,8 +116,8 @@ acp = ["agent-client-protocol==0.9.0"]
 #   2. Add back: mistral = ["mistralai==<verified-version>"]
 #   3. Re-enable Mistral in:
 #        - tools/lazy_deps.py (LAZY_DEPS["tts.mistral"], LAZY_DEPS["stt.mistral"])
-#        - zhenguo_cli/tools_config.py (un-hide from provider picker)
-#        - zhenguo_cli/web_server.py (re-add to dashboard STT options)
+#        - songshu_cli/tools_config.py (un-hide from provider picker)
+#        - songshu_cli/web_server.py (re-add to dashboard STT options)
 #        - tools/transcription_tools.py / tools/tts_tool.py (drop disabled stubs)
 #   4. Run `uv lock` to regenerate transitives.
 #   5. Optionally re-add to [all] only after a few days of clean operation.
@@ -188,20 +188,20 @@ all = [
 ]
 
 [project.scripts]
-songshu = "zhenguo_cli.main:main"
+songshu = "songshu_cli.main:main"
 songshu-agent = "run_agent:main"
 songshu-acp = "acp_adapter.entry:main"
 
 [tool.setuptools]
-py-modules = ["run_agent", "model_tools", "toolsets", "batch_runner", "trajectory_compressor", "toolset_distributions", "cli", "zhenguo_bootstrap", "zhenguo_constants", "zhenguo_state", "zhenguo_time", "zhenguo_logging", "utils"]
+py-modules = ["run_agent", "model_tools", "toolsets", "batch_runner", "trajectory_compressor", "toolset_distributions", "cli", "songshu_bootstrap", "songshu_constants", "songshu_state", "songshu_time", "songshu_logging", "utils"]
 
 [tool.setuptools.package-data]
-zhenguo_cli = ["web_dist/**/*", "tui_dist/**/*", "scripts/install.sh"]
+songshu_cli = ["web_dist/**/*", "tui_dist/**/*", "scripts/install.sh"]
 gateway = ["assets/**/*"]
 acp_adapter = ["bootstrap/*.sh", "bootstrap/*.ps1"]
 
 [tool.setuptools.packages.find]
-include = ["agent", "agent.*", "tools", "tools.*", "zhenguo_cli", "zhenguo_cli.*", "gateway", "gateway.*", "tui_gateway", "tui_gateway.*", "cron", "acp_adapter", "acp_adapter.*", "plugins", "plugins.*", "providers", "providers.*"]
+include = ["agent", "agent.*", "tools", "tools.*", "songshu_cli", "songshu_cli.*", "gateway", "gateway.*", "tui_gateway", "tui_gateway.*", "cron", "acp_adapter", "acp_adapter.*", "plugins", "plugins.*", "providers", "providers.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -259,7 +259,7 @@ class TestExchangeAuthCode:
 
 
 class TestZhenguoConstantsFallback:
-    """Tests for _zhenguo_home.py fallback when zhenguo_constants is unavailable."""
+    """Tests for _zhenguo_home.py fallback when songshu_constants is unavailable."""
 
     HELPER_PATH = (
         Path(__file__).resolve().parents[2]
@@ -267,8 +267,8 @@ class TestZhenguoConstantsFallback:
     )
 
     def _load_helper(self, monkeypatch):
-        """Load _zhenguo_home.py with zhenguo_constants blocked."""
-        monkeypatch.setitem(sys.modules, "zhenguo_constants", None)
+        """Load _zhenguo_home.py with songshu_constants blocked."""
+        monkeypatch.setitem(sys.modules, "songshu_constants", None)
         spec = importlib.util.spec_from_file_location("_zhenguo_home_test", self.HELPER_PATH)
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
@@ -276,13 +276,13 @@ class TestZhenguoConstantsFallback:
         return module
 
     def test_fallback_uses_zhenguo_home_env_var(self, monkeypatch, tmp_path):
-        """When zhenguo_constants is missing, SONGSHU_HOME comes from env var."""
+        """When songshu_constants is missing, SONGSHU_HOME comes from env var."""
         monkeypatch.setenv("SONGSHU_HOME", str(tmp_path / "custom-zhenguo"))
         module = self._load_helper(monkeypatch)
         assert module.get_songshu_home() == tmp_path / "custom-zhenguo"
 
     def test_fallback_defaults_to_dot_zhenguo(self, monkeypatch):
-        """When zhenguo_constants is missing and SONGSHU_HOME unset, default to ~/.songshu."""
+        """When songshu_constants is missing and SONGSHU_HOME unset, default to ~/.songshu."""
         monkeypatch.delenv("SONGSHU_HOME", raising=False)
         module = self._load_helper(monkeypatch)
         assert module.get_songshu_home() == Path.home() / ".songshu"
@@ -312,13 +312,13 @@ class TestZhenguoConstantsFallback:
         assert module.display_songshu_home() == "/opt/zhenguo-custom"
 
     def test_delegates_to_zhenguo_constants_when_available(self):
-        """When zhenguo_constants IS importable, _zhenguo_home delegates to it."""
+        """When songshu_constants IS importable, _zhenguo_home delegates to it."""
         spec = importlib.util.spec_from_file_location(
             "_zhenguo_home_happy", self.HELPER_PATH
         )
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
         spec.loader.exec_module(module)
-        import zhenguo_constants
-        assert module.get_songshu_home is zhenguo_constants.get_songshu_home
-        assert module.display_songshu_home is zhenguo_constants.display_songshu_home
+        import songshu_constants
+        assert module.get_songshu_home is songshu_constants.get_songshu_home
+        assert module.display_songshu_home is songshu_constants.display_songshu_home

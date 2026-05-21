@@ -25,7 +25,7 @@ import os
 from contextvars import ContextVar
 from pathlib import Path
 from typing import Dict, List
-from zhenguo_cli.config import cfg_get
+from songshu_cli.config import cfg_get
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ _config_files: List[Dict[str, str]] | None = None
 
 
 def _resolve_hermes_home() -> Path:
-    from zhenguo_constants import get_songshu_home
+    from songshu_constants import get_songshu_home
     return get_songshu_home()
 
 
@@ -136,7 +136,7 @@ def _load_config_files() -> List[Dict[str, str]]:
 
     result: List[Dict[str, str]] = []
     try:
-        from zhenguo_cli.config import read_raw_config
+        from songshu_cli.config import read_raw_config
         hermes_home = _resolve_hermes_home()
         cfg = read_raw_config()
         cred_files = cfg_get(cfg, "terminal", "credential_files")
@@ -341,7 +341,7 @@ def iter_skills_files(
 # ---------------------------------------------------------------------------
 
 # The four cache subdirectories that should be mirrored into remote backends.
-# Each tuple is (new_subpath, old_name) matching zhenguo_constants.get_zhenguo_dir().
+# Each tuple is (new_subpath, old_name) matching songshu_constants.get_zhenguo_dir().
 _CACHE_DIRS: list[tuple[str, str]] = [
     ("cache/documents", "document_cache"),
     ("cache/images", "image_cache"),
@@ -358,7 +358,7 @@ def get_cache_directory_mounts(
     Each entry has ``host_path`` and ``container_path`` keys. The host path is resolved via
     ``get_zhenguo_dir()`` for backward compatibility with old directory layouts.
     """
-    from zhenguo_constants import get_zhenguo_dir
+    from songshu_constants import get_zhenguo_dir
 
     mounts: List[Dict[str, str]] = []
     for new_subpath, old_name in _CACHE_DIRS:
@@ -393,7 +393,7 @@ def iter_cache_files(
     Used by Modal to upload files individually and resync before each command.
     Skips symlinks.  The container paths use the new ``cache/<subdir>`` layout.
     """
-    from zhenguo_constants import get_zhenguo_dir
+    from songshu_constants import get_zhenguo_dir
 
     result: List[Dict[str, str]] = []
     for new_subpath, old_name in _CACHE_DIRS:

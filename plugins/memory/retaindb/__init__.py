@@ -350,7 +350,7 @@ class _WriteQueue:
         if conn is None:
             conn = sqlite3.connect(str(self._db_path), timeout=30)
             conn.row_factory = sqlite3.Row
-            from zhenguo_state import apply_wal_with_fallback
+            from songshu_state import apply_wal_with_fallback
 
             apply_wal_with_fallback(conn, db_label="retaindb-write-queue.db")
             self._local.conn = conn
@@ -508,7 +508,7 @@ class RetainDBMemoryProvider(MemoryProvider):
         self._user_id = kwargs.get("user_id", "default") or "default"
         self._agent_id = kwargs.get("agent_id", "hermes") or "hermes"
 
-        from zhenguo_constants import get_songshu_home
+        from songshu_constants import get_songshu_home
         hermes_home_path = get_songshu_home()
         db_path = hermes_home_path / "retaindb_queue.db"
         self._queue = _WriteQueue(self._client, db_path)

@@ -11,7 +11,7 @@ import logging
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from zhenguo_cli.config import get_songshu_home
+from songshu_cli.config import get_songshu_home
 from utils import atomic_json_write
 
 logger = logging.getLogger(__name__)

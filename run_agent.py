@@ -20,12 +20,12 @@ Usage:
     response = agent.run_conversation("Tell me about the latest Python updates")
 """
 
-# IMPORTANT: zhenguo_bootstrap must be the very first import — UTF-8 stdio
-# on Windows.  No-op on POSIX.  See zhenguo_bootstrap.py for full rationale.
+# IMPORTANT: songshu_bootstrap must be the very first import — UTF-8 stdio
+# on Windows.  No-op on POSIX.  See songshu_bootstrap.py for full rationale.
 try:
-    import zhenguo_bootstrap  # noqa: F401
+    import songshu_bootstrap  # noqa: F401
 except ModuleNotFoundError:
-    # Graceful fallback when zhenguo_bootstrap isn't registered in the venv
+    # Graceful fallback when songshu_bootstrap isn't registered in the venv
     # yet — happens during partial ``hermes update`` where git-reset landed
     # new code but ``uv pip install -e .`` didn't finish.  Missing bootstrap
     # means UTF-8 stdio setup is skipped on Windows; POSIX is unaffected.
@@ -68,7 +68,7 @@ from urllib.parse import urlparse, parse_qs, urlunparse
 from datetime import datetime
 from pathlib import Path
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 
 
 _OPENAI_CLS_CACHE: Optional[type] = None
@@ -168,8 +168,8 @@ def _reset_shared_openai_client_cache_for_tests() -> None:
 
 # Load .env from ~/.songshu/.env first, then project root as dev fallback.
 # User-managed env files should override stale shell exports on restart.
-from zhenguo_cli.env_loader import load_hermes_dotenv
-from zhenguo_cli.timeouts import (
+from songshu_cli.env_loader import load_hermes_dotenv
+from songshu_cli.timeouts import (
     get_provider_request_timeout,
     get_provider_stale_timeout,
 )
@@ -255,7 +255,7 @@ from agent.trajectory import (
     save_trajectory as _save_trajectory_to_file,
 )
 from utils import atomic_json_write, base_url_host_matches, base_url_hostname, env_var_enabled, normalize_proxy_url
-from zhenguo_cli.config import cfg_get
+from songshu_cli.config import cfg_get
 
 
 
@@ -1105,7 +1105,7 @@ _QWEN_CODE_VERSION = "0.14.1"
 
 def _routermint_headers() -> dict:
     """Return the User-Agent RouterMint needs to avoid Cloudflare 1010 blocks."""
-    from zhenguo_cli import __version__ as _ZHENGUO_VERSION
+    from songshu_cli import __version__ as _ZHENGUO_VERSION
 
     return {
         "User-Agent": f"zhenguo/{_ZHENGUO_VERSION}",
@@ -1370,7 +1370,7 @@ class AIAgent:
             pass  # Non-fatal — transport may not exist for all modes yet
 
         try:
-            from zhenguo_cli.model_normalize import (
+            from songshu_cli.model_normalize import (
                 _AGGREGATOR_PROVIDERS,
                 normalize_model_for_provider,
             )
@@ -1517,7 +1517,7 @@ class AIAgent:
         # sessions with >5-minute pauses between turns (#14971).
         self._cache_ttl = "5m"
         try:
-            from zhenguo_cli.config import load_config as _load_pc_cfg
+            from songshu_cli.config import load_config as _load_pc_cfg
 
             _pc_cfg = _load_pc_cfg().get("prompt_caching", {}) or {}
             _ttl = _pc_cfg.get("cache_ttl", "5m")
@@ -1555,7 +1555,7 @@ class AIAgent:
         # Centralized logging — agent.log (INFO+) and errors.log (WARNING+)
         # both live under ~/.songshu/logs/.  Idempotent, so gateway mode
         # (which creates a new AIAgent per message) won't duplicate handlers.
-        from zhenguo_logging import setup_logging, setup_verbose_logging
+        from songshu_logging import setup_logging, setup_verbose_logging
         setup_logging(zhenguo_home=_hermes_home)
 
         if self.verbose_logging:
@@ -1567,11 +1567,11 @@ class AIAgent:
             # root logger's file handlers (agent.log, errors.log) from
             # ever seeing the records, because Python checks
             # logger.isEnabledFor() before handler propagation. We rely
-            # on the fact that zhenguo_logging.setup_logging() does not
+            # on the fact that songshu_logging.setup_logging() does not
             # install a console StreamHandler in quiet mode — so INFO
             # records flow to the file handlers but never reach a
             # console. Any future noise reduction belongs at the
-            # handler level inside zhenguo_logging.py, not here.
+            # handler level inside songshu_logging.py, not here.
             pass
         
         # Internal stream callback (set during streaming TTS).
@@ -1681,7 +1681,7 @@ class AIAgent:
                 elif base_url_host_matches(effective_base, "api.routermint.com"):
                     client_kwargs["default_headers"] = _routermint_headers()
                 elif base_url_host_matches(effective_base, "api.githubcopilot.com"):
-                    from zhenguo_cli.models import copilot_default_headers
+                    from songshu_cli.models import copilot_default_headers
 
                     client_kwargs["default_headers"] = copilot_default_headers()
                 elif base_url_host_matches(effective_base, "api.kimi.com"):
@@ -1736,7 +1736,7 @@ class AIAgent:
                         # (e.g. alibaba → DASHSCOPE_API_KEY, not ALIBABA_API_KEY).
                         _env_hint = f"{_explicit.upper()}_API_KEY"
                         try:
-                            from zhenguo_cli.auth import PROVIDER_REGISTRY
+                            from songshu_cli.auth import PROVIDER_REGISTRY
                             _pcfg = PROVIDER_REGISTRY.get(_explicit)
                             if _pcfg and _pcfg.api_key_env_vars:
                                 _env_hint = _pcfg.api_key_env_vars[0]
@@ -1969,7 +1969,7 @@ class AIAgent:
         
         # Load config once for memory, skills, and compression sections
         try:
-            from zhenguo_cli.config import load_config as _load_agent_config
+            from songshu_cli.config import load_config as _load_agent_config
             _agent_cfg = _load_agent_config()
         except Exception:
             _agent_cfg = {}
@@ -2059,7 +2059,7 @@ class AIAgent:
                             _init_kwargs["gateway_session_key"] = self._gateway_session_key
                         # Profile identity for per-profile provider scoping
                         try:
-                            from zhenguo_cli.profiles import get_active_profile_name
+                            from songshu_cli.profiles import get_active_profile_name
                             _profile = get_active_profile_name()
                             _init_kwargs["agent_identity"] = _profile
                             _init_kwargs["agent_workspace"] = "hermes"
@@ -2219,7 +2219,7 @@ class AIAgent:
         # Resolve custom_providers list once for reuse below (startup
         # context-length override and plugin context-engine init).
         try:
-            from zhenguo_cli.config import get_compatible_custom_providers
+            from songshu_cli.config import get_compatible_custom_providers
             _custom_providers = get_compatible_custom_providers(_agent_cfg)
         except Exception:
             _custom_providers = _agent_cfg.get("custom_providers")
@@ -2233,7 +2233,7 @@ class AIAgent:
         # Check custom_providers per-model context_length
         if _config_context_length is None and _custom_providers:
             try:
-                from zhenguo_cli.config import get_custom_provider_context_length
+                from songshu_cli.config import get_custom_provider_context_length
                 _cp_ctx_resolved = get_custom_provider_context_length(
                     model=self.model,
                     base_url=self.base_url,
@@ -2311,7 +2311,7 @@ class AIAgent:
             # Try general plugin system as fallback
             if _selected_engine is None:
                 try:
-                    from zhenguo_cli.plugins import get_plugin_context_engine
+                    from songshu_cli.plugins import get_plugin_context_engine
                     _candidate = get_plugin_context_engine()
                     if _candidate and _candidate.name == _engine_name:
                         _selected_engine = _candidate
@@ -2532,7 +2532,7 @@ class AIAgent:
         if self._session_db is not None:
             return self._session_db
         try:
-            from zhenguo_state import SessionDB
+            from songshu_state import SessionDB
 
             self._session_db = SessionDB()
             return self._session_db
@@ -2609,7 +2609,7 @@ class AIAgent:
             return
         try:
             from agent.model_metadata import MINIMUM_CONTEXT_LENGTH
-            from zhenguo_cli.models import ensure_lmstudio_model_loaded
+            from songshu_cli.models import ensure_lmstudio_model_loaded
             if config_context_length is None:
                 config_context_length = getattr(self, "_config_context_length", None)
             target_ctx = max(config_context_length or 0, MINIMUM_CONTEXT_LENGTH)
@@ -2648,7 +2648,7 @@ class AIAgent:
         change persists across turns (unlike fallback which is
         turn-scoped).
         """
-        from zhenguo_cli.providers import determine_api_mode
+        from songshu_cli.providers import determine_api_mode
 
         # ── Determine api_mode if not provided ──
         if not api_mode:
@@ -2751,7 +2751,7 @@ class AIAgent:
             # custom provider mid-session (closes #15779).
             _sm_custom_providers = None
             try:
-                from zhenguo_cli.config import load_config, get_compatible_custom_providers
+                from songshu_cli.config import load_config, get_compatible_custom_providers
                 _sm_cfg = load_config()
                 _sm_custom_providers = get_compatible_custom_providers(_sm_cfg)
             except Exception:
@@ -3637,7 +3637,7 @@ class AIAgent:
         normalized_provider = (provider or "").strip().lower()
         if normalized_provider == "copilot":
             try:
-                from zhenguo_cli.models import _should_use_copilot_responses_api
+                from songshu_cli.models import _should_use_copilot_responses_api
                 return _should_use_copilot_responses_api(model)
             except Exception:
                 # Fall back to the generic GPT-5 rule if Copilot-specific
@@ -4374,7 +4374,7 @@ class AIAgent:
                     review_agent.session_id = self.session_id
 
                     from model_tools import get_tool_definitions
-                    from zhenguo_cli.plugins import (
+                    from songshu_cli.plugins import (
                         set_thread_tool_whitelist,
                         clear_thread_tool_whitelist,
                     )
@@ -5607,7 +5607,7 @@ class AIAgent:
             # Read from the persisted config.yaml so gateway and CLI share
             # the same setting.  Import lazily to avoid a startup-time cycle.
             try:
-                from zhenguo_cli.config import load_config as _load_config
+                from songshu_cli.config import load_config as _load_config
                 _cfg = _load_config() or {}
             except Exception:
                 _cfg = {}
@@ -6219,7 +6219,7 @@ class AIAgent:
             except Exception:
                 pass
 
-        from zhenguo_time import now as _hermes_now
+        from songshu_time import now as _hermes_now
         now = _hermes_now()
         timestamp_line = f"Conversation started: {now.strftime('%A, %B %d, %Y %I:%M %p')}"
         if self.pass_session_id and self.session_id:
@@ -7098,7 +7098,7 @@ class AIAgent:
         return any(_contains_image(item) for item in candidates)
 
     def _copilot_headers_for_request(self, *, is_vision: bool) -> dict:
-        from zhenguo_cli.copilot_auth import copilot_request_headers
+        from songshu_cli.copilot_auth import copilot_request_headers
 
         return copilot_request_headers(is_agent_turn=True, is_vision=is_vision)
 
@@ -7382,13 +7382,13 @@ class AIAgent:
         # MUST only fire when the agent really is on singleton tokens.
         try:
             if self.provider == "openai-codex":
-                from zhenguo_cli.auth import resolve_codex_runtime_credentials
+                from songshu_cli.auth import resolve_codex_runtime_credentials
 
                 singleton_now = resolve_codex_runtime_credentials(
                     refresh_if_expiring=False,
                 )
             else:
-                from zhenguo_cli.auth import resolve_xai_oauth_runtime_credentials
+                from songshu_cli.auth import resolve_xai_oauth_runtime_credentials
 
                 singleton_now = resolve_xai_oauth_runtime_credentials(
                     refresh_if_expiring=False,
@@ -7410,11 +7410,11 @@ class AIAgent:
 
         try:
             if self.provider == "openai-codex":
-                from zhenguo_cli.auth import resolve_codex_runtime_credentials
+                from songshu_cli.auth import resolve_codex_runtime_credentials
 
                 creds = resolve_codex_runtime_credentials(force_refresh=force)
             else:
-                from zhenguo_cli.auth import resolve_xai_oauth_runtime_credentials
+                from songshu_cli.auth import resolve_xai_oauth_runtime_credentials
 
                 creds = resolve_xai_oauth_runtime_credentials(force_refresh=force)
         except Exception as exc:
@@ -7450,7 +7450,7 @@ class AIAgent:
             return False
 
         try:
-            from zhenguo_cli.copilot_auth import resolve_copilot_token
+            from songshu_cli.copilot_auth import resolve_copilot_token
 
             new_token, token_source = resolve_copilot_token()
         except Exception as exc:
@@ -7540,7 +7540,7 @@ class AIAgent:
         elif base_url_host_matches(base_url, "api.routermint.com"):
             self._client_kwargs["default_headers"] = _routermint_headers()
         elif base_url_host_matches(base_url, "api.githubcopilot.com"):
-            from zhenguo_cli.models import copilot_default_headers
+            from songshu_cli.models import copilot_default_headers
 
             self._client_kwargs["default_headers"] = copilot_default_headers()
         elif base_url_host_matches(base_url, "api.kimi.com"):
@@ -8944,7 +8944,7 @@ class AIAgent:
             fb_api_key_hint = (fb.get("api_key") or "").strip() or None
             if not fb_api_key_hint:
                 # key_env and api_key_env are both documented aliases (see
-                # _normalize_custom_provider_entry in zhenguo_cli/config.py).
+                # _normalize_custom_provider_entry in songshu_cli/config.py).
                 fb_key_env = (fb.get("key_env") or fb.get("api_key_env") or "").strip()
                 if fb_key_env:
                     fb_api_key_hint = os.getenv(fb_key_env, "").strip() or None
@@ -8963,7 +8963,7 @@ class AIAgent:
                     fb_provider)
                 return self._try_activate_fallback()  # try next in chain
             try:
-                from zhenguo_cli.model_normalize import normalize_model_for_provider
+                from songshu_cli.model_normalize import normalize_model_for_provider
 
                 fb_model = normalize_model_for_provider(fb_model, fb_provider)
             except Exception:
@@ -9956,7 +9956,7 @@ class AIAgent:
             or base_url_host_matches(self._base_url_lower, "api.githubcopilot.com")
         ):
             try:
-                from zhenguo_cli.models import github_model_reasoning_efforts
+                from songshu_cli.models import github_model_reasoning_efforts
 
                 return bool(github_model_reasoning_efforts(self.model))
             except Exception:
@@ -10008,7 +10008,7 @@ class AIAgent:
             if opts or (_time.monotonic() - ts) < 60:
                 return opts
         try:
-            from zhenguo_cli.models import lmstudio_model_reasoning_options
+            from songshu_cli.models import lmstudio_model_reasoning_options
             opts = lmstudio_model_reasoning_options(
                 self.model, self.base_url, getattr(self, "api_key", ""),
             )
@@ -10033,7 +10033,7 @@ class AIAgent:
     def _github_models_reasoning_extra_body(self) -> dict | None:
         """Format reasoning payload for GitHub Models/OpenAI-compatible routes."""
         try:
-            from zhenguo_cli.models import github_model_reasoning_efforts
+            from songshu_cli.models import github_model_reasoning_efforts
         except Exception:
             return None
 
@@ -10808,7 +10808,7 @@ class AIAgent:
         block_message: Optional[str] = None
         if not pre_tool_block_checked:
             try:
-                from zhenguo_cli.plugins import get_pre_tool_call_block_message
+                from songshu_cli.plugins import get_pre_tool_call_block_message
                 block_message = get_pre_tool_call_block_message(
                     function_name, function_args, task_id=effective_task_id or "",
                 )
@@ -10827,7 +10827,7 @@ class AIAgent:
         elif function_name == "session_search":
             session_db = self._get_session_db_for_recall()
             if not session_db:
-                from zhenguo_state import format_session_db_unavailable
+                from songshu_state import format_session_db_unavailable
                 return json.dumps({"success": False, "error": format_session_db_unavailable()})
             from tools.session_search_tool import session_search as _session_search
             return _session_search(
@@ -10971,7 +10971,7 @@ class AIAgent:
             block_result = None
             blocked_by_guardrail = False
             try:
-                from zhenguo_cli.plugins import get_pre_tool_call_block_message
+                from songshu_cli.plugins import get_pre_tool_call_block_message
                 block_message = get_pre_tool_call_block_message(
                     function_name, function_args, task_id=effective_task_id or "",
                 )
@@ -11349,7 +11349,7 @@ class AIAgent:
             # Check plugin hooks for a block directive before executing.
             _block_msg: Optional[str] = None
             try:
-                from zhenguo_cli.plugins import get_pre_tool_call_block_message
+                from songshu_cli.plugins import get_pre_tool_call_block_message
                 _block_msg = get_pre_tool_call_block_message(
                     function_name, function_args, task_id=effective_task_id or "",
                 )
@@ -11458,7 +11458,7 @@ class AIAgent:
             elif function_name == "session_search":
                 session_db = self._get_session_db_for_recall()
                 if not session_db:
-                    from zhenguo_state import format_session_db_unavailable
+                    from songshu_state import format_session_db_unavailable
                     function_result = json.dumps({"success": False, "error": format_session_db_unavailable()})
                 else:
                     from tools.session_search_tool import session_search as _session_search
@@ -12017,7 +12017,7 @@ class AIAgent:
 
         # Tag all log records on this thread with the session ID so
         # ``hermes logs --session <id>`` can filter a single conversation.
-        from zhenguo_logging import set_session_context
+        from songshu_logging import set_session_context
         set_session_context(self.session_id)
 
         # Bind the skill write-origin ContextVar for this thread so tool
@@ -12231,7 +12231,7 @@ class AIAgent:
                 # continuation).  Plugins can use this to initialise
                 # session-scoped state (e.g. warm a memory cache).
                 try:
-                    from zhenguo_cli.plugins import invoke_hook as _invoke_hook
+                    from songshu_cli.plugins import invoke_hook as _invoke_hook
                     _invoke_hook(
                         "on_session_start",
                         session_id=self.session_id,
@@ -12332,7 +12332,7 @@ class AIAgent:
         # All injected context is ephemeral (not persisted to session DB).
         _plugin_user_context = ""
         try:
-            from zhenguo_cli.plugins import invoke_hook as _invoke_hook
+            from songshu_cli.plugins import invoke_hook as _invoke_hook
             _pre_results = _invoke_hook(
                 "pre_llm_call",
                 session_id=self.session_id,
@@ -12773,7 +12773,7 @@ class AIAgent:
                         api_kwargs = self._get_transport().preflight_kwargs(api_kwargs, allow_stream=False)
 
                     try:
-                        from zhenguo_cli.plugins import invoke_hook as _invoke_hook
+                        from songshu_cli.plugins import invoke_hook as _invoke_hook
                         request_messages = api_kwargs.get("messages")
                         if not isinstance(request_messages, list):
                             request_messages = api_kwargs.get("input")
@@ -13832,7 +13832,7 @@ class AIAgent:
                         print(f"{self.log_prefix}   Auth method: {auth_method}")
                         print(f"{self.log_prefix}   Token prefix: {key[:12]}..." if key and len(key) > 12 else f"{self.log_prefix}   Token: (empty or short)")
                         print(f"{self.log_prefix}   Troubleshooting:")
-                        from zhenguo_constants import display_songshu_home as _dhh_fn
+                        from songshu_constants import display_songshu_home as _dhh_fn
                         _dhh = _dhh_fn()
                         print(f"{self.log_prefix}     • Check ANTHROPIC_TOKEN in {_dhh}/.env for songshu-managed OAuth/setup tokens")
                         print(f"{self.log_prefix}     • Check ANTHROPIC_API_KEY in {_dhh}/.env for API keys or legacy token values")
@@ -14591,7 +14591,7 @@ class AIAgent:
                         assistant_message.content = str(raw)
 
                 try:
-                    from zhenguo_cli.plugins import invoke_hook as _invoke_hook
+                    from songshu_cli.plugins import invoke_hook as _invoke_hook
                     _assistant_tool_calls = getattr(assistant_message, "tool_calls", None) or []
                     _assistant_text = assistant_message.content or ""
                     _invoke_hook(
@@ -15580,7 +15580,7 @@ class AIAgent:
         # First hook to return a string wins; None/empty return leaves text unchanged.
         if final_response and not interrupted:
             try:
-                from zhenguo_cli.plugins import invoke_hook as _invoke_hook
+                from songshu_cli.plugins import invoke_hook as _invoke_hook
                 _transform_results = _invoke_hook(
                     "transform_llm_output",
                     response_text=final_response,
@@ -15601,7 +15601,7 @@ class AIAgent:
         # to an external memory system).
         if final_response and not interrupted:
             try:
-                from zhenguo_cli.plugins import invoke_hook as _invoke_hook
+                from songshu_cli.plugins import invoke_hook as _invoke_hook
                 _invoke_hook(
                     "post_llm_call",
                     session_id=self.session_id,
@@ -15716,7 +15716,7 @@ class AIAgent:
         # Fired at the very end of every run_conversation call.
         # Plugins can use this for cleanup, flushing buffers, etc.
         try:
-            from zhenguo_cli.plugins import invoke_hook as _invoke_hook
+            from songshu_cli.plugins import invoke_hook as _invoke_hook
             _invoke_hook(
                 "on_session_end",
                 session_id=self.session_id,

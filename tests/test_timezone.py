@@ -1,5 +1,5 @@
 """
-Tests for timezone support (zhenguo_time module + integration points).
+Tests for timezone support (songshu_time module + integration points).
 
 Covers:
   - Valid timezone applies correctly
@@ -17,18 +17,18 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch, MagicMock
 from zoneinfo import ZoneInfo
 
-import zhenguo_time
+import songshu_time
 
 
 def _reset_hermes_time_cache():
-    """Reset the zhenguo_time module cache (replacement for removed reset_cache)."""
-    zhenguo_time._cached_tz = None
-    zhenguo_time._cached_tz_name = None
-    zhenguo_time._cache_resolved = False
+    """Reset the songshu_time module cache (replacement for removed reset_cache)."""
+    songshu_time._cached_tz = None
+    songshu_time._cached_tz_name = None
+    songshu_time._cache_resolved = False
 
 
 # =========================================================================
-# zhenguo_time.now() — core helper
+# songshu_time.now() — core helper
 # =========================================================================
 
 class TestHermesTimeNow:
@@ -44,7 +44,7 @@ class TestHermesTimeNow:
     def test_valid_timezone_applies(self):
         """With a valid IANA timezone, now() returns time in that zone."""
         os.environ["HERMES_TIMEZONE"] = "Asia/Kolkata"
-        result = zhenguo_time.now()
+        result = songshu_time.now()
         assert result.tzinfo is not None
         # IST is UTC+5:30
         offset = result.utcoffset()
@@ -53,13 +53,13 @@ class TestHermesTimeNow:
     def test_utc_timezone(self):
         """UTC timezone works."""
         os.environ["HERMES_TIMEZONE"] = "UTC"
-        result = zhenguo_time.now()
+        result = songshu_time.now()
         assert result.utcoffset() == timedelta(0)
 
     def test_us_eastern(self):
         """US/Eastern timezone works (DST-aware zone)."""
         os.environ["HERMES_TIMEZONE"] = "America/New_York"
-        result = zhenguo_time.now()
+        result = songshu_time.now()
         assert result.tzinfo is not None
         # Offset is -5h or -4h depending on DST
         offset_hours = result.utcoffset().total_seconds() / 3600
@@ -68,8 +68,8 @@ class TestHermesTimeNow:
     def test_invalid_timezone_falls_back(self, caplog):
         """Invalid timezone logs warning and falls back to server-local."""
         os.environ["HERMES_TIMEZONE"] = "Mars/Olympus_Mons"
-        with caplog.at_level(logging.WARNING, logger="zhenguo_time"):
-            result = zhenguo_time.now()
+        with caplog.at_level(logging.WARNING, logger="songshu_time"):
+            result = songshu_time.now()
         assert result.tzinfo is not None  # Still tz-aware (server-local)
         assert "Invalid timezone" in caplog.text
         assert "Mars/Olympus_Mons" in caplog.text
@@ -77,13 +77,13 @@ class TestHermesTimeNow:
     def test_empty_timezone_uses_local(self):
         """No timezone configured → server-local time (still tz-aware)."""
         os.environ.pop("HERMES_TIMEZONE", None)
-        result = zhenguo_time.now()
+        result = songshu_time.now()
         assert result.tzinfo is not None
 
     def test_format_unchanged(self):
         """Timestamp formatting matches original strftime pattern."""
         os.environ["HERMES_TIMEZONE"] = "Asia/Kolkata"
-        result = zhenguo_time.now()
+        result = songshu_time.now()
         formatted = result.strftime("%A, %B %d, %Y %I:%M %p")
         # Should produce something like "Monday, March 03, 2026 05:30 PM"
         assert len(formatted) > 10
@@ -94,12 +94,12 @@ class TestHermesTimeNow:
         """Changing env var + reset_cache picks up new timezone."""
         os.environ["HERMES_TIMEZONE"] = "UTC"
         _reset_hermes_time_cache()
-        r1 = zhenguo_time.now()
+        r1 = songshu_time.now()
         assert r1.utcoffset() == timedelta(0)
 
         os.environ["HERMES_TIMEZONE"] = "Asia/Kolkata"
         _reset_hermes_time_cache()
-        r2 = zhenguo_time.now()
+        r2 = songshu_time.now()
         assert r2.utcoffset() == timedelta(hours=5, minutes=30)
 
 
@@ -115,18 +115,18 @@ class TestGetTimezone:
 
     def test_returns_zoneinfo_for_valid(self):
         os.environ["HERMES_TIMEZONE"] = "Europe/London"
-        tz = zhenguo_time.get_timezone()
+        tz = songshu_time.get_timezone()
         assert isinstance(tz, ZoneInfo)
         assert str(tz) == "Europe/London"
 
     def test_returns_none_for_empty(self):
         os.environ.pop("HERMES_TIMEZONE", None)
-        tz = zhenguo_time.get_timezone()
+        tz = songshu_time.get_timezone()
         assert tz is None
 
     def test_returns_none_for_invalid(self):
         os.environ["HERMES_TIMEZONE"] = "Not/A/Timezone"
-        tz = zhenguo_time.get_timezone()
+        tz = songshu_time.get_timezone()
         assert tz is None
 
 

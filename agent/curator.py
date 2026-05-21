@@ -31,7 +31,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Set
 
-from zhenguo_constants import get_songshu_home
+from songshu_constants import get_songshu_home
 from tools import skill_usage
 
 logger = logging.getLogger(__name__)
@@ -132,7 +132,7 @@ def is_paused() -> bool:
 def _load_config() -> Dict[str, Any]:
     """Read curator.* config from ~/.songshu/config.yaml. Tolerates missing file."""
     try:
-        from zhenguo_cli.config import load_config
+        from songshu_cli.config import load_config
         cfg = load_config()
     except Exception as e:
         logger.debug("Failed to load config for curator: %s", e)
@@ -1665,8 +1665,8 @@ def _run_llm_review(prompt: str) -> Dict[str, Any]:
     _resolved_provider = None
     _model_name = ""
     try:
-        from zhenguo_cli.config import load_config
-        from zhenguo_cli.runtime_provider import resolve_runtime_provider
+        from songshu_cli.config import load_config
+        from songshu_cli.runtime_provider import resolve_runtime_provider
         _cfg = load_config()
         _binding = _resolve_review_runtime(_cfg)
         _provider, _model_name = _binding.provider, _binding.model

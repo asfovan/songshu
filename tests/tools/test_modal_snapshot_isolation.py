@@ -35,8 +35,8 @@ def _restore_tool_modules():
         for name, module in sys.modules.items()
         if name == "tools"
         or name.startswith("tools.")
-        or name == "zhenguo_cli"
-        or name.startswith("zhenguo_cli.")
+        or name == "songshu_cli"
+        or name.startswith("songshu_cli.")
         or name == "modal"
         or name.startswith("modal.")
     }
@@ -47,7 +47,7 @@ def _restore_tool_modules():
             os.environ.pop("SONGSHU_HOME", None)
         else:
             os.environ["SONGSHU_HOME"] = original_hermes_home
-        _reset_modules(("tools", "zhenguo_cli", "modal"))
+        _reset_modules(("tools", "songshu_cli", "modal"))
         sys.modules.update(original_modules)
 
 
@@ -57,14 +57,14 @@ def _install_modal_test_modules(
     fail_on_snapshot_ids: set[str] | None = None,
     snapshot_id: str = "im-fresh",
 ):
-    _reset_modules(("tools", "zhenguo_cli", "modal"))
+    _reset_modules(("tools", "songshu_cli", "modal"))
 
-    zhenguo_cli = types.ModuleType("zhenguo_cli")
-    zhenguo_cli.__path__ = []  # type: ignore[attr-defined]
-    sys.modules["zhenguo_cli"] = zhenguo_cli
+    songshu_cli = types.ModuleType("songshu_cli")
+    songshu_cli.__path__ = []  # type: ignore[attr-defined]
+    sys.modules["songshu_cli"] = songshu_cli
     hermes_home = tmp_path / "hermes-home"
     os.environ["SONGSHU_HOME"] = str(hermes_home)
-    sys.modules["zhenguo_cli.config"] = types.SimpleNamespace(
+    sys.modules["songshu_cli.config"] = types.SimpleNamespace(
         get_songshu_home=lambda: hermes_home,
     )
 

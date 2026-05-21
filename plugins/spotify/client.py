@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from zhenguo_cli.auth import (
+from songshu_cli.auth import (
     AuthError,
     resolve_spotify_runtime_credentials,
 )
