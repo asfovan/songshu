@@ -250,7 +250,7 @@ def _resolve_runtime_from_pool_entry(
             if detected:
                 api_mode = detected
 
-        # Songshu gateway (api.songshu.ai) multiplexes two wire protocols
+        # Songshu gateway (api.zhenguo.ai) multiplexes two wire protocols
         # behind one base URL + one key; dispatch by model name. Mirrors the
         # Azure Foundry pattern in _resolve_azure_foundry_runtime.
         if provider == "songshu-api":

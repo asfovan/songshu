@@ -1,5 +1,5 @@
 name: songshu-api-provider
 kind: model-provider
 version: 1.0.0
-description: Songshu API (榛果) — unified gateway for Anthropic + OpenAI Responses
+description: Fengniao API (蜂鸟) — unified gateway for Anthropic + OpenAI Responses
 author: Songshu

@@ -1655,9 +1655,9 @@ OPTIONAL_ENV_VARS = {
         "category": "provider",
     },
     "SONGSHU_AGENT_API_KEY": {
-        "description": "Songshu API gateway (榛果) — multiplexes Claude + GPT under one key",
+        "description": "Fengniao API gateway (蜂鸟) — multiplexes Claude + GPT under one key",
         "prompt": "Songshu gateway API key",
-        "url": "https://api.songshu.ai",
+        "url": "https://api.zhenguo.ai",
         "password": True,
         "category": "provider",
     },

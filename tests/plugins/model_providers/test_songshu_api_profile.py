@@ -48,7 +48,7 @@ class TestSongshuApiProfile:
         # users with multiple Songshu-gateway clients (Codex CLI, lawyer-app,
         # etc.) can set independent agent-side credentials.
         assert songshu_profile.env_vars == ("SONGSHU_AGENT_API_KEY",)
-        assert songshu_profile.base_url == "https://api.songshu.ai"
+        assert songshu_profile.base_url == "https://api.zhenguo.ai"
 
     def test_fallback_models(self, songshu_profile):
         """Static picker fallback covers both gateway transports."""

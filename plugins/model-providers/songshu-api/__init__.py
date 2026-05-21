@@ -1,6 +1,6 @@
-"""Songshu API (榛果) provider profile.
+"""Fengniao API (蜂鸟) provider profile.
 
-Unified gateway at ``https://api.songshu.ai`` that multiplexes two wire
+Unified gateway at ``https://api.zhenguo.ai`` that multiplexes two wire
 protocols under one base URL + one API key:
 
   - ``claude-*`` models  → POST /v1/messages  (anthropic_messages transport,
@@ -40,10 +40,10 @@ songshu_api = SongshuApiProfile(
     aliases=("songshu", "榛果"),
     api_mode="chat_completions",  # placeholder; real dispatch is per-model
     env_vars=("SONGSHU_AGENT_API_KEY",),
-    display_name="Songshu API (榛果)",
-    description="Songshu unified gateway — Claude + GPT under one key",
-    signup_url="https://api.songshu.ai",
-    base_url="https://api.songshu.ai",
+    display_name="Fengniao API (蜂鸟)",
+    description="Fengniao unified gateway — Claude + GPT under one key",
+    signup_url="https://api.zhenguo.ai",
+    base_url="https://api.zhenguo.ai",
     fallback_models=(
         "claude-opus-4-7",
         "gpt-5.5",
