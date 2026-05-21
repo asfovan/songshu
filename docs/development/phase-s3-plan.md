@@ -307,6 +307,30 @@ git commit -m "refactor(s3): rename root zhenguo_*.py + zhenguo_cli/ → songshu
 
 ## 5. Verification
 
+### 5.0 Pre-run 环境清扫(必须先做,S2 实测固化)
+
+S2 跑全量 pytest 时,本机环境污染浪费了大量时间。S3 同样要跑全量,**必须** 先做这些 pre-flight:
+
+```bash
+# 1. /tmp/.git 空目录会让 LSP workspace 一类用例误判 /tmp 是 git worktree。
+#    只在确认是空目录时删除,不确定就改用干净 TMPDIR。
+if find /tmp -maxdepth 1 -name .git -type d -empty -print | grep -q .; then
+    rmdir /tmp/.git && echo "rmdir /tmp/.git OK"
+fi
+
+# 2. 清掉 S2 终态留下的 .pyc / __pycache__,避免 import 老模块名的缓存命中
+find . -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
+find . -name '*.pyc' -delete 2>/dev/null
+
+# 3. 老的 egg-info / build / dist 一并清,否则 console script 指向旧入口
+rm -rf zhenguo.egg-info songshu.egg-info build dist *.egg-info
+
+# 4. uv sync --reinstall 重建虚拟环境(Step F 会再跑一次,这里先做为基线)
+uv sync --reinstall
+```
+
+> **注**:不要用 `pwsh`(WSL 没装,S2 实测已确认);PowerShell 静态检查在 phase notes 里明确写 skipped/unavailable,不要静默当作通过。
+
 ### 5.1 Static grep(必须全 0,Codex 自跑后写进 notes)
 
 ```bash
@@ -378,41 +402,101 @@ uv run python -m compileall -q songshu_constants.py songshu_cli agent tools gate
 
 # 6. install.sh syntax
 bash -n scripts/install.sh
+
+# 7. Web build 独立 gate(S2 实测:大面 rename 后必跑)
+#    本期 S3 不动 @zhenguo/ui,但 Vite resolver / Python web_dist 路径都依赖
+#    songshu_cli/web_dist/,所以 build 是收尾验证。
+(cd web && npm run build)
 ```
 
 ### 5.4 两步 Pytest
 
-#### Step A — base commit(S2 终态)
+#### Step A — base commit(S2 终态)— **推荐直接复用 S2 Step B**
+
+S2 验收 Step B `docs/benchmarks/pytest-s2-stepB.log` 已给出 `18,859 passed, 0 failed, 159 skipped`,这就是 S3 的 K_base。Codex **默认复用**,不再单独跑一次基线,省 24 分钟。
+
+> 仅在以下情况重跑:base commit 不是 `849295485`(S2 merge);或本机环境改了(uv 版本、Python 版本、关键依赖升级);或 §5.0 pre-flight 提示有重大污染。
+
+#### Step B1 — Targeted subset 先跑(S2 实测:**先靶向再全量**)
+
+S2 教训:24 分钟全量等不起,先用 S3 高危子集快速暴露机械漏改,把它们清绿再跑全量。
 
 ```bash
-git stash  # 临时存 S3 改动,但 Codex 在 S3 分支上跑,所以这步在 main(=S2 终态)上跑一次基线
-# 切回 main 跑
-git checkout main
-uv run pytest --maxfail=0 -q -p no:cacheprovider > docs/benchmarks/pytest-s3-stepA.log 2>&1 || true
-# 保留 K_base 集合 — fail / error 行
-grep -E '^(FAILED|ERROR)' docs/benchmarks/pytest-s3-stepA.log > /tmp/s3-K_base.txt
+# B1.1 — songshu_cli 包自身(原 tests/zhenguo_cli/ → tests/songshu_cli/,180 文件)
+uv run pytest tests/songshu_cli -x --maxfail=5 -q 2>&1 | tail -40
+
+# B1.2 — 5 个根模块的顶层单测
+uv run pytest tests/test_songshu_bootstrap.py tests/test_songshu_constants.py \
+  tests/test_songshu_logging.py tests/test_songshu_state.py \
+  tests/test_songshu_state_wal_fallback.py tests/test_songshu_home_profile_warning.py \
+  -x --maxfail=5 -q 2>&1 | tail -40
+
+# B1.3 — MCP server 模块
+uv run pytest tests/agent/transports/test_songshu_tools_mcp_server.py -x -q 2>&1 | tail -40
+
+# B1.4 — Provider 插件(@songshu_api_profile,涉及 zhenguo-api 字符串字面 + S3 模块路径)
+uv run pytest tests/plugins/model_providers/test_songshu_api_profile.py -x -q 2>&1 | tail -40
+
+# B1.5 — TUI gateway server(conftest.py + monkeypatch 字符串重写的高密度区)
+uv run pytest tests/test_tui_gateway_server.py -x -q 2>&1 | tail -40
+
+# B1.6 — Dashboard token + web_server(__SONGSHU_*__ dunder + session token 路径)
+uv run pytest tests/songshu_cli/test_dashboard_token.py -x -q 2>&1 | tail -40
 ```
 
-> **Step A 实际可省略**:S2 验收 Step B 的 `docs/benchmarks/pytest-s2-stepB.log`(18,859 passed, 0 failed, 159 skipped)就是 S3 的 K_base 起点。Codex 若时间允许重跑一次以确认环境无漂移最稳;若 CI 时间紧,直接复用 S2 Step B 即可。
+任一子集挂了就立刻 fix(典型原因:`monkeypatch.setattr("zhenguo_cli.X", ...)` 字符串没翻 / logger 名 `"zhenguo_cli"` 没翻 / `conftest.py:769-828` 进程命令行匹配字符串没翻),改完单独再跑一次该子集确认绿,**再** 进 Step B2 全量。
 
-#### Step B — S3 完工后
+#### Step B2 — 全量 pytest
 
 ```bash
 git checkout codex/phase-s3-rename
-uv run pytest --maxfail=0 -q -p no:cacheprovider > docs/benchmarks/pytest-s3-stepB.log 2>&1 || true
+
+# 后台跑全量,日志写文件(注意:*.log 在 .gitignore 里,不会污染 commit)
+uv run pytest --maxfail=0 -q -p no:cacheprovider > docs/benchmarks/pytest-s3-stepB.log 2>&1 &
+PYTEST_PID=$!
+
+# 在另一个终端 / 隔几分钟看进度:
+tail -n 20 docs/benchmarks/pytest-s3-stepB.log
+stat -c '%s %y' docs/benchmarks/pytest-s3-stepB.log   # 日志还在增长 → worker 还活着
+ps -p $PYTEST_PID -o pid,stat,etime,cmd               # pytest 主进程是否还在
+
+# 等待
+wait $PYTEST_PID
+echo "pytest exit code: $?"
+
 grep -E '^(FAILED|ERROR)' docs/benchmarks/pytest-s3-stepB.log > /tmp/s3-K_after.txt
 ```
+
+> **末尾 96–99% 慢 / 看似卡住 ≠ 失败**(S2 实测):常见噪声 —
+> - `localhost:1234/v1` connection timeout / OpenAI client retry
+> - `ValueError: I/O operation on closed file` 来自 logging 流
+> - LSP 子进程清理
+>
+> 看到这类日志 **不要中断**,先用上面的 `tail` / `stat` / `ps` 三联确认 worker 还活着、日志仍在增长。最终以 pytest 的 exit code 和 summary 行(`X passed, Y failed, Z skipped`)为准。
 
 #### Delta
 
 ```bash
-# 新失败 = K_after \ K_base,期望 = ∅
-comm -23 <(sort -u /tmp/s3-K_after.txt) <(sort -u /tmp/s3-K_base.txt)
+# K_base 取 S2 Step B(默认)或本期 Step A
+# S2 Step B 的 K_base 集合是空集(0 failed),所以 K_after 应该也为 0
+sort -u /tmp/s3-K_after.txt
+# 期望:空文件
 ```
 
-任何新失败必须分类:
-- **机械 rename 漏改**:补 sed,重 commit(注意:仍要单 commit;`git commit --amend` 之前先 `git diff` 确认改的范围)
-- **真回归**:停下,人工 review,决定继续还是 revert
+如果 K_after 非空,逐条分类:
+- **机械 rename 漏改**(典型:某处字符串 dotted lookup 漏改 / pyproject.toml 漏改 / `conftest.py` 进程命令行字符串漏改):补 sed → 在 S3 分支上 `git commit --amend`(因为 S3 是硬单 commit 约束,**绝不** 拆 commit)。`amend` 前先 `git diff HEAD` 确认改动只是 mass rename 范围,没有把 S4 边界拖进来。
+- **真回归**:停下,人工 review,决定继续修还是 `git reset --hard 849295485` 整体重做。
+
+#### Pytest 全量耗时预算
+
+| 阶段 | S2 实测 | S3 预算 |
+|---|---|---|
+| Step A 基线复用 | — | 0 min(复用 S2 Step B) |
+| Step B1 targeted | — | 5–10 min(6 个子集顺序跑) |
+| Step B2 全量 | ~24 min | ~24 min(±5) |
+| Delta 分类 + fix | — | 0–60 min(看漏改密度) |
+
+如果 Step B2 跑到 60 分钟还没退出,先用 `tail/stat/ps` 确认状态;**确认死锁** 才能 kill。kill 后 attach 一个 `py-spy dump --pid $PYTEST_PID` 或 `pyflame` 抓栈,**不要** 直接重跑。
 
 ---
 
@@ -428,6 +512,9 @@ comm -23 <(sort -u /tmp/s3-K_after.txt) <(sort -u /tmp/s3-K_base.txt)
 | `git mv` 没认到 rename(变成 D+A) | git log 失去文件历史追溯 | sed **晚于** mv;mv 之后立刻 status 确认 R 标记 |
 | `.egg-info` 没重建,console script 仍指老入口 | `songshu` 命令找不到 / 找错 | Step F 强制 `rm + uv sync --reinstall` |
 | Always-on 技能 skill key `"zhenguo-agent"` 被 sed 误伤(变 `"songshu-agent"`) | S4 范围被提前破坏,内核技能 load 失败 | 关键边界:`\bzhenguo_(cli\|bootstrap\|...)` 用下划线锚定,**不能** 匹配短横线 `zhenguo-agent` |
+| 全量 pytest 看似卡死(96-99% 慢段 + localhost timeout 噪声) | Codex 误判失败,直接 kill / 重跑,浪费 24 min | §5.4 Step B2 的三联监控(`tail` / `stat` / `ps`);只看 exit code 和 summary 行 |
+| 字符串 dotted lookup 漏改导致 monkeypatch 静默挂 | targeted 子集 + 全量都可能不暴露(只命中某一条用例) | §5.4 Step B1 先把 `test_tui_gateway_server.py` / `test_dashboard_token.py` / conftest 密集区 targeted 清掉 |
+| `/tmp/.git` LSP workspace 污染(S2 实测命中) | 全量 pytest 失败 ≥ 1 用例,但与 S3 改动无关 | §5.0 pre-flight 强制清扫 |
 
 ### 6.2 Revert 协议
 
@@ -513,6 +600,12 @@ S3 提交后 **必须** 等 Claude 跑 §5 acceptance 全套通过 + 用户确�
 5. **Step C sed 之后立刻跑一次 `python -c "import songshu_cli"`**,如果连这一行都失败,说明 `__init__.py` 内部有 self-import 没改干净,先修这个再继续。
 6. **不要碰** `agent/prompt_builder.py:148` / `:149` / `:1215` 的字符串内容,它们是 S4 范围;只动 L15 / L1263 的 import 行。
 7. 如果 `git status` 显示 `D + A`(而非 `R`)某个文件,先 `git checkout HEAD -- <file>` 复位,**只** `git mv`,**之后** 再 sed 改内容,这样 git 才会记录 rename。
+8. **不要先跑全量** pytest 验证 — 严格按 §5.4 顺序:`5.0 pre-flight → 5.1 grep → 5.2 边界 → 5.3 smoke → 5.4 Step B1 targeted → 5.4 Step B2 全量`。一次跑全量发现 5 处漏改就要等 5 × 24 min;先 targeted 子集 5–10 min 把高密度区清绿,再全量一次跑过。
+9. **24 min 慢段不等于失败**(S2 实测固化教训):全量 pytest 在 96–99% 阶段会出现 `localhost:1234` connection timeout / `ValueError: I/O operation on closed file` / OpenAI retry 等噪声日志,这些 **不是** pytest failure。三联确认状态:`tail -n 20 <log>` / `stat -c '%s %y' <log>` / `ps -p <pid>`,日志仍在增长 + 进程仍活 → 等。
+10. **必跑 S4 边界对账**(S2 实测教训):机械替换非常容易跨边界。S3 完工后 **必须** 跑 §5.2 的 J 项全套,任一不通过都 revert。
+11. **pwsh / 浏览器 / 外部服务等本机缺失项**:phase notes 明确写 "skipped: pwsh unavailable in WSL" 之类,**不要静默当作通过**。
+12. **测试日志 `*.log` 默认 .gitignore**:`docs/benchmarks/pytest-s3-step*.log` 不会进 commit。Codex 在 notes 里贴 **关键摘要**(`X passed, Y failed, Z skipped, T seconds`),不要假设日志文件本身能被后续阶段 review 到。
+13. **不要碰** `agent/prompt_builder.py:148` / `:149` / `:1215` 的字符串内容,它们是 S4 范围;只动 L15 / L1263 的 import 行。(注 7 重复强调)
 
 ---
 
@@ -520,10 +613,46 @@ S3 提交后 **必须** 等 Claude 跑 §5 acceptance 全套通过 + 用户确�
 
 | 步骤 | 谁 |
 |---|---|
+| §5.0 pre-flight 环境清扫 | Codex(必做,在 notes 里贴清扫前后输出) |
 | 18 处 `git mv` | Codex |
 | sed 批量重写 + pyproject 精修 | Codex |
 | §5.1 § 5.2 grep 验收数据 | Codex(写进 notes)+ Claude(独立复跑) |
-| §5.3 smoke | Codex 跑一遍,Claude 复跑 |
-| §5.4 两步 pytest | Codex 跑 + 报 delta |
+| §5.3 smoke(含 web build) | Codex 跑一遍,Claude 复跑 |
+| §5.4 Step B1 targeted | Codex(必做,先于 Step B2) |
+| §5.4 Step B2 全量 + 三联监控 | Codex 跑 + 报 delta(在 notes 里贴 summary 行) |
 | K_after \ K_base 分类 | Codex 初分类,Claude 终审 |
 | Merge / revert 决定 | 用户 |
+
+---
+
+## 11. S2 实测教训汇总(对 S3 的影响)
+
+本节固化 outline §3 S2 段 "S2 实测补充" + §5.3.1 "全量 pytest 防坑清单" 对 S3 的具体落地。Codex **执行前必读**。
+
+### 11.1 环境污染先清(已落 §5.0)
+
+S2 时本机 `/tmp/.git` 空 git marker 让 LSP workspace 测试误判 `/tmp` 是 git worktree,浪费了排查时间。S3 在 §5.0 强制 pre-flight 清扫 `/tmp/.git` + `__pycache__` + `egg-info` + `uv sync --reinstall`。
+
+### 11.2 先靶向再全量(已落 §5.4 Step B1)
+
+S2 全量 pytest 跑了 24 min,如果 S3 一次跑出 5 处机械漏改就是 2 小时无效迭代。§5.4 Step B1 列出 6 个高危子集(5–10 min),把字符串 dotted lookup / conftest / monkeypatch 高密度区先清绿,再跑全量一次过。
+
+### 11.3 末尾慢段不等于失败(已落 §5.4 Step B2)
+
+S2 实测:Step A 在 98% 附近被人工误终止,后续才确认那不是死锁。S3 在 §5.4 Step B2 + §9 备注 #9 反复强调三联监控(`tail/stat/ps`)+ "只看 exit code 和 summary 行",`localhost:1234` timeout / `ValueError: I/O operation on closed file` / OpenAI retry 这些是噪声,不要中断。
+
+### 11.4 S4 边界必须对账(已落 §5.2)
+
+S2 教训:机械替换非常容易跨阶段边界。S3 改 `zhenguo_X` 时,`zhenguo-X`(短横线)绝对不能动 — §5.2 列了 6 个 S4 边界 grep,任一不通过都 revert。
+
+### 11.5 Web build 是独立 gate(已落 §5.3 smoke #7)
+
+S2 实测:即使本期 S3 不动 `@zhenguo/ui`,Vite resolver / Python `web_dist/` 路径都跟 `songshu_cli/` 联动。`(cd web && npm run build)` 在 S3 smoke 必跑。
+
+### 11.6 本机缺失项明确记录(已落 §9 备注 #11)
+
+S2 notes §2.4 里写了 "PowerShell static check was skipped because pwsh is not installed in this WSL environment" — 这是 **正确的态度**。S3 遇到类似情况(浏览器 e2e、外部服务依赖等)同样在 notes 里明确写 skipped 原因,不要静默当作通过。
+
+### 11.7 测试日志不会自动入 commit(已落 §9 备注 #12)
+
+`.gitignore` 排除了 `*.log`,`docs/benchmarks/pytest-s3-step*.log` 是 Codex 本地工作产物。phase notes 里 **必须** 贴关键摘要(summary 行 + 耗时 + 任何 FAILED 用例名),不要假设日志文件可被后续 review。
