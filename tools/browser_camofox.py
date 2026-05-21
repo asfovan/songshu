@@ -13,7 +13,7 @@ Setup::
     git clone https://github.com/jo-inc/camofox-browser && cd camofox-browser
     npm install && npm start   # downloads Camoufox (~300MB) on first run
 
-Then set ``CAMOFOX_URL=http://localhost:9377`` in ``~/.zhenguo/.env``.
+Then set ``CAMOFOX_URL=http://localhost:9377`` in ``~/.songshu/.env``.
 """
 
 from __future__ import annotations
@@ -596,8 +596,8 @@ def camofox_vision(question: str, annotate: bool = False,
         )
 
         # Save screenshot to cache
-        from zhenguo_constants import get_zhenguo_home
-        screenshots_dir = get_zhenguo_home() / "browser_screenshots"
+        from zhenguo_constants import get_songshu_home
+        screenshots_dir = get_songshu_home() / "browser_screenshots"
         screenshots_dir.mkdir(parents=True, exist_ok=True)
         screenshot_path = str(screenshots_dir / f"browser_screenshot_{uuid.uuid4().hex[:8]}.png")
 

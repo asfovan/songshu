@@ -16,7 +16,7 @@ import pytest
 # ---------------------------------------------------------------------------
 
 def _make_hermes_tree(root: Path) -> None:
-    """Create a realistic ~/.zhenguo directory structure for testing."""
+    """Create a realistic ~/.songshu directory structure for testing."""
     (root / "config.yaml").write_text("model:\n  provider: openrouter\n")
     (root / ".env").write_text("OPENROUTER_API_KEY=sk-test-123\n")
     (root / "memory_store.db").write_bytes(b"fake-sqlite")
@@ -147,11 +147,11 @@ class TestShouldExclude:
 class TestBackup:
     def test_creates_zip(self, tmp_path, monkeypatch):
         """Backup creates a valid zip containing expected files."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         # get_default_zhenguo_root needs this
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
@@ -181,11 +181,11 @@ class TestBackup:
 
     def test_excludes_hermes_agent(self, tmp_path, monkeypatch):
         """Backup does NOT include zhenguo/ directory."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         out_zip = tmp_path / "backup.zip"
@@ -201,11 +201,11 @@ class TestBackup:
 
     def test_excludes_pycache(self, tmp_path, monkeypatch):
         """Backup does NOT include __pycache__ dirs."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         out_zip = tmp_path / "backup.zip"
@@ -221,11 +221,11 @@ class TestBackup:
 
     def test_excludes_pid_files(self, tmp_path, monkeypatch):
         """Backup does NOT include PID files."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         out_zip = tmp_path / "backup.zip"
@@ -241,11 +241,11 @@ class TestBackup:
 
     def test_default_output_path(self, tmp_path, monkeypatch):
         """When no output path given, zip goes to ~/zhenguo-backup-*.zip."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         args = Namespace(output=None)
@@ -312,9 +312,9 @@ class TestImport:
 
     def test_restores_files(self, tmp_path, monkeypatch):
         """Import extracts files into hermes home."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "backup.zip"
@@ -336,16 +336,16 @@ class TestImport:
         assert (hermes_home / "profiles" / "coder" / "config.yaml").exists()
 
     def test_strips_hermes_prefix(self, tmp_path, monkeypatch):
-        """Import strips .zhenguo/ prefix if all entries share it."""
-        hermes_home = tmp_path / ".zhenguo"
+        """Import strips .songshu/ prefix if all entries share it."""
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "backup.zip"
         self._make_backup_zip(zip_path, {
-            ".zhenguo/config.yaml": "model: test\n",
-            ".zhenguo/skills/a/SKILL.md": "# A\n",
+            ".songshu/config.yaml": "model: test\n",
+            ".songshu/skills/a/SKILL.md": "# A\n",
         })
 
         args = Namespace(zipfile=str(zip_path), force=True)
@@ -358,9 +358,9 @@ class TestImport:
 
     def test_rejects_empty_zip(self, tmp_path, monkeypatch):
         """Import rejects an empty zip."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "empty.zip"
@@ -375,9 +375,9 @@ class TestImport:
 
     def test_rejects_non_hermes_zip(self, tmp_path, monkeypatch):
         """Import rejects a zip that doesn't look like a hermes backup."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "random.zip"
@@ -394,9 +394,9 @@ class TestImport:
 
     def test_blocks_path_traversal(self, tmp_path, monkeypatch):
         """Import blocks zip entries with path traversal."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "evil.zip"
@@ -418,11 +418,11 @@ class TestImport:
 
     def test_confirmation_prompt_abort(self, tmp_path, monkeypatch):
         """Import aborts when user says no to confirmation."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         # Pre-existing config triggers the confirmation
         (hermes_home / "config.yaml").write_text("existing: true\n")
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "backup.zip"
@@ -441,10 +441,10 @@ class TestImport:
 
     def test_force_skips_confirmation(self, tmp_path, monkeypatch):
         """Import with --force skips confirmation and overwrites."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("existing: true\n")
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "backup.zip"
@@ -461,9 +461,9 @@ class TestImport:
 
     def test_missing_file_exits(self, tmp_path, monkeypatch):
         """Import exits with error for nonexistent file."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
 
         args = Namespace(zipfile=str(tmp_path / "nonexistent.zip"), force=True)
 
@@ -474,9 +474,9 @@ class TestImport:
     @pytest.mark.skipif(os.name != "posix", reason="POSIX file permissions only")
     def test_restores_secret_files_with_0600_perms(self, tmp_path, monkeypatch):
         """Secret files must end up at 0600 after restore (zipfile drops mode bits)."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "backup.zip"
@@ -506,11 +506,11 @@ class TestRoundTrip:
     def test_backup_then_import(self, tmp_path, monkeypatch):
         """Full round-trip: backup -> import to a new location -> verify."""
         # Source
-        src_home = tmp_path / "source" / ".zhenguo"
+        src_home = tmp_path / "source" / ".songshu"
         src_home.mkdir(parents=True)
         _make_hermes_tree(src_home)
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(src_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(src_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "source")
 
         # Backup
@@ -521,9 +521,9 @@ class TestRoundTrip:
         assert out_zip.exists()
 
         # Import into a different location
-        dst_home = tmp_path / "dest" / ".zhenguo"
+        dst_home = tmp_path / "dest" / ".songshu"
         dst_home.mkdir(parents=True)
-        monkeypatch.setenv("ZHENGUO_HOME", str(dst_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(dst_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "dest")
 
         run_import(Namespace(zipfile=str(out_zip), force=True))
@@ -611,17 +611,17 @@ class TestValidation:
         assert not ok
 
     def test_detect_prefix_hermes(self):
-        """Detects .zhenguo/ prefix wrapping all entries."""
+        """Detects .songshu/ prefix wrapping all entries."""
         import io
         from zhenguo_cli.backup import _detect_prefix
 
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as zf:
-            zf.writestr(".zhenguo/config.yaml", "test")
-            zf.writestr(".zhenguo/skills/a/SKILL.md", "skill")
+            zf.writestr(".songshu/config.yaml", "test")
+            zf.writestr(".songshu/skills/a/SKILL.md", "skill")
         buf.seek(0)
         with zipfile.ZipFile(buf, "r") as zf:
-            assert _detect_prefix(zf) == ".zhenguo/"
+            assert _detect_prefix(zf) == ".songshu/"
 
     def test_detect_prefix_none(self):
         """No prefix when entries are at root."""
@@ -644,8 +644,8 @@ class TestValidation:
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as zf:
             # Only directory entries (trailing slash)
-            zf.writestr(".zhenguo/", "")
-            zf.writestr(".zhenguo/skills/", "")
+            zf.writestr(".songshu/", "")
+            zf.writestr(".songshu/skills/", "")
         buf.seek(0)
         with zipfile.ZipFile(buf, "r") as zf:
             assert _detect_prefix(zf) == ""
@@ -658,8 +658,8 @@ class TestValidation:
 class TestBackupEdgeCases:
     def test_nonexistent_hermes_home(self, tmp_path, monkeypatch):
         """Backup exits when hermes home doesn't exist."""
-        fake_home = tmp_path / "nonexistent" / ".zhenguo"
-        monkeypatch.setenv("ZHENGUO_HOME", str(fake_home))
+        fake_home = tmp_path / "nonexistent" / ".songshu"
+        monkeypatch.setenv("SONGSHU_HOME", str(fake_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "nonexistent")
 
         args = Namespace(output=str(tmp_path / "out.zip"))
@@ -670,11 +670,11 @@ class TestBackupEdgeCases:
 
     def test_output_is_directory(self, tmp_path, monkeypatch):
         """When output path is a directory, zip is created inside it."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         out_dir = tmp_path / "backups"
@@ -690,11 +690,11 @@ class TestBackupEdgeCases:
 
     def test_output_without_zip_suffix(self, tmp_path, monkeypatch):
         """Output path without .zip gets suffix appended."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         out_path = tmp_path / "mybackup.tar"
@@ -708,13 +708,13 @@ class TestBackupEdgeCases:
 
     def test_empty_hermes_home(self, tmp_path, monkeypatch):
         """Backup handles empty hermes home (no files to back up)."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         # Only excluded dirs, no actual files
         (hermes_home / "__pycache__").mkdir()
         (hermes_home / "__pycache__" / "foo.pyc").write_bytes(b"\x00")
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         args = Namespace(output=str(tmp_path / "out.zip"))
@@ -727,7 +727,7 @@ class TestBackupEdgeCases:
 
     def test_permission_error_during_backup(self, tmp_path, monkeypatch):
         """Backup handles permission errors gracefully."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
 
@@ -736,7 +736,7 @@ class TestBackupEdgeCases:
         bad_file.write_text("data")
         bad_file.chmod(0o000)
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         out_zip = tmp_path / "out.zip"
@@ -754,7 +754,7 @@ class TestBackupEdgeCases:
 
     def test_pre1980_timestamp_skipped(self, tmp_path, monkeypatch):
         """Backup skips files with pre-1980 timestamps (ZIP limitation)."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
 
@@ -763,7 +763,7 @@ class TestBackupEdgeCases:
         old_file.write_text("old data")
         os.utime(old_file, (0, 0))
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         out_zip = tmp_path / "out.zip"
@@ -782,11 +782,11 @@ class TestBackupEdgeCases:
 
     def test_skips_output_zip_inside_hermes(self, tmp_path, monkeypatch):
         """Backup skips its own output zip if it's inside hermes root."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         # Output inside hermes home
@@ -810,9 +810,9 @@ class TestImportEdgeCases:
 
     def test_not_a_zip(self, tmp_path, monkeypatch):
         """Import rejects a non-zip file."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
 
         not_zip = tmp_path / "fake.zip"
         not_zip.write_text("this is not a zip")
@@ -825,10 +825,10 @@ class TestImportEdgeCases:
 
     def test_eof_during_confirmation(self, tmp_path, monkeypatch):
         """Import handles EOFError during confirmation prompt."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("existing\n")
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "backup.zip"
@@ -843,10 +843,10 @@ class TestImportEdgeCases:
 
     def test_keyboard_interrupt_during_confirmation(self, tmp_path, monkeypatch):
         """Import handles KeyboardInterrupt during confirmation prompt."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / ".env").write_text("KEY=val\n")
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "backup.zip"
@@ -861,9 +861,9 @@ class TestImportEdgeCases:
 
     def test_permission_error_during_import(self, tmp_path, monkeypatch):
         """Import handles permission errors during extraction."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         # Create a read-only directory so extraction fails
@@ -890,9 +890,9 @@ class TestImportEdgeCases:
 
     def test_progress_with_many_files(self, tmp_path, monkeypatch):
         """Import shows progress with 500+ files."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "big.zip"
@@ -923,9 +923,9 @@ class TestProfileRestoration:
 
     def test_import_creates_profile_wrappers(self, tmp_path, monkeypatch):
         """Import auto-creates wrapper scripts for restored profiles."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         # Mock the wrapper dir to be inside tmp_path
@@ -959,9 +959,9 @@ class TestProfileRestoration:
 
     def test_import_skips_profile_dirs_without_config(self, tmp_path, monkeypatch):
         """Import doesn't create wrappers for profile dirs without config."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         wrapper_dir = tmp_path / ".local" / "bin"
@@ -985,9 +985,9 @@ class TestProfileRestoration:
 
     def test_import_without_profiles_module(self, tmp_path, monkeypatch):
         """Import gracefully handles missing profiles module (fresh install)."""
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         zip_path = tmp_path / "backup.zip"
@@ -1067,8 +1067,8 @@ class TestSafeCopyDb:
 class TestQuickSnapshot:
     @pytest.fixture
     def hermes_home(self, tmp_path):
-        """Create a fake ZHENGUO_HOME with critical state files."""
-        home = tmp_path / ".zhenguo"
+        """Create a fake SONGSHU_HOME with critical state files."""
+        home = tmp_path / ".songshu"
         home.mkdir()
         (home / "config.yaml").write_text("model:\n  provider: openrouter\n")
         (home / ".env").write_text("OPENROUTER_API_KEY=test-key-123\n")
@@ -1279,7 +1279,7 @@ class TestPreUpdateBackup:
 
     @pytest.fixture
     def hermes_home(self, tmp_path):
-        root = tmp_path / ".zhenguo"
+        root = tmp_path / ".songshu"
         root.mkdir()
         _make_hermes_tree(root)
         return root
@@ -1428,14 +1428,14 @@ class TestRunPreUpdateBackup:
 
     @pytest.fixture
     def hermes_home(self, tmp_path, monkeypatch):
-        root = tmp_path / ".zhenguo"
+        root = tmp_path / ".songshu"
         root.mkdir()
         _make_hermes_tree(root)
-        # Point ZHENGUO_HOME at the temp dir so config + backup paths resolve here
-        monkeypatch.setenv("ZHENGUO_HOME", str(root))
+        # Point SONGSHU_HOME at the temp dir so config + backup paths resolve here
+        monkeypatch.setenv("SONGSHU_HOME", str(root))
         # Make Path.home() point at tmp_path for anything that uses it
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        # Bust caches for zhenguo_cli.config + zhenguo_constants so they pick up ZHENGUO_HOME
+        # Bust caches for zhenguo_cli.config + zhenguo_constants so they pick up SONGSHU_HOME
         for mod in list(__import__("sys").modules.keys()):
             if mod.startswith("zhenguo_cli.config") or mod == "zhenguo_constants":
                 del __import__("sys").modules[mod]
@@ -1543,11 +1543,11 @@ class TestRunPreUpdateBackup:
 
 class TestPreMigrationBackup:
     """Tests for create_pre_migration_backup — the auto-backup
-    ``hermes claw migrate`` runs before mutating ~/.zhenguo/."""
+    ``hermes claw migrate`` runs before mutating ~/.songshu/."""
 
     @pytest.fixture
     def hermes_home(self, tmp_path):
-        root = tmp_path / ".zhenguo"
+        root = tmp_path / ".songshu"
         root.mkdir()
         _make_hermes_tree(root)
         return root
@@ -1615,7 +1615,7 @@ class TestPreMigrationBackup:
         assert len(remaining) <= 3, f"expected <=3 backups retained, got {len(remaining)}"
 
     def test_missing_hermes_home_returns_none(self, tmp_path):
-        """Fresh install with no ~/.zhenguo yet — nothing to back up."""
+        """Fresh install with no ~/.songshu yet — nothing to back up."""
         from zhenguo_cli.backup import create_pre_migration_backup
         missing = tmp_path / "does-not-exist"
         out = create_pre_migration_backup(hermes_home=missing)

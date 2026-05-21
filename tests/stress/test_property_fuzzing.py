@@ -235,7 +235,7 @@ def main():
         seed = random.randint(0, 10**9)
         rng = random.Random(seed)
         home = tempfile.mkdtemp(prefix=f"hermes_fuzz_{seq_idx}_")
-        os.environ["ZHENGUO_HOME"] = home
+        os.environ["SONGSHU_HOME"] = home
         os.environ["HOME"] = home
         sys.path.insert(0, WT)
 

@@ -102,7 +102,7 @@ def provider(tmp_path, monkeypatch):
     config_path.write_text(json.dumps(config))
 
     monkeypatch.setattr(
-        "plugins.memory.hindsight.get_zhenguo_home", lambda: tmp_path
+        "plugins.memory.hindsight.get_songshu_home", lambda: tmp_path
     )
 
     p = HindsightMemoryProvider()
@@ -129,7 +129,7 @@ def provider_with_config(tmp_path, monkeypatch):
         config_path.write_text(json.dumps(config))
 
         monkeypatch.setattr(
-            "plugins.memory.hindsight.get_zhenguo_home", lambda: tmp_path
+            "plugins.memory.hindsight.get_songshu_home", lambda: tmp_path
         )
 
         p = HindsightMemoryProvider()
@@ -241,7 +241,7 @@ class TestConfig:
     def test_config_from_env_fallback(self, tmp_path, monkeypatch):
         """When no config file exists, falls back to env vars."""
         monkeypatch.setattr(
-            "plugins.memory.hindsight.get_zhenguo_home",
+            "plugins.memory.hindsight.get_songshu_home",
             lambda: tmp_path / "nonexistent",
         )
         monkeypatch.setenv("HINDSIGHT_MODE", "cloud")
@@ -390,7 +390,7 @@ class TestPostSetup:
         user_home = tmp_path / "user-home"
         user_home.mkdir()
         monkeypatch.setenv("HOME", str(user_home))
-        monkeypatch.setattr("plugins.memory.hindsight.get_zhenguo_home", lambda: hermes_home)
+        monkeypatch.setattr("plugins.memory.hindsight.get_songshu_home", lambda: hermes_home)
 
         existing_config = {
             "mode": "local_embedded",
@@ -793,7 +793,7 @@ class TestSyncTurn:
         config_path = tmp_path / "hindsight" / "config.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(json.dumps(config))
-        monkeypatch.setattr("plugins.memory.hindsight.get_zhenguo_home", lambda: tmp_path)
+        monkeypatch.setattr("plugins.memory.hindsight.get_songshu_home", lambda: tmp_path)
 
         p1 = HindsightMemoryProvider()
         p1.initialize(session_id="resumed-session", hermes_home=str(tmp_path), platform="cli")
@@ -823,7 +823,7 @@ class TestSyncTurn:
         config_path = tmp_path / "hindsight" / "config.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(json.dumps(config))
-        monkeypatch.setattr("plugins.memory.hindsight.get_zhenguo_home", lambda: tmp_path)
+        monkeypatch.setattr("plugins.memory.hindsight.get_songshu_home", lambda: tmp_path)
 
         p = HindsightMemoryProvider()
         p.initialize(
@@ -1316,7 +1316,7 @@ class TestBankIdTemplate:
         config_path = tmp_path / "hindsight" / "config.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(json.dumps(config))
-        monkeypatch.setattr("plugins.memory.hindsight.get_zhenguo_home", lambda: tmp_path)
+        monkeypatch.setattr("plugins.memory.hindsight.get_songshu_home", lambda: tmp_path)
 
         p = HindsightMemoryProvider()
         p.initialize(
@@ -1339,7 +1339,7 @@ class TestBankIdTemplate:
         config_path = tmp_path / "hindsight" / "config.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(json.dumps(config))
-        monkeypatch.setattr("plugins.memory.hindsight.get_zhenguo_home", lambda: tmp_path)
+        monkeypatch.setattr("plugins.memory.hindsight.get_songshu_home", lambda: tmp_path)
 
         p = HindsightMemoryProvider()
         p.initialize(
@@ -1361,7 +1361,7 @@ class TestBankIdTemplate:
         config_path = tmp_path / "hindsight" / "config.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(json.dumps(config))
-        monkeypatch.setattr("plugins.memory.hindsight.get_zhenguo_home", lambda: tmp_path)
+        monkeypatch.setattr("plugins.memory.hindsight.get_songshu_home", lambda: tmp_path)
 
         p = HindsightMemoryProvider()
         # No agent_identity passed — template renders to "hermes-" which collapses to "hermes"
@@ -1377,7 +1377,7 @@ class TestBankIdTemplate:
 class TestAvailability:
     def test_available_with_api_key(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "plugins.memory.hindsight.get_zhenguo_home",
+            "plugins.memory.hindsight.get_songshu_home",
             lambda: tmp_path / "nonexistent",
         )
         monkeypatch.setenv("HINDSIGHT_API_KEY", "test-key")
@@ -1386,7 +1386,7 @@ class TestAvailability:
 
     def test_not_available_without_config(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "plugins.memory.hindsight.get_zhenguo_home",
+            "plugins.memory.hindsight.get_songshu_home",
             lambda: tmp_path / "nonexistent",
         )
         p = HindsightMemoryProvider()
@@ -1394,7 +1394,7 @@ class TestAvailability:
 
     def test_available_in_local_mode(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "plugins.memory.hindsight.get_zhenguo_home",
+            "plugins.memory.hindsight.get_songshu_home",
             lambda: tmp_path / "nonexistent",
         )
         monkeypatch.setenv("HINDSIGHT_MODE", "local")
@@ -1413,7 +1413,7 @@ class TestAvailability:
             "api_key": "***",
         }))
         monkeypatch.setattr(
-            "plugins.memory.hindsight.get_zhenguo_home",
+            "plugins.memory.hindsight.get_songshu_home",
             lambda: tmp_path,
         )
 
@@ -1423,7 +1423,7 @@ class TestAvailability:
 
     def test_local_mode_unavailable_when_runtime_import_fails(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "plugins.memory.hindsight.get_zhenguo_home",
+            "plugins.memory.hindsight.get_songshu_home",
             lambda: tmp_path / "nonexistent",
         )
         monkeypatch.setenv("HINDSIGHT_MODE", "local")
@@ -1446,7 +1446,7 @@ class TestAvailability:
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(json.dumps(config))
         monkeypatch.setattr(
-            "plugins.memory.hindsight.get_zhenguo_home", lambda: tmp_path
+            "plugins.memory.hindsight.get_songshu_home", lambda: tmp_path
         )
 
         def _raise(_name):

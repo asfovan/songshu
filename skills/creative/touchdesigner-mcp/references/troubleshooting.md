@@ -137,7 +137,7 @@ actual = str(n.width) + 'x' + str(n.height)
 
 ### Config location
 
-`$ZHENGUO_HOME/config.yaml` (defaults to `~/.zhenguo/config.yaml` when `ZHENGUO_HOME` is unset)
+`$SONGSHU_HOME/config.yaml` (defaults to `~/.songshu/config.yaml` when `SONGSHU_HOME` is unset)
 
 ### MCP entry format
 

@@ -2,7 +2,7 @@
 
 Provides a single ``setup_logging()`` entry point that both the CLI and
 gateway call early in their startup path.  All log files live under
-``~/.zhenguo/logs/`` (profile-aware via ``get_zhenguo_home()``).
+``~/.songshu/logs/`` (profile-aware via ``get_songshu_home()``).
 
 Log files produced:
     agent.log   — INFO+, all agent/tool/session activity (the main log)
@@ -30,7 +30,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Optional, Sequence
 
-from zhenguo_constants import get_config_path, get_zhenguo_home
+from zhenguo_constants import get_config_path, get_songshu_home
 
 # Sentinel to track whether setup_logging() has already run.  The function
 # is idempotent — calling it twice is safe but the second call is a no-op
@@ -171,7 +171,7 @@ def setup_logging(
     ----------
     zhenguo_home
         Override for the ZhenGuo home directory.  Falls back to
-        ``get_zhenguo_home()`` (profile-aware).
+        ``get_songshu_home()`` (profile-aware).
     log_level
         Minimum level for the ``agent.log`` file handler.  Accepts any
         standard Python level name (``"DEBUG"``, ``"INFO"``, ``"WARNING"``).
@@ -195,7 +195,7 @@ def setup_logging(
         The ``logs/`` directory where files are written.
     """
     global _logging_initialized
-    home = zhenguo_home or get_zhenguo_home()
+    home = zhenguo_home or get_songshu_home()
     log_dir = home / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
 

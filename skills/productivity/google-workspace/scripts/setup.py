@@ -35,12 +35,12 @@ _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
-from _zhenguo_home import display_zhenguo_home, get_zhenguo_home
+from _zhenguo_home import display_songshu_home, get_songshu_home
 
-ZHENGUO_HOME = get_zhenguo_home()
-TOKEN_PATH = ZHENGUO_HOME / "google_token.json"
-CLIENT_SECRET_PATH = ZHENGUO_HOME / "google_client_secret.json"
-PENDING_AUTH_PATH = ZHENGUO_HOME / "google_oauth_pending.json"
+SONGSHU_HOME = get_songshu_home()
+TOKEN_PATH = SONGSHU_HOME / "google_token.json"
+CLIENT_SECRET_PATH = SONGSHU_HOME / "google_client_secret.json"
+PENDING_AUTH_PATH = SONGSHU_HOME / "google_oauth_pending.json"
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",
@@ -387,7 +387,7 @@ def exchange_auth_code(code: str):
     TOKEN_PATH.write_text(json.dumps(token_payload, indent=2))
     PENDING_AUTH_PATH.unlink(missing_ok=True)
     print(f"OK: Authenticated. Token saved to {TOKEN_PATH}")
-    print(f"Profile-scoped token location: {display_zhenguo_home()}/google_token.json")
+    print(f"Profile-scoped token location: {display_songshu_home()}/google_token.json")
 
 
 def revoke():

@@ -410,9 +410,9 @@ class TestRootLevelProviderOverride:
         """model.provider takes priority — root-level provider is only a fallback."""
         import yaml
 
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
 
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
@@ -433,9 +433,9 @@ class TestRootLevelProviderOverride:
         """Even when model.provider is the default 'auto', root-level provider is ignored."""
         import yaml
 
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
 
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
@@ -457,9 +457,9 @@ class TestRootLevelProviderOverride:
         """Classic CLI must expose terminal.vercel_runtime to terminal_tool.py."""
         import yaml
 
-        hermes_home = tmp_path / ".zhenguo"
+        hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+        monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
         monkeypatch.delenv("TERMINAL_VERCEL_RUNTIME", raising=False)
 
         config_path = hermes_home / "config.yaml"

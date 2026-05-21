@@ -10,7 +10,7 @@ Why tools instead of just shelling out to ``hermes kanban``?
    / Singularity / SSH would run ``songshu kanban complete ...``
    inside the remote sandbox, where ``songshu`` may not be installed and
    the DB isn't mounted. Tools run in the agent's Python process, so they
-   always reach ``~/.zhenguo/kanban.db`` regardless of terminal backend.
+   always reach ``~/.songshu/kanban.db`` regardless of terminal backend.
 
 2. **No shell-quoting footguns.** Passing ``--metadata '{"x": [...]}'``
    through shlex+argparse is fragile. Structured tool args skip it.

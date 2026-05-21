@@ -1,11 +1,11 @@
 """
 Backup and import commands for songshu CLI.
 
-`songshu backup` creates a zip archive of the entire ~/.zhenguo/ directory
+`songshu backup` creates a zip archive of the entire ~/.songshu/ directory
 (excluding the songshu repo and transient files).
 
 `songshu import` restores from a backup zip, overlaying onto the current
-ZHENGUO_HOME root.
+SONGSHU_HOME root.
 """
 
 import json
@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from zhenguo_constants import get_default_zhenguo_root, get_zhenguo_home, display_zhenguo_home
+from zhenguo_constants import get_default_zhenguo_root, get_songshu_home, display_songshu_home
 
 logger = logging.getLogger(__name__)
 
@@ -152,7 +152,7 @@ def run_backup(args) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Collect files
-    print(f"Scanning {display_zhenguo_home()} ...")
+    print(f"Scanning {display_songshu_home()} ...")
     files_to_add: list[tuple[Path, Path]] = []  # (absolute, relative)
     skipped_dirs = set()
 
@@ -283,7 +283,7 @@ def _validate_backup_zip(zf: zipfile.ZipFile) -> tuple[bool, str]:
 def _detect_prefix(zf: zipfile.ZipFile) -> str:
     """Detect if the zip has a common directory prefix wrapping all entries.
 
-    Some tools zip as `.zhenguo/config.yaml` instead of `config.yaml`.
+    Some tools zip as `.songshu/config.yaml` instead of `config.yaml`.
     Returns the prefix to strip (empty string if none).
     """
     names = [n for n in zf.namelist() if not n.endswith("/")]
@@ -298,7 +298,7 @@ def _detect_prefix(zf: zipfile.ZipFile) -> str:
     if len(first_parts) == 1:
         prefix = first_parts.pop()
         # Only strip if it looks like a songshu dir name
-        if prefix in {".zhenguo", "zhenguo"}:
+        if prefix in {".songshu", "zhenguo"}:
             return prefix + "/"
 
     return ""
@@ -330,7 +330,7 @@ def run_import(args) -> None:
         file_count = len(members)
 
         print(f"Backup contains {file_count} files")
-        print(f"Target: {display_zhenguo_home()}")
+        print(f"Target: {display_songshu_home()}")
 
         if prefix:
             print(f"Detected archive prefix: {prefix!r} (will be stripped)")
@@ -398,7 +398,7 @@ def run_import(args) -> None:
         # Summary
         print()
         print(f"Import complete: {restored} files restored in {elapsed:.1f}s")
-        print(f"  Target: {display_zhenguo_home()}")
+        print(f"  Target: {display_songshu_home()}")
 
         if errors:
             print(f"\n  Warnings ({len(errors)} files skipped):")
@@ -467,7 +467,7 @@ def run_import(args) -> None:
 # Quick state snapshots (used by /snapshot slash command and songshu backup --quick)
 # ---------------------------------------------------------------------------
 
-# Critical state files to include in quick snapshots (relative to ZHENGUO_HOME).
+# Critical state files to include in quick snapshots (relative to SONGSHU_HOME).
 # Everything else is either regeneratable (logs, cache) or managed separately
 # (skills, repo, sessions/).
 #
@@ -496,7 +496,7 @@ _QUICK_DEFAULT_KEEP = 20
 
 
 def _quick_snapshot_root(hermes_home: Optional[Path] = None) -> Path:
-    home = hermes_home or get_zhenguo_home()
+    home = hermes_home or get_songshu_home()
     return home / _QUICK_SNAPSHOTS_DIR
 
 
@@ -512,7 +512,7 @@ def create_quick_snapshot(
     Returns:
         Snapshot ID (timestamp-based), or None if no files found.
     """
-    home = hermes_home or get_zhenguo_home()
+    home = hermes_home or get_songshu_home()
     root = _quick_snapshot_root(home)
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
@@ -618,7 +618,7 @@ def restore_quick_snapshot(
     Overwrites current state files with the snapshot's copies.
     Returns True if at least one file was restored.
     """
-    home = hermes_home or get_zhenguo_home()
+    home = hermes_home or get_songshu_home()
     root = _quick_snapshot_root(home)
     snap_dir = root / snapshot_id
 
@@ -695,7 +695,7 @@ def run_quick_backup(args) -> None:
     if snap_id:
         print(f"State snapshot created: {snap_id}")
         snaps = list_quick_snapshots()
-        print(f"  {len(snaps)} snapshot(s) stored in {display_zhenguo_home()}/state-snapshots/")
+        print(f"  {len(snaps)} snapshot(s) stored in {display_songshu_home()}/state-snapshots/")
         print(f"  Restore with: /snapshot restore {snap_id}")
     else:
         print("No state files found to snapshot.")
@@ -783,7 +783,7 @@ _PRE_UPDATE_DEFAULT_KEEP = 5
 
 
 def _pre_update_backup_dir(hermes_home: Optional[Path] = None) -> Path:
-    home = hermes_home or get_zhenguo_home()
+    home = hermes_home or get_songshu_home()
     return home / _PRE_UPDATE_BACKUPS_DIR
 
 
@@ -828,10 +828,10 @@ def create_pre_update_backup(
     hermes_home: Optional[Path] = None,
     keep: int = _PRE_UPDATE_DEFAULT_KEEP,
 ) -> Optional[Path]:
-    """Create a full zip backup of ZHENGUO_HOME under ``backups/``.
+    """Create a full zip backup of SONGSHU_HOME under ``backups/``.
 
     Mirrors :func:`run_backup` (same exclusion rules, same SQLite safe-copy)
-    but writes to ``<ZHENGUO_HOME>/backups/pre-update-<timestamp>.zip`` and
+    but writes to ``<SONGSHU_HOME>/backups/pre-update-<timestamp>.zip`` and
     auto-prunes old pre-update backups.
 
     Returns the path to the created zip, or ``None`` if no files were
@@ -900,13 +900,13 @@ def create_pre_migration_backup(
     hermes_home: Optional[Path] = None,
     keep: int = _PRE_MIGRATION_DEFAULT_KEEP,
 ) -> Optional[Path]:
-    """Create a full zip backup of ZHENGUO_HOME under ``backups/`` before a
+    """Create a full zip backup of SONGSHU_HOME under ``backups/`` before a
     ``songshu claw migrate`` apply.
 
     Shares implementation with :func:`create_pre_update_backup` via
     ``_write_full_zip_backup`` — same exclusions, same SQLite safe-copy,
     restorable with ``songshu import <archive>``.  Writes to
-    ``<ZHENGUO_HOME>/backups/pre-migration-<timestamp>.zip`` and auto-prunes
+    ``<SONGSHU_HOME>/backups/pre-migration-<timestamp>.zip`` and auto-prunes
     old pre-migration backups.
 
     Returns the path to the created zip, or ``None`` if nothing was found

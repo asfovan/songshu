@@ -14,10 +14,10 @@ import pytest
 
 @pytest.fixture
 def profile_env(tmp_path, monkeypatch):
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     (home / ".env").write_text("")
     return home
 

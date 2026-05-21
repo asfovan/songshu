@@ -20,15 +20,15 @@ import pytest
 
 @pytest.fixture
 def hermes_env(tmp_path, monkeypatch):
-    """Isolate ZHENGUO_HOME for each test so jobs/scripts don't leak."""
-    home = tmp_path / ".zhenguo"
+    """Isolate SONGSHU_HOME for each test so jobs/scripts don't leak."""
+    home = tmp_path / ".songshu"
     home.mkdir()
     (home / "scripts").mkdir()
     (home / "cron").mkdir()
 
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
 
-    # Reload modules that cache get_zhenguo_home() at import time.
+    # Reload modules that cache get_songshu_home() at import time.
     import importlib
     import zhenguo_constants
     importlib.reload(zhenguo_constants)

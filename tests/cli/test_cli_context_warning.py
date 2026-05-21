@@ -9,10 +9,10 @@ import pytest
 
 @pytest.fixture
 def _isolate(tmp_path, monkeypatch):
-    """Isolate ZHENGUO_HOME so tests don't touch real config."""
-    home = tmp_path / ".zhenguo"
+    """Isolate SONGSHU_HOME so tests don't touch real config."""
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
 
 
 @pytest.fixture

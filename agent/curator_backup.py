@@ -1,8 +1,8 @@
 """Curator snapshot + rollback.
 
-A pre-run snapshot of ``~/.zhenguo/skills/`` (excluding ``.curator_backups/``
+A pre-run snapshot of ``~/.songshu/skills/`` (excluding ``.curator_backups/``
 itself) is taken before any mutating curator pass. Snapshots are tar.gz
-files under ``~/.zhenguo/skills/.curator_backups/<utc-iso>/`` with a
+files under ``~/.songshu/skills/.curator_backups/<utc-iso>/`` with a
 companion ``manifest.json`` describing the snapshot (reason, time, size,
 counted skill files). Rollback picks a snapshot, moves the current
 ``skills/`` tree aside into another snapshot so even the rollback itself
@@ -23,7 +23,7 @@ It DOES include:
   - ``.bundled_manifest`` (so protection markers stay consistent)
 
 Alongside the skills tarball, each snapshot also captures a copy of
-``~/.zhenguo/cron/jobs.json`` as ``cron-jobs.json`` when it exists. Cron
+``~/.songshu/cron/jobs.json`` as ``cron-jobs.json`` when it exists. Cron
 jobs reference skills by name in their ``skills``/``skill`` fields; the
 curator's consolidation pass rewrites those in place via
 ``cron.jobs.rewrite_skill_refs()``. Without capturing the pre-run state,
@@ -49,7 +49,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 logger = logging.getLogger(__name__)
 
@@ -68,16 +68,16 @@ _ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z(-\d{2})?$")
 
 
 def _backups_dir() -> Path:
-    return get_zhenguo_home() / "skills" / ".curator_backups"
+    return get_songshu_home() / "skills" / ".curator_backups"
 
 
 def _skills_dir() -> Path:
-    return get_zhenguo_home() / "skills"
+    return get_songshu_home() / "skills"
 
 
 def _cron_jobs_file() -> Path:
-    """Source path for the live cron jobs store (``~/.zhenguo/cron/jobs.json``)."""
-    return get_zhenguo_home() / "cron" / "jobs.json"
+    """Source path for the live cron jobs store (``~/.songshu/cron/jobs.json``)."""
+    return get_songshu_home() / "cron" / "jobs.json"
 
 
 CRON_JOBS_FILENAME = "cron-jobs.json"
@@ -207,7 +207,7 @@ def _write_manifest(dest: Path, reason: str, archive_path: Path,
 
 
 def snapshot_skills(reason: str = "manual") -> Optional[Path]:
-    """Create a tar.gz snapshot of ``~/.zhenguo/skills/`` and prune old ones.
+    """Create a tar.gz snapshot of ``~/.songshu/skills/`` and prune old ones.
 
     Returns the snapshot directory path, or ``None`` if the snapshot was
     skipped (backup disabled, skills dir missing, or an IO error occurred —
@@ -220,7 +220,7 @@ def snapshot_skills(reason: str = "manual") -> Optional[Path]:
 
     skills = _skills_dir()
     if not skills.exists():
-        logger.debug("No ~/.zhenguo/skills/ directory — nothing to back up")
+        logger.debug("No ~/.songshu/skills/ directory — nothing to back up")
         return None
 
     backups = _backups_dir()
@@ -525,7 +525,7 @@ def _restore_cron_skill_links(snapshot_dir: Path) -> Dict[str, Any]:
 
 
 def rollback(backup_id: Optional[str] = None) -> Tuple[bool, str, Optional[Path]]:
-    """Restore ``~/.zhenguo/skills/`` from a snapshot.
+    """Restore ``~/.songshu/skills/`` from a snapshot.
 
     Strategy:
       1. Resolve the target snapshot (explicit id or newest regular).
@@ -534,7 +534,7 @@ def rollback(backup_id: Optional[str] = None) -> Tuple[bool, str, Optional[Path]
          undoable.
       3. Move all current top-level entries (except ``.curator_backups``
          and ``.hub``) into a tempdir.
-      4. Extract the chosen snapshot into ``~/.zhenguo/skills/``.
+      4. Extract the chosen snapshot into ``~/.songshu/skills/``.
       5. On failure during 4, move the tempdir contents back (best-effort)
          and return failure.
 

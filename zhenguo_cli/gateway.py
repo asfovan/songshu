@@ -24,13 +24,13 @@ from gateway.restart import (
 )
 from zhenguo_cli.config import (
     get_env_value,
-    get_zhenguo_home,
+    get_songshu_home,
     is_managed,
     managed_error,
     read_raw_config,
     save_env_value,
 )
-# display_zhenguo_home is imported lazily at call sites to avoid ImportError
+# display_songshu_home is imported lazily at call sites to avoid ImportError
 # when zhenguo_constants is cached from a pre-update version during `songshu update`.
 from zhenguo_cli.setup import (
     print_header, print_info, print_success, print_warning, print_error,
@@ -310,7 +310,7 @@ def _scan_gateway_pids(exclude_pids: set[int], all_profiles: bool = False) -> li
         "songshu gateway",
         "gateway/run.py",
     ]
-    current_home = str(get_zhenguo_home().resolve())
+    current_home = str(get_songshu_home().resolve())
     current_profile_arg = _profile_arg(current_home)
     current_profile_name = current_profile_arg.split()[-1] if current_profile_arg else ""
 
@@ -319,17 +319,17 @@ def _scan_gateway_pids(exclude_pids: set[int], all_profiles: bool = False) -> li
             return (
                 f"--profile {current_profile_name}" in command
                 or f"-p {current_profile_name}" in command
-                or f"ZHENGUO_HOME={current_home}" in command
+                or f"SONGSHU_HOME={current_home}" in command
             )
 
         # Default-profile case: no profile flag in argv. Accept as long as
-        # the command doesn't advertise *some other* profile. ZHENGUO_HOME
+        # the command doesn't advertise *some other* profile. SONGSHU_HOME
         # may be passed via env (not visible in wmic/CIM command line) so
         # its absence is NOT disqualifying — only a non-matching explicit
-        # ZHENGUO_HOME= in argv is.
+        # SONGSHU_HOME= in argv is.
         if "--profile " in command or " -p " in command:
             return False
-        if "ZHENGUO_HOME=" in command and f"ZHENGUO_HOME={current_home}" not in command:
+        if "SONGSHU_HOME=" in command and f"SONGSHU_HOME={current_home}" not in command:
             return False
         return True
 
@@ -705,24 +705,24 @@ def _read_systemd_unit_environment(system: bool = False) -> dict[str, str]:
 
 
 def _sync_hermes_home_from_systemd_unit(system: bool) -> None:
-    """When acting on a system-scope unit, adopt its ``ZHENGUO_HOME``.
+    """When acting on a system-scope unit, adopt its ``SONGSHU_HOME``.
 
-    Under ``sudo``, ``ZHENGUO_HOME`` is stripped and ``HOME=/root``, so
-    :func:`get_zhenguo_home` falls back to ``/root/.zhenguo`` — the wrong
-    profile. The unit file pins ``ZHENGUO_HOME`` for the actual gateway
+    Under ``sudo``, ``SONGSHU_HOME`` is stripped and ``HOME=/root``, so
+    :func:`get_songshu_home` falls back to ``/root/.songshu`` — the wrong
+    profile. The unit file pins ``SONGSHU_HOME`` for the actual gateway
     process, so we mirror that into our own environment to make
     ``read_runtime_status`` / ``get_running_pid`` read the correct files.
     """
     if not system:
         return
     env = _read_systemd_unit_environment(system=True)
-    unit_home = (env.get("ZHENGUO_HOME") or "").strip()
+    unit_home = (env.get("SONGSHU_HOME") or "").strip()
     if not unit_home:
         return
-    current = (os.environ.get("ZHENGUO_HOME") or "").strip()
+    current = (os.environ.get("SONGSHU_HOME") or "").strip()
     if current == unit_home:
         return
-    os.environ["ZHENGUO_HOME"] = unit_home
+    os.environ["SONGSHU_HOME"] = unit_home
 
 
 def _read_systemd_unit_properties(
@@ -1120,7 +1120,7 @@ def kill_gateway_processes(force: bool = False, exclude_pids: set | None = None,
 
 
 def stop_profile_gateway() -> bool:
-    """Stop only the gateway for the current profile (ZHENGUO_HOME-scoped).
+    """Stop only the gateway for the current profile (SONGSHU_HOME-scoped).
 
     Uses the PID file written by start_gateway(), so it only kills the
     gateway belonging to this profile — not gateways from other profiles.
@@ -1243,16 +1243,16 @@ SERVICE_DESCRIPTION = "Songshu Gateway - Messaging Platform Integration"
 
 
 def _profile_suffix() -> str:
-    """Derive a service-name suffix from the current ZHENGUO_HOME.
+    """Derive a service-name suffix from the current SONGSHU_HOME.
 
     Returns ``""`` for the default root, the profile name for
     ``<root>/profiles/<name>``, or a short hash for any other path.
-    Handles the default profile, named profiles, and custom ZHENGUO_HOME paths.
+    Handles the default profile, named profiles, and custom SONGSHU_HOME paths.
     """
     import hashlib
     import re
     from zhenguo_constants import get_default_zhenguo_root
-    home = get_zhenguo_home().resolve()
+    home = get_songshu_home().resolve()
     default = get_default_zhenguo_root().resolve()
     if home == default:
         return ""
@@ -1265,24 +1265,24 @@ def _profile_suffix() -> str:
             return parts[0]
     except ValueError:
         pass
-    # Fallback: short hash for arbitrary ZHENGUO_HOME paths
+    # Fallback: short hash for arbitrary SONGSHU_HOME paths
     return hashlib.sha256(str(home).encode()).hexdigest()[:8]
 
 
 def _profile_arg(hermes_home: str | None = None) -> str:
-    """Return ``--profile <name>`` only when ZHENGUO_HOME is a named profile.
+    """Return ``--profile <name>`` only when SONGSHU_HOME is a named profile.
 
-    For ``~/.zhenguo/profiles/<name>``, returns ``"--profile <name>"``.
+    For ``~/.songshu/profiles/<name>``, returns ``"--profile <name>"``.
     For the default profile or hash-based custom paths, returns the empty string.
 
     Args:
-        hermes_home: Optional explicit ZHENGUO_HOME path. Defaults to the current
-            ``get_zhenguo_home()`` value. Should be passed when generating a
+        hermes_home: Optional explicit SONGSHU_HOME path. Defaults to the current
+            ``get_songshu_home()`` value. Should be passed when generating a
             service definition for a different user (e.g. system service).
     """
     import re
     from zhenguo_constants import get_default_zhenguo_root
-    home = Path(hermes_home or str(get_zhenguo_home())).resolve()
+    home = Path(hermes_home or str(get_songshu_home())).resolve()
     default = get_default_zhenguo_root().resolve()
     if home == default:
         return ""
@@ -1298,11 +1298,11 @@ def _profile_arg(hermes_home: str | None = None) -> str:
 
 
 def get_service_name() -> str:
-    """Derive a systemd service name scoped to this ZHENGUO_HOME.
+    """Derive a systemd service name scoped to this SONGSHU_HOME.
 
-    Default ``~/.zhenguo`` returns ``zhenguo-gateway``.
-    Profile ``~/.zhenguo/profiles/coder`` returns ``zhenguo-gateway-coder``.
-    Any other ZHENGUO_HOME appends a short hash for uniqueness.
+    Default ``~/.songshu`` returns ``zhenguo-gateway``.
+    Profile ``~/.songshu/profiles/coder`` returns ``zhenguo-gateway-coder``.
+    Any other SONGSHU_HOME appends a short hash for uniqueness.
     """
     suffix = _profile_suffix()
     if not suffix:
@@ -1679,11 +1679,11 @@ def _launchd_user_home() -> Path:
 def get_launchd_plist_path() -> Path:
     """Return the launchd plist path, scoped per profile.
 
-    Default ``~/.zhenguo`` → ``ai.zhenguo.gateway.plist`` (backward compatible).
-    Profile ``~/.zhenguo/profiles/coder`` → ``ai.zhenguo.gateway-coder.plist``.
+    Default ``~/.songshu`` → ``ai.songshu.gateway.plist`` (backward compatible).
+    Profile ``~/.songshu/profiles/coder`` → ``ai.songshu.gateway-coder.plist``.
     """
     suffix = _profile_suffix()
-    name = f"ai.zhenguo.gateway-{suffix}" if suffix else "ai.zhenguo.gateway"
+    name = f"ai.songshu.gateway-{suffix}" if suffix else "ai.songshu.gateway"
     return _launchd_user_home() / "Library" / "LaunchAgents" / f"{name}.plist"
 
 def _detect_venv_dir() -> Path | None:
@@ -1792,7 +1792,7 @@ def _remap_path_for_user(path: str, target_home_dir: str) -> str:
     If *path* lives under ``Path.home()`` the corresponding prefix is swapped
     to *target_home_dir*; otherwise the path is returned unchanged.
 
-      /root/.zhenguo/zhenguo  -> /home/alice/.zhenguo/zhenguo
+      /root/.songshu/zhenguo  -> /home/alice/.songshu/zhenguo
       /opt/hermes                 -> /opt/hermes  (kept as-is)
 
     Note: this function intentionally does NOT resolve symlinks. A venv's
@@ -1813,23 +1813,23 @@ def _remap_path_for_user(path: str, target_home_dir: str) -> str:
 
 
 def _hermes_home_for_target_user(target_home_dir: str) -> str:
-    """Remap the current ZHENGUO_HOME to the equivalent under a target user's home.
+    """Remap the current SONGSHU_HOME to the equivalent under a target user's home.
 
-    When installing a system service via sudo, get_zhenguo_home() resolves to
+    When installing a system service via sudo, get_songshu_home() resolves to
     root's home.  This translates it to the target user's equivalent path:
-      /root/.zhenguo                    → /home/alice/.zhenguo
-      /root/.zhenguo/profiles/coder     → /home/alice/.zhenguo/profiles/coder
+      /root/.songshu                    → /home/alice/.songshu
+      /root/.songshu/profiles/coder     → /home/alice/.songshu/profiles/coder
       /opt/custom-hermes               → /opt/custom-hermes  (kept as-is)
     """
-    current_hermes = get_zhenguo_home().resolve()
-    default_home = (Path.home() / ".zhenguo").resolve()
+    current_hermes = get_songshu_home().resolve()
+    default_home = (Path.home() / ".songshu").resolve()
 
     if current_hermes == default_home:
-        return str(Path(target_home_dir) / ".zhenguo")
+        return str(Path(target_home_dir) / ".songshu")
 
     try:
         relative = current_hermes.relative_to(default_home)
-        return str(Path(target_home_dir) / ".zhenguo" / relative)
+        return str(Path(target_home_dir) / ".songshu" / relative)
     except ValueError:
         pass
 
@@ -1863,7 +1863,7 @@ def _build_service_path_dirs(project_root: Path | None = None) -> list[str]:
     if _safe_is_dir(node_bin):
         candidates.append(str(node_bin))
 
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
     hermes_node = hermes_home / "node" / "bin"
     if _safe_is_dir(hermes_node):
         candidates.append(str(hermes_node))
@@ -1886,7 +1886,7 @@ Type=simple
 WorkingDirectory=@INSTALL_DIR@
 @SYSTEM_ENV_BLOCK@Environment="PATH=@PATH@"
 Environment="VIRTUAL_ENV=@VIRTUAL_ENV@"
-Environment="ZHENGUO_HOME=@ZHENGUO_HOME@"
+Environment="SONGSHU_HOME=@SONGSHU_HOME@"
 Restart=always
 RestartSec=5
 RestartMaxDelaySec=300
@@ -1939,7 +1939,7 @@ def _render_gateway_systemd_unit(
             "SYSTEM_ENV_BLOCK": system_env_block,
             "PATH": path,
             "VIRTUAL_ENV": venv_dir,
-            "ZHENGUO_HOME": zhenguo_home,
+            "SONGSHU_HOME": zhenguo_home,
             "RESTART_FORCE_EXIT_STATUS": str(GATEWAY_SERVICE_RESTART_EXIT_CODE),
             "TIMEOUT_STOP_SEC": str(restart_timeout),
             "WANTED_BY": wanted_by,
@@ -2000,7 +2000,7 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
             home_dir=home_dir,
         )
 
-    hermes_home = str(get_zhenguo_home().resolve())
+    hermes_home = str(get_songshu_home().resolve())
     profile_arg = _profile_arg(hermes_home)
     path_entries.extend(_build_user_local_paths(Path.home(), path_entries))
     path_entries.extend(_build_wsl_interop_paths(path_entries))
@@ -2063,10 +2063,10 @@ def refresh_systemd_unit_if_needed(system: bool = False) -> bool:
 
     # ── Test-environment safety belt ─────────────────────────────────────
     # The user-scope unit path resolves under ``Path.home()``, which is NOT
-    # sandboxed by the test conftest (only ZHENGUO_HOME is). If a test
-    # exercises ``run_gateway()`` with a pytest-tmp ZHENGUO_HOME, the freshly
+    # sandboxed by the test conftest (only SONGSHU_HOME is). If a test
+    # exercises ``run_gateway()`` with a pytest-tmp SONGSHU_HOME, the freshly
     # generated unit bakes that ``/tmp/pytest-of-.../hermes_test`` path into
-    # ``Environment="ZHENGUO_HOME=..."``. Writing that to the developer's
+    # ``Environment="SONGSHU_HOME=..."``. Writing that to the developer's
     # real user systemd unit file silently breaks their gateway on the next
     # reboot (systemd loads the polluted env, the gateway looks at an empty
     # tmp dir, and Telegram/Discord/etc. all show as "not configured").
@@ -2521,7 +2521,7 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
 def get_launchd_label() -> str:
     """Return the launchd service label, scoped per profile."""
     suffix = _profile_suffix()
-    return f"ai.zhenguo.gateway-{suffix}" if suffix else "ai.zhenguo.gateway"
+    return f"ai.songshu.gateway-{suffix}" if suffix else "ai.songshu.gateway"
 
 
 def _launchd_domain() -> str:
@@ -2531,8 +2531,8 @@ def _launchd_domain() -> str:
 def generate_launchd_plist() -> str:
     python_path = get_python_path()
     working_dir = str(PROJECT_ROOT)
-    hermes_home = str(get_zhenguo_home().resolve())
-    log_dir = get_zhenguo_home() / "logs"
+    hermes_home = str(get_songshu_home().resolve())
+    log_dir = get_songshu_home() / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     label = get_launchd_label()
     profile_arg = _profile_arg(hermes_home)
@@ -2592,7 +2592,7 @@ def generate_launchd_plist() -> str:
         <string>{sane_path}</string>
         <key>VIRTUAL_ENV</key>
         <string>{venv_dir}</string>
-        <key>ZHENGUO_HOME</key>
+        <key>SONGSHU_HOME</key>
         <string>{hermes_home}</string>
     </dict>
     
@@ -2669,7 +2669,7 @@ def launchd_install(force: bool = False):
     print()
     print("Next steps:")
     print("  songshu gateway status             # Check status")
-    from zhenguo_constants import display_zhenguo_home as _dhh
+    from zhenguo_constants import display_songshu_home as _dhh
     print(f"  tail -f {_dhh()}/logs/gateway.log  # View logs")
 
 def launchd_uninstall():
@@ -2737,7 +2737,7 @@ def _wait_for_gateway_exit(timeout: float = 10.0, force_after: float | None = 5.
 
     Uses the PID from the gateway.pid file — not launchd labels — so this
     works correctly when multiple gateway instances run under separate
-    ZHENGUO_HOME directories.
+    SONGSHU_HOME directories.
 
     Args:
         timeout: Total seconds to wait before giving up.
@@ -2838,7 +2838,7 @@ def launchd_status(deep: bool = False):
         print("  Run: songshu gateway start")
     
     if deep:
-        log_file = get_zhenguo_home() / "logs" / "gateway.log"
+        log_file = get_songshu_home() / "logs" / "gateway.log"
         if log_file.exists():
             print()
             print("Recent logs:")
@@ -2946,7 +2946,7 @@ def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False):
         if os.environ.get("HERMES_GATEWAY_EXIT_DIAG", "1") != "1":
             return
         try:
-            from zhenguo_constants import get_zhenguo_home as _ghh
+            from zhenguo_constants import get_songshu_home as _ghh
             log_dir = _ghh() / "logs"
             log_dir.mkdir(parents=True, exist_ok=True)
             ts = _dt.now(_tz.utc).isoformat()
@@ -3163,7 +3163,7 @@ def _all_platforms() -> list[dict]:
     # Populate the registry so plugin platforms are visible. Idempotent.
     # Bundled platform plugins (``kind: platform``) auto-load unconditionally,
     # so every shipped messaging channel appears in the setup menu by default.
-    # User-installed platform plugins under ~/.zhenguo/plugins/ still require
+    # User-installed platform plugins under ~/.songshu/plugins/ still require
     # opt-in via ``plugins.enabled`` (untrusted code).
     try:
         from zhenguo_cli.plugins import discover_plugins
@@ -3736,7 +3736,7 @@ def _configure_platform(platform: dict) -> None:
       4. Env-var hint fallback for plugins that offer no setup helper.
 
     Bundled platform plugins (e.g. IRC) auto-load, so no plugin enable step
-    is needed here. User-installed platform plugins under ~/.zhenguo/plugins/
+    is needed here. User-installed platform plugins under ~/.songshu/plugins/
     must already be in ``plugins.enabled`` before they appear in this menu.
     """
     entry = platform.get("_registry_entry")
@@ -3761,7 +3761,7 @@ def _configure_platform(platform: dict) -> None:
     print(color(f"  ─── {emoji} {label} Setup ───", Colors.CYAN))
     required = entry.required_env if entry else []
     if required:
-        print_info(f"  Set these env vars in ~/.zhenguo/.env: {', '.join(required)}")
+        print_info(f"  Set these env vars in ~/.songshu/.env: {', '.join(required)}")
     else:
         print_info(f"  Configure {label} in config.yaml under gateway.platforms.{platform['key']}")
     if platform.get("install_hint"):
@@ -3968,7 +3968,7 @@ def gateway_setup():
                 print_info("  For persistence:   tmux new -s hermes 'songshu gateway run'")
                 print_info("  To enable systemd: add systemd=true to /etc/wsl.conf, then 'wsl --shutdown'")
             elif is_termux():
-                from zhenguo_constants import display_zhenguo_home as _dhh
+                from zhenguo_constants import display_songshu_home as _dhh
                 print_info("  Termux does not use systemd/launchd services.")
                 print_info("  Run in foreground: songshu gateway run")
                 print_info(f"  Or start it manually in the background (best effort): nohup songshu gateway run >{_dhh()}/logs/gateway.log 2>&1 &")
@@ -4053,7 +4053,7 @@ def _gateway_command_inner(args):
             print()
             print("  songshu gateway run                              # direct foreground")
             print("  tmux new -s hermes 'songshu gateway run'         # persistent via tmux")
-            print("  nohup songshu gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
+            print("  nohup songshu gateway run > ~/.songshu/logs/gateway.log 2>&1 &  # background")
             sys.exit(1)
         else:
             print("Service installation not supported on this platform.")
@@ -4108,7 +4108,7 @@ def _gateway_command_inner(args):
             print()
             print("  songshu gateway run                              # direct foreground")
             print("  tmux new -s hermes 'songshu gateway run'         # persistent via tmux")
-            print("  nohup songshu gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
+            print("  nohup songshu gateway run > ~/.songshu/logs/gateway.log 2>&1 &  # background")
             print()
             print("To enable systemd: add systemd=true to /etc/wsl.conf and run 'wsl --shutdown' from PowerShell.")
             sys.exit(1)
@@ -4352,10 +4352,10 @@ def _gateway_command_inner(args):
                 print("To start:")
                 print("  songshu gateway run      # Run in foreground")
                 if is_termux():
-                    print("  nohup songshu gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # Best-effort background start")
+                    print("  nohup songshu gateway run > ~/.songshu/logs/gateway.log 2>&1 &  # Best-effort background start")
                 elif is_wsl():
                     print("  tmux new -s hermes 'songshu gateway run'         # persistent via tmux")
-                    print("  nohup songshu gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
+                    print("  nohup songshu gateway run > ~/.songshu/logs/gateway.log 2>&1 &  # background")
                 elif is_windows():
                     print("  songshu gateway install  # Install as Windows Scheduled Task (auto-start on login)")
                 else:

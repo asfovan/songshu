@@ -33,7 +33,7 @@ to suppress.
 
 Grep recipe::
 
-    tail -f ~/.zhenguo/logs/agent.log | rg 'lsp\\['
+    tail -f ~/.songshu/logs/agent.log | rg 'lsp\\['
 """
 from __future__ import annotations
 

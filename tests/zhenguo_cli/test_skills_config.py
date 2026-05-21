@@ -190,7 +190,7 @@ class TestGetDisabledSkillNames:
             "    telegram:\n"
             "      - tg-only-skill\n"
         )
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         monkeypatch.delenv("HERMES_PLATFORM", raising=False)
         monkeypatch.delenv("HERMES_SESSION_PLATFORM", raising=False)
 
@@ -209,7 +209,7 @@ class TestGetDisabledSkillNames:
             "    discord:\n"
             "      - discord-skill\n"
         )
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         monkeypatch.delenv("HERMES_PLATFORM", raising=False)
         monkeypatch.setenv("HERMES_SESSION_PLATFORM", "discord")
 
@@ -228,7 +228,7 @@ class TestGetDisabledSkillNames:
             "    discord:\n"
             "      - discord-skill\n"
         )
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         monkeypatch.setenv("HERMES_PLATFORM", "telegram")
         monkeypatch.setenv("HERMES_SESSION_PLATFORM", "discord")
 
@@ -247,7 +247,7 @@ class TestGetDisabledSkillNames:
             "    slack:\n"
             "      - slack-skill\n"
         )
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         monkeypatch.setenv("HERMES_PLATFORM", "telegram")
         monkeypatch.setenv("HERMES_SESSION_PLATFORM", "telegram")
 
@@ -266,7 +266,7 @@ class TestGetDisabledSkillNames:
             "    telegram:\n"
             "      - tg-skill\n"
         )
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         monkeypatch.delenv("HERMES_PLATFORM", raising=False)
         monkeypatch.delenv("HERMES_SESSION_PLATFORM", raising=False)
 

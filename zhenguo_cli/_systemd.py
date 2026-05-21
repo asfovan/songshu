@@ -483,11 +483,11 @@ def zhenguo_home_for_target_user(
     default = default_home.resolve()
 
     if current == default:
-        return str(Path(target_home_dir) / ".zhenguo")
+        return str(Path(target_home_dir) / ".songshu")
 
     try:
         relative = current.relative_to(default)
-        return str(Path(target_home_dir) / ".zhenguo" / relative)
+        return str(Path(target_home_dir) / ".songshu" / relative)
     except ValueError:
         return str(current)
 

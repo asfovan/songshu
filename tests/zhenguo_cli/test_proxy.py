@@ -246,7 +246,7 @@ def test_server_strips_client_auth_header():
 
 
 def test_cmd_proxy_status_runs(capsys, tmp_path, monkeypatch):
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     from zhenguo_cli.proxy.cli import cmd_proxy_status
 
     args = MagicMock()
@@ -280,7 +280,7 @@ def test_cmd_proxy_start_refuses_unknown_provider(capsys):
 
 
 def test_cmd_proxy_start_requires_provider(capsys, tmp_path, monkeypatch):
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     from zhenguo_cli.proxy.cli import cmd_proxy_start
 
     args = MagicMock()

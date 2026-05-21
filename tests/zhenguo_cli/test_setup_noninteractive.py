@@ -74,7 +74,7 @@ class TestNonInteractiveSetup:
         with (
             patch("zhenguo_cli.setup.ensure_hermes_home"),
             patch("zhenguo_cli.setup.load_config", return_value={}),
-            patch("zhenguo_cli.setup.get_zhenguo_home", return_value="/tmp/.zhenguo"),
+            patch("zhenguo_cli.setup.get_songshu_home", return_value="/tmp/.songshu"),
             patch("zhenguo_cli.auth.get_active_provider", side_effect=AssertionError("wizard continued")),
             patch("builtins.input", side_effect=AssertionError("input should not be called")),
         ):
@@ -92,7 +92,7 @@ class TestNonInteractiveSetup:
         with (
             patch("zhenguo_cli.setup.ensure_hermes_home"),
             patch("zhenguo_cli.setup.load_config", return_value={}),
-            patch("zhenguo_cli.setup.get_zhenguo_home", return_value="/tmp/.zhenguo"),
+            patch("zhenguo_cli.setup.get_songshu_home", return_value="/tmp/.songshu"),
             patch("zhenguo_cli.auth.get_active_provider", side_effect=AssertionError("wizard continued")),
             patch("sys.stdin") as mock_stdin,
             patch("builtins.input", side_effect=AssertionError("input should not be called")),
@@ -107,7 +107,7 @@ class TestNonInteractiveSetup:
         """--reset should rewrite config.yaml even when the wizard cannot run interactively."""
         from zhenguo_cli.setup import run_setup_wizard
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         cfg = load_config()
         cfg["model"] = {"provider": "custom", "base_url": "http://localhost:8080/v1", "default": "llama3"}
         cfg["agent"]["max_turns"] = 12

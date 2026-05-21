@@ -8,8 +8,8 @@ OK="${GREEN}✔${NC}"; FAIL="${RED}✘${NC}"; WARN="${YELLOW}⚠${NC}"
 
 TWOZERO_URL="https://www.404zero.com/pisang/twozero.tox"
 TOX_PATH="$HOME/Downloads/twozero.tox"
-ZHENGUO_HOME_DIR="${ZHENGUO_HOME:-$HOME/.zhenguo}"
-HERMES_CFG="${ZHENGUO_HOME_DIR}/config.yaml"
+SONGSHU_HOME_DIR="${SONGSHU_HOME:-$HOME/.songshu}"
+HERMES_CFG="${SONGSHU_HOME_DIR}/config.yaml"
 MCP_PORT=40404
 MCP_ENDPOINT="http://localhost:${MCP_PORT}/mcp"
 

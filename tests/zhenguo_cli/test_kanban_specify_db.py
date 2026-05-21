@@ -12,10 +12,10 @@ from zhenguo_cli import kanban_db as kb
 
 @pytest.fixture
 def kanban_home(tmp_path, monkeypatch):
-    """Isolated ZHENGUO_HOME with an empty kanban DB."""
-    home = tmp_path / ".zhenguo"
+    """Isolated SONGSHU_HOME with an empty kanban DB."""
+    home = tmp_path / ".songshu"
     home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     kb.init_db()
     return home

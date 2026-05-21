@@ -184,8 +184,8 @@ class TestInstallHangupProtection:
     )
     def test_installs_sighup_ignore(self, tmp_path, monkeypatch):
         """SIGHUP should be set to SIG_IGN so SSH disconnect doesn't kill the update."""
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-        # Clear cached get_zhenguo_home if present
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
+        # Clear cached get_songshu_home if present
         import zhenguo_cli.config as _cfg
         if hasattr(_cfg, "_ZHENGUO_HOME_CACHE"):
             _cfg._ZHENGUO_HOME_CACHE = None  # type: ignore[attr-defined]
@@ -201,7 +201,7 @@ class TestInstallHangupProtection:
             signal.signal(signal.SIGHUP, original_handler)
 
     def test_wraps_stdout_and_stderr_with_mirror(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         # Nuke any cached home path
         import zhenguo_cli.config as _cfg
         if hasattr(_cfg, "_ZHENGUO_HOME_CACHE"):
@@ -233,7 +233,7 @@ class TestInstallHangupProtection:
             assert sys.stderr is prev_err
 
     def test_logs_dir_created_if_missing(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         import zhenguo_cli.config as _cfg
         if hasattr(_cfg, "_ZHENGUO_HOME_CACHE"):
             _cfg._ZHENGUO_HOME_CACHE = None  # type: ignore[attr-defined]
@@ -249,7 +249,7 @@ class TestInstallHangupProtection:
             _finalize_update_output(state)
 
     def test_non_fatal_if_log_setup_fails(self, monkeypatch):
-        """If get_zhenguo_home() raises, stdio must be left untouched but SIGHUP still handled."""
+        """If get_songshu_home() raises, stdio must be left untouched but SIGHUP still handled."""
         prev_out, prev_err = sys.stdout, sys.stderr
 
         def _boom():
@@ -257,7 +257,7 @@ class TestInstallHangupProtection:
 
         # Patch the import inside _install_hangup_protection.
         monkeypatch.setattr(
-            "zhenguo_cli.config.get_zhenguo_home", _boom, raising=True
+            "zhenguo_cli.config.get_songshu_home", _boom, raising=True
         )
 
         original_handler = (
@@ -289,7 +289,7 @@ class TestFinalizeUpdateOutput:
         _finalize_update_output(None)  # must not raise
 
     def test_restores_streams_and_closes_log(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         import zhenguo_cli.config as _cfg
         if hasattr(_cfg, "_ZHENGUO_HOME_CACHE"):
             _cfg._ZHENGUO_HOME_CACHE = None  # type: ignore[attr-defined]

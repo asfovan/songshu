@@ -27,11 +27,11 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _isolate_hermes_home(tmp_path, monkeypatch):
-    """Redirect ZHENGUO_HOME to a temp directory."""
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    """Redirect SONGSHU_HOME to a temp directory."""
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     try:
         import zhenguo_constants
-        monkeypatch.setattr(zhenguo_constants, "get_zhenguo_home", lambda: tmp_path)
+        monkeypatch.setattr(zhenguo_constants, "get_songshu_home", lambda: tmp_path)
     except (ImportError, AttributeError):
         pass
     return tmp_path
@@ -1005,7 +1005,7 @@ class TestCliIntegration:
         assert args.verbose is True
 
     def test_dispatcher_routes_serve(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         mock_run = MagicMock()
         monkeypatch.setattr("mcp_serve.run_mcp_server", mock_run)
 

@@ -375,12 +375,12 @@ _ensure_ssl_certs()
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-# Resolve songshu home directory (respects ZHENGUO_HOME override)
-from zhenguo_constants import get_zhenguo_home
+# Resolve songshu home directory (respects SONGSHU_HOME override)
+from zhenguo_constants import get_songshu_home
 from utils import atomic_json_write, atomic_yaml_write, base_url_host_matches, is_truthy_value
-_hermes_home = get_zhenguo_home()
+_hermes_home = get_songshu_home()
 
-# Load environment variables from ~/.zhenguo/.env first.
+# Load environment variables from ~/.songshu/.env first.
 # User-managed env files should override stale shell exports on restart.
 from dotenv import load_dotenv  # backward-compat for tests that monkeypatch this symbol
 from zhenguo_cli.env_loader import load_hermes_dotenv
@@ -391,7 +391,7 @@ load_hermes_dotenv(hermes_home=_hermes_home, project_env=Path(__file__).resolve(
 def _reload_runtime_env_preserving_config_authority() -> None:
     """Reload .env for fresh credentials without letting stale .env override config.
 
-    Gateway processes are long-lived, so per-turn code reloads ~/.zhenguo/.env to
+    Gateway processes are long-lived, so per-turn code reloads ~/.songshu/.env to
     pick up rotated API keys. config.yaml remains authoritative for agent budget
     settings such as agent.max_turns; otherwise a stale HERMES_MAX_ITERATIONS in
     .env can replace the startup bridge on later turns.
@@ -553,7 +553,7 @@ if _config_path.exists():
         if isinstance(_security_cfg, dict):
             _redact = _security_cfg.get("redact_secrets")
             if _redact is not None:
-                os.environ["ZHENGUO_REDACT_SECRETS"] = str(_redact).lower()
+                os.environ["SONGSHU_REDACT_SECRETS"] = str(_redact).lower()
     except Exception as _bridge_err:
         # Previously this was silent (`except Exception: pass`), which
         # hid partial bridge failures and let .env defaults shadow
@@ -930,7 +930,7 @@ def _platform_config_key(platform: "Platform") -> str:
 
 
 def _load_gateway_config() -> dict:
-    """Load and parse ~/.zhenguo/config.yaml, returning {} on any error.
+    """Load and parse ~/.songshu/config.yaml, returning {} on any error.
 
     Uses the module-level ``_hermes_home`` (so tests that monkeypatch it
     still see their fixture) and shares the mtime-keyed raw-yaml cache
@@ -1312,7 +1312,7 @@ class GatewayRunner:
         except Exception as e:
             # WARNING (not DEBUG) so the failure appears in errors.log — matches
             # cli.py's handling of the same init path.  Users hitting NFS-mounted
-            # ZHENGUO_HOME silently lost /resume, /title, /history, /branch, and
+            # SONGSHU_HOME silently lost /resume, /title, /history, /branch, and
             # session search without this.  The underlying cause (usually
             # "locking protocol" from NFS) is now also captured by
             # zhenguo_state.get_last_init_error() for slash-command error strings.
@@ -1339,7 +1339,7 @@ class GatewayRunner:
                 logger.debug("state.db auto-maintenance skipped: %s", exc)
 
         # Opportunistic shadow-repo cleanup — deletes orphan/stale
-        # checkpoint repos under ~/.zhenguo/checkpoints/.  Opt-in via
+        # checkpoint repos under ~/.songshu/checkpoints/.  Opt-in via
         # checkpoints.auto_prune, idempotent via .last_prune marker.
         try:
             from zhenguo_cli.config import load_config as _load_full_config
@@ -2182,8 +2182,8 @@ class GatewayRunner:
         """Load ephemeral prefill messages from config or env var.
         
         Checks HERMES_PREFILL_MESSAGES_FILE env var first, then falls back to
-        the prefill_messages_file key in ~/.zhenguo/config.yaml.
-        Relative paths are resolved from ~/.zhenguo/.
+        the prefill_messages_file key in ~/.songshu/config.yaml.
+        Relative paths are resolved from ~/.songshu/.
         """
         file_path = os.getenv("HERMES_PREFILL_MESSAGES_FILE", "")
         if not file_path:
@@ -2220,7 +2220,7 @@ class GatewayRunner:
         """Load ephemeral system prompt from config or env var.
         
         Checks HERMES_EPHEMERAL_SYSTEM_PROMPT env var first, then falls back to
-        agent.system_prompt in ~/.zhenguo/config.yaml.
+        agent.system_prompt in ~/.songshu/config.yaml.
         """
         prompt = os.getenv("HERMES_EPHEMERAL_SYSTEM_PROMPT", "")
         if prompt:
@@ -3276,7 +3276,7 @@ class GatewayRunner:
         # state at import time, so this log line is the source of truth
         # for this process's lifetime.
         try:
-            _redact_raw = os.getenv("ZHENGUO_REDACT_SECRETS", "true")
+            _redact_raw = os.getenv("SONGSHU_REDACT_SECRETS", "true")
             _redact_on = _redact_raw.lower() in {"1", "true", "yes", "on"}
             if _redact_on:
                 logger.info(
@@ -3285,7 +3285,7 @@ class GatewayRunner:
                 )
             else:
                 logger.warning(
-                    "Secret redaction: DISABLED (ZHENGUO_REDACT_SECRETS=%s). "
+                    "Secret redaction: DISABLED (SONGSHU_REDACT_SECRETS=%s). "
                     "API keys and tokens may appear verbatim in chat output, "
                     "session JSONs, and logs. Set security.redact_secrets: true "
                     "in config.yaml to re-enable.",
@@ -3375,7 +3375,7 @@ class GatewayRunner:
         if not _any_allowlist and not _allow_all:
             logger.warning(
                 "No user allowlists configured. All unauthorized users will be denied. "
-                "Set GATEWAY_ALLOW_ALL_USERS=true in ~/.zhenguo/.env to allow open access, "
+                "Set GATEWAY_ALLOW_ALL_USERS=true in ~/.songshu/.env to allow open access, "
                 "or configure platform allowlists (e.g., TELEGRAM_ALLOWED_USERS=your_id)."
             )
         
@@ -8158,10 +8158,10 @@ class GatewayRunner:
 
     async def _handle_profile_command(self, event: MessageEvent) -> str:
         """Handle /profile — show active profile name and home directory."""
-        from zhenguo_constants import display_zhenguo_home
+        from zhenguo_constants import display_songshu_home
         from zhenguo_cli.profiles import get_active_profile_name
 
-        display = display_zhenguo_home()
+        display = display_songshu_home()
         profile_name = get_active_profile_name()
 
         lines = [
@@ -9268,7 +9268,7 @@ class GatewayRunner:
 
     async def _handle_personality_command(self, event: MessageEvent) -> str:
         """Handle /personality command - list or set a personality."""
-        from zhenguo_constants import display_zhenguo_home
+        from zhenguo_constants import display_songshu_home
 
         args = event.get_command_args().strip().lower()
         config_path = _hermes_home / 'config.yaml'
@@ -9281,7 +9281,7 @@ class GatewayRunner:
             personalities = {}
 
         if not personalities:
-            return t("gateway.personality.none_configured", path=display_zhenguo_home())
+            return t("gateway.personality.none_configured", path=display_songshu_home())
 
         if not args:
             lines = [t("gateway.personality.header")]
@@ -16450,9 +16450,9 @@ async def start_gateway(config: Optional[GatewayConfig] = None, replace: bool = 
                  when the previous process hasn't fully exited yet.
     """
     # ── Duplicate-instance guard ──────────────────────────────────────
-    # Prevent two gateways from running under the same ZHENGUO_HOME.
-    # The PID file is scoped to ZHENGUO_HOME, so future multi-profile
-    # setups (each profile using a distinct ZHENGUO_HOME) will naturally
+    # Prevent two gateways from running under the same SONGSHU_HOME.
+    # The PID file is scoped to SONGSHU_HOME, so future multi-profile
+    # setups (each profile using a distinct SONGSHU_HOME) will naturally
     # allow concurrent instances without tripping this guard.
     from gateway.status import (
         acquire_gateway_runtime_lock,
@@ -16520,7 +16520,7 @@ async def start_gateway(config: Optional[GatewayConfig] = None, replace: bool = 
             # remove_pid_file() is a no-op when the PID doesn't match.
             # Force-unlink to cover the old-process-crashed case.
             try:
-                (get_zhenguo_home() / "gateway.pid").unlink(missing_ok=True)
+                (get_songshu_home() / "gateway.pid").unlink(missing_ok=True)
             except Exception:
                 pass
             # Clean up any takeover marker the old process didn't consume
@@ -16544,9 +16544,9 @@ async def start_gateway(config: Optional[GatewayConfig] = None, replace: bool = 
             except Exception:
                 pass
         else:
-            hermes_home = str(get_zhenguo_home())
+            hermes_home = str(get_songshu_home())
             logger.error(
-                "Another gateway instance is already running (PID %d, ZHENGUO_HOME=%s). "
+                "Another gateway instance is already running (PID %d, SONGSHU_HOME=%s). "
                 "Use 'songshu gateway restart' to replace it, or 'songshu gateway stop' first.",
                 existing_pid, hermes_home,
             )

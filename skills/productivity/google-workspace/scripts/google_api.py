@@ -36,11 +36,11 @@ _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
-from _zhenguo_home import get_zhenguo_home
+from _zhenguo_home import get_songshu_home
 
-ZHENGUO_HOME = get_zhenguo_home()
-TOKEN_PATH = ZHENGUO_HOME / "google_token.json"
-CLIENT_SECRET_PATH = ZHENGUO_HOME / "google_client_secret.json"
+SONGSHU_HOME = get_songshu_home()
+TOKEN_PATH = SONGSHU_HOME / "google_token.json"
+CLIENT_SECRET_PATH = SONGSHU_HOME / "google_client_secret.json"
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",

@@ -276,40 +276,40 @@ class TestZhenguoConstantsFallback:
         return module
 
     def test_fallback_uses_zhenguo_home_env_var(self, monkeypatch, tmp_path):
-        """When zhenguo_constants is missing, ZHENGUO_HOME comes from env var."""
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path / "custom-zhenguo"))
+        """When zhenguo_constants is missing, SONGSHU_HOME comes from env var."""
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path / "custom-zhenguo"))
         module = self._load_helper(monkeypatch)
-        assert module.get_zhenguo_home() == tmp_path / "custom-zhenguo"
+        assert module.get_songshu_home() == tmp_path / "custom-zhenguo"
 
     def test_fallback_defaults_to_dot_zhenguo(self, monkeypatch):
-        """When zhenguo_constants is missing and ZHENGUO_HOME unset, default to ~/.zhenguo."""
-        monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+        """When zhenguo_constants is missing and SONGSHU_HOME unset, default to ~/.songshu."""
+        monkeypatch.delenv("SONGSHU_HOME", raising=False)
         module = self._load_helper(monkeypatch)
-        assert module.get_zhenguo_home() == Path.home() / ".zhenguo"
+        assert module.get_songshu_home() == Path.home() / ".songshu"
 
     def test_fallback_ignores_empty_zhenguo_home(self, monkeypatch):
-        """Empty/whitespace ZHENGUO_HOME is treated as unset."""
-        monkeypatch.setenv("ZHENGUO_HOME", "  ")
+        """Empty/whitespace SONGSHU_HOME is treated as unset."""
+        monkeypatch.setenv("SONGSHU_HOME", "  ")
         module = self._load_helper(monkeypatch)
-        assert module.get_zhenguo_home() == Path.home() / ".zhenguo"
+        assert module.get_songshu_home() == Path.home() / ".songshu"
 
-    def test_fallback_display_zhenguo_home_shortens_path(self, monkeypatch):
-        """Fallback display_zhenguo_home() uses ~/ shorthand like the real one."""
-        monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+    def test_fallback_display_songshu_home_shortens_path(self, monkeypatch):
+        """Fallback display_songshu_home() uses ~/ shorthand like the real one."""
+        monkeypatch.delenv("SONGSHU_HOME", raising=False)
         module = self._load_helper(monkeypatch)
-        assert module.display_zhenguo_home() == "~/.zhenguo"
+        assert module.display_songshu_home() == "~/.songshu"
 
-    def test_fallback_display_zhenguo_home_profile_path(self, monkeypatch):
-        """Fallback display_zhenguo_home() handles profile paths under ~/."""
-        monkeypatch.setenv("ZHENGUO_HOME", str(Path.home() / ".zhenguo/profiles/coder"))
+    def test_fallback_display_songshu_home_profile_path(self, monkeypatch):
+        """Fallback display_songshu_home() handles profile paths under ~/."""
+        monkeypatch.setenv("SONGSHU_HOME", str(Path.home() / ".songshu/profiles/coder"))
         module = self._load_helper(monkeypatch)
-        assert module.display_zhenguo_home() == "~/.zhenguo/profiles/coder"
+        assert module.display_songshu_home() == "~/.songshu/profiles/coder"
 
-    def test_fallback_display_zhenguo_home_custom_path(self, monkeypatch):
-        """Fallback display_zhenguo_home() returns full path for non-home locations."""
-        monkeypatch.setenv("ZHENGUO_HOME", "/opt/zhenguo-custom")
+    def test_fallback_display_songshu_home_custom_path(self, monkeypatch):
+        """Fallback display_songshu_home() returns full path for non-home locations."""
+        monkeypatch.setenv("SONGSHU_HOME", "/opt/zhenguo-custom")
         module = self._load_helper(monkeypatch)
-        assert module.display_zhenguo_home() == "/opt/zhenguo-custom"
+        assert module.display_songshu_home() == "/opt/zhenguo-custom"
 
     def test_delegates_to_zhenguo_constants_when_available(self):
         """When zhenguo_constants IS importable, _zhenguo_home delegates to it."""
@@ -320,5 +320,5 @@ class TestZhenguoConstantsFallback:
         assert spec.loader is not None
         spec.loader.exec_module(module)
         import zhenguo_constants
-        assert module.get_zhenguo_home is zhenguo_constants.get_zhenguo_home
-        assert module.display_zhenguo_home is zhenguo_constants.display_zhenguo_home
+        assert module.get_songshu_home is zhenguo_constants.get_songshu_home
+        assert module.display_songshu_home is zhenguo_constants.display_songshu_home

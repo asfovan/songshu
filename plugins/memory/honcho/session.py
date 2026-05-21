@@ -757,7 +757,7 @@ class HonchoSessionManager:
 
         Args:
             session_key: The session key to associate files with.
-            memory_dir: Path to the memories directory (~/.zhenguo/memories/).
+            memory_dir: Path to the memories directory (~/.songshu/memories/).
 
         Returns:
             True if at least one file was uploaded, False otherwise.

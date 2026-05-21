@@ -16,11 +16,11 @@ import pytest
 
 @pytest.fixture
 def curator_env(tmp_path, monkeypatch):
-    """Isolated ZHENGUO_HOME + freshly reloaded curator + skill_usage modules."""
-    home = tmp_path / ".zhenguo"
+    """Isolated SONGSHU_HOME + freshly reloaded curator + skill_usage modules."""
+    home = tmp_path / ".songshu"
     (home / "skills").mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
 
     import tools.skill_usage as usage
     importlib.reload(usage)

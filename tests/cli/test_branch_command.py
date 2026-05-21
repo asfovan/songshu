@@ -21,10 +21,10 @@ import pytest
 @pytest.fixture
 def session_db(tmp_path):
     """Create a real SessionDB for testing."""
-    os.environ["ZHENGUO_HOME"] = str(tmp_path / ".zhenguo")
-    os.makedirs(tmp_path / ".zhenguo", exist_ok=True)
+    os.environ["SONGSHU_HOME"] = str(tmp_path / ".songshu")
+    os.makedirs(tmp_path / ".songshu", exist_ok=True)
     from zhenguo_state import SessionDB
-    db = SessionDB(db_path=tmp_path / ".zhenguo" / "test_sessions.db")
+    db = SessionDB(db_path=tmp_path / ".songshu" / "test_sessions.db")
     yield db
     db.close()
 

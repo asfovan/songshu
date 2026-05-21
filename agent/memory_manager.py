@@ -540,11 +540,11 @@ class MemoryManager:
 
         Automatically injects ``hermes_home`` into *kwargs* so that every
         provider can resolve profile-scoped storage paths without importing
-        ``get_zhenguo_home()`` themselves.
+        ``get_songshu_home()`` themselves.
         """
         if "hermes_home" not in kwargs:
-            from zhenguo_constants import get_zhenguo_home
-            kwargs["hermes_home"] = str(get_zhenguo_home())
+            from zhenguo_constants import get_songshu_home
+            kwargs["hermes_home"] = str(get_songshu_home())
         for provider in self._providers:
             try:
                 provider.initialize(session_id=session_id, **kwargs)

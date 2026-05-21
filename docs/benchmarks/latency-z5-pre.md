@@ -11,23 +11,23 @@ completion through the OpenAI-compatible `/v1/chat/completions` endpoint.
 
 - Bench script: `docs/benchmarks/bench_first_token.py`
 - Per-round JSONL: `docs/benchmarks/bench-z5-pre-{custom,deepseek}.jsonl`
-- Gateway HOMEs: `~/.zhenguo-bench/{custom,deepseek}/config.yaml` (out-of-repo, 0600)
-- Bench-side bearer + provider keys: `~/.zhenguo-bench/bench.env` (out-of-repo, 0600)
+- Gateway HOMEs: `~/.songshu-bench/{custom,deepseek}/config.yaml` (out-of-repo, 0600)
+- Bench-side bearer + provider keys: `~/.songshu-bench/bench.env` (out-of-repo, 0600)
 
 ## Command
 
 ```bash
-source ~/.zhenguo-bench/bench.env
+source ~/.songshu-bench/bench.env
 
 # Per provider (one at a time — different HERMES_HOME per run):
 HERMES_HOME="$BENCH_ROOT/custom" \
-  API_SERVER_ENABLED=true API_SERVER_KEY="$ZHENGUO_BENCH_KEY" \
+  API_SERVER_ENABLED=true API_SERVER_KEY="$SONGSHU_BENCH_KEY" \
   API_SERVER_HOST=127.0.0.1 API_SERVER_PORT=8662 \
   uv run zhenguo gateway run &
 
 uv run python docs/benchmarks/bench_first_token.py \
   --base-url http://127.0.0.1:8662/v1 \
-  --api-key "$ZHENGUO_BENCH_KEY" \
+  --api-key "$SONGSHU_BENCH_KEY" \
   --provider custom --model gpt-5.5 --rounds 10 \
   > docs/benchmarks/bench-z5-pre-custom.jsonl
 ```

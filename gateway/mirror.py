@@ -14,11 +14,11 @@ import logging
 from datetime import datetime
 from typing import Optional
 
-from zhenguo_cli.config import get_zhenguo_home
+from zhenguo_cli.config import get_songshu_home
 
 logger = logging.getLogger(__name__)
 
-_SESSIONS_DIR = get_zhenguo_home() / "sessions"
+_SESSIONS_DIR = get_songshu_home() / "sessions"
 _SESSIONS_INDEX = _SESSIONS_DIR / "sessions.json"
 
 

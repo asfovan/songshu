@@ -156,13 +156,13 @@ def get_task_script_path() -> Path:
     """The generated ``gateway.cmd`` wrapper that the schtasks entry invokes.
 
     Lives under ``%LOCALAPPDATA%\\hermes\\gateway-service\\<task_name>.cmd``
-    (or ``<ZHENGUO_HOME>/gateway-service/<task_name>.cmd`` so per-profile
+    (or ``<SONGSHU_HOME>/gateway-service/<task_name>.cmd`` so per-profile
     Hermes installs stay self-contained).
     """
     _assert_windows()
-    from zhenguo_cli.config import get_zhenguo_home
+    from zhenguo_cli.config import get_songshu_home
 
-    script_dir = Path(get_zhenguo_home()) / "gateway-service"
+    script_dir = Path(get_songshu_home()) / "gateway-service"
     script_dir.mkdir(parents=True, exist_ok=True)
     return script_dir / f"{_sanitize_filename(get_task_name())}.cmd"
 
@@ -205,7 +205,7 @@ def _build_gateway_cmd_script(
 
     The script:
       - cd's into the project directory
-      - exports ZHENGUO_HOME, PYTHONIOENCODING, VIRTUAL_ENV
+      - exports SONGSHU_HOME, PYTHONIOENCODING, VIRTUAL_ENV
       - invokes ``python -m zhenguo_cli.main [--profile X] gateway run --replace``
 
     We intentionally do NOT inline PATH overrides here — cmd.exe inherits
@@ -214,7 +214,7 @@ def _build_gateway_cmd_script(
     """
     lines = ["@echo off", f"rem {_TASK_DESCRIPTION}"]
     lines.append(f"cd /d {_quote_cmd_script_arg(working_dir)}")
-    lines.append(f'set "ZHENGUO_HOME={hermes_home}"')
+    lines.append(f'set "SONGSHU_HOME={hermes_home}"')
     lines.append('set "PYTHONIOENCODING=utf-8"')
     lines.append('set "HERMES_GATEWAY_DETACHED=1"')
     # VIRTUAL_ENV lets the gateway's own python detection find the venv
@@ -246,7 +246,7 @@ def _write_task_script() -> Path:
     """Generate and write the gateway.cmd wrapper. Return its absolute path."""
     _assert_windows()
     # Local imports to avoid circular-init at module load time.
-    from zhenguo_cli.config import get_zhenguo_home
+    from zhenguo_cli.config import get_songshu_home
     from zhenguo_cli.gateway import (
         PROJECT_ROOT,
         _profile_arg,
@@ -255,7 +255,7 @@ def _write_task_script() -> Path:
 
     python_path = get_python_path()
     working_dir = str(PROJECT_ROOT)
-    hermes_home = str(Path(get_zhenguo_home()).resolve())
+    hermes_home = str(Path(get_songshu_home()).resolve())
     profile_arg = _profile_arg(hermes_home)
 
     content = _build_gateway_cmd_script(python_path, working_dir, hermes_home, profile_arg)
@@ -352,7 +352,7 @@ def _build_gateway_argv() -> tuple[list[str], str, dict[str, str]]:
     layer in between.
     """
     _assert_windows()
-    from zhenguo_cli.config import get_zhenguo_home
+    from zhenguo_cli.config import get_songshu_home
     from zhenguo_cli.gateway import (
         PROJECT_ROOT,
         _profile_arg,
@@ -361,7 +361,7 @@ def _build_gateway_argv() -> tuple[list[str], str, dict[str, str]]:
 
     python_exe = _derive_venv_pythonw(get_python_path())
     working_dir = str(PROJECT_ROOT)
-    hermes_home = str(Path(get_zhenguo_home()).resolve())
+    hermes_home = str(Path(get_songshu_home()).resolve())
     profile_arg = _profile_arg(hermes_home)
 
     argv = [python_exe, "-m", "zhenguo_cli.main"]
@@ -370,7 +370,7 @@ def _build_gateway_argv() -> tuple[list[str], str, dict[str, str]]:
     argv.extend(["gateway", "run", "--replace"])
 
     env_overlay = {
-        "ZHENGUO_HOME": hermes_home,
+        "SONGSHU_HOME": hermes_home,
         "PYTHONIOENCODING": "utf-8",
         "HERMES_GATEWAY_DETACHED": "1",
         "VIRTUAL_ENV": str(Path(python_exe).resolve().parent.parent),
@@ -416,9 +416,9 @@ def _spawn_detached(script_path: Path | None = None) -> int:
     # logging module writes to gateway.log through a FileHandler, so the
     # real gateway logs still land there — this just captures anything
     # that goes to print() or native stderr.
-    from zhenguo_cli.config import get_zhenguo_home
+    from zhenguo_cli.config import get_songshu_home
 
-    log_dir = Path(get_zhenguo_home()) / "logs"
+    log_dir = Path(get_songshu_home()) / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     stray_log = log_dir / "gateway-stdio.log"
 
@@ -522,15 +522,15 @@ def _report_gateway_start(via: str) -> None:
     else:
         print(f"⚠ Launched gateway via {via}, but no process detected after 6s.")
         print("  Check the log for startup errors:")
-        from zhenguo_cli.config import get_zhenguo_home
-        print(f"    type {Path(get_zhenguo_home()).resolve()}\\logs\\gateway.log")
-        print(f"    type {Path(get_zhenguo_home()).resolve()}\\logs\\gateway-stdio.log")
+        from zhenguo_cli.config import get_songshu_home
+        print(f"    type {Path(get_songshu_home()).resolve()}\\logs\\gateway.log")
+        print(f"    type {Path(get_songshu_home()).resolve()}\\logs\\gateway-stdio.log")
 
 
 def _print_next_steps() -> None:
-    from zhenguo_cli.config import get_zhenguo_home
+    from zhenguo_cli.config import get_songshu_home
 
-    hermes_home = Path(get_zhenguo_home()).resolve()
+    hermes_home = Path(get_songshu_home()).resolve()
     print()
     print("Next steps:")
     print("  songshu gateway status                      # Check status")

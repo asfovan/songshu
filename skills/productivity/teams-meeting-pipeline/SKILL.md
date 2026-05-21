@@ -39,7 +39,7 @@ Multilingual trigger examples (not exhaustive):
 
 ## Prerequisites
 
-Before using the pipeline, verify these are set in `~/.zhenguo/.env`:
+Before using the pipeline, verify these are set in `~/.songshu/.env`:
 
 ```bash
 MSGRAPH_TENANT_ID=...

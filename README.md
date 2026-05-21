@@ -10,7 +10,7 @@ The current repository has completed the core Z-series reduction work and is now
 
 - Python package: `zhenguo_cli`
 - Primary CLI: `songshu`
-- Data directory: `~/.zhenguo`
+- Data directory: `~/.songshu`
 - Dashboard frontend: `web/`
 - Upstream release notes, public website, GitHub templates, and Docker install artifacts are removed in this fork
 

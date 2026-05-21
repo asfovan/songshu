@@ -3,7 +3,7 @@ Songshu Uninstaller.
 
 Provides options for:
 - Full uninstall: Remove everything including configs and data
-- Keep data: Remove code but keep ~/.zhenguo/ (configs, sessions, logs)
+- Keep data: Remove code but keep ~/.songshu/ (configs, sessions, logs)
 """
 
 import os
@@ -11,7 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 from zhenguo_cli.colors import Colors, color
 
@@ -235,7 +235,7 @@ def uninstall_gateway_service():
 # The installer (``scripts/install.ps1``) does four Windows-only things that
 # ``remove_path_from_shell_configs`` / ``remove_wrapper_script`` don't cover:
 #
-#   1. Sets User-scope env vars ``ZHENGUO_HOME`` and ``HERMES_GIT_BASH_PATH``
+#   1. Sets User-scope env vars ``SONGSHU_HOME`` and ``HERMES_GIT_BASH_PATH``
 #      via ``[Environment]::SetEnvironmentVariable(..., "User")``.  These
 #      don't live in ~/.bashrc — they're in the Windows registry at
 #      HKCU\Environment.
@@ -266,7 +266,7 @@ def _hermes_path_markers(hermes_home: Path) -> list[str]:
     # Match on prefix so sub-entries (git\cmd, git\bin, git\usr\bin, node, etc.)
     # all get swept.  Also match the default songshu install dir.
     markers = [root + "\\zhenguo", root + "\\git", root + "\\node", root + "\\venv"]
-    # Also match if ZHENGUO_HOME was customised to somewhere else — find-and-nuke
+    # Also match if SONGSHU_HOME was customised to somewhere else — find-and-nuke
     # any entry whose path component contains "hermes".  We don't want to catch
     # unrelated entries like "chermes-foo" or "ephermeral", so we look for
     # backslash-hermes as a word-ish boundary.
@@ -313,7 +313,7 @@ def remove_path_from_windows_registry(hermes_home: Path) -> list[str]:
 
 
 def remove_hermes_env_vars_windows() -> list[str]:
-    """Delete ZHENGUO_HOME and HERMES_GIT_BASH_PATH from User-scope env vars."""
+    """Delete SONGSHU_HOME and HERMES_GIT_BASH_PATH from User-scope env vars."""
     try:
         import winreg
     except ImportError:
@@ -323,7 +323,7 @@ def remove_hermes_env_vars_windows() -> list[str]:
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment", 0,
                             winreg.KEY_READ | winreg.KEY_WRITE) as key:
-            for name in ("ZHENGUO_HOME", "HERMES_GIT_BASH_PATH"):
+            for name in ("SONGSHU_HOME", "HERMES_GIT_BASH_PATH"):
                 try:
                     winreg.QueryValueEx(key, name)
                 except FileNotFoundError:
@@ -385,11 +385,11 @@ def _discover_named_profiles():
 
 def _uninstall_profile(profile) -> None:
     """Fully uninstall a single named profile: stop its gateway service,
-    remove its alias wrapper, and wipe its ZHENGUO_HOME directory.
+    remove its alias wrapper, and wipe its SONGSHU_HOME directory.
 
     We shell out to ``songshu -p <name> gateway stop|uninstall`` because
     service names, unit paths, and plist paths are all derived from the
-    current ZHENGUO_HOME and can't be easily switched in-process.
+    current SONGSHU_HOME and can't be easily switched in-process.
     """
     import sys as _sys
     name = profile.name
@@ -424,7 +424,7 @@ def _uninstall_profile(profile) -> None:
         except Exception as e:
             log_warn(f"  Could not remove alias {alias_path}: {e}")
 
-    # 3. Wipe the profile's ZHENGUO_HOME directory.
+    # 3. Wipe the profile's SONGSHU_HOME directory.
     try:
         if profile_home.exists():
             shutil.rmtree(profile_home)
@@ -438,14 +438,14 @@ def run_uninstall(args):
     Run the uninstall process.
     
     Options:
-    - Full uninstall: removes code + ~/.zhenguo/ (configs, data, logs)
-    - Keep data: removes code but keeps ~/.zhenguo/ for future reinstall
+    - Full uninstall: removes code + ~/.songshu/ (configs, data, logs)
+    - Keep data: removes code but keeps ~/.songshu/ for future reinstall
     """
     project_root = get_project_root()
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
 
     # Detect named profiles when uninstalling from the default root —
-    # offer to clean them up too instead of leaving zombie ZHENGUO_HOMEs
+    # offer to clean them up too instead of leaving zombie SONGSHU_HOMEs
     # and systemd units behind.
     is_default_profile = _is_default_hermes_home(hermes_home)
     named_profiles = _discover_named_profiles() if is_default_profile else []
@@ -499,7 +499,7 @@ def run_uninstall(args):
 
     # When doing a full uninstall from the default profile, also offer to
     # remove any named profiles — stopping their gateway services, unlinking
-    # their alias wrappers, and wiping their ZHENGUO_HOME dirs. Otherwise
+    # their alias wrappers, and wiping their SONGSHU_HOME dirs. Otherwise
     # those leave zombie services and data behind.
     remove_profiles = False
     if full_uninstall and named_profiles:
@@ -578,7 +578,7 @@ def run_uninstall(args):
         else:
             log_info("No Songshu-owned PATH entries in User environment")
 
-        log_info("Removing ZHENGUO_HOME / HERMES_GIT_BASH_PATH User env vars...")
+        log_info("Removing SONGSHU_HOME / HERMES_GIT_BASH_PATH User env vars...")
         removed_env = remove_hermes_env_vars_windows()
         if removed_env:
             for name in removed_env:
@@ -602,7 +602,7 @@ def run_uninstall(args):
     # We need to be careful here
     try:
         if project_root.exists():
-            # If the install is inside ~/.zhenguo/, just remove the songshu subdir
+            # If the install is inside ~/.songshu/, just remove the songshu subdir
             if hermes_home in project_root.parents or project_root.parent == hermes_home:
                 shutil.rmtree(project_root)
                 log_success(f"Removed {project_root}")
@@ -616,7 +616,7 @@ def run_uninstall(args):
 
     # 4b. Remove Windows-only installer artifacts that are NOT user data:
     #     PortableGit, bundled Node, gateway-service dir.  Installer put them
-    #     under ZHENGUO_HOME but they're install tooling, not config — safe to
+    #     under SONGSHU_HOME but they're install tooling, not config — safe to
     #     remove even in "keep data" mode.  If we're doing a full uninstall
     #     the step-5 rmtree(hermes_home) would sweep them anyway; calling
     #     this helper there is a no-op since they'll already be gone.
@@ -629,10 +629,10 @@ def run_uninstall(args):
         else:
             log_info("No Windows installer artifacts to remove")
     
-    # 5. Optionally remove ~/.zhenguo/ data directory (and named profiles)
+    # 5. Optionally remove ~/.songshu/ data directory (and named profiles)
     if full_uninstall:
         # 5a. Stop and remove each named profile's gateway service and
-        #     alias wrapper. The profile ZHENGUO_HOME dirs live under
+        #     alias wrapper. The profile SONGSHU_HOME dirs live under
         #     ``<default>/profiles/<name>/`` and will be swept away by the
         #     rmtree below, but services + alias scripts live OUTSIDE the
         #     default root and have to be cleaned up explicitly.

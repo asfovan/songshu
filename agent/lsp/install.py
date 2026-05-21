@@ -2,7 +2,7 @@
 
 Tries to install missing servers using whatever package manager is
 appropriate.  All installs go to a songshu-owned bin staging dir,
-``<ZHENGUO_HOME>/lsp/bin/``, so we don't pollute the user's global
+``<SONGSHU_HOME>/lsp/bin/``, so we don't pollute the user's global
 toolchain.
 
 Strategies:
@@ -40,7 +40,7 @@ logger = logging.getLogger("agent.lsp.install")
 # Package-name → install-strategy hint registry.  Each entry is a
 # tuple of strategy name + package name + executable name.  When the
 # install completes, we look for the executable in
-# ``<ZHENGUO_HOME>/lsp/bin/`` first, then on PATH.
+# ``<SONGSHU_HOME>/lsp/bin/`` first, then on PATH.
 #
 # Optional fields:
 #   - ``extra_pkgs``: list of sibling packages to install alongside
@@ -112,9 +112,9 @@ _install_lock_meta = threading.Lock()
 
 def zhenguo_lsp_bin_dir() -> Path:
     """Return the songshu-owned bin staging dir for LSP servers."""
-    home = os.environ.get("ZHENGUO_HOME")
+    home = os.environ.get("SONGSHU_HOME")
     if home is None:
-        home = os.path.join(os.path.expanduser("~"), ".zhenguo")
+        home = os.path.join(os.path.expanduser("~"), ".songshu")
     p = Path(home) / "lsp" / "bin"
     p.mkdir(parents=True, exist_ok=True)
     return p
@@ -224,7 +224,7 @@ def _install_npm(
     if npm is None:
         logger.info("[install] cannot install %s: npm not on PATH", pkg)
         return None
-    staging = zhenguo_lsp_bin_dir().parent  # <ZHENGUO_HOME>/lsp/
+    staging = zhenguo_lsp_bin_dir().parent  # <SONGSHU_HOME>/lsp/
     install_targets = [pkg] + list(extra_pkgs or [])
     try:
         logger.info(

@@ -4,7 +4,7 @@ Tests cover:
 - Script field in job creation / storage / update
 - Script execution and output injection into prompts
 - Error handling (missing script, timeout, non-zero exit)
-- Path resolution (absolute, relative to ZHENGUO_HOME/scripts/)
+- Path resolution (absolute, relative to SONGSHU_HOME/scripts/)
 """
 
 import json
@@ -23,13 +23,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 @pytest.fixture
 def cron_env(tmp_path, monkeypatch):
-    """Isolated cron environment with temp ZHENGUO_HOME."""
-    hermes_home = tmp_path / ".zhenguo"
+    """Isolated cron environment with temp SONGSHU_HOME."""
+    hermes_home = tmp_path / ".songshu"
     hermes_home.mkdir()
     (hermes_home / "cron").mkdir()
     (hermes_home / "cron" / "output").mkdir()
     (hermes_home / "scripts").mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+    monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
 
     # Clear cached module-level paths
     import cron.jobs as jobs_mod
@@ -296,7 +296,7 @@ class TestScriptPathContainment:
     """
 
     def test_absolute_path_outside_scripts_dir_blocked(self, cron_env):
-        """Absolute paths outside ~/.zhenguo/scripts/ must be rejected."""
+        """Absolute paths outside ~/.songshu/scripts/ must be rejected."""
         from cron.scheduler import _run_job_script
 
         # Create a script outside the scripts dir

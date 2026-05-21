@@ -18,11 +18,11 @@ from trajectory_compressor import (
 
 
 def test_import_loads_env_from_hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
     (home / ".env").write_text("OPENROUTER_API_KEY=from-hermes-home\n", encoding="utf-8")
 
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
 
     sys.modules.pop("trajectory_compressor", None)

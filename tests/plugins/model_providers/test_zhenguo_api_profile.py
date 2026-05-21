@@ -3,7 +3,7 @@
 The gateway is special because one ``ProviderProfile`` fronts two wire
 protocols (``anthropic_messages`` for claude-*, ``codex_responses`` for
 gpt-*).  The profile itself stays declarative — the per-model dispatch
-lives in ``zhenguo_cli.models.zhenguo_api_model_api_mode`` — but a handful
+lives in ``zhenguo_cli.models.songshu_api_model_api_mode`` — but a handful
 of metadata fields need to stay pinned so plugin discovery, picker
 fallback, and env-var auto-pickup all keep working.
 """
@@ -44,11 +44,11 @@ class TestZhenguoApiProfile:
         assert by_chinese.name == "zhenguo-api"
 
     def test_env_var_and_base_url(self, zhenguo_profile):
-        # Intentionally distinct from any other tool's "ZHENGUO_API_KEY" so
+        # Intentionally distinct from any other tool's "SONGSHU_API_KEY" so
         # users with multiple Songshu-gateway clients (Codex CLI, lawyer-app,
         # etc.) can set independent agent-side credentials.
-        assert zhenguo_profile.env_vars == ("ZHENGUO_AGENT_API_KEY",)
-        assert zhenguo_profile.base_url == "https://api.zhenguo.ai"
+        assert zhenguo_profile.env_vars == ("SONGSHU_AGENT_API_KEY",)
+        assert zhenguo_profile.base_url == "https://api.songshu.ai"
 
     def test_fallback_models(self, zhenguo_profile):
         """Static picker fallback covers both gateway transports."""

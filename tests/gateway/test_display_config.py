@@ -245,8 +245,8 @@ class TestConfigMigration:
         }
         config_path.write_text(yaml.dump(config), encoding="utf-8")
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
-        # Re-import to pick up the new ZHENGUO_HOME
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
+        # Re-import to pick up the new SONGSHU_HOME
         import importlib
         import zhenguo_cli.config as cfg_mod
         importlib.reload(cfg_mod)
@@ -272,7 +272,7 @@ class TestConfigMigration:
         }
         config_path.write_text(yaml.dump(config), encoding="utf-8")
 
-        monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+        monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         import importlib
         import zhenguo_cli.config as cfg_mod
         importlib.reload(cfg_mod)

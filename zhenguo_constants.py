@@ -1,4 +1,4 @@
-"""Shared constants for ZhenGuo.
+"""Shared constants for Songshu.
 
 Import-safe module with no dependencies — can be imported from anywhere
 without risk of circular imports.
@@ -11,39 +11,15 @@ from pathlib import Path
 _profile_fallback_warned: bool = False
 
 
-def _zhenguo_env(suffix: str, default: str = "") -> str:
-    """Read ZHENGUO_<suffix>, with non-home legacy aliases where needed."""
-    canonical = os.environ.get(f"ZHENGUO_{suffix}")
-    if canonical is not None:
-        return canonical
-    if suffix in {"HOME", "HOME_MODE"}:
-        return default
-    return os.environ.get(f"HERMES_{suffix}", default)
+def _songshu_env(suffix: str, default: str = "") -> str:
+    """Read SONGSHU_<suffix>. No legacy fallbacks (BREAKING since S2)."""
+    return os.environ.get(f"SONGSHU_{suffix}", default)
 
 
-def sync_zhenguo_env_aliases() -> None:
-    """Mirror non-home ZHENGUO_* env vars into legacy HERMES_* names.
+def get_songshu_home() -> Path:
+    """Return the Songshu home directory.
 
-    ZHENGUO_HOME and ZHENGUO_HOME_MODE intentionally do not get legacy
-    aliases: the data directory contract is ZHENGUO_HOME-only.
-    """
-    for key, value in list(os.environ.items()):
-        if not key.startswith("ZHENGUO_"):
-            continue
-        suffix = key[len("ZHENGUO_"):]
-        if suffix in {"HOME", "HOME_MODE"}:
-            continue
-        legacy_key = "HERMES_" + suffix
-        os.environ[legacy_key] = value
-
-
-sync_zhenguo_env_aliases()
-
-
-def get_zhenguo_home() -> Path:
-    """Return the ZhenGuo home directory.
-
-    Reads ZHENGUO_HOME when set. Otherwise returns ~/.zhenguo, the default
+    Reads SONGSHU_HOME when set. Otherwise returns ~/.songshu, the default
     data directory for local and deployed installs.
     This is the single source of truth — all other copies should import this.
 
@@ -53,11 +29,11 @@ def get_zhenguo_home() -> Path:
     of silent.  Behavior is unchanged otherwise because raising here would
     brick 30+ module-level callers that import this at load time.
     """
-    val = _zhenguo_env("HOME", "").strip()
+    val = _songshu_env("HOME", "").strip()
     if val:
         return Path(val).expanduser()
 
-    home = Path.home() / ".zhenguo"
+    home = Path.home() / ".songshu"
 
     # Guard: if a non-default profile is sticky-active, warn once that
     # the fallback to the default profile is almost certainly wrong.
@@ -80,11 +56,11 @@ def get_zhenguo_home() -> Path:
             # on consoles where a StreamHandler is already attached.
             import sys
             msg = (
-                f"[ZHENGUO_HOME fallback] ZHENGUO_HOME is unset but active "
+                f"[SONGSHU_HOME fallback] SONGSHU_HOME is unset but active "
                 f"profile is {active!r}. Falling back to the default home, which "
                 f"is the DEFAULT profile — not {active!r}. Any data this "
                 f"process writes will land in the wrong profile. The "
-                f"subprocess spawner should pass ZHENGUO_HOME explicitly."
+                f"subprocess spawner should pass SONGSHU_HOME explicitly."
             )
             try:
                 sys.stderr.write(msg + "\n")
@@ -96,22 +72,22 @@ def get_zhenguo_home() -> Path:
 
 
 def get_default_zhenguo_root() -> Path:
-    """Return the root ZhenGuo directory for profile-level operations.
+    """Return the root Songshu directory for profile-level operations.
 
-    In standard deployments this is ``~/.zhenguo``.
+    In standard deployments this is ``~/.songshu``.
 
-    In custom deployments where ``ZHENGUO_HOME`` points outside
-    ``~/.zhenguo``, returns ``ZHENGUO_HOME`` directly
+    In custom deployments where ``SONGSHU_HOME`` points outside
+    ``~/.songshu``, returns ``SONGSHU_HOME`` directly
     — that IS the root.
 
-    In profile mode where ``ZHENGUO_HOME`` is ``<root>/profiles/<name>``,
+    In profile mode where ``SONGSHU_HOME`` is ``<root>/profiles/<name>``,
     returns ``<root>`` so that ``profile list`` can see all profiles.
     Works for both standard and custom layouts.
 
     Import-safe — no dependencies beyond stdlib.
     """
-    native_home = Path.home() / ".zhenguo"
-    env_home = _zhenguo_env("HOME", "")
+    native_home = Path.home() / ".songshu"
+    env_home = _songshu_env("HOME", "")
 
     if not env_home:
         return native_home
@@ -126,7 +102,7 @@ def get_default_zhenguo_root() -> Path:
     if env_path.parent.name == "profiles":
         return env_path.parent.parent
 
-    # Not a profile path — ZHENGUO_HOME itself is the root
+    # Not a profile path — SONGSHU_HOME itself is the root
     return env_path
 
 
@@ -134,51 +110,51 @@ def get_optional_skills_dir(default: Path | None = None) -> Path:
     """Return the optional-skills directory, honoring package-manager wrappers.
 
     Packaged installs may ship ``optional-skills`` outside the Python package
-    tree and expose it via ``ZHENGUO_OPTIONAL_SKILLS``.
+    tree and expose it via ``SONGSHU_OPTIONAL_SKILLS``.
     """
-    override = _zhenguo_env("OPTIONAL_SKILLS", "").strip()
+    override = _songshu_env("OPTIONAL_SKILLS", "").strip()
     if override:
         return Path(override)
     if default is not None:
         return default
-    return get_zhenguo_home() / "optional-skills"
+    return get_songshu_home() / "optional-skills"
 
 
 def get_zhenguo_dir(new_subpath: str, old_name: str) -> Path:
-    """Resolve a ZhenGuo subdirectory with backward compatibility.
+    """Resolve a Songshu subdirectory with backward compatibility.
 
     New installs get the consolidated layout (e.g. ``cache/images``).
     Existing installs that already have the old path (e.g. ``image_cache``)
     keep using it — no migration required.
 
     Args:
-        new_subpath: Preferred path relative to ZHENGUO_HOME (e.g. ``"cache/images"``).
-        old_name: Legacy path relative to ZHENGUO_HOME (e.g. ``"image_cache"``).
+        new_subpath: Preferred path relative to SONGSHU_HOME (e.g. ``"cache/images"``).
+        old_name: Legacy path relative to SONGSHU_HOME (e.g. ``"image_cache"``).
 
     Returns:
         Absolute ``Path`` — old location if it exists on disk, otherwise the new one.
     """
-    home = get_zhenguo_home()
+    home = get_songshu_home()
     old_path = home / old_name
     if old_path.exists():
         return old_path
     return home / new_subpath
 
 
-def display_zhenguo_home() -> str:
-    """Return a user-friendly display string for the current ZHENGUO_HOME.
+def display_songshu_home() -> str:
+    """Return a user-friendly display string for the current SONGSHU_HOME.
 
     Uses ``~/`` shorthand for readability::
 
-        default:  ``~/.zhenguo``
-        profile:  ``~/.zhenguo/profiles/coder``
+        default:  ``~/.songshu``
+        profile:  ``~/.songshu/profiles/coder``
         custom:   ``/opt/zhenguo-custom``
 
     Use this in **user-facing** print/log messages instead of hardcoding
-    ``~/.zhenguo``.  For code that needs a real ``Path``, use
-    :func:`get_zhenguo_home` instead.
+    ``~/.songshu``.  For code that needs a real ``Path``, use
+    :func:`get_songshu_home` instead.
     """
-    home = get_zhenguo_home()
+    home = get_songshu_home()
     try:
         return "~/" + str(home.relative_to(Path.home()))
     except ValueError:
@@ -188,9 +164,9 @@ def display_zhenguo_home() -> str:
 def get_subprocess_home() -> str | None:
     """Return a per-profile HOME directory for subprocesses, or None.
 
-    When ``{ZHENGUO_HOME}/home/`` exists on disk, subprocesses should use it
+    When ``{SONGSHU_HOME}/home/`` exists on disk, subprocesses should use it
     as ``HOME`` so system tools (git, ssh, gh, npm …) write their configs
-    inside the ZhenGuo data directory instead of the OS-level ``/root`` or
+    inside the Songshu data directory instead of the OS-level ``/root`` or
     ``~/``.  This provides:
 
     * **Profile isolation** — each profile gets its own git identity, SSH
@@ -201,10 +177,10 @@ def get_subprocess_home() -> str | None:
     Activation is directory-based: if the ``home/`` subdirectory doesn't
     exist, returns ``None`` and behavior is unchanged.
     """
-    zhenguo_home = _zhenguo_env("HOME")
-    if not zhenguo_home:
+    songshu_home = _songshu_env("HOME")
+    if not songshu_home:
         return None
-    profile_home = os.path.join(zhenguo_home, "home")
+    profile_home = os.path.join(songshu_home, "home")
     if os.path.isdir(profile_home):
         return profile_home
     return None
@@ -266,23 +242,23 @@ def is_wsl() -> bool:
 
 
 def get_config_path() -> Path:
-    """Return the path to ``config.yaml`` under ZHENGUO_HOME.
+    """Return the path to ``config.yaml`` under SONGSHU_HOME.
 
-    Replaces the ``get_zhenguo_home() / "config.yaml"`` pattern repeated
+    Replaces the ``get_songshu_home() / "config.yaml"`` pattern repeated
     in 7+ files (skill_utils.py, zhenguo_logging.py, zhenguo_time.py, etc.).
     """
-    return get_zhenguo_home() / "config.yaml"
+    return get_songshu_home() / "config.yaml"
 
 
 def get_skills_dir() -> Path:
-    """Return the path to the skills directory under ZHENGUO_HOME."""
-    return get_zhenguo_home() / "skills"
+    """Return the path to the skills directory under SONGSHU_HOME."""
+    return get_songshu_home() / "skills"
 
 
 
 def get_env_path() -> Path:
-    """Return the path to the ``.env`` file under ZHENGUO_HOME."""
-    return get_zhenguo_home() / ".env"
+    """Return the path to the ``.env`` file under SONGSHU_HOME."""
+    return get_songshu_home() / ".env"
 
 
 # ─── Network Preferences ─────────────────────────────────────────────────────

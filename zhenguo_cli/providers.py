@@ -72,7 +72,7 @@ HERMES_OVERLAYS: Dict[str, ZhenGuoOverlay] = {
     ),
 }
 
-ZHENGUO_OVERLAYS = HERMES_OVERLAYS
+SONGSHU_OVERLAYS = HERMES_OVERLAYS
 
 
 # -- Resolved provider -------------------------------------------------------

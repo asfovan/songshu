@@ -12,10 +12,10 @@ from zhenguo_cli.config import set_config_value, config_command
 
 @pytest.fixture(autouse=True)
 def _isolated_hermes_home(tmp_path):
-    """Point ZHENGUO_HOME at a temp dir so tests never touch real config."""
+    """Point SONGSHU_HOME at a temp dir so tests never touch real config."""
     env_file = tmp_path / ".env"
     env_file.touch()
-    with patch.dict(os.environ, {"ZHENGUO_HOME": str(tmp_path)}):
+    with patch.dict(os.environ, {"SONGSHU_HOME": str(tmp_path)}):
         yield tmp_path
 
 

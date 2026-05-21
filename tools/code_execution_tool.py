@@ -1210,7 +1210,7 @@ def execute_code(
         child_env.pop("HERMES_TIMEZONE", None)
 
         # Per-profile HOME isolation: redirect system tool configs into
-        # {ZHENGUO_HOME}/home/ when that directory exists.
+        # {SONGSHU_HOME}/home/ when that directory exists.
         from zhenguo_constants import get_subprocess_home
         _profile_home = get_subprocess_home()
         if _profile_home:
@@ -1370,7 +1370,7 @@ def execute_code(
 
         # Redact secrets (API keys, tokens, etc.) from sandbox output.
         # The sandbox env-var filter (lines 434-454) blocks os.environ access,
-        # but scripts can still read secrets from disk (e.g. open('~/.zhenguo/.env')).
+        # but scripts can still read secrets from disk (e.g. open('~/.songshu/.env')).
         # This ensures leaked secrets never enter the model context.
         from agent.redact import redact_sensitive_text
         stdout_text = redact_sensitive_text(stdout_text)
@@ -1705,7 +1705,7 @@ def build_execute_code_schema(enabled_sandbox_tools: set = None,
     if mode == "strict":
         cwd_note = (
             "Scripts run in their own temp dir, not the session's CWD — use absolute paths "
-            "(os.path.expanduser('~/.zhenguo/.env')) or terminal()/read_file() for user files."
+            "(os.path.expanduser('~/.songshu/.env')) or terminal()/read_file() for user files."
         )
     else:
         cwd_note = (

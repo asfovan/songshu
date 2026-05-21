@@ -1,6 +1,6 @@
 """Tests for cross-profile auth fallback.
 
-When ``ZHENGUO_HOME`` points to a named profile, ``read_credential_pool()``
+When ``SONGSHU_HOME`` points to a named profile, ``read_credential_pool()``
 and ``get_provider_auth_state()`` fall back to the global-root
 ``auth.json`` per-provider when the profile has no entries for that
 provider.  Writes still target the profile only.
@@ -19,7 +19,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _clear_zhenguo_home(monkeypatch):
-    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
+    monkeypatch.delenv("SONGSHU_HOME", raising=False)
 
 
 def _make_auth_store(pool: dict | None = None, providers: dict | None = None) -> dict:
@@ -33,22 +33,22 @@ def _make_auth_store(pool: dict | None = None, providers: dict | None = None) ->
 
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
-    """Set up a global root + an active profile under Path.home()/.zhenguo/profiles/coder.
+    """Set up a global root + an active profile under Path.home()/.songshu/profiles/coder.
 
     * Path.home() -> tmp_path
-    * Global root -> tmp_path/.zhenguo            (has its own auth.json fixture)
-    * Profile     -> tmp_path/.zhenguo/profiles/coder   (active, ZHENGUO_HOME points here)
+    * Global root -> tmp_path/.songshu            (has its own auth.json fixture)
+    * Profile     -> tmp_path/.songshu/profiles/coder   (active, SONGSHU_HOME points here)
 
     This mirrors the real "named profile mounted under the default root"
     layout that profile users actually have on disk.
     """
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    global_root = tmp_path / ".zhenguo"
+    global_root = tmp_path / ".songshu"
     global_root.mkdir()
     profile_dir = global_root / "profiles" / "coder"
     profile_dir.mkdir(parents=True)
-    monkeypatch.delenv("ZHENGUO_HOME", raising=False)
-    monkeypatch.setenv("ZHENGUO_HOME", str(profile_dir))
+    monkeypatch.delenv("SONGSHU_HOME", raising=False)
+    monkeypatch.setenv("SONGSHU_HOME", str(profile_dir))
     return {"global": global_root, "profile": profile_dir}
 
 
@@ -287,20 +287,20 @@ def test_provider_auth_state_returns_none_when_neither_has_it(profile_env):
 
 
 def test_classic_mode_does_not_double_read_same_file(tmp_path, monkeypatch):
-    """In classic mode (ZHENGUO_HOME == global root), no fallback path runs.
+    """In classic mode (SONGSHU_HOME == global root), no fallback path runs.
 
     This guards against the merge accidentally duplicating entries when the
     profile and global resolve to the same directory.
     """
     # Put Path.home() under a subdir so the seat belt in _auth_file_path()
-    # sees tmp_path/home/.zhenguo as the "real home" — which is NOT equal
-    # to the ZHENGUO_HOME we set (tmp_path/classic), so the guard passes.
+    # sees tmp_path/home/.songshu as the "real home" — which is NOT equal
+    # to the SONGSHU_HOME we set (tmp_path/classic), so the guard passes.
     fake_home = tmp_path / "home"
     fake_home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: fake_home)
     hermes_home = tmp_path / "classic"
     hermes_home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+    monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
 
     _write(hermes_home / "auth.json", _make_auth_store(pool={
         "deepseek": [{
@@ -315,8 +315,8 @@ def test_classic_mode_does_not_double_read_same_file(tmp_path, monkeypatch):
 
     from zhenguo_cli.auth import read_credential_pool, _global_auth_file_path
 
-    # Classic mode: ZHENGUO_HOME is set to a custom path that is NOT under
-    # ~/.zhenguo/profiles/ — get_default_zhenguo_root() returns ZHENGUO_HOME
+    # Classic mode: SONGSHU_HOME is set to a custom path that is NOT under
+    # ~/.songshu/profiles/ — get_default_zhenguo_root() returns SONGSHU_HOME
     # itself, so the profile root and global root are the same directory,
     # and the helper correctly returns None (no fallback).
     assert _global_auth_file_path() is None

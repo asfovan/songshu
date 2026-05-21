@@ -336,7 +336,7 @@ Configuration:
     - DISCORD_BOT_TOKEN
     - WHATSAPP_ENABLED
 
-    Or create ~/.zhenguo/gateway.json for advanced configuration.
+    Or create ~/.songshu/gateway.json for advanced configuration.
 """
     )
     

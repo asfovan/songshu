@@ -13,9 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from zhenguo_cli.config import get_zhenguo_home, get_env_path, get_project_root, load_config
+from zhenguo_cli.config import get_songshu_home, get_env_path, get_project_root, load_config
 from zhenguo_cli.env_loader import load_hermes_dotenv
-from zhenguo_constants import display_zhenguo_home
+from zhenguo_constants import display_songshu_home
 
 
 def _get_git_commit(project_root: Path) -> str:
@@ -191,7 +191,7 @@ def run_dump(args):
     )
 
     project_root = get_project_root()
-    hermes_home = get_zhenguo_home()
+    hermes_home = get_songshu_home()
 
     try:
         from zhenguo_cli import __version__, __release_date__
@@ -240,7 +240,7 @@ def run_dump(args):
     lines.append(f"python:           {sys.version.split()[0]}")
     lines.append(f"openai_sdk:       {openai_ver}")
     lines.append(f"profile:          {profile}")
-    lines.append(f"hermes_home:      {display_zhenguo_home()}")
+    lines.append(f"hermes_home:      {display_songshu_home()}")
     lines.append(f"model:            {model}")
     lines.append(f"provider:         {provider}")
     lines.append(f"terminal:         {backend}")

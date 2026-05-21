@@ -1,11 +1,11 @@
 """Regression for #21454: re-running install.sh on a symlinked prior install.
 
 Older versions of ``install.sh`` created ``$command_link_dir/songshu`` as a
-symlink to the pip-generated entry point at ``$ZHENGUO_BIN`` (i.e.
+symlink to the pip-generated entry point at ``$SONGSHU_BIN`` (i.e.
 ``venv/bin/songshu``). When ``setup_path()`` later switched to writing a bash
 shim with ``cat > "$command_link_dir/songshu" <<EOF``, the redirect followed
 the existing symlink and overwrote the pip entry point with the shim. The
-shim's ``exec "$ZHENGUO_BIN" "$@"`` then self-recursed and ``hermes`` hung on
+shim's ``exec "$SONGSHU_BIN" "$@"`` then self-recursed and ``hermes`` hung on
 every invocation.
 
 These tests pin the fix: ``setup_path()`` must remove ``$command_link_dir/songshu``
@@ -68,7 +68,7 @@ def test_re_running_setup_path_block_preserves_pip_entry_point(tmp_path: Path) -
           local_bin/songshu       <- symlink → ../venv/bin/songshu  (old install)
 
     Then we run the exact shim-write block from setup_path() with
-    ``ZHENGUO_BIN`` and ``command_link_dir`` pointed at this fixture. The fix
+    ``SONGSHU_BIN`` and ``command_link_dir`` pointed at this fixture. The fix
     requires that, after the run:
 
       * ``venv/bin/songshu`` still contains its original pip-script body
@@ -93,9 +93,9 @@ def test_re_running_setup_path_block_preserves_pip_entry_point(tmp_path: Path) -
     # Drive the block with the real env vars setup_path() sets.
     script = (
         "set -e\n"
-        f"ZHENGUO_BIN={pip_entry!s}\n"
+        f"SONGSHU_BIN={pip_entry!s}\n"
         f"command_link_dir={command_link_dir!s}\n"
-        "ZHENGUO_HOME_EXPLICIT=false\n"
+        "SONGSHU_HOME_EXPLICIT=false\n"
         "run_setup_path_block() {\n"
         f"{block}\n"
         "}\n"

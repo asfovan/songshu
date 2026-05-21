@@ -98,7 +98,7 @@ path with data.
 - `uv run python -m py_compile agent/latency_trace.py run_agent.py gateway/run.py gateway/platforms/api_server.py gateway/status.py zhenguo_cli/web_server.py`
 - `cd web && npm run build`
 - Targeted follow-up after Z5.1/Z5.2 cache changes: `uv run pytest tests/agent/test_latency_trace.py tests/run_agent/test_create_openai_client_reuse.py tests/run_agent/test_create_openai_client_kwargs_isolation.py tests/run_agent/test_shared_openai_client_cache.py tests/run_agent/test_openai_client_lifecycle.py tests/run_agent/test_run_agent_codex_responses.py tests/run_agent/test_streaming.py tests/gateway/test_api_server.py tests/gateway/test_status.py tests/zhenguo_cli/test_user_providers_model_switch.py tests/zhenguo_cli/test_web_server.py -q` → 491 passed
-- Real provider smoke (3 warm rounds each, local bearer token from `~/.zhenguo-bench/bench.env`): custom `gpt-5.5` p50 first token 2011 ms; deepseek `deepseek-chat` p50 first token 725 ms. These are short smoke checks, not a replacement for the 10-round KPI table above.
+- Real provider smoke (3 warm rounds each, local bearer token from `~/.songshu-bench/bench.env`): custom `gpt-5.5` p50 first token 2011 ms; deepseek `deepseek-chat` p50 first token 725 ms. These are short smoke checks, not a replacement for the 10-round KPI table above.
 - Full Phase Z5 pytest via the two-step method (outline §3.5):
   - Step A baseline (TBD on commit): see `docs/benchmarks/pytest-z5.log`
   - Step B slow files: see `docs/benchmarks/pytest-z5.log`
@@ -107,4 +107,4 @@ path with data.
 ## Defects Fixed During This Phase
 
 1. **`first_delta` server-side mark was unreachable** (the entire Z5 KPI metric was `null` for every trace). Worker daemon thread spawned inside `_interruptible_streaming_api_call` did not inherit the contextvar — `mark_current("first_delta")` was running in a thread where `_current_trace.get()` returned `None`. Fixed by wrapping with `copy_context().run(_call)`. Two regression tests pin the propagation contract.
-2. **`providers.deepseek.api_key` config field is parsed but unused** — pre-existing, not Z5 regression. DeepSeek profile resolves keys via `DEEPSEEK_API_KEY` env var only (`zhenguo_cli/auth.py:204`). The permanent bench env (`~/.zhenguo-bench/bench.env`) exports both so the bench works either way.
+2. **`providers.deepseek.api_key` config field is parsed but unused** — pre-existing, not Z5 regression. DeepSeek profile resolves keys via `DEEPSEEK_API_KEY` env var only (`zhenguo_cli/auth.py:204`). The permanent bench env (`~/.songshu-bench/bench.env`) exports both so the bench works either way.

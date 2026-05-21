@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # bootstrap_browser_tools.sh — install agent-browser + Playwright Chromium
-# into ~/.zhenguo/node/ for use by Songshu's browser tools.
+# into ~/.songshu/node/ for use by Songshu's browser tools.
 #
 # Targets the registry-install path: users who got Songshu via
 # `uvx --from 'songshu[acp]==X' songshu-acp` don't have a repo clone,
@@ -14,7 +14,7 @@
 #   bootstrap_browser_tools.sh           # use defaults
 #   bootstrap_browser_tools.sh --yes     # accept the ~400MB Chromium download
 #   bootstrap_browser_tools.sh --skip-chromium    # only install Node + agent-browser
-#   ZHENGUO_HOME=/custom/path bootstrap_browser_tools.sh
+#   SONGSHU_HOME=/custom/path bootstrap_browser_tools.sh
 #
 # Idempotent: re-running this is safe and fast. Each step checks whether
 # the work is already done.
@@ -26,8 +26,8 @@ set -euo pipefail
 # ─────────────────────────────────────────────────────────────────────────
 
 NODE_VERSION="22"
-ZHENGUO_HOME="${ZHENGUO_HOME:-$HOME/.zhenguo}"
-NODE_PREFIX="$ZHENGUO_HOME/node"
+SONGSHU_HOME="${SONGSHU_HOME:-$HOME/.songshu}"
+NODE_PREFIX="$SONGSHU_HOME/node"
 
 SKIP_CHROMIUM=false
 ASSUME_YES=false
@@ -63,7 +63,7 @@ while [ $# -gt 0 ]; do
             cat <<EOF
 Bootstrap ZhenGuo browser tools.
 
-Installs Node.js (into ~/.zhenguo/node/), the agent-browser npm package,
+Installs Node.js (into ~/.songshu/node/), the agent-browser npm package,
 and the Playwright Chromium browser engine.
 
 Options:
@@ -72,7 +72,7 @@ Options:
   -h, --help        Show this help
 
 Environment:
-  ZHENGUO_HOME       Override ZhenGuo data dir (default: \$HOME/.zhenguo)
+  SONGSHU_HOME       Override ZhenGuo data dir (default: \$HOME/.songshu)
 EOF
             exit 0
             ;;
@@ -191,7 +191,7 @@ ensure_node() {
         return 1
     fi
 
-    mkdir -p "$ZHENGUO_HOME"
+    mkdir -p "$SONGSHU_HOME"
     rm -rf "$NODE_PREFIX"
     mv "$extracted_dir" "$NODE_PREFIX"
 
@@ -212,7 +212,7 @@ ensure_agent_browser() {
         return 1
     fi
 
-    # _find_agent_browser() in tools/browser_tool.py walks ~/.zhenguo/node/bin
+    # _find_agent_browser() in tools/browser_tool.py walks ~/.songshu/node/bin
     # plus a few standard prefixes, so installing globally into the managed
     # Node prefix is enough — no PATH manipulation needed from the agent side.
     if [ -x "$NODE_PREFIX/bin/agent-browser" ] || command -v agent-browser >/dev/null 2>&1; then
@@ -292,8 +292,8 @@ find_system_browser() {
 
 write_browser_env() {
     local browser_path="$1"
-    local env_file="$ZHENGUO_HOME/.env"
-    mkdir -p "$ZHENGUO_HOME"
+    local env_file="$SONGSHU_HOME/.env"
+    mkdir -p "$SONGSHU_HOME"
     if [ -f "$env_file" ] && grep -q "^AGENT_BROWSER_EXECUTABLE_PATH=" "$env_file"; then
         return 0
     fi
@@ -385,7 +385,7 @@ ensure_chromium() {
 
 main() {
     log_info "ZhenGuo: bootstrapping browser tools"
-    log_info "  ZHENGUO_HOME = $ZHENGUO_HOME"
+    log_info "  SONGSHU_HOME = $SONGSHU_HOME"
     log_info "  OS / arch   = $NODE_OS-$NODE_ARCH ${DISTRO:+($DISTRO)}"
 
     ensure_node

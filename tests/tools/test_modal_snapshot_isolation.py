@@ -29,7 +29,7 @@ def _reset_modules(prefixes: tuple[str, ...]):
 
 @pytest.fixture(autouse=True)
 def _restore_tool_modules():
-    original_hermes_home = os.environ.get("ZHENGUO_HOME")
+    original_hermes_home = os.environ.get("SONGSHU_HOME")
     original_modules = {
         name: module
         for name, module in sys.modules.items()
@@ -44,9 +44,9 @@ def _restore_tool_modules():
         yield
     finally:
         if original_hermes_home is None:
-            os.environ.pop("ZHENGUO_HOME", None)
+            os.environ.pop("SONGSHU_HOME", None)
         else:
-            os.environ["ZHENGUO_HOME"] = original_hermes_home
+            os.environ["SONGSHU_HOME"] = original_hermes_home
         _reset_modules(("tools", "zhenguo_cli", "modal"))
         sys.modules.update(original_modules)
 
@@ -63,9 +63,9 @@ def _install_modal_test_modules(
     zhenguo_cli.__path__ = []  # type: ignore[attr-defined]
     sys.modules["zhenguo_cli"] = zhenguo_cli
     hermes_home = tmp_path / "hermes-home"
-    os.environ["ZHENGUO_HOME"] = str(hermes_home)
+    os.environ["SONGSHU_HOME"] = str(hermes_home)
     sys.modules["zhenguo_cli.config"] = types.SimpleNamespace(
-        get_zhenguo_home=lambda: hermes_home,
+        get_songshu_home=lambda: hermes_home,
     )
 
     tools_package = types.ModuleType("tools")

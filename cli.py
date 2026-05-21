@@ -46,10 +46,6 @@ from typing import List, Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
 
-from zhenguo_constants import sync_zhenguo_env_aliases
-
-sync_zhenguo_env_aliases()
-
 # Suppress startup messages for clean CLI experience
 os.environ["HERMES_QUIET"] = "1"  # Our own modules
 
@@ -104,9 +100,9 @@ from zhenguo_cli.banner import _format_context_length, format_banner_version_lab
 _COMMAND_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
 
 
-# Load .env from ~/.zhenguo/.env first, then project root as dev fallback.
+# Load .env from ~/.songshu/.env first, then project root as dev fallback.
 # User-managed env files should override stale shell exports on restart.
-from zhenguo_constants import get_zhenguo_home, display_zhenguo_home
+from zhenguo_constants import get_songshu_home, display_songshu_home
 from zhenguo_cli.browser_connect import (
     DEFAULT_BROWSER_CDP_URL,
     manual_chrome_debug_command,
@@ -115,7 +111,7 @@ from zhenguo_cli.browser_connect import (
 from zhenguo_cli.env_loader import load_hermes_dotenv
 from utils import base_url_host_matches, is_truthy_value
 
-_hermes_home = get_zhenguo_home()
+_hermes_home = get_songshu_home()
 _project_env = Path(__file__).parent / '.env'
 load_hermes_dotenv(hermes_home=_hermes_home, project_env=_project_env)
 
@@ -230,7 +226,7 @@ def _load_prefill_messages(file_path: str) -> List[Dict[str, Any]]:
     The file should contain a JSON array of {role, content} dicts, e.g.:
         [{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "Hello!"}]
     
-    Relative paths are resolved from ~/.zhenguo/.
+    Relative paths are resolved from ~/.songshu/.
     Returns an empty list if the path is empty or the file doesn't exist.
     """
     if not file_path:
@@ -277,19 +273,19 @@ def load_cli_config() -> Dict[str, Any]:
     Load CLI configuration from config files.
     
     Config lookup order:
-    1. ~/.zhenguo/config.yaml (user config - preferred)
+    1. ~/.songshu/config.yaml (user config - preferred)
     2. ./cli-config.yaml (project config - fallback)
     
     Environment variables take precedence over config file values.
     Returns default values if no config file exists.
 
     If HERMES_IGNORE_USER_CONFIG=1 is set (via ``songshu chat --ignore-user-config``),
-    the user config at ``~/.zhenguo/config.yaml`` is skipped entirely and only the
+    the user config at ``~/.songshu/config.yaml`` is skipped entirely and only the
     built-in defaults plus the project-level ``cli-config.yaml`` (if any) are used.
     Credentials in ``.env`` are still loaded — this flag only suppresses
     behavioral/config settings.
     """
-    # Check user config first ({ZHENGUO_HOME}/config.yaml)
+    # Check user config first ({SONGSHU_HOME}/config.yaml)
     user_config_path = _hermes_home / 'config.yaml'
     project_config_path = Path(__file__).parent / 'cli-config.yaml'
 
@@ -606,7 +602,7 @@ def load_cli_config() -> Dict[str, Any]:
     if isinstance(security_config, dict):
         redact = security_config.get("redact_secrets")
         if redact is not None:
-            os.environ["ZHENGUO_REDACT_SECRETS"] = str(redact).lower()
+            os.environ["SONGSHU_REDACT_SECRETS"] = str(redact).lower()
 
     return defaults
 
@@ -614,7 +610,7 @@ def load_cli_config() -> Dict[str, Any]:
 CLI_CONFIG = load_cli_config()
 
 
-# Initialize centralized logging early — agent.log + errors.log in ~/.zhenguo/logs/.
+# Initialize centralized logging early — agent.log + errors.log in ~/.songshu/logs/.
 # This ensures CLI sessions produce a log trail even before AIAgent is instantiated.
 try:
     from zhenguo_logging import setup_logging
@@ -1012,8 +1008,8 @@ def _run_state_db_auto_maintenance(session_db) -> None:
         return
     try:
         from zhenguo_cli.config import load_config as _load_full_config
-        from zhenguo_constants import get_zhenguo_home as _get_zhenguo_home
-        _hermes_home_maint = _get_zhenguo_home()
+        from zhenguo_constants import get_songshu_home as _get_songshu_home
+        _hermes_home_maint = _get_songshu_home()
 
         # One-time prune of empty TUI ghost sessions.
         try:
@@ -2316,9 +2312,9 @@ HERMES_AGENT_LOGO = """[bold #FFD700]██╗  ██╗███████�
 [#CD7F32]╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚══════╝      ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝[/]"""
 
 # ASCII Art - Songshu squirrel hero with sienna gradient. Mirrors
-# zhenguo_cli/banner.py::ZHENGUO_HAZELNUT; kept here as a local copy so
+# zhenguo_cli/banner.py::SONGSHU_BANNER; kept here as a local copy so
 # cli.py stays import-light at this early module-load stage.
-ZHENGUO_HAZELNUT = r"""[bold #D4A574]            __                [/]
+SONGSHU_BANNER = r"""[bold #D4A574]            __                [/]
 [bold #D4A574]           .--.;_.'-.          [/]
 [bold #C19A6B]      _.,  \__.'  ;@ '.        [/]
 [bold #C19A6B]    .';  `.  ;   __..-"'o      [/]
@@ -2332,9 +2328,6 @@ ZHENGUO_HAZELNUT = r"""[bold #D4A574]            __                [/]
 [bold #6B3410]   '._.;   _ ;     ;  ;        [/]
 [bold #5C3317]        \.' '.__.-i   ;        [/]
 [bold #5C3317]         'wWw'    "wWw'        [/]"""
-
-# Back-compat alias for any external consumer that imports the old name.
-HERMES_CADUCEUS = ZHENGUO_HAZELNUT
 
 
 
@@ -2455,7 +2448,7 @@ def save_config_value(key_path: str, value: any) -> bool:
     Save a value to the active config file at the specified key path.
     
     Respects the same lookup order as load_cli_config():
-    1. ~/.zhenguo/config.yaml (user config - preferred, used if it exists)
+    1. ~/.songshu/config.yaml (user config - preferred, used if it exists)
     2. ./cli-config.yaml (project config - fallback)
     
     Args:
@@ -2471,7 +2464,7 @@ def save_config_value(key_path: str, value: any) -> bool:
     config_path = user_config_path if user_config_path.exists() else project_config_path
     
     try:
-        # Ensure parent directory exists (for ~/.zhenguo/config.yaml on first use)
+        # Ensure parent directory exists (for ~/.songshu/config.yaml on first use)
         config_path.parent.mkdir(parents=True, exist_ok=True)
         
         # Save back atomically while preserving comments, ordering, quotes, and
@@ -2784,12 +2777,12 @@ class HermesCLI:
 
         # Opportunistic state.db maintenance — runs at most once per
         # min_interval_hours, tracked via state_meta in state.db itself so
-        # it's shared across all Songshu processes for this ZHENGUO_HOME.
+        # it's shared across all Songshu processes for this SONGSHU_HOME.
         # Never blocks startup on failure.
         _run_state_db_auto_maintenance(self._session_db)
 
         # Opportunistic shadow-repo cleanup — deletes orphan/stale
-        # checkpoint repos under ~/.zhenguo/checkpoints/.  Opt-in via
+        # checkpoint repos under ~/.songshu/checkpoints/.  Opt-in via
         # checkpoints.auto_prune, idempotent via .last_prune marker.
         _run_checkpoint_auto_maintenance()
 
@@ -2806,7 +2799,7 @@ class HermesCLI:
             self.session_id = f"{timestamp_str}_{short_uuid}"
         
         # History file for persistent input recall across sessions
-        self._history_file = _hermes_home / ".zhenguo_history"
+        self._history_file = _hermes_home / ".songshu_history"
         self._last_invalidate: float = 0.0  # throttle UI repaints
         self._app = None
 
@@ -4863,12 +4856,12 @@ class HermesCLI:
     def _try_attach_clipboard_image(self) -> bool:
         """Check clipboard for an image and attach it if found.
 
-        Saves the image to ~/.zhenguo/images/ and appends the path to
+        Saves the image to ~/.songshu/images/ and appends the path to
         ``_attached_images``.  Returns True if an image was attached.
         """
         from zhenguo_cli.clipboard import save_clipboard_image
 
-        img_dir = get_zhenguo_home() / "images"
+        img_dir = get_songshu_home() / "images"
         self._image_counter += 1
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         img_path = img_dir / f"clip_{ts}_{self._image_counter}.png"
@@ -4999,7 +4992,7 @@ class HermesCLI:
             create_quick_snapshot, list_quick_snapshots,
             restore_quick_snapshot, prune_quick_snapshots,
         )
-        from zhenguo_constants import display_zhenguo_home
+        from zhenguo_constants import display_songshu_home
 
         parts = command.split()
         subcmd = parts[1].lower() if len(parts) > 1 else "list"
@@ -5010,7 +5003,7 @@ class HermesCLI:
                 print("  No state snapshots yet.")
                 print("  Create one: /snapshot create [label]")
                 return
-            print(f"  State snapshots ({display_zhenguo_home()}/state-snapshots/):\n")
+            print(f"  State snapshots ({display_songshu_home()}/state-snapshots/):\n")
             print(f"  {'#':>3}  {'ID':<35} {'Files':>5} {'Size':>10} {'Label'}")
             print(f"  {'─'*3}  {'─'*35} {'─'*5} {'─'*10} {'─'*20}")
             for i, s in enumerate(snaps, 1):
@@ -5415,7 +5408,7 @@ class HermesCLI:
             "Songshu CLI Status",
             "",
             f"Session ID: {self.session_id}",
-            f"Path: {display_zhenguo_home()}",
+            f"Path: {display_songshu_home()}",
         ]
         if title:
             lines.append(f"Title: {title}")
@@ -5635,10 +5628,10 @@ class HermesCLI:
     
     def _handle_profile_command(self):
         """Display active profile name and home directory."""
-        from zhenguo_constants import display_zhenguo_home
+        from zhenguo_constants import display_songshu_home
         from zhenguo_cli.profiles import get_active_profile_name
 
-        display = display_zhenguo_home()
+        display = display_songshu_home()
         profile_name = get_active_profile_name()
 
         print()
@@ -6353,7 +6346,7 @@ class HermesCLI:
         _cprint(f"  Branch session:   {new_session_id}")
 
     def save_conversation(self):
-        """Save the current conversation to a JSON snapshot under ~/.zhenguo/sessions/saved/.
+        """Save the current conversation to a JSON snapshot under ~/.songshu/sessions/saved/.
 
         The snapshot is a convenience export for sharing or off-line inspection;
         every message is already persisted incrementally to the SQLite session
@@ -6365,7 +6358,7 @@ class HermesCLI:
             return
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        saved_dir = get_zhenguo_home() / "sessions" / "saved"
+        saved_dir = get_songshu_home() / "sessions" / "saved"
         try:
             saved_dir.mkdir(parents=True, exist_ok=True)
         except Exception as e:
@@ -7608,7 +7601,7 @@ class HermesCLI:
             print("  To start the gateway:")
             print("    python cli.py --gateway")
             print()
-            print(f"  Configuration file: {display_zhenguo_home()}/config.yaml")
+            print(f"  Configuration file: {display_songshu_home()}/config.yaml")
             print()
             
         except Exception as e:
@@ -7618,7 +7611,7 @@ class HermesCLI:
             print("    1. Set environment variables:")
             print("       TELEGRAM_BOT_TOKEN=your_token")
             print("       DISCORD_BOT_TOKEN=your_token")
-            print(f"    2. Or configure settings in {display_zhenguo_home()}/config.yaml")
+            print(f"    2. Or configure settings in {display_songshu_home()}/config.yaml")
             print()
     
     def process_command(self, command: str) -> bool:
@@ -7890,7 +7883,7 @@ class HermesCLI:
                 plugins = mgr.list_plugins()
                 if not plugins:
                     print("No plugins installed.")
-                    print(f"Drop plugin directories into {display_zhenguo_home()}/plugins/ to get started.")
+                    print(f"Drop plugin directories into {display_songshu_home()}/plugins/ to get started.")
                 else:
                     print(f"Plugins ({len(plugins)}):")
                     for p in plugins:
@@ -8765,7 +8758,7 @@ class HermesCLI:
                 source = f" ({s['source']})" if s["source"] == "user" else ""
                 print(f"   {marker} {s['name']}{source} — {s['description']}")
             print("\n  Usage: /skin <name>")
-            print(f"  Custom skins: drop a YAML file in {display_zhenguo_home()}/skins/\n")
+            print(f"  Custom skins: drop a YAML file in {display_songshu_home()}/skins/\n")
             return
 
         new_skin = parts[1].strip().lower()
@@ -9575,7 +9568,7 @@ class HermesCLI:
             print(f"  ❌ MCP reload failed: {e}")
 
     def _reload_skills(self) -> None:
-        """Reload skills: rescan ~/.zhenguo/skills/ and queue a note for the
+        """Reload skills: rescan ~/.songshu/skills/ and queue a note for the
         next user turn.
 
         Skills don't need to live in the system prompt for the model to use
@@ -11571,11 +11564,11 @@ class HermesCLI:
         # won't affect the running process — we just want the operator to
         # see that they're running without the safety net.
         try:
-            _redact_raw = os.getenv("ZHENGUO_REDACT_SECRETS", "true")
+            _redact_raw = os.getenv("SONGSHU_REDACT_SECRETS", "true")
             if _redact_raw.lower() not in {"1", "true", "yes", "on"}:
                 self._console_print(
                     "[bold red]⚠  Secret redaction is DISABLED[/] "
-                    f"(ZHENGUO_REDACT_SECRETS={_redact_raw}). "
+                    f"(SONGSHU_REDACT_SECRETS={_redact_raw}). "
                     "API keys and tokens may appear verbatim in chat output, "
                     "session JSONs, and logs. Set "
                     "[cyan]security.redact_secrets: true[/] in config.yaml "

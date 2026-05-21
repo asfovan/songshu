@@ -250,7 +250,7 @@ def _resolve_runtime_from_pool_entry(
             if detected:
                 api_mode = detected
 
-        # Songshu gateway (api.zhenguo.ai) multiplexes two wire protocols
+        # Songshu gateway (api.songshu.ai) multiplexes two wire protocols
         # behind one base URL + one key; dispatch by model name. Mirrors the
         # Azure Foundry pattern in _resolve_azure_foundry_runtime.
         if provider == "zhenguo-api":
@@ -687,7 +687,7 @@ def _resolve_azure_foundry_runtime(
     if not api_key:
         raise AuthError(
             "Azure Foundry requires an API key. Set AZURE_FOUNDRY_API_KEY in "
-            "~/.zhenguo/.env or run 'songshu model' to configure."
+            "~/.songshu/.env or run 'songshu model' to configure."
         )
 
     # Anthropic SDK appends /v1/messages itself, so strip any trailing /v1

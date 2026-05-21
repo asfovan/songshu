@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
-from zhenguo_constants import sync_zhenguo_env_aliases
 from utils import atomic_replace
 
 
@@ -148,19 +147,17 @@ def load_hermes_dotenv(
     """Load Songshu environment files with user config taking precedence.
 
     Behavior:
-    - `~/.zhenguo/.env` overrides stale shell-exported values when present.
+    - `~/.songshu/.env` overrides stale shell-exported values when present.
     - project `.env` acts as a dev fallback and only fills missing values when
       the user env exists.
     - if no user env exists, the project `.env` also overrides stale shell vars.
-    - non-home ZHENGUO_* variables are mirrored into legacy HERMES_* names
-      after loading so older call sites keep honoring the new env namespace.
     """
     loaded: list[Path] = []
 
     home_path = Path(
         hermes_home
-        or os.getenv("ZHENGUO_HOME")
-        or Path.home() / ".zhenguo"
+        or os.getenv("SONGSHU_HOME")
+        or Path.home() / ".songshu"
     )
     user_env = home_path / ".env"
     project_env_path = Path(project_env) if project_env else None
@@ -179,5 +176,4 @@ def load_hermes_dotenv(
         _load_dotenv_with_fallback(project_env_path, override=not loaded)
         loaded.append(project_env_path)
 
-    sync_zhenguo_env_aliases()
     return loaded

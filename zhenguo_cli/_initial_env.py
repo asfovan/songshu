@@ -1,7 +1,7 @@
 """Snapshot of os.environ as it was when this process exec'd.
 
 Captured at module-import time so callers can distinguish env vars the
-user set in their shell from values dotenv loaded out of ~/.zhenguo/.env
+user set in their shell from values dotenv loaded out of ~/.songshu/.env
 (see env_loader.load_hermes_dotenv, which calls dotenv with
 override=True — after that runs, os.environ no longer tells you which
 source a key came from).

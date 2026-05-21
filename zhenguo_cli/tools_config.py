@@ -5,7 +5,7 @@ Unified tool configuration for Hermes Agent.
 Select a platform → toggle toolsets on/off → for newly enabled tools
 that need API keys, run through provider-aware configuration.
 
-Saves per-platform tool configuration to ~/.zhenguo/config.yaml under
+Saves per-platform tool configuration to ~/.songshu/config.yaml under
 the `platform_toolsets` key.
 """
 
@@ -618,7 +618,7 @@ def _run_post_setup(post_setup_key: str):
             if result.returncode == 0:
                 _print_success("    Node.js dependencies installed")
             else:
-                from zhenguo_constants import display_zhenguo_home
+                from zhenguo_constants import display_songshu_home
                 _print_warning(f"    npm install failed - run manually in the songshu checkout: npm install")
                 if result.stderr:
                     _print_info(f"      {result.stderr.strip()[:200]}")
@@ -764,7 +764,7 @@ def _run_post_setup(post_setup_key: str):
                 return
         _print_info("    Default voice: en_US-lessac-medium (downloaded on first TTS call)")
         _print_info("    Full voice list: https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/VOICES.md")
-        _print_info("    Switch voices by setting tts.piper.voice in ~/.zhenguo/config.yaml")
+        _print_info("    Switch voices by setting tts.piper.voice in ~/.songshu/config.yaml")
 
     elif post_setup_key == "ddgs":
         try:
@@ -792,7 +792,7 @@ def _run_post_setup(post_setup_key: str):
         # Run the full `songshu auth spotify` flow — if the user has no
         # client_id yet, this drops them into the interactive wizard
         # (opens the Spotify dashboard, prompts for client_id, persists
-        # to ~/.zhenguo/.env), then continues straight into PKCE. If they
+        # to ~/.songshu/.env), then continues straight into PKCE. If they
         # already have an app, it skips the wizard and just does OAuth.
         from types import SimpleNamespace
         try:
@@ -2671,8 +2671,8 @@ def tools_command(args=None, first_install: bool = False, config: dict = None):
         platform_choices[idx] = f"Configure {pinfo['label']}  ({new_count}/{total} enabled)"
 
     print()
-    from zhenguo_constants import display_zhenguo_home
-    print(color(f"  Tool configuration saved to {display_zhenguo_home()}/config.yaml", Colors.DIM))
+    from zhenguo_constants import display_songshu_home
+    print(color(f"  Tool configuration saved to {display_songshu_home()}/config.yaml", Colors.DIM))
     print(color("  Changes take effect on next 'zhenguo' or gateway restart.", Colors.DIM))
     print()
 

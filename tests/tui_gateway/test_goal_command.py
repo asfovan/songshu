@@ -20,12 +20,12 @@ import pytest
 
 @pytest.fixture()
 def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".zhenguo"
+    home = tmp_path / ".songshu"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
 
-    # Bust the goal-module DB cache so it re-resolves ZHENGUO_HOME.
+    # Bust the goal-module DB cache so it re-resolves SONGSHU_HOME.
     from zhenguo_cli import goals
 
     goals._DB_CACHE.clear()

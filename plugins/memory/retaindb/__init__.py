@@ -501,15 +501,15 @@ class RetainDBMemoryProvider(MemoryProvider):
         else:
             hermes_home = str(kwargs.get("hermes_home", ""))
             profile_name = os.path.basename(hermes_home) if hermes_home else ""
-            project = f"hermes-{profile_name}" if (profile_name and profile_name not in {"", ".zhenguo"}) else "default"
+            project = f"hermes-{profile_name}" if (profile_name and profile_name not in {"", ".songshu"}) else "default"
 
         self._client = _Client(api_key, base_url, project)
         self._session_id = session_id
         self._user_id = kwargs.get("user_id", "default") or "default"
         self._agent_id = kwargs.get("agent_id", "hermes") or "hermes"
 
-        from zhenguo_constants import get_zhenguo_home
-        hermes_home_path = get_zhenguo_home()
+        from zhenguo_constants import get_songshu_home
+        hermes_home_path = get_songshu_home()
         db_path = hermes_home_path / "retaindb_queue.db"
         self._queue = _WriteQueue(self._client, db_path)
 

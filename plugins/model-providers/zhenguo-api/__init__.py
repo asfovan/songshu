@@ -1,6 +1,6 @@
 """ZhenGuo API (榛果) provider profile.
 
-Unified gateway at ``https://api.zhenguo.ai`` that multiplexes two wire
+Unified gateway at ``https://api.songshu.ai`` that multiplexes two wire
 protocols under one base URL + one API key:
 
   - ``claude-*`` models  → POST /v1/messages  (anthropic_messages transport,
@@ -10,7 +10,7 @@ protocols under one base URL + one API key:
                                                canonical body shape)
 
 The per-model api_mode dispatch lives in
-``zhenguo_cli.models.zhenguo_api_model_api_mode`` and is invoked by
+``zhenguo_cli.models.songshu_api_model_api_mode`` and is invoked by
 ``zhenguo_cli.runtime_provider._resolve_runtime_from_pool_entry`` —
 same pattern as Azure Foundry / Copilot / OpenCode.
 
@@ -39,11 +39,11 @@ zhenguo_api = ZhenguoApiProfile(
     name="zhenguo-api",
     aliases=("zhenguo", "榛果"),
     api_mode="chat_completions",  # placeholder; real dispatch is per-model
-    env_vars=("ZHENGUO_AGENT_API_KEY",),
+    env_vars=("SONGSHU_AGENT_API_KEY",),
     display_name="ZhenGuo API (榛果)",
     description="ZhenGuo unified gateway — Claude + GPT under one key",
-    signup_url="https://api.zhenguo.ai",
-    base_url="https://api.zhenguo.ai",
+    signup_url="https://api.songshu.ai",
+    base_url="https://api.songshu.ai",
     fallback_models=(
         "claude-opus-4-7",
         "gpt-5.5",

@@ -924,7 +924,7 @@ class TestDiskFailureMarker:
         _tirith_mod._resolved_path = None
 
     def test_install_failed_recovers_from_hermes_bin(self):
-        """After _INSTALL_FAILED, manual install in ZHENGUO_HOME/bin is picked up."""
+        """After _INSTALL_FAILED, manual install in SONGSHU_HOME/bin is picked up."""
         from tools.tirith_security import _resolve_tirith_path, _INSTALL_FAILED
         import tempfile
         tmpdir = tempfile.mkdtemp()
@@ -1066,43 +1066,43 @@ class TestDiskFailureMarker:
 
 
 # ---------------------------------------------------------------------------
-# ZHENGUO_HOME isolation
+# SONGSHU_HOME isolation
 # ---------------------------------------------------------------------------
 
 class TestZhenGuoHomeIsolation:
     def test_hermes_bin_dir_respects_hermes_home(self):
-        """_hermes_bin_dir must use ZHENGUO_HOME, not hardcoded ~/.zhenguo."""
+        """_hermes_bin_dir must use SONGSHU_HOME, not hardcoded ~/.songshu."""
         from tools.tirith_security import _hermes_bin_dir
         import tempfile
         tmpdir = tempfile.mkdtemp()
-        with patch.dict(os.environ, {"ZHENGUO_HOME": tmpdir}):
+        with patch.dict(os.environ, {"SONGSHU_HOME": tmpdir}):
             result = _hermes_bin_dir()
         assert result == os.path.join(tmpdir, "bin")
         assert os.path.isdir(result)
 
     def test_failure_marker_respects_hermes_home(self):
-        """_failure_marker_path must use ZHENGUO_HOME, not hardcoded ~/.zhenguo."""
+        """_failure_marker_path must use SONGSHU_HOME, not hardcoded ~/.songshu."""
         from tools.tirith_security import _failure_marker_path
-        with patch.dict(os.environ, {"ZHENGUO_HOME": "/custom/hermes"}):
+        with patch.dict(os.environ, {"SONGSHU_HOME": "/custom/hermes"}):
             result = _failure_marker_path()
         assert result == "/custom/hermes/.tirith-install-failed"
 
     def test_conftest_isolation_prevents_real_home_writes(self):
-        """The conftest autouse fixture sets ZHENGUO_HOME; verify it's active."""
-        hermes_home = os.getenv("ZHENGUO_HOME")
-        assert hermes_home is not None, "ZHENGUO_HOME should be set by conftest"
+        """The conftest autouse fixture sets SONGSHU_HOME; verify it's active."""
+        hermes_home = os.getenv("SONGSHU_HOME")
+        assert hermes_home is not None, "SONGSHU_HOME should be set by conftest"
         assert "hermes_test" in hermes_home, "Should point to test temp dir"
 
-    def test_get_zhenguo_home_fallback(self):
-        """Without ZHENGUO_HOME set, falls back to the active OS home."""
-        from tools.tirith_security import _get_zhenguo_home
+    def test_get_songshu_home_fallback(self):
+        """Without SONGSHU_HOME set, falls back to the active OS home."""
+        from tools.tirith_security import _get_songshu_home
         with patch.dict(os.environ, {}, clear=True):
-            # Remove ZHENGUO_HOME entirely. With HOME also absent, expanduser
+            # Remove SONGSHU_HOME entirely. With HOME also absent, expanduser
             # falls back to the account database; compute expected under the
             # same environment instead of after patch.dict restores HOME.
-            os.environ.pop("ZHENGUO_HOME", None)
-            expected = os.path.join(os.path.expanduser("~"), ".zhenguo")
-            result = _get_zhenguo_home()
+            os.environ.pop("SONGSHU_HOME", None)
+            expected = os.path.join(os.path.expanduser("~"), ".songshu")
+            result = _get_songshu_home()
         assert result == expected
 
 

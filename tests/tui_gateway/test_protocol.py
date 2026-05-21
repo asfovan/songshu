@@ -22,7 +22,7 @@ def _restore_stdout():
 @pytest.fixture()
 def server():
     with patch.dict("sys.modules", {
-        "zhenguo_constants": MagicMock(get_zhenguo_home=MagicMock(return_value="/tmp/hermes_test")),
+        "zhenguo_constants": MagicMock(get_songshu_home=MagicMock(return_value="/tmp/hermes_test")),
         "zhenguo_cli.env_loader": MagicMock(),
         "zhenguo_cli.banner": MagicMock(),
         "zhenguo_state": MagicMock(),

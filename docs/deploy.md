@@ -3,6 +3,18 @@
 > 本文档必须与 `scripts/install.sh` 和 `deploy/` 下的 systemd / 反代模板同步维护。
 > 改动安装流程、端口、token 路径或服务名时，需要同时更新这三处。
 
+> **BREAKING CHANGE (Phase S2, 2026-05-21)**:本仓库不再读取旧
+> `ZHENGUO` 前缀环境变量或旧 dotdir 兼容路径。
+>
+> - 若你 `.bashrc` / `.zshrc` / systemd unit / 镜像里设置了旧 `ZHENGUO` 前缀变量:
+>   全部改成 `SONGSHU_*`,或删除(`SONGSHU_HOME` 缺省即 `~/.songshu/`)。
+> - 若旧 dotdir 下有真实运行数据(config / sessions / kanban / logs / .env):
+>   手动迁移到 `~/.songshu`,本仓库不再自动搬迁。
+> - install.sh / install.ps1 的旧 home flag 已删除,改用 `--songshu-home`。
+> - 前端 dashboard 通过 `window.__SONGSHU_*__` global 接收 session token / base path,若有第三方脚本读旧 dunder global 需同步切。
+>
+> 同上一次 H 系列 `HERMES_*` → `ZHENGUO_*` 切换(Z1 / H2),本次也无兼容窗口。
+
 ## 1. 目标读者与前置条件
 
 本文面向把 Songshu 部署到 Linux VPS / 裸机 / WSL2 的操作者。默认环境：
@@ -112,7 +124,7 @@ git clone git@github.com:asfovan/zhenguo.git /tmp/songshu-bootstrap
 # 2. 跑 install.sh
 bash /tmp/songshu-bootstrap/scripts/install.sh
 
-# 3. 清掉 bootstrap 目录（install.sh 会把代码 clone 到 ~/.zhenguo/songshu/，
+# 3. 清掉 bootstrap 目录（install.sh 会把代码 clone 到 ~/.songshu/songshu/，
 #    bootstrap 副本无用了）
 rm -rf /tmp/songshu-bootstrap
 ```
@@ -124,8 +136,8 @@ rm -rf /tmp/songshu-bootstrap
 | flag | 默认 | 用途 |
 |---|---|---|
 | `--cn-mirror` | off | 国内 VPS apt 源换成清华 tuna（原配置备份到 `*.bak-pre-songshu-cn-mirror`）。仅在默认 `archive.ubuntu.com` / aliyun POP 连不通时加 |
-| `--zhenguo-home <dir>` | `$HOME/.zhenguo` | 自定义 ZHENGUO_HOME 路径（数据 + 代码副本都跟着走） |
-| `--dir <path>` | 跟随 `--zhenguo-home` | 单独指定代码安装目录 |
+| `--songshu-home <dir>` | `$HOME/.songshu` | 自定义 SONGSHU_HOME 路径（数据 + 代码副本都跟着走） |
+| `--dir <path>` | 跟随 `--songshu-home` | 单独指定代码安装目录 |
 | `--skip-browser` | off | 不下载 Playwright Chromium（浏览器工具不可用，但安装快） |
 
 例：国内 VPS：
@@ -176,7 +188,7 @@ http://127.0.0.1:9119
 首次启动会生成 token 文件：
 
 ```bash
-cat ~/.zhenguo/dashboard_token
+cat ~/.songshu/dashboard_token
 ```
 
 systemd 日志也会打印 token 与 token 文件路径：
@@ -198,7 +210,7 @@ https://songshu.example.com/
 ```
 
 前端页面会把同一个 token 注入到 API 请求头 `X-Songshu-Session-Token`。不要把
-`~/.zhenguo/dashboard_token` 发到公共聊天、issue 或日志系统里。
+`~/.songshu/dashboard_token` 发到公共聊天、issue 或日志系统里。
 
 ## 4. 配置 LLM Provider
 
@@ -227,7 +239,7 @@ songshu setup
 
 ### 5.1 网络代理（被墙服务必须）
 
-Telegram / Discord 等在国内被墙，gateway daemon 需要 HTTPS 代理才能连上。**daemon 不继承 shell env**，必须把代理持久化到 `~/.zhenguo/.env`：
+Telegram / Discord 等在国内被墙，gateway daemon 需要 HTTPS 代理才能连上。**daemon 不继承 shell env**，必须把代理持久化到 `~/.songshu/.env`：
 
 ```bash
 # 交互式（推荐）—— 检测到 shell 有 HTTPS_PROXY 时默认 yes 持久化
@@ -282,7 +294,7 @@ sudo certbot --nginx -d songshu.example.com
 部署示例配置：
 
 ```bash
-cd ~/.zhenguo/songshu
+cd ~/.songshu/songshu
 sudo cp deploy/nginx.conf.example /etc/nginx/conf.d/songshu.conf
 sudo sed -i 's/songshu.example.com/YOUR_DOMAIN_HERE/g' /etc/nginx/conf.d/songshu.conf
 sudo nginx -t
@@ -305,7 +317,7 @@ curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --d
 curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
 sudo apt update
 sudo apt install -y caddy
-cd ~/.zhenguo/songshu
+cd ~/.songshu/songshu
 sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
 sudo sed -i 's/songshu.example.com/YOUR_DOMAIN_HERE/g' /etc/caddy/Caddyfile
 sudo systemctl reload caddy
@@ -342,7 +354,7 @@ systemctl --user restart zhenguo-gateway zhenguo-dashboard
 回滚到上一个 tag：
 
 ```bash
-cd ~/.zhenguo/songshu
+cd ~/.songshu/songshu
 git fetch --tags
 git tag --sort=-creatordate | head
 git checkout TAG_NAME
@@ -372,19 +384,19 @@ cd /usr/local/lib/songshu
 
 ```bash
 unset HERMES_HOME HERMES_HOME_MODE
-export ZHENGUO_HOME="${ZHENGUO_HOME:-$HOME/.zhenguo}"
-if [ -d ~/.hermes ] && [ ! -e ~/.zhenguo ]; then mv ~/.hermes ~/.zhenguo; fi
+export SONGSHU_HOME="${SONGSHU_HOME:-$HOME/.songshu}"
+if [ -d ~/.hermes ] && [ ! -e ~/.songshu ]; then mv ~/.hermes ~/.songshu; fi
 ```
 
 如果 shell profile、systemd unit、launchd service 或镜像里仍设置了
-`HERMES_HOME` / `HERMES_HOME_MODE`，改成 `ZHENGUO_HOME` / `ZHENGUO_HOME_MODE`。
+`HERMES_HOME` / `HERMES_HOME_MODE`，改成 `SONGSHU_HOME` / `SONGSHU_HOME_MODE`。
 
 ### token 丢了
 
 ```bash
-rm ~/.zhenguo/dashboard_token
+rm ~/.songshu/dashboard_token
 systemctl --user restart zhenguo-dashboard
-cat ~/.zhenguo/dashboard_token
+cat ~/.songshu/dashboard_token
 ```
 
 ### gateway 起不来
@@ -416,9 +428,9 @@ songshu dashboard --port 9119 --host 127.0.0.1
 
 - `ssh -T git@github.com` 返回 `Hi asfovan!` 或 `Hi asfovan/zhenguo!`
 - `songshu --version` 可执行
-- `~/.zhenguo/config.yaml` 存在
-- `~/.zhenguo/.env` 存在
-- `~/.zhenguo/dashboard_token` 存在且权限不宽于用户可读写
+- `~/.songshu/config.yaml` 存在
+- `~/.songshu/.env` 存在
+- `~/.songshu/dashboard_token` 存在且权限不宽于用户可读写
 - `systemctl --user status zhenguo-gateway` 为 active
 - `systemctl --user status zhenguo-dashboard` 为 active
 - 国内 VPS：`songshu config show | grep -i proxy` 能看到持久化的 HTTPS_PROXY

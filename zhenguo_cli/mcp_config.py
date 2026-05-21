@@ -5,7 +5,7 @@ Implements ``songshu mcp add/remove/list/test/configure`` for interactive
 MCP server lifecycle management (issue #690 Phase 2).
 
 Relies on tools/mcp_tool.py for connection/discovery and keeps
-configuration in ~/.zhenguo/config.yaml under the ``mcp_servers`` key.
+configuration in ~/.songshu/config.yaml under the ``mcp_servers`` key.
 """
 
 import asyncio
@@ -21,10 +21,10 @@ from zhenguo_cli.config import (
     save_config,
     get_env_value,
     save_env_value,
-    get_zhenguo_home,  # noqa: F401 — used by test mocks
+    get_songshu_home,  # noqa: F401 — used by test mocks
 )
 from zhenguo_cli.colors import Colors, color
-from zhenguo_constants import display_zhenguo_home
+from zhenguo_constants import display_songshu_home
 from tools.mcp_tool import _ENV_VAR_PATTERN
 
 logger = logging.getLogger(__name__)
@@ -325,7 +325,7 @@ def cmd_mcp_add(args):
                     api_key = _prompt("API key / Bearer token", password=True)
                     if api_key:
                         save_env_value(env_key, api_key)
-                        _success(f"Saved to {display_zhenguo_home()}/.env as {env_key}")
+                        _success(f"Saved to {display_songshu_home()}/.env as {env_key}")
 
                 # Set header with env var interpolation
                 if api_key or existing_key:
@@ -413,7 +413,7 @@ def cmd_mcp_add(args):
     _save_mcp_server(name, server_config)
 
     print()
-    _success(f"Saved '{name}' to {display_zhenguo_home()}/config.yaml ({tool_count}/{total} tools enabled)")
+    _success(f"Saved '{name}' to {display_songshu_home()}/config.yaml ({tool_count}/{total} tools enabled)")
     _info("Start a new session to use these tools.")
 
 

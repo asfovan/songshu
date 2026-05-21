@@ -10,9 +10,9 @@ Type=simple
 WorkingDirectory=@INSTALL_DIR@
 @SYSTEM_ENV_BLOCK@Environment="PATH=@PATH@"
 Environment="VIRTUAL_ENV=@VIRTUAL_ENV@"
-Environment="ZHENGUO_HOME=@ZHENGUO_HOME@"
+Environment="SONGSHU_HOME=@SONGSHU_HOME@"
 Environment="UV_NO_CONFIG=1"
-Environment="ZHENGUO_DASHBOARD_REQUIRE_TOKEN=1"
+Environment="SONGSHU_DASHBOARD_REQUIRE_TOKEN=1"
 Restart=always
 RestartSec=3
 StandardOutput=journal

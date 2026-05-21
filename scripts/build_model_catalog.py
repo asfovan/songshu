@@ -30,8 +30,8 @@ from datetime import datetime, timezone
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
-# Ensure ZHENGUO_HOME is set for imports that touch it at module level.
-os.environ.setdefault("ZHENGUO_HOME", os.path.join(os.path.expanduser("~"), ".zhenguo"))
+# Ensure SONGSHU_HOME is set for imports that touch it at module level.
+os.environ.setdefault("SONGSHU_HOME", os.path.join(os.path.expanduser("~"), ".songshu"))
 
 from zhenguo_cli.models import OPENROUTER_MODELS  # noqa: E402
 

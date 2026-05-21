@@ -18,14 +18,14 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 from plugins.google_meet import process_manager as pm
 from plugins.google_meet.meet_bot import _is_safe_meet_url
 
 
 def _auth_state_path() -> Path:
-    return Path(get_zhenguo_home()) / "workspace" / "meetings" / "auth.json"
+    return Path(get_songshu_home()) / "workspace" / "meetings" / "auth.json"
 
 
 # ---------------------------------------------------------------------------

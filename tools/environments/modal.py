@@ -14,7 +14,7 @@ import threading
 from pathlib import Path
 from typing import Any, Optional
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 from tools.environments.base import (
     BaseEnvironment,
     _ThreadedProcessHandle,
@@ -31,7 +31,7 @@ from tools.environments.file_sync import (
 
 logger = logging.getLogger(__name__)
 
-_SNAPSHOT_STORE = get_zhenguo_home() / "modal_snapshots.json"
+_SNAPSHOT_STORE = get_songshu_home() / "modal_snapshots.json"
 _DIRECT_SNAPSHOT_NAMESPACE = "direct"
 
 
@@ -283,7 +283,7 @@ class ModalEnvironment(BaseEnvironment):
         logger.info("Modal: sandbox created (task=%s)", self._task_id)
 
         self._sync_manager = FileSyncManager(
-            get_files_fn=lambda: iter_sync_files("/root/.zhenguo"),
+            get_files_fn=lambda: iter_sync_files("/root/.songshu"),
             upload_fn=self._modal_upload,
             delete_fn=self._modal_delete,
             bulk_upload_fn=self._modal_bulk_upload,
@@ -367,14 +367,14 @@ class ModalEnvironment(BaseEnvironment):
         self._worker.run_coroutine(_bulk(), timeout=120)
 
     def _modal_bulk_download(self, dest: Path) -> None:
-        """Download remote .zhenguo/ as a tar archive.
+        """Download remote .songshu/ as a tar archive.
 
-        Modal sandboxes always run as root, so /root/.zhenguo is hardcoded
+        Modal sandboxes always run as root, so /root/.songshu is hardcoded
         (consistent with iter_sync_files call on line 269).
         """
         async def _download():
             proc = await self._sandbox.exec.aio(
-                "bash", "-c", "tar cf - -C / root/.zhenguo"
+                "bash", "-c", "tar cf - -C / root/.songshu"
             )
             data = await proc.stdout.read.aio()
             exit_code = await proc.wait.aio()

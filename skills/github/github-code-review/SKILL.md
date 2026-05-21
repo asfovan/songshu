@@ -28,8 +28,8 @@ if command -v gh &>/dev/null && gh auth status &>/dev/null; then
 else
   AUTH="git"
   if [ -z "$GITHUB_TOKEN" ]; then
-    if [ -f ~/.zhenguo/.env ] && grep -q "^GITHUB_TOKEN=" ~/.zhenguo/.env; then
-      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" ~/.zhenguo/.env | head -1 | cut -d= -f2 | tr -d '\n\r')
+    if [ -f ~/.songshu/.env ] && grep -q "^GITHUB_TOKEN=" ~/.songshu/.env; then
+      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" ~/.songshu/.env | head -1 | cut -d= -f2 | tr -d '\n\r')
     elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
       GITHUB_TOKEN=$(grep "github.com" ~/.git-credentials 2>/dev/null | head -1 | sed 's|https://[^:]*:\([^@]*\)@.*|\1|')
     fi
@@ -335,7 +335,7 @@ When the user asks you to "review PR #N", "look at this PR", or gives you a PR U
 ### Step 1: Set up environment
 
 ```bash
-source "${ZHENGUO_HOME:-$HOME/.zhenguo}/skills/github/github-auth/scripts/gh-env.sh"
+source "${SONGSHU_HOME:-$HOME/.songshu}/skills/github/github-auth/scripts/gh-env.sh"
 # Or run the inline setup block from the top of this skill
 ```
 

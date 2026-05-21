@@ -15,14 +15,14 @@ import pytest
 
 @pytest.fixture
 def backup_env(monkeypatch, tmp_path):
-    """Isolate ZHENGUO_HOME + reload modules so every test starts clean."""
-    home = tmp_path / ".zhenguo"
+    """Isolate SONGSHU_HOME + reload modules so every test starts clean."""
+    home = tmp_path / ".songshu"
     home.mkdir()
     (home / "skills").mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(home))
+    monkeypatch.setenv("SONGSHU_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-    # Reload so get_zhenguo_home picks up the env var fresh.
+    # Reload so get_songshu_home picks up the env var fresh.
     import zhenguo_constants
     importlib.reload(zhenguo_constants)
     from agent import curator_backup
@@ -322,7 +322,7 @@ def test_dry_run_skips_snapshot(backup_env, monkeypatch):
 
 
 def _write_cron_jobs(home: Path, jobs: list) -> Path:
-    """Write a synthetic cron/jobs.json under ZHENGUO_HOME. Returns the path.
+    """Write a synthetic cron/jobs.json under SONGSHU_HOME. Returns the path.
     Mirrors cron.jobs.save_jobs() wrapper shape: `{"jobs": [...], "updated_at": ...}`.
     """
     cron_dir = home / "cron"
@@ -370,7 +370,7 @@ def test_snapshot_without_cron_jobs_file_still_succeeds(backup_env):
     """No cron/jobs.json on disk → snapshot succeeds, manifest records absence."""
     cb = backup_env["cb"]
     _write_skill(backup_env["skills"], "alpha")
-    # Deliberately do not create ~/.zhenguo/cron/jobs.json
+    # Deliberately do not create ~/.songshu/cron/jobs.json
 
     snap = cb.snapshot_skills(reason="test")
     assert snap is not None

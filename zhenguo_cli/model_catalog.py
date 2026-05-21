@@ -9,7 +9,7 @@ Pipeline
 --------
 1. ``get_catalog()`` — returns a parsed manifest dict.
    - Checks in-process cache (invalidated by TTL).
-   - Reads disk cache at ``~/.zhenguo/cache/model_catalog.json``.
+   - Reads disk cache at ``~/.songshu/cache/model_catalog.json``.
    - Fetches the master URL if disk cache is stale or missing.
    - On any fetch failure, keeps using the stale cache (or empty dict).
 
@@ -101,8 +101,8 @@ def _load_catalog_config() -> dict[str, Any]:
 
 def _cache_path() -> Path:
     """Return the disk cache path. Import lazily so tests can monkeypatch home."""
-    from zhenguo_constants import get_zhenguo_home
-    return get_zhenguo_home() / "cache" / "model_catalog.json"
+    from zhenguo_constants import get_songshu_home
+    return get_songshu_home() / "cache" / "model_catalog.json"
 
 
 # ---------------------------------------------------------------------------

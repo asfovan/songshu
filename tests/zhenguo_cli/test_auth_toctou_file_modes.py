@@ -34,13 +34,13 @@ pytestmark = pytest.mark.skipif(
 
 
 # ---------------------------------------------------------------------------
-# _save_auth_store  (~/.zhenguo/auth.json — every native OAuth provider)
+# _save_auth_store  (~/.songshu/auth.json — every native OAuth provider)
 # ---------------------------------------------------------------------------
 
 
 def test_save_auth_store_writes_0o600_with_0o700_parent(tmp_path, monkeypatch):
     """``_save_auth_store`` must land ``auth.json`` at 0o600 and parent at 0o700."""
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     old_umask = os.umask(0o022)  # make the race observable if it regresses
     try:
         from zhenguo_cli import auth as auth_mod
@@ -76,7 +76,7 @@ def test_save_auth_store_writes_0o600_with_0o700_parent(tmp_path, monkeypatch):
 
 def test_save_qwen_cli_tokens_writes_0o600_with_0o700_parent(tmp_path, monkeypatch):
     """``_save_qwen_cli_tokens`` must land the token file at 0o600 and parent at 0o700."""
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
     # The Qwen CLI auth path lives under $HOME/.qwen by default — isolate it.
     monkeypatch.setenv("HOME", str(tmp_path))
     old_umask = os.umask(0o022)
@@ -117,7 +117,7 @@ def test_save_auth_store_uses_os_open_with_0o600_mode(tmp_path, monkeypatch):
     mode so the file is created at 0o600 atomically — closing the TOCTOU
     window the previous ``Path.open('w')`` left open (fd inherited process
     umask and was briefly 0o644 before post-write chmod)."""
-    monkeypatch.setenv("ZHENGUO_HOME", str(tmp_path))
+    monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
 
     observed_opens: list[tuple[str, int, int]] = []
     real_os_open = os.open

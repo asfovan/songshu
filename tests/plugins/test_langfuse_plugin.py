@@ -51,10 +51,10 @@ class TestDiscovery:
         """Scanner should find the plugin but NOT load it by default."""
         from zhenguo_cli import plugins as plugins_mod
 
-        # Isolated ZHENGUO_HOME so we don't read the developer's config.yaml.
-        home = tmp_path / ".zhenguo"
+        # Isolated SONGSHU_HOME so we don't read the developer's config.yaml.
+        home = tmp_path / ".songshu"
         home.mkdir()
-        monkeypatch.setenv("ZHENGUO_HOME", str(home))
+        monkeypatch.setenv("SONGSHU_HOME", str(home))
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         manager = plugins_mod.PluginManager()

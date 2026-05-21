@@ -38,7 +38,7 @@ from zhenguo_cli.config import (
     OPTIONAL_ENV_VARS,
     get_config_path,
     get_env_path,
-    get_zhenguo_home,
+    get_songshu_home,
     load_config,
     load_env,
     save_config,
@@ -47,7 +47,7 @@ from zhenguo_cli.config import (
     check_config_version,
     redact_key,
 )
-from zhenguo_constants import _zhenguo_env
+from zhenguo_constants import _songshu_env
 from gateway.status import get_running_pid, read_runtime_status
 
 try:
@@ -75,8 +75,8 @@ except ImportError:
         )
 
 WEB_DIST = (
-    Path(os.environ["ZHENGUO_WEB_DIST"])
-    if "ZHENGUO_WEB_DIST" in os.environ
+    Path(os.environ["SONGSHU_WEB_DIST"])
+    if "SONGSHU_WEB_DIST" in os.environ
     else Path(os.environ["HERMES_WEB_DIST"])
     if "HERMES_WEB_DIST" in os.environ
     else Path(__file__).parent / "web_dist"
@@ -87,17 +87,17 @@ app = FastAPI(title="Songshu", version=__version__)
 
 # ---------------------------------------------------------------------------
 # Session token for protecting sensitive endpoints (reveal).
-# Persisted under ZHENGUO_HOME so headless systemd installs can show the token
+# Persisted under SONGSHU_HOME so headless systemd installs can show the token
 # to the operator and keep browser sessions stable across service restarts.
 # ---------------------------------------------------------------------------
 
 
 def get_dashboard_token_path() -> Path:
-    return get_zhenguo_home() / "dashboard_token"
+    return get_songshu_home() / "dashboard_token"
 
 
 def _load_or_create_session_token() -> str:
-    env_token = os.environ.get("ZHENGUO_DASHBOARD_TOKEN", "").strip()
+    env_token = os.environ.get("SONGSHU_DASHBOARD_TOKEN", "").strip()
     if env_token:
         return env_token
 
@@ -126,7 +126,7 @@ _SESSION_HEADER_NAME = "X-Songshu-Session-Token"
 _DASHBOARD_AUTH_COOKIE = "songshu_dashboard_token"
 
 # In-browser Chat tab (/chat, /api/pty, …).  Off unless ``songshu dashboard --tui``
-# or ZHENGUO_DASHBOARD_TUI=1.  Set from :func:`start_server`.
+# or SONGSHU_DASHBOARD_TUI=1.  Set from :func:`start_server`.
 _DASHBOARD_EMBEDDED_CHAT_ENABLED = False
 
 # Simple rate limiter for the reveal endpoint
@@ -724,7 +724,7 @@ async def get_status():
     return {
         "version": __version__,
         "release_date": __release_date__,
-        "zhenguo_home": str(get_zhenguo_home()),
+        "zhenguo_home": str(get_songshu_home()),
         "config_path": str(get_config_path()),
         "env_path": str(get_env_path()),
         "config_version": current_ver,
@@ -749,11 +749,11 @@ async def get_status():
 # Both commands are spawned as detached subprocesses so the HTTP request
 # returns immediately.  stdin is closed (``DEVNULL``) so any stray ``input()``
 # calls fail fast with EOF rather than hanging forever.  stdout/stderr are
-# streamed to a per-action log file under ``~/.zhenguo/logs/<action>.log`` so
+# streamed to a per-action log file under ``~/.songshu/logs/<action>.log`` so
 # the dashboard can tail them back to the user.
 # ---------------------------------------------------------------------------
 
-_ACTION_LOG_DIR: Path = get_zhenguo_home() / "logs"
+_ACTION_LOG_DIR: Path = get_songshu_home() / "logs"
 
 # Short ``name`` (from the URL) → absolute log file path.
 _ACTION_LOG_FILES: Dict[str, str] = {
@@ -787,7 +787,7 @@ def _spawn_zhenguo_action(subcommand: List[str], name: str) -> subprocess.Popen:
         "stdin": subprocess.DEVNULL,
         "stdout": log_file,
         "stderr": subprocess.STDOUT,
-        "env": {**os.environ, "ZHENGUO_NONINTERACTIVE": "1", "HERMES_NONINTERACTIVE": "1"},
+        "env": {**os.environ, "SONGSHU_NONINTERACTIVE": "1", "HERMES_NONINTERACTIVE": "1"},
     }
     if sys.platform == "win32":
         popen_kwargs["creationflags"] = (
@@ -1153,7 +1153,7 @@ def get_auxiliary_models():
 async def set_model_assignment(body: ModelAssignment):
     """Assign a model to the main slot or an auxiliary task slot.
 
-    Writes to ``~/.zhenguo/config.yaml`` — applies to **new** sessions only.
+    Writes to ``~/.songshu/config.yaml`` — applies to **new** sessions only.
     The currently running chat PTY (if any) is not affected; use the
     ``/model`` slash command inside a chat to hot-swap that specific session.
     """
@@ -1407,7 +1407,7 @@ def _anthropic_oauth_status() -> Dict[str, Any]:
     """Combined status across the three Anthropic credential sources we read.
 
     Songshu resolves Anthropic creds in this order at runtime:
-    1. ``~/.zhenguo/.anthropic_oauth.json`` — Songshu-managed PKCE flow
+    1. ``~/.songshu/.anthropic_oauth.json`` — Songshu-managed PKCE flow
     2. ``~/.claude/.credentials.json`` — Claude Code CLI credentials (auto)
     3. ``ANTHROPIC_TOKEN`` / ``ANTHROPIC_API_KEY`` env vars
     The dashboard reports the highest-priority source that's actually present.
@@ -1641,7 +1641,7 @@ async def disconnect_oauth_provider(provider_id: str, request: Request):
 #     2. UI opens auth_url in a new tab. User authorizes, copies code.
 #     3. POST /api/providers/oauth/anthropic/submit { session_id, code }
 #          → server exchanges (code + verifier) → tokens at console.anthropic.com
-#          → persists to ~/.zhenguo/.anthropic_oauth.json AND credential pool
+#          → persists to ~/.songshu/.anthropic_oauth.json AND credential pool
 #          → returns { ok: true, status: "approved" }
 #
 #   Device code (OpenAI Codex):
@@ -2088,7 +2088,7 @@ def _codex_full_login_worker(session_id: str) -> None:
         import uuid as _uuid
         pool = load_pool("openai-codex")
         base_url = (
-            _zhenguo_env("CODEX_BASE_URL", "").strip().rstrip("/")
+            _songshu_env("CODEX_BASE_URL", "").strip().rstrip("/")
             or DEFAULT_CODEX_BASE_URL
         )
         entry = PooledCredential(
@@ -2345,7 +2345,7 @@ async def get_logs(
     log_name = LOG_FILES.get(file)
     if not log_name:
         raise HTTPException(status_code=400, detail=f"Unknown log file: {file}")
-    log_path = get_zhenguo_home() / "logs" / log_name
+    log_path = get_songshu_home() / "logs" / log_name
     if not log_path.exists():
         return {"file": file, "lines": []}
 
@@ -3075,12 +3075,12 @@ def _resolve_chat_argv(
     function to inject a tiny fake command (``cat``, ``sh -c 'printf …'``)
     so nothing has to build Node or the TUI bundle.
 
-    Session resume is propagated via the ``ZHENGUO_TUI_RESUME`` env var —
+    Session resume is propagated via the ``SONGSHU_TUI_RESUME`` env var —
     matching what ``zhenguo_cli.main._launch_tui`` does for the CLI path.
     Appending ``--resume <id>`` to argv doesn't work because ``ui-tui`` does
     not parse its argv.
 
-    `sidecar_url` (when set) is forwarded as ``ZHENGUO_TUI_SIDECAR_URL`` so
+    `sidecar_url` (when set) is forwarded as ``SONGSHU_TUI_SIDECAR_URL`` so
     the spawned ``tui_gateway.entry`` can mirror dispatcher emits to the
     dashboard's ``/api/pub`` endpoint (see :func:`pub_ws`).
     """
@@ -3095,18 +3095,18 @@ def _resolve_chat_argv(
     # makes browser-side transcript scrolling feel broken. Keep the terminal
     # build unchanged for native CLI usage; only disable mouse tracking for
     # the dashboard PTY path.
-    env.setdefault("ZHENGUO_TUI_DISABLE_MOUSE", "1")
-    env.setdefault("HERMES_TUI_DISABLE_MOUSE", env["ZHENGUO_TUI_DISABLE_MOUSE"])
+    env.setdefault("SONGSHU_TUI_DISABLE_MOUSE", "1")
+    env.setdefault("HERMES_TUI_DISABLE_MOUSE", env["SONGSHU_TUI_DISABLE_MOUSE"])
 
     if resume:
         latest_resume, _latest_path = _session_latest_descendant(resume)
         if latest_resume:
             resume = latest_resume
-        env["ZHENGUO_TUI_RESUME"] = resume
+        env["SONGSHU_TUI_RESUME"] = resume
         env["HERMES_TUI_RESUME"] = resume
 
     if sidecar_url:
-        env["ZHENGUO_TUI_SIDECAR_URL"] = sidecar_url
+        env["SONGSHU_TUI_SIDECAR_URL"] = sidecar_url
         env["HERMES_TUI_SIDECAR_URL"] = sidecar_url
 
     return list(argv), str(cwd) if cwd else None, env
@@ -3292,7 +3292,7 @@ async def gateway_ws(ws: WebSocket) -> None:
 # /api/pub + /api/events — chat-tab event broadcast.
 #
 # The PTY-side ``tui_gateway.entry`` opens /api/pub at startup (driven by
-# ZHENGUO_TUI_SIDECAR_URL set in /api/pty's PTY env) and writes every
+# SONGSHU_TUI_SIDECAR_URL set in /api/pty's PTY env) and writes every
 # dispatcher emit through it.  The dashboard fans those frames out to any
 # subscriber that opened /api/events on the same channel id.  This is what
 # gives the React sidebar its tool-call feed without breaking the PTY
@@ -3407,7 +3407,7 @@ def mount_spa(application: FastAPI):
     ``mission-control.example.com/zhenguo/*`` -> local Caddy -> :9119), the
     proxy injects ``X-Forwarded-Prefix: /zhenguo`` on every request. We
     rewrite the served ``index.html`` so absolute asset URLs (``/assets/...``)
-    and the SPA's runtime ``__ZHENGUO_BASE_PATH__`` honour that prefix
+    and the SPA's runtime ``__SONGSHU_BASE_PATH__`` honour that prefix
     without rebuilding the bundle.
     """
     if not WEB_DIST.exists():
@@ -3422,7 +3422,7 @@ def mount_spa(application: FastAPI):
     _index_path = WEB_DIST / "index.html"
 
     def _dashboard_requires_token() -> bool:
-        return os.environ.get("ZHENGUO_DASHBOARD_REQUIRE_TOKEN", "").strip().lower() in {
+        return os.environ.get("SONGSHU_DASHBOARD_REQUIRE_TOKEN", "").strip().lower() in {
             "1", "true", "yes", "on",
         }
 
@@ -3440,7 +3440,7 @@ def mount_spa(application: FastAPI):
             "<main style='font-family:system-ui;margin:3rem;max-width:42rem'>"
             "<h1>Songshu dashboard token required</h1>"
             "<p>Open this dashboard with the token from "
-            "<code>~/.zhenguo/dashboard_token</code>.</p>"
+            "<code>~/.songshu/dashboard_token</code>.</p>"
             "</main>",
             status_code=401,
             headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
@@ -3455,9 +3455,9 @@ def mount_spa(application: FastAPI):
         html = _index_path.read_text()
         chat_js = "true" if _DASHBOARD_EMBEDDED_CHAT_ENABLED else "false"
         token_script = (
-            f'<script>window.__ZHENGUO_SESSION_TOKEN__="{_SESSION_TOKEN}";'
-            f"window.__ZHENGUO_DASHBOARD_EMBEDDED_CHAT__={chat_js};"
-            f'window.__ZHENGUO_BASE_PATH__="{prefix}";</script>'
+            f'<script>window.__SONGSHU_SESSION_TOKEN__="{_SESSION_TOKEN}";'
+            f"window.__SONGSHU_DASHBOARD_EMBEDDED_CHAT__={chat_js};"
+            f'window.__SONGSHU_BASE_PATH__="{prefix}";</script>'
         )
         if prefix:
             # Rewrite absolute asset URLs baked into the Vite build so the
@@ -3704,7 +3704,7 @@ def _normalise_theme_definition(data: Dict[str, Any]) -> Optional[Dict[str, Any]
     # tag on theme apply.  Clipped to _THEME_CUSTOM_CSS_MAX to keep the
     # payload bounded.  We intentionally do NOT parse/sanitise the CSS
     # here — the dashboard is localhost-only and themes are user-authored
-    # YAML in ~/.zhenguo/, same trust level as the config file itself.
+    # YAML in ~/.songshu/, same trust level as the config file itself.
     custom_css_val = data.get("customCSS")
     custom_css: Optional[str] = None
     if isinstance(custom_css_val, str) and custom_css_val.strip():
@@ -3759,13 +3759,13 @@ def _normalise_theme_definition(data: Dict[str, Any]) -> Optional[Dict[str, Any]
 
 
 def _discover_user_themes() -> list:
-    """Scan ~/.zhenguo/dashboard-themes/*.yaml for user-created themes.
+    """Scan ~/.songshu/dashboard-themes/*.yaml for user-created themes.
 
     Returns a list of fully-normalised theme definitions ready to ship
     to the frontend, so the client can apply them without a secondary
     round-trip or a built-in stub.
     """
-    themes_dir = get_zhenguo_home() / "dashboard-themes"
+    themes_dir = get_songshu_home() / "dashboard-themes"
     if not themes_dir.is_dir():
         return []
     result = []
@@ -3786,7 +3786,7 @@ async def get_dashboard_themes():
 
     Built-in entries ship name/label/description only (the frontend owns
     their full definitions in `web/src/themes/presets.ts`).  User themes
-    from `~/.zhenguo/dashboard-themes/*.yaml` ship with their full
+    from `~/.songshu/dashboard-themes/*.yaml` ship with their full
     normalised definition under `definition`, so the client can apply
     them without a stub.
     """
@@ -3834,9 +3834,9 @@ def _discover_dashboard_plugins() -> list:
     """Scan plugins/*/dashboard/manifest.json for dashboard extensions.
 
     Checks three plugin sources (same as zhenguo_cli.plugins):
-    1. User plugins:    ~/.zhenguo/plugins/<name>/dashboard/manifest.json
+    1. User plugins:    ~/.songshu/plugins/<name>/dashboard/manifest.json
     2. Bundled plugins: <repo>/plugins/<name>/dashboard/manifest.json  (memory/, etc.)
-    3. Project plugins: ./.zhenguo/plugins/  (only if ZHENGUO_ENABLE_PROJECT_PLUGINS)
+    3. Project plugins: ./.songshu/plugins/  (only if SONGSHU_ENABLE_PROJECT_PLUGINS)
     """
     plugins = []
     seen_names: set = set()
@@ -3844,12 +3844,12 @@ def _discover_dashboard_plugins() -> list:
     from zhenguo_cli.plugins import get_bundled_plugins_dir
     bundled_root = get_bundled_plugins_dir()
     search_dirs = [
-        (get_zhenguo_home() / "plugins", "user"),
+        (get_songshu_home() / "plugins", "user"),
         (bundled_root / "memory", "bundled"),
         (bundled_root, "bundled"),
     ]
-    if _zhenguo_env("ENABLE_PROJECT_PLUGINS"):
-        search_dirs.append((Path.cwd() / ".zhenguo" / "plugins", "project"))
+    if _songshu_env("ENABLE_PROJECT_PLUGINS"):
+        search_dirs.append((Path.cwd() / ".songshu" / "plugins", "project"))
 
     for plugins_root, source in search_dirs:
         if not plugins_root.is_dir():
@@ -3977,7 +3977,7 @@ def _merged_plugins_hub() -> Dict[str, Any]:
     config = load_config()
     hidden_plugins: list = cfg_get(config, "dashboard", "hidden_plugins", default=[]) or []
 
-    plugins_root_resolved = (get_zhenguo_home() / "plugins").resolve()
+    plugins_root_resolved = (get_songshu_home() / "plugins").resolve()
     rows: List[Dict[str, Any]] = []
 
     for name, version, description, source, dir_str in _discover_all_plugins():

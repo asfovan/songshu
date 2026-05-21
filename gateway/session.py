@@ -300,7 +300,7 @@ def build_session_context_prompt(
     lines.append("")
     lines.append("**Delivery options for scheduled tasks:**")
 
-    from zhenguo_constants import display_zhenguo_home
+    from zhenguo_constants import display_songshu_home
 
     # Origin delivery
     if context.source.platform == Platform.LOCAL:
@@ -313,7 +313,7 @@ def build_session_context_prompt(
 
     # Local always available
     lines.append(
-        f"- `\"local\"` → Save to local files only ({display_zhenguo_home()}/cron/output/)"
+        f"- `\"local\"` → Save to local files only ({display_songshu_home()}/cron/output/)"
     )
 
     # Platform home channels

@@ -51,7 +51,7 @@ def _run_handle_function_call(
 
 def test_result_unchanged_when_no_hook_registered(monkeypatch):
     # Real invoke_hook with no plugins loaded returns [].
-    monkeypatch.setenv("ZHENGUO_HOME", "/tmp/hermes_no_plugins")
+    monkeypatch.setenv("SONGSHU_HOME", "/tmp/hermes_no_plugins")
     # Force a fresh plugin manager so no stale plugins pollute state.
     plugins_mod._plugin_manager = plugins_mod.PluginManager()
 
@@ -160,10 +160,10 @@ def test_transform_tool_result_runs_after_post_tool_call(monkeypatch):
 
 
 def test_transform_tool_result_integration_with_real_plugin(monkeypatch, tmp_path):
-    """End-to-end: load a real plugin from ZHENGUO_HOME and verify it rewrites results."""
+    """End-to-end: load a real plugin from SONGSHU_HOME and verify it rewrites results."""
     import yaml
 
-    hermes_home = Path(os.environ["ZHENGUO_HOME"])
+    hermes_home = Path(os.environ["SONGSHU_HOME"])
     plugins_dir = hermes_home / "plugins"
     plugin_dir = plugins_dir / "transform_result_canon"
     plugin_dir.mkdir(parents=True)

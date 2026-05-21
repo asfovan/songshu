@@ -25,7 +25,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 from typing import Any, Dict, List, Optional, Tuple, Union
 from urllib.parse import urljoin, urlparse, urlunparse
 
@@ -45,8 +45,8 @@ logger = logging.getLogger(__name__)
 # Paths
 # ---------------------------------------------------------------------------
 
-ZHENGUO_HOME = get_zhenguo_home()
-SKILLS_DIR = ZHENGUO_HOME / "skills"
+SONGSHU_HOME = get_songshu_home()
+SKILLS_DIR = SONGSHU_HOME / "skills"
 HUB_DIR = SKILLS_DIR / ".hub"
 LOCK_FILE = HUB_DIR / "lock.json"
 QUARANTINE_DIR = HUB_DIR / "quarantine"
@@ -2360,7 +2360,7 @@ class OptionalSkillSource(SkillSource):
 
     These skills are official (maintained by ZhenGuo) but not activated
     by default — they don't appear in the system prompt and aren't copied to
-    ~/.zhenguo/skills/ during setup.  They are discoverable via the Skills Hub
+    ~/.songshu/skills/ during setup.  They are discoverable via the Skills Hub
     (search / install / inspect) and labelled "official" with "builtin" trust.
     """
 

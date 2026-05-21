@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from zhenguo_cli import _systemd as systemd_utils
-from zhenguo_cli.config import get_zhenguo_home
+from zhenguo_cli.config import get_songshu_home
 
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 
@@ -31,9 +31,9 @@ Type=simple
 WorkingDirectory=@INSTALL_DIR@
 @SYSTEM_ENV_BLOCK@Environment="PATH=@PATH@"
 Environment="VIRTUAL_ENV=@VIRTUAL_ENV@"
-Environment="ZHENGUO_HOME=@ZHENGUO_HOME@"
+Environment="SONGSHU_HOME=@SONGSHU_HOME@"
 Environment="UV_NO_CONFIG=1"
-Environment="ZHENGUO_DASHBOARD_REQUIRE_TOKEN=1"
+Environment="SONGSHU_DASHBOARD_REQUIRE_TOKEN=1"
 Restart=always
 RestartSec=3
 StandardOutput=journal
@@ -96,7 +96,7 @@ def get_python_path() -> str:
 def _build_service_path_dirs() -> list[str]:
     return systemd_utils.build_service_path_dirs(
         project_root=PROJECT_ROOT,
-        zhenguo_home=get_zhenguo_home(),
+        zhenguo_home=get_songshu_home(),
     )
 
 
@@ -113,9 +113,9 @@ def _remap_path_for_user(path: str, target_home_dir: str) -> str:
 
 
 def _zhenguo_home_for_target_user(target_home_dir: str) -> str:
-    return systemd_utils.zhenguo_home_for_target_user(
-        current_zhenguo_home=get_zhenguo_home(),
-        default_home=Path.home() / ".zhenguo",
+    return systemd_utils.songshu_home_for_target_user(
+        current_zhenguo_home=get_songshu_home(),
+        default_home=Path.home() / ".songshu",
         target_home_dir=target_home_dir,
     )
 
@@ -164,7 +164,7 @@ def _render_dashboard_systemd_unit(
             "SYSTEM_ENV_BLOCK": system_env_block,
             "PATH": path,
             "VIRTUAL_ENV": venv_dir,
-            "ZHENGUO_HOME": zhenguo_home,
+            "SONGSHU_HOME": zhenguo_home,
             "WANTED_BY": wanted_by,
         },
         fallback_template=_DASHBOARD_SYSTEMD_TEMPLATE,
@@ -219,7 +219,7 @@ def generate_systemd_unit(
             port=port,
         )
 
-    zhenguo_home = str(get_zhenguo_home().resolve())
+    zhenguo_home = str(get_songshu_home().resolve())
     path_entries.extend(_build_user_local_paths(Path.home(), path_entries))
     path_entries.extend(_build_wsl_interop_paths(path_entries))
     path_entries.extend(common_bin_paths)

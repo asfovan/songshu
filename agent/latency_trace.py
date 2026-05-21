@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from zhenguo_constants import get_zhenguo_home
+from zhenguo_constants import get_songshu_home
 
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,7 @@ def _percentile(values: list[float], pct: float) -> Optional[float]:
 
 
 def _trace_path() -> Path:
-    return get_zhenguo_home() / "latency-trace.jsonl"
+    return get_songshu_home() / "latency-trace.jsonl"
 
 
 def _rotate_if_needed(path: Path) -> None:
@@ -208,7 +208,7 @@ def _record_finalized_trace(record: dict[str, Any]) -> None:
         should_flush = (
             len(_pending_disk) >= _FLUSH_EVERY
             or time.monotonic() - _last_flush_monotonic >= _FLUSH_INTERVAL_SECS
-            or os.getenv("ZHENGUO_LATENCY_TRACE_FLUSH_EACH", "0").strip().lower()
+            or os.getenv("SONGSHU_LATENCY_TRACE_FLUSH_EACH", "0").strip().lower()
             in {"1", "true", "yes"}
         )
     logger.info("latency_trace %s", json.dumps(record, ensure_ascii=True, sort_keys=True))
@@ -217,7 +217,7 @@ def _record_finalized_trace(record: dict[str, Any]) -> None:
 
 
 def flush_to_disk(*, force: bool = False) -> None:
-    """Flush pending trace records to ``~/.zhenguo/latency-trace.jsonl``."""
+    """Flush pending trace records to ``~/.songshu/latency-trace.jsonl``."""
     global _last_flush_monotonic
     with _lock:
         if not force and not _pending_disk:

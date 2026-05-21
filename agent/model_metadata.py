@@ -805,8 +805,8 @@ def _resolve_endpoint_context_length(
 
 def _get_context_cache_path() -> Path:
     """Return path to the persistent context length cache file."""
-    from zhenguo_constants import get_zhenguo_home
-    return get_zhenguo_home() / "context_length_cache.yaml"
+    from zhenguo_constants import get_songshu_home
+    return get_songshu_home() / "context_length_cache.yaml"
 
 
 def _load_context_cache() -> Dict[str, int]:

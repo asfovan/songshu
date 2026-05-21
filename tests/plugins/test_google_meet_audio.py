@@ -14,9 +14,9 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _isolate_home(tmp_path, monkeypatch):
-    hermes_home = tmp_path / ".zhenguo"
+    hermes_home = tmp_path / ".songshu"
     hermes_home.mkdir()
-    monkeypatch.setenv("ZHENGUO_HOME", str(hermes_home))
+    monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
     yield hermes_home
 
 

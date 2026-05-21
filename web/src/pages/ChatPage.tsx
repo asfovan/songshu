@@ -116,7 +116,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
   // Lazy-init: the missing-token check happens at construction so the effect
   // body doesn't have to setState (React 19's set-state-in-effect rule).
   const [banner, setBanner] = useState<string | null>(() =>
-    typeof window !== "undefined" && !window.__ZHENGUO_SESSION_TOKEN__
+    typeof window !== "undefined" && !window.__SONGSHU_SESSION_TOKEN__
       ? "Session token unavailable. Open this page through `songshu dashboard`, not directly."
       : null,
   );
@@ -268,7 +268,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
     const host = hostRef.current;
     if (!host) return;
 
-    const token = window.__ZHENGUO_SESSION_TOKEN__;
+    const token = window.__SONGSHU_SESSION_TOKEN__;
     // Banner already initialised above; just bail before wiring xterm/WS.
     if (!token) {
       return;
@@ -867,6 +867,6 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
 
 declare global {
   interface Window {
-    __ZHENGUO_SESSION_TOKEN__?: string;
+    __SONGSHU_SESSION_TOKEN__?: string;
   }
 }
