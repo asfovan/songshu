@@ -1,7 +1,7 @@
 """
-Email platform adapter for the zhenguo gateway.
+Email platform adapter for the songshu gateway.
 
-Allows users to interact with zhenguo by sending emails.
+Allows users to interact with songshu by sending emails.
 Uses IMAP to receive and SMTP to send messages.
 
 Environment variables:
@@ -81,7 +81,7 @@ def _send_imap_id(imap: "imaplib.IMAP4") -> None:
         imap.xatom(
             "ID",
             f'("name" "zhenguo-agent" "version" "{_zhenguo_version}" '
-            '"vendor" "zhenguo" '
+            '"vendor" "songshu" '
             '"support-url" "https://github.com/asfovan/zhenguo")',
         )
     except Exception as e:  # noqa: BLE001 — best-effort, never fatal
@@ -531,7 +531,7 @@ class EmailAdapter(BasePlatformAdapter):
 
         # Thread context for reply
         ctx = self._thread_context.get(to_addr, {})
-        subject = ctx.get("subject", "ZhenGuo")
+        subject = ctx.get("subject", "Songshu")
         if not subject.startswith("Re:"):
             subject = f"Re: {subject}"
         msg["Subject"] = subject
@@ -641,7 +641,7 @@ class EmailAdapter(BasePlatformAdapter):
         msg["To"] = to_addr
 
         ctx = self._thread_context.get(to_addr, {})
-        subject = ctx.get("subject", "ZhenGuo")
+        subject = ctx.get("subject", "Songshu")
         if not subject.startswith("Re:"):
             subject = f"Re: {subject}"
         msg["Subject"] = subject
@@ -722,7 +722,7 @@ class EmailAdapter(BasePlatformAdapter):
         msg["To"] = to_addr
 
         ctx = self._thread_context.get(to_addr, {})
-        subject = ctx.get("subject", "ZhenGuo")
+        subject = ctx.get("subject", "Songshu")
         if not subject.startswith("Re:"):
             subject = f"Re: {subject}"
         msg["Subject"] = subject

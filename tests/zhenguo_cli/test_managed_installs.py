@@ -20,7 +20,7 @@ def test_get_managed_system_homebrew(monkeypatch):
 def test_format_managed_message_homebrew(monkeypatch):
     monkeypatch.setenv("HERMES_MANAGED", "homebrew")
 
-    message = format_managed_message("update ZhenGuo")
+    message = format_managed_message("update Songshu")
 
     assert "managed by Homebrew" in message
     assert "brew upgrade zhenguo" in message
@@ -30,7 +30,7 @@ def test_recommended_update_command_defaults_to_zhenguo_update(monkeypatch):
     monkeypatch.delenv("HERMES_MANAGED", raising=False)
 
     with patch("zhenguo_cli.config.detect_install_method", return_value="git"):
-        assert recommended_update_command() == "zhenguo update"
+        assert recommended_update_command() == "songshu update"
 
 
 def test_cmd_update_blocks_managed_homebrew(monkeypatch, capsys):

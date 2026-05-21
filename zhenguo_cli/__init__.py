@@ -1,16 +1,16 @@
 """
-ZhenGuo CLI - Unified command-line interface for ZhenGuo.
+Songshu CLI - Unified command-line interface for Songshu.
 
 Provides subcommands for:
-- zhenguo chat          - Interactive chat (same as ./zhenguo)
-- zhenguo gateway       - Run gateway in foreground
-- zhenguo gateway start - Start gateway service
-- zhenguo gateway stop  - Stop gateway service
-- zhenguo dashboard     - Run dashboard in foreground
-- zhenguo dashboard start - Start dashboard service
-- zhenguo setup         - Interactive setup wizard
-- zhenguo status        - Show status of all components
-- zhenguo cron          - Manage cron jobs
+- songshu chat          - Interactive chat (same as ./zhenguo)
+- songshu gateway       - Run gateway in foreground
+- songshu gateway start - Start gateway service
+- songshu gateway stop  - Stop gateway service
+- songshu dashboard     - Run dashboard in foreground
+- songshu dashboard start - Start dashboard service
+- songshu setup         - Interactive setup wizard
+- songshu status        - Show status of all components
+- songshu cron          - Manage cron jobs
 """
 
 import os

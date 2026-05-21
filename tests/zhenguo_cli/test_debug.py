@@ -795,7 +795,7 @@ class TestRunDebug:
         run_debug(args)
 
         out = capsys.readouterr().out
-        assert "zhenguo debug" in out
+        assert "songshu debug" in out
         assert "share" in out
         assert "delete" in out
 
@@ -1133,7 +1133,7 @@ class TestRunDebugSweepsOnInvocation:
 
         # Default subcommand still printed help
         out = capsys.readouterr().out
-        assert "Usage: zhenguo debug" in out
+        assert "Usage: songshu debug" in out
 
 
 class TestRunDebugDelete:

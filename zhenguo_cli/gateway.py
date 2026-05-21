@@ -1,7 +1,7 @@
 """
 Gateway subcommand for hermes CLI.
 
-Handles: zhenguo gateway [run|start|stop|restart|status|install|uninstall|setup]
+Handles: songshu gateway [run|start|stop|restart|status|install|uninstall|setup]
 """
 
 import asyncio
@@ -31,7 +31,7 @@ from zhenguo_cli.config import (
     save_env_value,
 )
 # display_zhenguo_home is imported lazily at call sites to avoid ImportError
-# when zhenguo_constants is cached from a pre-update version during `zhenguo update`.
+# when zhenguo_constants is cached from a pre-update version during `songshu update`.
 from zhenguo_cli.setup import (
     print_header, print_info, print_success, print_warning, print_error,
     prompt, prompt_choice, prompt_yes_no,
@@ -265,7 +265,7 @@ def _get_ancestor_pids() -> set[int]:
 
     Walks from the current PID up to PID 1 (init) so that process-table scans
     never match the calling CLI process or any of its parents.  This prevents
-    ``zhenguo gateway status`` from falsely counting the ``zhenguo`` CLI that
+    ``songshu gateway status`` from falsely counting the ``zhenguo`` CLI that
     invoked it as a running gateway instance (see #13242).
     """
     ancestors: set[int] = set()
@@ -296,7 +296,7 @@ def _scan_gateway_pids(exclude_pids: set[int], all_profiles: bool = False) -> li
     discover gateways outside the current profile.
     """
     # Exclude the entire ancestor chain so the CLI process that invoked this
-    # scan (e.g. ``zhenguo gateway status``) is never mistaken for a running
+    # scan (e.g. ``songshu gateway status``) is never mistaken for a running
     # gateway.  See #13242.
     exclude_pids = exclude_pids | _get_ancestor_pids()
     pids: list[int] = []
@@ -307,7 +307,7 @@ def _scan_gateway_pids(exclude_pids: set[int], all_profiles: bool = False) -> li
         "zhenguo_cli/main.py gateway",
         "zhenguo_cli/main.py --profile",
         "zhenguo_cli/main.py -p",
-        "zhenguo gateway",
+        "songshu gateway",
         "gateway/run.py",
     ]
     current_home = str(get_zhenguo_home().resolve())
@@ -517,10 +517,10 @@ def find_gateway_pids(exclude_pids: set | None = None, all_profiles: bool = Fals
         exclude_pids: PIDs to exclude from the result (e.g. service-managed
             PIDs that should not be killed during a stale-process sweep).
         all_profiles: When ``True``, return gateway PIDs across **all**
-            profiles (the pre-7923 global behaviour).  ``zhenguo update``
+            profiles (the pre-7923 global behaviour).  ``songshu update``
             needs this because a code update affects every profile.
             When ``False`` (default), only PIDs belonging to the current
-            ZhenGuo profile are returned.
+            Songshu profile are returned.
     """
     _exclude = set(exclude_pids or set())
     pids: list[int] = []
@@ -541,7 +541,7 @@ def find_gateway_pids(exclude_pids: set | None = None, all_profiles: bool = Fals
 def find_profile_gateway_processes(
     exclude_pids: set | None = None,
 ) -> list[ProfileGatewayProcess]:
-    """Return running gateway PIDs mapped to ZhenGuo profiles via PID files."""
+    """Return running gateway PIDs mapped to Songshu profiles via PID files."""
     _exclude = set(exclude_pids or set())
     processes: list[ProfileGatewayProcess] = []
     try:
@@ -586,8 +586,8 @@ def launch_detached_profile_gateway_restart(profile: str, old_pid: int) -> bool:
     #
     # Windows — ``start_new_session`` is silently accepted but does NOT
     # detach.  The watcher stays attached to the CLI's console and dies
-    # when the user closes the terminal, leaving ``zhenguo update`` users
-    # with no running gateway until they re-invoke ``zhenguo gateway``
+    # when the user closes the terminal, leaving ``songshu update`` users
+    # with no running gateway until they re-invoke ``songshu gateway``
     # manually.  The Win32 equivalent is the ``CREATE_NEW_PROCESS_GROUP |
     # DETACHED_PROCESS | CREATE_NO_WINDOW`` creationflags bundle.
     #
@@ -856,7 +856,7 @@ def _wait_for_systemd_service_restart(
 
     print(
         f"⚠ {scope_label} service did not become active within {int(timeout)}s.\n"
-        f"  Check status: {'sudo ' if system else ''}zhenguo gateway status\n"
+        f"  Check status: {'sudo ' if system else ''}songshu gateway status\n"
         f"  Check logs:   journalctl {'--user ' if not system else ''}-u {svc} -l --since '2 min ago'"
     )
     return False
@@ -897,7 +897,7 @@ def _print_systemd_start_limit_wait(system: bool = False) -> None:
     journal_prefix = "journalctl " if system else "journalctl --user "
     print(f"⏳ {scope_label} service is temporarily rate-limited by systemd.")
     print("  systemd is refusing another immediate start after repeated exits.")
-    print(f"  Wait for the start-limit window to expire, then run: {'sudo ' if system else ''}zhenguo gateway restart{scope_flag}")
+    print(f"  Wait for the start-limit window to expire, then run: {'sudo ' if system else ''}songshu gateway restart{scope_flag}")
     print(f"  Or clear the failed state manually: {systemctl_prefix}reset-failed {svc}")
     print(f"  Check logs: {journal_prefix}-u {svc} -l --since '5 min ago'")
 
@@ -1020,14 +1020,14 @@ def _print_gateway_process_mismatch(snapshot: GatewayRuntimeSnapshot) -> None:
     print()
     print("⚠ Gateway process is running for this profile, but the service is not active")
     print(f"  PID(s): {_format_gateway_pids(snapshot.gateway_pids, limit=None)}")
-    print("  This is usually a manual foreground/tmux/nohup run, so `zhenguo gateway`")
+    print("  This is usually a manual foreground/tmux/nohup run, so `songshu gateway`")
     print("  can refuse to start another copy until this process stops.")
 
 
 def _print_other_profiles_gateway_status() -> None:
     """Print a summary of gateway status across all profiles.
 
-    Shown at the bottom of ``zhenguo gateway status`` output so users with
+    Shown at the bottom of ``songshu gateway status`` output so users with
     multiple profiles can tell at a glance which gateways are running and
     avoid confusing another profile's process with the current one.
     """
@@ -1216,7 +1216,7 @@ def is_windows() -> bool:
 def _windows_gateway_should_absorb_console_controls() -> bool:
     """Return True for detached Windows gateway runs that should ignore Ctrl+C.
 
-    Foreground ``zhenguo gateway run`` must remain interruptible from
+    Foreground ``songshu gateway run`` must remain interruptible from
     PowerShell/CMD. Detached service-style launches opt in via
     ``HERMES_GATEWAY_DETACHED=1``; older wrappers without the env marker are
     treated as detached when no interactive stdin is attached.
@@ -1239,7 +1239,7 @@ def _windows_gateway_should_absorb_console_controls() -> bool:
 # =============================================================================
 
 _SERVICE_BASE = "zhenguo-gateway"
-SERVICE_DESCRIPTION = "ZhenGuo Gateway - Messaging Platform Integration"
+SERVICE_DESCRIPTION = "Songshu Gateway - Messaging Platform Integration"
 
 
 def _profile_suffix() -> str:
@@ -1478,7 +1478,7 @@ def _raise_user_systemd_unavailable(username: str, *, reason: str, fix_hint: str
         "\n"
         "  Alternative: run the gateway in the foreground (stays up until\n"
         "  you exit / close the terminal):\n"
-        "    zhenguo gateway run"
+        "    songshu gateway run"
     )
     raise UserSystemdUnavailableError(msg)
 
@@ -1539,8 +1539,8 @@ def print_systemd_scope_conflict_warning() -> None:
     print_info("  This is confusing and can make start/stop/status behavior ambiguous.")
     print_info("  Default gateway commands target the user service unless you pass --system.")
     print_info("  Keep one of these:")
-    print_info("    zhenguo gateway uninstall")
-    print_info("    sudo zhenguo gateway uninstall --system")
+    print_info("    songshu gateway uninstall")
+    print_info("    sudo songshu gateway uninstall --system")
 
 
 def _require_root_for_system_service(action: str) -> None:
@@ -1580,12 +1580,12 @@ def install_linux_gateway_from_setup(force: bool = False) -> tuple[str | None, b
     if scope == "system":
         run_as_user = _default_system_service_user()
         if os.geteuid() != 0:  # windows-footgun: ok — Linux systemd install wizard, never invoked on Windows
-            print_warning("  System service install requires sudo, so ZhenGuo can't create it from this user session.")
+            print_warning("  System service install requires sudo, so Songshu can't create it from this user session.")
             if run_as_user:
-                print_info(f"  After setup, run: sudo zhenguo gateway install --system --run-as-user {run_as_user}")
+                print_info(f"  After setup, run: sudo songshu gateway install --system --run-as-user {run_as_user}")
             else:
-                print_info("  After setup, run: sudo zhenguo gateway install --system --run-as-user <your-user>")
-            print_info("  Then start it with: sudo zhenguo gateway start --system")
+                print_info("  After setup, run: sudo songshu gateway install --system --run-as-user <your-user>")
+            print_info("  Then start it with: sudo songshu gateway start --system")
             return scope, False
 
         if not run_as_user:
@@ -1668,7 +1668,7 @@ def print_systemd_linger_guidance() -> None:
 def _launchd_user_home() -> Path:
     """Return the real macOS user home for launchd artifacts.
 
-    Profile-mode ZhenGuo often sets ``HOME`` to a profile-scoped directory, but
+    Profile-mode Songshu often sets ``HOME`` to a profile-scoped directory, but
     launchd user agents still live under the actual account home.
     """
     import pwd
@@ -2084,7 +2084,7 @@ def refresh_systemd_unit_if_needed(system: bool = False) -> bool:
 
     unit_path.write_text(new_unit, encoding="utf-8")
     _run_systemctl(["daemon-reload"], system=system, check=True, timeout=30)
-    print(f"↻ Updated gateway {_service_scope_label(system)} service definition to match the current ZhenGuo install")
+    print(f"↻ Updated gateway {_service_scope_label(system)} service definition to match the current Songshu install")
     return True
 
 
@@ -2189,9 +2189,9 @@ def _print_system_scope_remediation(action: str) -> None:
     else:
         print_info(f"         sudo systemctl {action} {svc}")
     print_info("    2. Switch to a per-user service (recommended for personal use):")
-    print_info("         sudo zhenguo gateway uninstall --system")
-    print_info("         zhenguo gateway install")
-    print_info("         zhenguo gateway start")
+    print_info("         sudo songshu gateway uninstall --system")
+    print_info("         songshu gateway install")
+    print_info("         songshu gateway start")
 
 
 def _get_restart_drain_timeout() -> float:
@@ -2237,8 +2237,8 @@ def systemd_install(force: bool = False, system: bool = False, run_as_user: str 
     print(f"✓ {_service_scope_label(system).capitalize()} service installed and enabled!")
     print()
     print("Next steps:")
-    print(f"  {'sudo ' if system else ''}zhenguo gateway start{scope_flag}              # Start the service")
-    print(f"  {'sudo ' if system else ''}zhenguo gateway status{scope_flag}             # Check status")
+    print(f"  {'sudo ' if system else ''}songshu gateway start{scope_flag}              # Start the service")
+    print(f"  {'sudo ' if system else ''}songshu gateway status{scope_flag}             # Check status")
     print(f"  {'journalctl' if system else 'journalctl --user'} -u {get_service_name()} -f  # View logs")
     print()
 
@@ -2274,7 +2274,7 @@ def _require_service_installed(action: str, system: bool = False) -> None:
     if not unit_path.exists():
         scope_flag = " --system" if system else ""
         print(f"✗ Gateway service is not installed")
-        print(f"  Run: {'sudo ' if system else ''}zhenguo gateway install{scope_flag}")
+        print(f"  Run: {'sudo ' if system else ''}songshu gateway install{scope_flag}")
         sys.exit(1)
 
 
@@ -2313,7 +2313,7 @@ def systemd_stop(system: bool = False):
         label = _service_scope_label(system)
         print(
             f"Gateway {label} service is still stopping after 90s; "
-            "check `zhenguo gateway status` or logs for final shutdown state."
+            "check `songshu gateway status` or logs for final shutdown state."
         )
         return
     print(f"✓ {_service_scope_label(system).capitalize()} service stopped")
@@ -2383,7 +2383,7 @@ def systemd_restart(system: bool = False):
             label = _service_scope_label(system)
             print(
                 f"Gateway {label} service is still restarting after 90s; "
-                "check `zhenguo gateway status` or logs for final state."
+                "check `songshu gateway status` or logs for final state."
             )
             return
         _wait_for_systemd_service_restart(system=system, previous_pid=pid)
@@ -2410,7 +2410,7 @@ def systemd_restart(system: bool = False):
         label = _service_scope_label(system)
         print(
             f"Gateway {label} service is still restarting after 90s; "
-            "check `zhenguo gateway status` or logs for final state."
+            "check `songshu gateway status` or logs for final state."
         )
         return
     _wait_for_systemd_service_restart(system=system, previous_pid=pid)
@@ -2424,7 +2424,7 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
 
     if not unit_path.exists():
         print("✗ Gateway service is not installed")
-        print(f"  Run: {'sudo ' if system else ''}zhenguo gateway install{scope_flag}")
+        print(f"  Run: {'sudo ' if system else ''}songshu gateway install{scope_flag}")
         return
 
     _sync_hermes_home_from_systemd_unit(system=system)
@@ -2435,7 +2435,7 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
 
     if not systemd_unit_is_current(system=system):
         print("⚠ Installed gateway service definition is outdated")
-        print(f"  Run: {'sudo ' if system else ''}zhenguo gateway restart{scope_flag}  # auto-refreshes the unit")
+        print(f"  Run: {'sudo ' if system else ''}songshu gateway restart{scope_flag}  # auto-refreshes the unit")
         print()
 
     status_cmd = ["status", get_service_name(), "--no-pager"]
@@ -2463,7 +2463,7 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
         print(f"✓ {_service_scope_label(system).capitalize()} gateway service is running")
     else:
         print(f"✗ {_service_scope_label(system).capitalize()} gateway service is stopped")
-        print(f"  Run: {'sudo ' if system else ''}zhenguo gateway start{scope_flag}")
+        print(f"  Run: {'sudo ' if system else ''}songshu gateway start{scope_flag}")
 
     configured_user = _read_systemd_user_from_unit(unit_path) if system else None
     if configured_user:
@@ -2485,11 +2485,11 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
         print("  ⏳ Restart pending: systemd is waiting to relaunch the gateway")
     elif _systemd_unit_is_start_limited(unit_props):
         print("  ⏳ Restart pending: systemd is temporarily rate-limiting starts")
-        print(f"  Run after the start-limit window expires: {'sudo ' if system else ''}zhenguo gateway restart{scope_flag}")
+        print(f"  Run after the start-limit window expires: {'sudo ' if system else ''}songshu gateway restart{scope_flag}")
         print(f"  Or clear it manually: systemctl {'--user ' if not system else ''}reset-failed {get_service_name()}")
     elif active_state == "failed" and exec_main_status == str(GATEWAY_SERVICE_RESTART_EXIT_CODE):
         print("  ⚠ Planned restart is stuck in systemd failed state (exit 75)")
-        print(f"  Run: systemctl {'--user ' if not system else ''}reset-failed {get_service_name()} && {'sudo ' if system else ''}zhenguo gateway start{scope_flag}")
+        print(f"  Run: systemctl {'--user ' if not system else ''}reset-failed {get_service_name()} && {'sudo ' if system else ''}songshu gateway start{scope_flag}")
     elif active_state == "failed" and result_code:
         print(f"  ⚠ Systemd unit result: {result_code}")
 
@@ -2641,7 +2641,7 @@ def refresh_launchd_plist_if_needed() -> bool:
     # Bootout/bootstrap so launchd picks up the new definition
     subprocess.run(["launchctl", "bootout", f"{_launchd_domain()}/{label}"], check=False, timeout=90)
     subprocess.run(["launchctl", "bootstrap", _launchd_domain(), str(plist_path)], check=False, timeout=30)
-    print("↻ Updated gateway launchd service definition to match the current ZhenGuo install")
+    print("↻ Updated gateway launchd service definition to match the current Songshu install")
     return True
 
 
@@ -2668,7 +2668,7 @@ def launchd_install(force: bool = False):
     print("✓ Service installed and loaded!")
     print()
     print("Next steps:")
-    print("  zhenguo gateway status             # Check status")
+    print("  songshu gateway status             # Check status")
     from zhenguo_constants import display_zhenguo_home as _dhh
     print(f"  tail -f {_dhh()}/logs/gateway.log  # View logs")
 
@@ -2721,7 +2721,7 @@ def launchd_stop():
     # bootout unloads the service definition so KeepAlive doesn't respawn
     # the process.  A plain `kill SIGTERM` only signals the process — launchd
     # immediately restarts it because KeepAlive.SuccessfulExit = false.
-    # `zhenguo gateway start` re-bootstraps when it detects the job is unloaded.
+    # `songshu gateway start` re-bootstraps when it detects the job is unloaded.
     try:
         subprocess.run(["launchctl", "bootout", target], check=True, timeout=90)
     except subprocess.CalledProcessError as e:
@@ -2824,10 +2824,10 @@ def launchd_status(deep: bool = False):
 
     print(f"Launchd plist: {plist_path}")
     if launchd_plist_is_current():
-        print("✓ Service definition matches the current ZhenGuo install")
+        print("✓ Service definition matches the current Songshu install")
     else:
-        print("⚠ Service definition is stale relative to the current ZhenGuo install")
-        print("  Run: zhenguo gateway start")
+        print("⚠ Service definition is stale relative to the current Songshu install")
+        print("  Run: songshu gateway start")
 
     if loaded:
         print("✓ Gateway service is loaded")
@@ -2835,7 +2835,7 @@ def launchd_status(deep: bool = False):
     else:
         print("✗ Gateway service is not loaded")
         print("  Service definition exists locally but launchd has not loaded it.")
-        print("  Run: zhenguo gateway start")
+        print("  Run: songshu gateway start")
     
     if deep:
         log_file = get_zhenguo_home() / "logs" / "gateway.log"
@@ -2862,7 +2862,7 @@ def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False):
     sys.path.insert(0, str(PROJECT_ROOT))
 
     # Detached Windows gateway runs must ignore console-control broadcasts
-    # from sibling CLI processes, but foreground `zhenguo gateway run` still
+    # from sibling CLI processes, but foreground `songshu gateway run` still
     # needs to obey the banner's "Press Ctrl+C to stop" contract.
     # Service-style launchers set HERMES_GATEWAY_DETACHED=1; older wrappers
     # without the marker are handled by the non-TTY fallback.
@@ -2903,10 +2903,10 @@ def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False):
     # Refresh the systemd unit definition on every boot so that restart
     # settings (RestartSec, StartLimitIntervalSec, etc.) stay current even
     # when the process was respawned via exit-code-75 (stale-code or
-    # /restart) rather than through `zhenguo gateway restart` which already
+    # /restart) rather than through `songshu gateway restart` which already
     # calls refresh_systemd_unit_if_needed().  Without this, a code update
     # that ships new unit settings won't take effect until the next manual
-    # `zhenguo gateway start/restart` — leaving the gateway vulnerable to
+    # `songshu gateway start/restart` — leaving the gateway vulnerable to
     # the exact failure mode the new settings were meant to prevent.
     if supports_systemd_services():
         try:
@@ -2917,7 +2917,7 @@ def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False):
     from gateway.run import start_gateway
     
     print("┌─────────────────────────────────────────────────────────┐")
-    print("│           🐿️ ZhenGuo Gateway Starting...                │")
+    print("│           🐿️ Songshu Gateway Starting...                │")
     print("├─────────────────────────────────────────────────────────┤")
     print("│  Messaging platforms + cron scheduler                    │")
     print("│  Press Ctrl+C to stop                                   │")
@@ -3044,7 +3044,7 @@ _PLATFORMS = [
         "emoji": "📧",
         "token_var": "EMAIL_ADDRESS",
         "setup_instructions": [
-            "1. Use a dedicated email account for your ZhenGuo agent",
+            "1. Use a dedicated email account for your Songshu agent",
             "2. For Gmail: enable 2FA, then create an App Password at",
             "   https://myaccount.google.com/apppasswords",
             "3. For other providers: use your email password or app-specific password",
@@ -3052,7 +3052,7 @@ _PLATFORMS = [
         ],
         "vars": [
             {"name": "EMAIL_ADDRESS", "prompt": "Email address", "password": False,
-             "help": "The email address ZhenGuo will use (e.g., hermes@gmail.com)."},
+             "help": "The email address Songshu will use (e.g., hermes@gmail.com)."},
             {"name": "EMAIL_PASSWORD", "prompt": "Email password (or app password)", "password": True,
              "help": "For Gmail, use an App Password (not your regular password)."},
             {"name": "EMAIL_IMAP_HOST", "prompt": "IMAP host", "password": False,
@@ -3155,7 +3155,7 @@ def _all_platforms() -> list[dict]:
     Combines the built-in ``_PLATFORMS`` with plugin platforms registered via
     ``platform_registry``. Plugins are discovered on first call so bundled
     platforms (like IRC, which auto-load via ``kind: platform``) appear in
-    ``zhenguo setup gateway`` without needing the gateway to be running.
+    ``songshu setup gateway`` without needing the gateway to be running.
     Built-ins keep their dict shape; plugin entries are adapted to the same
     shape with ``_registry_entry`` holding the source.
 
@@ -3320,7 +3320,7 @@ def _setup_standard_platform(platform: dict):
                 print()
                 access_choices = [
                     "Enable open access (anyone can message the bot)",
-                    "Use DM pairing (unknown users request access, you approve with 'zhenguo pairing approve')",
+                    "Use DM pairing (unknown users request access, you approve with 'songshu pairing approve')",
                     "Skip for now (bot will deny all users until configured)",
                 ]
                 access_idx = prompt_choice("  How should unauthorized users be handled?", access_choices, 1)
@@ -3329,9 +3329,9 @@ def _setup_standard_platform(platform: dict):
                     print_warning("  Open access enabled — anyone can use your bot!")
                 elif access_idx == 1:
                     print_success("  DM pairing mode — users will receive a code to request access.")
-                    print_info("  Approve with: zhenguo pairing approve <platform> <code>")
+                    print_info("  Approve with: songshu pairing approve <platform> <code>")
                 else:
-                    print_info("  Skipped — configure later with 'zhenguo gateway setup'")
+                    print_info("  Skipped — configure later with 'songshu gateway setup'")
             continue
 
         value = prompt(f"  {var['prompt']}", password=var.get("password", False))
@@ -3450,7 +3450,7 @@ def _setup_wecom():
         print()
         access_choices = [
             "Enable open access (anyone can message the bot)",
-            "Use DM pairing (unknown users request access, you approve with 'zhenguo pairing approve')",
+            "Use DM pairing (unknown users request access, you approve with 'songshu pairing approve')",
             "Disable direct messages",
             "Skip for now (bot will deny all users until configured)",
         ]
@@ -3462,12 +3462,12 @@ def _setup_wecom():
         elif access_idx == 1:
             save_env_value("WECOM_DM_POLICY", "pairing")
             print_success("  DM pairing mode — users will receive a code to request access.")
-            print_info("  Approve with: zhenguo pairing approve <platform> <code>")
+            print_info("  Approve with: songshu pairing approve <platform> <code>")
         elif access_idx == 2:
             save_env_value("WECOM_DM_POLICY", "disabled")
             print_warning("  Direct messages disabled.")
         else:
-            print_info("  Skipped — configure later with 'zhenguo gateway setup'")
+            print_info("  Skipped — configure later with 'songshu gateway setup'")
 
     # ── Home channel (optional) ──
     print()
@@ -3672,7 +3672,7 @@ def _setup_feishu():
         save_env_value("FEISHU_ALLOW_ALL_USERS", "false")
         save_env_value("FEISHU_ALLOWED_USERS", "")
         print_success("  DM pairing enabled.")
-        print_info("  Unknown users can request access; approve with `zhenguo pairing approve`.")
+        print_info("  Unknown users can request access; approve with `songshu pairing approve`.")
     elif access_idx == 1:
         save_env_value("FEISHU_ALLOW_ALL_USERS", "true")
         save_env_value("FEISHU_ALLOWED_USERS", "")
@@ -3882,7 +3882,7 @@ def gateway_setup():
                         gateway_windows.restart()
                     else:
                         stop_profile_gateway()
-                        print_info("Start manually: zhenguo gateway")
+                        print_info("Start manually: songshu gateway")
                 except UserSystemdUnavailableError as e:
                     print_error("  Restart failed — user systemd not reachable:")
                     for line in str(e).splitlines():
@@ -3956,28 +3956,28 @@ def gateway_setup():
                                 print_error(f"  Start failed: {e}")
                     except subprocess.CalledProcessError as e:
                         print_error(f"  Install failed: {e}")
-                        print_info("  You can try manually: zhenguo gateway install")
+                        print_info("  You can try manually: songshu gateway install")
                 else:
-                    print_info("  You can install later: zhenguo gateway install")
+                    print_info("  You can install later: songshu gateway install")
                     if supports_systemd_services():
-                        print_info("  Or as a boot-time service: sudo zhenguo gateway install --system")
-                    print_info("  Or run in foreground:  zhenguo gateway run")
+                        print_info("  Or as a boot-time service: sudo songshu gateway install --system")
+                    print_info("  Or run in foreground:  songshu gateway run")
             elif is_wsl():
                 print_info("  WSL detected but systemd is not running.")
-                print_info("  Run in foreground: zhenguo gateway run")
-                print_info("  For persistence:   tmux new -s hermes 'zhenguo gateway run'")
+                print_info("  Run in foreground: songshu gateway run")
+                print_info("  For persistence:   tmux new -s hermes 'songshu gateway run'")
                 print_info("  To enable systemd: add systemd=true to /etc/wsl.conf, then 'wsl --shutdown'")
             elif is_termux():
                 from zhenguo_constants import display_zhenguo_home as _dhh
                 print_info("  Termux does not use systemd/launchd services.")
-                print_info("  Run in foreground: zhenguo gateway run")
-                print_info(f"  Or start it manually in the background (best effort): nohup zhenguo gateway run >{_dhh()}/logs/gateway.log 2>&1 &")
+                print_info("  Run in foreground: songshu gateway run")
+                print_info(f"  Or start it manually in the background (best effort): nohup songshu gateway run >{_dhh()}/logs/gateway.log 2>&1 &")
             else:
                 print_info("  Service install not supported on this platform.")
-                print_info("  Run in foreground: zhenguo gateway run")
+                print_info("  Run in foreground: songshu gateway run")
     else:
         print()
-        print_info("No platforms configured. Run 'zhenguo gateway setup' when ready.")
+        print_info("No platforms configured. Run 'songshu gateway setup' when ready.")
 
     print()
 
@@ -3998,7 +3998,7 @@ def gateway_command(args):
             print(f"  {line}")
         sys.exit(1)
     except SystemScopeRequiresRootError as e:
-        # The direct ``zhenguo gateway install|uninstall|start|stop|restart``
+        # The direct ``songshu gateway install|uninstall|start|stop|restart``
         # path lands here when the user typed a system-scope action without
         # sudo. Same exit code as before — just gives the wizard a way to
         # intercept the same condition with friendlier guidance before the
@@ -4032,13 +4032,13 @@ def _gateway_command_inner(args):
         run_as_user = getattr(args, 'run_as_user', None)
         if is_termux():
             print("Gateway service installation is not supported on Termux.")
-            print("Run manually: zhenguo gateway")
+            print("Run manually: songshu gateway")
             sys.exit(1)
         if supports_systemd_services():
             if is_wsl():
                 print_warning("WSL detected — systemd services may not survive WSL restarts.")
-                print_info("  Consider running in foreground instead: zhenguo gateway run")
-                print_info("  Or use tmux/screen for persistence: tmux new -s hermes 'zhenguo gateway run'")
+                print_info("  Consider running in foreground instead: songshu gateway run")
+                print_info("  Or use tmux/screen for persistence: tmux new -s hermes 'songshu gateway run'")
                 print()
             systemd_install(force=force, system=system, run_as_user=run_as_user)
         elif is_macos():
@@ -4051,13 +4051,13 @@ def _gateway_command_inner(args):
             print("Either enable systemd (add systemd=true to /etc/wsl.conf and restart WSL)")
             print("or run the gateway in foreground mode:")
             print()
-            print("  zhenguo gateway run                              # direct foreground")
-            print("  tmux new -s hermes 'zhenguo gateway run'         # persistent via tmux")
-            print("  nohup zhenguo gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
+            print("  songshu gateway run                              # direct foreground")
+            print("  tmux new -s hermes 'songshu gateway run'         # persistent via tmux")
+            print("  nohup songshu gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
             sys.exit(1)
         else:
             print("Service installation not supported on this platform.")
-            print("Run manually: zhenguo gateway run")
+            print("Run manually: songshu gateway run")
             sys.exit(1)
     
     elif subcmd == "uninstall":
@@ -4067,7 +4067,7 @@ def _gateway_command_inner(args):
         system = getattr(args, 'system', False)
         if is_termux():
             print("Gateway service uninstall is not supported on Termux because there is no managed service to remove.")
-            print("Stop manual runs with: zhenguo gateway stop")
+            print("Stop manual runs with: songshu gateway stop")
             sys.exit(1)
         if supports_systemd_services():
             systemd_uninstall(system=system)
@@ -4093,7 +4093,7 @@ def _gateway_command_inner(args):
 
         if is_termux():
             print("Gateway service start is not supported on Termux because there is no system service manager.")
-            print("Run manually: zhenguo gateway")
+            print("Run manually: songshu gateway")
             sys.exit(1)
         if supports_systemd_services():
             systemd_start(system=system)
@@ -4106,9 +4106,9 @@ def _gateway_command_inner(args):
             print("WSL detected but systemd is not available.")
             print("Run the gateway in foreground mode instead:")
             print()
-            print("  zhenguo gateway run                              # direct foreground")
-            print("  tmux new -s hermes 'zhenguo gateway run'         # persistent via tmux")
-            print("  nohup zhenguo gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
+            print("  songshu gateway run                              # direct foreground")
+            print("  tmux new -s hermes 'songshu gateway run'         # persistent via tmux")
+            print("  nohup songshu gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
             print()
             print("To enable systemd: add systemd=true to /etc/wsl.conf and run 'wsl --shutdown' from PowerShell.")
             sys.exit(1)
@@ -4272,14 +4272,14 @@ def _gateway_command_inner(args):
                     print(f"  Run:  sudo loginctl enable-linger {_username}")
                     print()
                     print("  Then restart the gateway:")
-                    print("    zhenguo gateway restart")
+                    print("    songshu gateway restart")
                     return
 
             if service_configured:
                 print()
                 print("✗ Gateway service restart failed.")
                 print("  The service definition exists, but the service manager did not recover it.")
-                print("  Fix the service, then retry: zhenguo gateway start")
+                print("  Fix the service, then retry: songshu gateway start")
                 sys.exit(1)
 
             # Manual restart: stop only this profile's gateway
@@ -4335,11 +4335,11 @@ def _gateway_command_inner(args):
                     print("  Use tmux or screen for persistence across terminal closes.")
                 elif is_windows():
                     print("To install as a Windows Scheduled Task (auto-start on login):")
-                    print("  zhenguo gateway install")
+                    print("  songshu gateway install")
                 else:
                     print("To install as a service:")
-                    print("  zhenguo gateway install")
-                    print("  sudo zhenguo gateway install --system")
+                    print("  songshu gateway install")
+                    print("  sudo songshu gateway install --system")
             else:
                 print("✗ Gateway is not running")
                 runtime_lines = _runtime_health_lines()
@@ -4350,17 +4350,17 @@ def _gateway_command_inner(args):
                         print(f"  {line}")
                 print()
                 print("To start:")
-                print("  zhenguo gateway run      # Run in foreground")
+                print("  songshu gateway run      # Run in foreground")
                 if is_termux():
-                    print("  nohup zhenguo gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # Best-effort background start")
+                    print("  nohup songshu gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # Best-effort background start")
                 elif is_wsl():
-                    print("  tmux new -s hermes 'zhenguo gateway run'         # persistent via tmux")
-                    print("  nohup zhenguo gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
+                    print("  tmux new -s hermes 'songshu gateway run'         # persistent via tmux")
+                    print("  nohup songshu gateway run > ~/.zhenguo/logs/gateway.log 2>&1 &  # background")
                 elif is_windows():
-                    print("  zhenguo gateway install  # Install as Windows Scheduled Task (auto-start on login)")
+                    print("  songshu gateway install  # Install as Windows Scheduled Task (auto-start on login)")
                 else:
-                    print("  zhenguo gateway install  # Install as user service")
-                    print("  sudo zhenguo gateway install --system  # Install as boot-time system service")
+                    print("  songshu gateway install  # Install as user service")
+                    print("  sudo songshu gateway install --system  # Install as boot-time system service")
 
         # Show other profiles' gateway status for multi-profile awareness
         _print_other_profiles_gateway_status()

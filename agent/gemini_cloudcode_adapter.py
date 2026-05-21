@@ -705,7 +705,7 @@ class GeminiCloudCodeClient:
             "Content-Type": "application/json",
             "Accept": "application/json",
             "Authorization": f"Bearer {access_token}",
-            "User-Agent": "zhenguo (gemini-cli-compat)",
+            "User-Agent": "songshu (gemini-cli-compat)",
             "X-Goog-Api-Client": "gl-python/hermes",
             "x-activity-request-id": str(uuid.uuid4()),
         }

@@ -1,5 +1,5 @@
 """
-Multi-provider authentication system for ZhenGuo.
+Multi-provider authentication system for Songshu.
 
 Supports OAuth device code flows and traditional API key providers
 (OpenRouter, custom endpoints). Auth state
@@ -471,7 +471,7 @@ def format_auth_error(error: Exception) -> str:
         return str(error)
 
     if error.relogin_required:
-        return f"{error} Run `zhenguo model` to re-authenticate."
+        return f"{error} Run `songshu model` to re-authenticate."
 
     if error.code == "subscription_required":
         return (
@@ -838,7 +838,7 @@ def read_credential_pool(provider_id: Optional[str] = None) -> Dict[str, Any]:
 
     Profile entries always win: the global fallback only applies per-provider
     when the profile has zero entries for that provider. Once the user runs
-    ``zhenguo auth add <provider>`` inside the profile, profile entries
+    ``songshu auth add <provider>`` inside the profile, profile entries
     fully shadow global for that provider on the next read.
 
     Writes always go to the profile (``write_credential_pool`` is unchanged).
@@ -1011,7 +1011,7 @@ def is_provider_explicitly_configured(provider_id: str) -> bool:
 
 def clear_provider_auth(provider_id: Optional[str] = None) -> bool:
     """
-    Clear auth state for a provider. Used by `zhenguo logout`.
+    Clear auth state for a provider. Used by `songshu logout`.
     If provider_id is None, clears the active provider.
     Returns True if something was cleared.
     """
@@ -1078,7 +1078,7 @@ def _get_config_hint_for_unknown_provider(provider_name: str) -> str:
         if not issues:
             return ""
 
-        lines = ["Config issue detected — run 'zhenguo doctor' for full diagnostics:"]
+        lines = ["Config issue detected — run 'songshu doctor' for full diagnostics:"]
         for ci in issues:
             prefix = "ERROR" if ci.severity == "error" else "WARNING"
             lines.append(f"  [{prefix}] {ci.message}")
@@ -1145,7 +1145,7 @@ def resolve_provider(
         if _config_hint:
             msg += f"\n\n{_config_hint}"
         else:
-            msg += " Check 'zhenguo model' for available providers, or run 'zhenguo doctor' to diagnose config issues."
+            msg += " Check 'songshu model' for available providers, or run 'songshu doctor' to diagnose config issues."
         raise AuthError(msg, code="invalid_provider")
 
     # Explicit one-off CLI creds target the generic custom endpoint.
@@ -1181,7 +1181,7 @@ def resolve_provider(
                 return pid
 
     raise AuthError(
-        "No inference provider configured. Run 'zhenguo model' to choose a "
+        "No inference provider configured. Run 'songshu model' to choose a "
         "provider and model, or set an API key (CUSTOM_API_KEY, "
         "OPENAI_API_KEY, etc.) in ~/.zhenguo/.env.",
         code="no_provider_configured",
@@ -1497,7 +1497,7 @@ def resolve_gemini_oauth_runtime_credentials(
 
 
 def get_gemini_oauth_auth_status() -> Dict[str, Any]:
-    """Return a status dict for `zhenguo auth list` / `zhenguo status`."""
+    """Return a status dict for `songshu auth list` / `songshu status`."""
     try:
         from agent.google_oauth import _credentials_path, load_credentials
     except ImportError:
@@ -1997,7 +1997,7 @@ def _refresh_spotify_oauth_state(
     refresh_token = str(state.get("refresh_token", "") or "").strip()
     if not refresh_token:
         raise AuthError(
-            "Spotify refresh token missing. Run `zhenguo auth spotify` again.",
+            "Spotify refresh token missing. Run `songshu auth spotify` again.",
             provider="spotify",
             code="spotify_refresh_token_missing",
             relogin_required=True,
@@ -2026,7 +2026,7 @@ def _refresh_spotify_oauth_state(
     if response.status_code >= 400:
         detail = response.text.strip()
         raise AuthError(
-            "Spotify token refresh failed. Run `zhenguo auth spotify` again."
+            "Spotify token refresh failed. Run `songshu auth spotify` again."
             + (f" Response: {detail}" if detail else ""),
             provider="spotify",
             code="spotify_refresh_failed",
@@ -2064,7 +2064,7 @@ def resolve_spotify_runtime_credentials(
         state = _load_provider_state(auth_store, "spotify")
         if not state:
             raise AuthError(
-                "Spotify is not authenticated. Run `zhenguo auth spotify` first.",
+                "Spotify is not authenticated. Run `songshu auth spotify` first.",
                 provider="spotify",
                 code="spotify_auth_missing",
                 relogin_required=True,
@@ -2081,7 +2081,7 @@ def resolve_spotify_runtime_credentials(
     access_token = str(state.get("access_token", "") or "").strip()
     if not access_token:
         raise AuthError(
-            "Spotify access token missing. Run `zhenguo auth spotify` again.",
+            "Spotify access token missing. Run `songshu auth spotify` again.",
             provider="spotify",
             code="spotify_access_token_missing",
             relogin_required=True,
@@ -2168,7 +2168,7 @@ def _spotify_interactive_setup(redirect_uri_hint: str) -> str:
         print(f"No Client ID entered. See {SPOTIFY_DOCS_URL} for the full guide.")
         raise SystemExit("Spotify setup cancelled: empty Client ID.")
 
-    # Persist so subsequent `zhenguo auth spotify` runs skip the wizard.
+    # Persist so subsequent `songshu auth spotify` runs skip the wizard.
     save_env_value("HERMES_SPOTIFY_CLIENT_ID", raw)
     # Only persist the redirect URI if it's non-default, to avoid pinning
     # users to a value the default might later change to.
@@ -2345,7 +2345,7 @@ def _read_codex_tokens(*, _lock: bool = True) -> Dict[str, Any]:
     state = _load_provider_state(auth_store, "openai-codex")
     if not state:
         raise AuthError(
-            "No Codex credentials stored. Run `zhenguo auth` to authenticate.",
+            "No Codex credentials stored. Run `songshu auth` to authenticate.",
             provider="openai-codex",
             code="codex_auth_missing",
             relogin_required=True,
@@ -2353,7 +2353,7 @@ def _read_codex_tokens(*, _lock: bool = True) -> Dict[str, Any]:
     tokens = state.get("tokens")
     if not isinstance(tokens, dict):
         raise AuthError(
-            "Codex auth state is missing tokens. Run `zhenguo auth` to re-authenticate.",
+            "Codex auth state is missing tokens. Run `songshu auth` to re-authenticate.",
             provider="openai-codex",
             code="codex_auth_invalid_shape",
             relogin_required=True,
@@ -2362,14 +2362,14 @@ def _read_codex_tokens(*, _lock: bool = True) -> Dict[str, Any]:
     refresh_token = tokens.get("refresh_token")
     if not isinstance(access_token, str) or not access_token.strip():
         raise AuthError(
-            "Codex auth is missing access_token. Run `zhenguo auth` to re-authenticate.",
+            "Codex auth is missing access_token. Run `songshu auth` to re-authenticate.",
             provider="openai-codex",
             code="codex_auth_missing_access_token",
             relogin_required=True,
         )
     if not isinstance(refresh_token, str) or not refresh_token.strip():
         raise AuthError(
-            "Codex auth is missing refresh_token. Run `zhenguo auth` to re-authenticate.",
+            "Codex auth is missing refresh_token. Run `songshu auth` to re-authenticate.",
             provider="openai-codex",
             code="codex_auth_missing_refresh_token",
             relogin_required=True,
@@ -2404,7 +2404,7 @@ def refresh_codex_oauth_pure(
     del access_token  # Access token is only used by callers to decide whether to refresh.
     if not isinstance(refresh_token, str) or not refresh_token.strip():
         raise AuthError(
-            "Codex auth is missing refresh_token. Run `zhenguo auth` to re-authenticate.",
+            "Codex auth is missing refresh_token. Run `songshu auth` to re-authenticate.",
             provider="openai-codex",
             code="codex_auth_missing_refresh_token",
             relogin_required=True,
@@ -2453,7 +2453,7 @@ def refresh_codex_oauth_pure(
                 "Codex refresh token was already consumed by another client "
                 "(e.g. Codex CLI or VS Code extension). "
                 "Run `codex` in your terminal to generate fresh tokens, "
-                "then run `zhenguo auth` to re-authenticate."
+                "then run `songshu auth` to re-authenticate."
             )
             relogin_required = True
         # A 401/403 from the token endpoint always means the refresh token
@@ -2611,7 +2611,7 @@ def _read_xai_oauth_tokens(*, _lock: bool = True) -> Dict[str, Any]:
     state = _load_provider_state(auth_store, "xai-oauth")
     if not state:
         raise AuthError(
-            "No xAI OAuth credentials stored. Select xAI Grok OAuth (SuperGrok Subscription) in `zhenguo model`.",
+            "No xAI OAuth credentials stored. Select xAI Grok OAuth (SuperGrok Subscription) in `songshu model`.",
             provider="xai-oauth",
             code="xai_auth_missing",
             relogin_required=True,
@@ -2619,7 +2619,7 @@ def _read_xai_oauth_tokens(*, _lock: bool = True) -> Dict[str, Any]:
     tokens = state.get("tokens")
     if not isinstance(tokens, dict):
         raise AuthError(
-            "xAI OAuth state is missing tokens. Re-authenticate with `zhenguo model`.",
+            "xAI OAuth state is missing tokens. Re-authenticate with `songshu model`.",
             provider="xai-oauth",
             code="xai_auth_invalid_shape",
             relogin_required=True,
@@ -2628,14 +2628,14 @@ def _read_xai_oauth_tokens(*, _lock: bool = True) -> Dict[str, Any]:
     refresh_token = str(tokens.get("refresh_token", "") or "").strip()
     if not access_token:
         raise AuthError(
-            "xAI OAuth state is missing access_token. Re-authenticate with `zhenguo model`.",
+            "xAI OAuth state is missing access_token. Re-authenticate with `songshu model`.",
             provider="xai-oauth",
             code="xai_auth_missing_access_token",
             relogin_required=True,
         )
     if not refresh_token:
         raise AuthError(
-            "xAI OAuth state is missing refresh_token. Re-authenticate with `zhenguo model`.",
+            "xAI OAuth state is missing refresh_token. Re-authenticate with `songshu model`.",
             provider="xai-oauth",
             code="xai_auth_missing_refresh_token",
             relogin_required=True,
@@ -2723,7 +2723,7 @@ def _xai_validate_oauth_endpoint(url: str, *, field: str) -> str:
             f"xAI OIDC discovery {field} host {host!r} is not on the xAI origin "
             f"(expected x.ai or a *.x.ai subdomain). Refusing to use a cached "
             f"endpoint that may have been substituted by a MITM during initial "
-            f"discovery; re-authenticate with `zhenguo model` to re-fetch.",
+            f"discovery; re-authenticate with `songshu model` to re-fetch.",
             provider="xai-oauth",
             code="xai_discovery_invalid",
         )
@@ -2789,7 +2789,7 @@ def refresh_xai_oauth_pure(
     del access_token
     if not isinstance(refresh_token, str) or not refresh_token.strip():
         raise AuthError(
-            "xAI OAuth is missing refresh_token. Re-authenticate with `zhenguo model`.",
+            "xAI OAuth is missing refresh_token. Re-authenticate with `songshu model`.",
             provider="xai-oauth",
             code="xai_auth_missing_refresh_token",
             relogin_required=True,
@@ -2799,7 +2799,7 @@ def refresh_xai_oauth_pure(
     # written by an older Hermes (or hand-edited) may carry a non-xAI
     # token_endpoint that would receive every future refresh_token in
     # plaintext if we trusted it blindly. Cheap suffix check; fast-fail
-    # with a clear error so the user can re-run `zhenguo model` to refetch.
+    # with a clear error so the user can re-run `songshu model` to refetch.
     _xai_validate_oauth_endpoint(endpoint, field="token_endpoint")
     timeout = httpx.Timeout(max(5.0, float(timeout_seconds)))
     with httpx.Client(timeout=timeout, headers={"Accept": "application/json"}) as client:
@@ -3084,11 +3084,11 @@ def _poll_for_token(
 def get_codex_auth_status() -> Dict[str, Any]:
     """Status snapshot for Codex auth.
     
-    Checks the credential pool first (where `zhenguo auth` stores credentials),
+    Checks the credential pool first (where `songshu auth` stores credentials),
     then falls back to the legacy provider state.
     """
-    # Check credential pool first — this is where `zhenguo auth` and
-    # `zhenguo model` store device_code tokens.
+    # Check credential pool first — this is where `songshu auth` and
+    # `songshu model` store device_code tokens.
     try:
         from agent.credential_pool import load_pool
         pool = load_pool("openai-codex")
@@ -3431,7 +3431,7 @@ def _should_reset_config_provider_on_logout(provider_id: Optional[str]) -> bool:
 def _logout_default_provider_from_config() -> Optional[str]:
     """Fallback logout target when auth.json has no active provider.
 
-    `zhenguo logout` historically keyed off auth.json.active_provider only.
+    `songshu logout` historically keyed off auth.json.active_provider only.
     That left users stuck when auth state had already been cleared but
     config.yaml still selected an OAuth provider such as openai-codex for the
     agent model: there was no active auth provider to target, so logout printed
@@ -3662,10 +3662,10 @@ def _save_model_choice(model_id: str) -> None:
 
 
 def login_command(args) -> None:
-    """Deprecated: use 'zhenguo model' or 'zhenguo setup' instead."""
-    print("The 'zhenguo login' command has been removed.")
-    print("Use 'zhenguo auth' to manage credentials,")
-    print("'zhenguo model' to select a provider, or 'zhenguo setup' for full setup.")
+    """Deprecated: use 'songshu model' or 'songshu setup' instead."""
+    print("The 'songshu login' command has been removed.")
+    print("Use 'songshu auth' to manage credentials,")
+    print("'songshu model' to select a provider, or 'songshu setup' for full setup.")
     raise SystemExit(0)
 
 
@@ -3851,7 +3851,7 @@ def _xai_oauth_loopback_login(
             nonce=nonce,
         )
 
-        print("Open this URL to authorize zhenguo with xAI:")
+        print("Open this URL to authorize songshu with xAI:")
         print(authorize_url)
         print()
         print(f"Waiting for callback on {redirect_uri}")
@@ -4423,7 +4423,7 @@ def resolve_minimax_oauth_runtime_credentials(
     state = get_provider_auth_state("minimax-oauth")
     if not state or not state.get("access_token"):
         raise AuthError(
-            "Not logged into MiniMax OAuth. Run `zhenguo model` and select "
+            "Not logged into MiniMax OAuth. Run `songshu model` and select "
             "MiniMax (OAuth).",
             provider="minimax-oauth", code="not_logged_in", relogin_required=True,
         )
@@ -4492,7 +4492,7 @@ def logout_command(args) -> None:
             _reset_config_provider()
         print(f"Logged out of {provider_name}.")
         if should_reset_config:
-            print("Run `zhenguo model` or configure an API key to use Hermes.")
+            print("Run `songshu model` or configure an API key to use Hermes.")
         else:
             print("Model provider configuration was unchanged.")
     else:

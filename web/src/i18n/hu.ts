@@ -266,7 +266,7 @@ export const hu: Translations = {
     enableRuntime: "Engedélyezés",
     forceReinstall: "Kényszerített újratelepítés (a meglévő mappa előbb törlődik)",
     headline:
-      "ZhenGuo-bővítmények felfedezése, telepítése, engedélyezése és frissítése (a `zhenguo plugins` paritás).",
+      "ZhenGuo-bővítmények felfedezése, telepítése, engedélyezése és frissítése (a `songshu plugins` paritás).",
     identifierLabel: "Git URL vagy owner/repo",
     inactive: "inaktív",
     installBtn: "Telepítés Gitből",

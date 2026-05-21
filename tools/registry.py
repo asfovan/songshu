@@ -1,4 +1,4 @@
-"""Central registry for all zhenguo tools.
+"""Central registry for all songshu tools.
 
 Each tool file calls ``registry.register()`` at module level to declare its
 schema, handler, toolset membership, and availability check.  ``model_tools.py``

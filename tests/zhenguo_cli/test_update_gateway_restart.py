@@ -341,7 +341,7 @@ class TestCmdUpdateLaunchdRestart:
         self, mock_run, _mock_which, mock_args, capsys, tmp_path, monkeypatch,
     ):
         """When launchd is running the gateway, update should print
-        'auto-restart via launchd' instead of 'Restart it with: zhenguo gateway run'."""
+        'auto-restart via launchd' instead of 'Restart it with: songshu gateway run'."""
         # Create a fake launchd plist so is_macos + plist.exists() passes
         plist_path = tmp_path / "ai.zhenguo.gateway.plist"
         plist_path.write_text("<plist/>")
@@ -365,7 +365,7 @@ class TestCmdUpdateLaunchdRestart:
 
         captured = capsys.readouterr().out
         assert "Restarted" in captured
-        assert "Restart manually: zhenguo gateway run" not in captured
+        assert "Restart manually: songshu gateway run" not in captured
         mock_launchd_restart.assert_called_once_with()
 
     @patch("shutil.which", return_value=None)
@@ -394,7 +394,7 @@ class TestCmdUpdateLaunchdRestart:
             cmd_update(mock_args)
 
         captured = capsys.readouterr().out
-        assert "Restart manually: zhenguo gateway run" in captured
+        assert "Restart manually: songshu gateway run" in captured
 
     @patch("shutil.which", return_value=None)
     @patch("subprocess.run")
@@ -438,7 +438,7 @@ class TestCmdUpdateLaunchdRestart:
         # Graceful drain succeeded — no SIGTERM fallback needed.
         kill.assert_not_called()
         assert "Restarting manual gateway profile(s): coder" in captured
-        assert "Restart manually: zhenguo gateway run" not in captured
+        assert "Restart manually: songshu gateway run" not in captured
 
     @patch("shutil.which", return_value=None)
     @patch("subprocess.run")
@@ -1289,7 +1289,7 @@ class TestCmdUpdateResetFailedBeforeRestart:
     earlier auto-restart crashes (CHDIR, OOM, filesystem race) doesn't
     permanently strand the unit.
 
-    Mirrors the recovery pattern `zhenguo gateway restart` (systemd_restart)
+    Mirrors the recovery pattern `songshu gateway restart` (systemd_restart)
     adopted in PR #20949.  Without this, users hit "gateway never comes
     back after update" until they manually run `systemctl reset-failed`.
     """

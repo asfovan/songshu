@@ -1,20 +1,20 @@
-"""`zhenguo checkpoints` CLI subcommand.
+"""`songshu checkpoints` CLI subcommand.
 
 Gives users direct visibility and control over the filesystem checkpoint
 store at ``~/.zhenguo/checkpoints/``.  Actions:
 
-    zhenguo checkpoints               # same as `status`
-    zhenguo checkpoints status        # total size, project count, breakdown
-    zhenguo checkpoints list          # per-project checkpoint counts + workdir
-    zhenguo checkpoints prune [opts]  # force a sweep (ignores the 24h marker)
-    zhenguo checkpoints clear [-f]    # nuke the entire base (asks first)
-    zhenguo checkpoints clear-legacy  # delete just the legacy-* archives
+    songshu checkpoints               # same as `status`
+    songshu checkpoints status        # total size, project count, breakdown
+    songshu checkpoints list          # per-project checkpoint counts + workdir
+    songshu checkpoints prune [opts]  # force a sweep (ignores the 24h marker)
+    songshu checkpoints clear [-f]    # nuke the entire base (asks first)
+    songshu checkpoints clear-legacy  # delete just the legacy-* archives
 
 Examples::
 
-    zhenguo checkpoints
-    zhenguo checkpoints prune --retention-days 3 --max-size-mb 200
-    zhenguo checkpoints clear -f
+    songshu checkpoints
+    songshu checkpoints prune --retention-days 3 --max-size-mb 200
+    songshu checkpoints clear -f
 
 None of these require the agent to be running.  Safe to call any time.
 """
@@ -99,7 +99,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         for arch in sorted(legacy, key=lambda a: a.get("mtime", 0), reverse=True):
             print(f"  {arch['name']:<40}  {_fmt_bytes(arch['size_bytes']):>10}")
         print()
-        print("Clear with: zhenguo checkpoints clear-legacy")
+        print("Clear with: songshu checkpoints clear-legacy")
     return 0
 
 
@@ -195,8 +195,8 @@ def cmd_clear_legacy(args: argparse.Namespace) -> int:
 
 
 def register_cli(parser: argparse.ArgumentParser) -> None:
-    """Wire subcommands onto the ``zhenguo checkpoints`` parser."""
-    parser.set_defaults(func=cmd_status)  # bare `zhenguo checkpoints` → status
+    """Wire subcommands onto the ``songshu checkpoints`` parser."""
+    parser.set_defaults(func=cmd_status)  # bare `songshu checkpoints` → status
     subs = parser.add_subparsers(dest="checkpoints_command", metavar="COMMAND")
 
     p_status = subs.add_parser(

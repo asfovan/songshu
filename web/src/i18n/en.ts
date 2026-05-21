@@ -280,7 +280,7 @@ export const en: Translations = {
     enableRuntime: "Enable",
     forceReinstall: "Force reinstall (delete existing folder first)",
     headline:
-      "Discover, install, enable, and update ZhenGuo plugins (`zhenguo plugins` parity).",
+      "Discover, install, enable, and update ZhenGuo plugins (`songshu plugins` parity).",
     identifierLabel: "Git URL or owner/repo",
     inactive: "inactive",
     installBtn: "Install from Git",

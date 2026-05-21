@@ -1,4 +1,4 @@
-"""Tests for the top-level `./zhenguo` launcher script."""
+"""Tests for the top-level `./songshu` launcher script."""
 
 import runpy
 import sys
@@ -7,8 +7,8 @@ from pathlib import Path
 
 
 def test_launcher_delegates_to_argparse_entrypoint(monkeypatch):
-    """`./zhenguo` should use `zhenguo_cli.main`, not the legacy Fire wrapper."""
-    launcher_path = Path(__file__).resolve().parents[2] / "zhenguo"
+    """`./songshu` should use `zhenguo_cli.main`, not the legacy Fire wrapper."""
+    launcher_path = Path(__file__).resolve().parents[2] / "songshu"
     called = []
 
     fake_main_module = types.ModuleType("zhenguo_cli.main")

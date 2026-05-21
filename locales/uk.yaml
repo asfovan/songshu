@@ -1,4 +1,4 @@
-# Каталог статичних повідомлень ZhenGuo -- Українська
+# Каталог статичних повідомлень Songshu -- Українська
 # See locales/en.yaml for the source of truth; keep keys in sync.
 
 approval:
@@ -98,7 +98,7 @@ gateway:
     header:                "**Звіт налагодження завантажено:**"
     auto_delete:           "⏱ Вставки автоматично видаляться через 6 годин."
     full_logs_hint:        "Щоб завантажити повні журнали, використайте `hermes debug share` з CLI."
-    share_hint:            "Поділіться цими посиланнями з командою ZhenGuo для отримання підтримки."
+    share_hint:            "Поділіться цими посиланнями з командою Songshu для отримання підтримки."
 
   deny:
     stale:                 "❌ Команду відхилено (схвалення застаріло)."
@@ -135,7 +135,7 @@ gateway:
     set:                   "⊙ Ціль встановлено (бюджет {budget} ходів): {goal}\nЯ продовжуватиму працювати, доки ціль не буде досягнута, ви її не призупините/очистите, або бюджет не вичерпається.\nКерування: /goal status · /goal pause · /goal resume · /goal clear"
 
   help:
-    header:                "📖 **Команди ZhenGuo**\n"
+    header:                "📖 **Команди Songshu**\n"
     skill_header:          "\n⚡ **Команди навичок** ({count} активних):"
     more_use_commands:     "\n... і ще {count}. Використайте `/commands` для повного списку зі сторінками."
 
@@ -246,7 +246,7 @@ gateway:
     success:               "✅ Головний канал встановлено на **{name}** (ID: {chat_id}).\nCron-завдання та міжплатформні повідомлення доставлятимуться сюди."
 
   status:
-    header:                "📊 **Стан ZhenGuo Gateway**"
+    header:                "📊 **Стан Songshu Gateway**"
     session_id:            "**ID сесії:** `{session_id}`"
     title:                 "**Назва:** {title}"
     created:               "**Створено:** {timestamp}"
@@ -281,7 +281,7 @@ gateway:
     topics_user_disallowed:  "Telegram topics увімкнено, але користувачам не дозволено створювати topics.\n\nВідкрийте @BotFather → виберіть свого бота → Bot Settings → Threads Settings, потім вимкніть 'Disallow users to create new threads'.\n\nПотім надішліть /topic знову."
     enable_failed:           "Не вдалося ввімкнути режим Telegram topic: {error}"
     bound_status:            "Цей topic пов'язано з:\nСесія: {label}\nID: {session_id}\n\nВикористовуйте /new, щоб замінити цей topic новою сесією.\nДля паралельної роботи відкрийте All Messages і надішліть там повідомлення, щоб створити інший topic."
-    thread_ready:            "Багатосесійні Telegram topics увімкнено.\n\nЦей topic використовуватиметься як незалежна сесія ZhenGuo. Використовуйте /new, щоб замінити поточну сесію цього topic. Для паралельної роботи відкрийте All Messages і надішліть там повідомлення, щоб створити інший topic."
+    thread_ready:            "Багатосесійні Telegram topics увімкнено.\n\nЦей topic використовуватиметься як незалежна сесія Songshu. Використовуйте /new, щоб замінити поточну сесію цього topic. Для паралельної роботи відкрийте All Messages і надішліть там повідомлення, щоб створити інший topic."
     untitled_session:        "Сесія без назви"
 
   undo:
@@ -289,11 +289,11 @@ gateway:
     removed:               "↩️ Скасовано {count} повідомлень.\nВидалено: «{preview}»"
 
   update:
-    platform_not_messaging:  "✗ /update доступний лише на платформах обміну повідомленнями. Виконайте `zhenguo update` у терміналі."
+    platform_not_messaging:  "✗ /update доступний лише на платформах обміну повідомленнями. Виконайте `songshu update` у терміналі."
     not_git_repo:            "✗ Не git-репозиторій — оновлення неможливе."
-    zhenguo_cmd_not_found:    "✗ Не вдалося знайти команду `zhenguo`. ZhenGuo запущено, але команда оновлення не знайшла виконуваний файл у PATH або через поточний інтерпретатор Python. Спробуйте виконати `zhenguo update` вручну у вашому терміналі."
+    songshu_cmd_not_found:    "✗ Не вдалося знайти команду `songshu`. Songshu запущено, але команда оновлення не знайшла виконуваний файл у PATH або через поточний інтерпретатор Python. Спробуйте виконати `songshu update` вручну у вашому терміналі."
     start_failed:            "✗ Не вдалося запустити оновлення: {error}"
-    starting:                "⚕ Запуск оновлення ZhenGuo… Я транслюватиму прогрес сюди."
+    starting:                "⚕ Запуск оновлення Songshu… Я транслюватиму прогрес сюди."
 
   usage:
     rate_limits:              "⏱️ **Обмеження швидкості:** {state}"

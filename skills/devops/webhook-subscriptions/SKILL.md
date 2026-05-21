@@ -10,20 +10,20 @@ metadata:
 
 # Webhook Subscriptions
 
-Create dynamic webhook subscriptions so external services (GitHub, GitLab, Stripe, CI/CD, IoT sensors, monitoring tools) can trigger zhenguo agent runs by POSTing events to a URL.
+Create dynamic webhook subscriptions so external services (GitHub, GitLab, Stripe, CI/CD, IoT sensors, monitoring tools) can trigger songshu agent runs by POSTing events to a URL.
 
 ## Setup (Required First)
 
 The webhook platform must be enabled before subscriptions can be created. Check with:
 ```bash
-zhenguo webhook list
+songshu webhook list
 ```
 
 If it says "Webhook platform is not enabled", set it up:
 
 ### Option 1: Setup wizard
 ```bash
-zhenguo gateway setup
+songshu gateway setup
 ```
 Follow the prompts to enable webhooks, set the port, and set a global HMAC secret.
 
@@ -49,7 +49,7 @@ WEBHOOK_SECRET=generate-a-strong-secret-here
 
 After configuration, start (or restart) the gateway:
 ```bash
-zhenguo gateway run
+songshu gateway run
 # Or if using systemd:
 systemctl --user restart zhenguo-gateway
 ```
@@ -61,11 +61,11 @@ curl http://localhost:8644/health
 
 ## Commands
 
-All management is via the `zhenguo webhook` CLI command:
+All management is via the `songshu webhook` CLI command:
 
 ### Create a subscription
 ```bash
-zhenguo webhook subscribe <name> \
+songshu webhook subscribe <name> \
   --prompt "Prompt template with {payload.fields}" \
   --events "event1,event2" \
   --description "What this does" \
@@ -79,18 +79,18 @@ Returns the webhook URL and HMAC secret. The user configures their service to PO
 
 ### List subscriptions
 ```bash
-zhenguo webhook list
+songshu webhook list
 ```
 
 ### Remove a subscription
 ```bash
-zhenguo webhook remove <name>
+songshu webhook remove <name>
 ```
 
 ### Test a subscription
 ```bash
-zhenguo webhook test <name>
-zhenguo webhook test <name> --payload '{"key": "value"}'
+songshu webhook test <name>
+songshu webhook test <name> --payload '{"key": "value"}'
 ```
 
 ## Prompt Templates
@@ -108,7 +108,7 @@ If no prompt is specified, the full JSON payload is dumped into the agent prompt
 
 ### GitHub: new issues
 ```bash
-zhenguo webhook subscribe github-issues \
+songshu webhook subscribe github-issues \
   --events "issues" \
   --prompt "New GitHub issue #{issue.number}: {issue.title}\n\nAction: {action}\nAuthor: {issue.user.login}\nBody:\n{issue.body}\n\nPlease triage this issue." \
   --deliver telegram \
@@ -123,7 +123,7 @@ Then in GitHub repo Settings → Webhooks → Add webhook:
 
 ### GitHub: PR reviews
 ```bash
-zhenguo webhook subscribe github-prs \
+songshu webhook subscribe github-prs \
   --events "pull_request" \
   --prompt "PR #{pull_request.number} {action}: {pull_request.title}\nBy: {pull_request.user.login}\nBranch: {pull_request.head.ref}\n\n{pull_request.body}" \
   --skills "github-code-review" \
@@ -132,7 +132,7 @@ zhenguo webhook subscribe github-prs \
 
 ### Stripe: payment events
 ```bash
-zhenguo webhook subscribe stripe-payments \
+songshu webhook subscribe stripe-payments \
   --events "payment_intent.succeeded,payment_intent.payment_failed" \
   --prompt "Payment {data.object.status}: {data.object.amount} cents from {data.object.receipt_email}" \
   --deliver telegram \
@@ -141,7 +141,7 @@ zhenguo webhook subscribe stripe-payments \
 
 ### CI/CD: build notifications
 ```bash
-zhenguo webhook subscribe ci-builds \
+songshu webhook subscribe ci-builds \
   --events "pipeline" \
   --prompt "Build {object_attributes.status} on {project.name} branch {object_attributes.ref}\nCommit: {commit.message}" \
   --deliver discord \
@@ -150,7 +150,7 @@ zhenguo webhook subscribe ci-builds \
 
 ### Generic monitoring alert
 ```bash
-zhenguo webhook subscribe alerts \
+songshu webhook subscribe alerts \
   --prompt "Alert: {alert.name}\nSeverity: {alert.severity}\nMessage: {alert.message}\n\nPlease investigate and suggest remediation." \
   --deliver origin
 ```
@@ -166,7 +166,7 @@ Use this for:
 - Any webhook where an LLM round trip would be wasted effort
 
 ```bash
-zhenguo webhook subscribe antenna-matches \
+songshu webhook subscribe antenna-matches \
   --deliver telegram \
   --deliver-chat-id "123456789" \
   --deliver-only \
@@ -187,7 +187,7 @@ Requires `--deliver` to be a real target (telegram, discord, slack, github_comme
 
 ## How It Works
 
-1. `zhenguo webhook subscribe` writes to `~/.zhenguo/webhook_subscriptions.json`
+1. `songshu webhook subscribe` writes to `~/.zhenguo/webhook_subscriptions.json`
 2. The webhook adapter hot-reloads this file on each incoming request (mtime-gated, negligible overhead)
 3. When a POST arrives matching a route, the adapter formats the prompt and triggers an agent run
 4. The agent's response is delivered to the configured target (Telegram, Discord, GitHub comment, etc.)
@@ -199,6 +199,6 @@ If webhooks aren't working:
 1. **Is the gateway running?** Check with `systemctl --user status zhenguo-gateway` or `ps aux | grep gateway`
 2. **Is the webhook server listening?** `curl http://localhost:8644/health` should return `{"status": "ok"}`
 3. **Check gateway logs:** `grep webhook ~/.zhenguo/logs/gateway.log | tail -20`
-4. **Signature mismatch?** Verify the secret in your service matches the one from `zhenguo webhook list`. GitHub sends `X-Hub-Signature-256`, GitLab sends `X-Gitlab-Token`.
+4. **Signature mismatch?** Verify the secret in your service matches the one from `songshu webhook list`. GitHub sends `X-Hub-Signature-256`, GitLab sends `X-Gitlab-Token`.
 5. **Firewall/NAT?** The webhook URL must be reachable from the service. For local development, use a tunnel (ngrok, cloudflared).
-6. **Wrong event type?** Check `--events` filter matches what the service sends. Use `zhenguo webhook test <name>` to verify the route works.
+6. **Wrong event type?** Check `--events` filter matches what the service sends. Use `songshu webhook test <name>` to verify the route works.

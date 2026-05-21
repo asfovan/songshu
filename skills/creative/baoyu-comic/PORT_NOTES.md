@@ -23,7 +23,7 @@ Ported from [JimLiu/baoyu-skills](https://github.com/JimLiu/baoyu-skills) v1.56.
   - `first-time-setup.md` — blocking first-time setup flow for EXTEND.md
   - `preferences-schema.md` — EXTEND.md YAML schema
   - `watermark-guide.md` — watermark config (tied to EXTEND.md)
-- **`scripts/` directory** (removed entirely): upstream's `merge-to-pdf.ts` depended on `pdf-lib`, which is not declared anywhere in the zhenguo repo. Rather than add a new dependency, the port drops PDF assembly and delivers per-page PNGs.
+- **`scripts/` directory** (removed entirely): upstream's `merge-to-pdf.ts` depended on `pdf-lib`, which is not declared anywhere in the songshu repo. Rather than add a new dependency, the port drops PDF assembly and delivers per-page PNGs.
 - **Workflow Step 8 (Merge to PDF)** removed from `workflow.md`; Step 9 (Completion report) renumbered to Step 8.
 - **Workflow Step 1.1** — "Load Preferences (EXTEND.md)" section removed from `workflow.md`; steps 1.2/1.3 renumbered to 1.1/1.2.
 - **Generic "User Input Tools" and "Image Generation Tools" preambles** — SKILL.md no longer lists fallback rules for multiple possible tools; it references `clarify` and `image_generate` directly.

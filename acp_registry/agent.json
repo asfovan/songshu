@@ -1,16 +1,16 @@
 {
-  "id": "zhenguo",
-  "name": "ZhenGuo",
+  "id": "songshu",
+  "name": "Songshu",
   "version": "0.13.0",
-  "description": "Self-improving open-source AI agent by Nous Research with ACP editor integration, persistent memory, skills, and rich tool support.",
+  "description": "Self-improving open-source AI agent by ZhenGuo.ai with ACP editor integration, persistent memory, skills, and rich tool support.",
   "repository": "https://github.com/<your-org>/zhenguo",
   "website": "https://github.com/<your-org>/zhenguo",
-  "authors": ["Nous Research"],
+  "authors": ["ZhenGuo.ai"],
   "license": "MIT",
   "distribution": {
     "uvx": {
-      "package": "zhenguo[acp]==0.13.0",
-      "args": ["zhenguo-acp"]
+      "package": "songshu[acp]==0.13.0",
+      "args": ["songshu-acp"]
     }
   }
 }

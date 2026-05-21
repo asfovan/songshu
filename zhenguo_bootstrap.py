@@ -13,8 +13,8 @@ Python on Windows has two long-standing text-encoding footguns:
    cp1252 defaults and hits the same UnicodeEncodeError.
 
 This module fixes both on Windows *only* — POSIX is untouched.  It
-should be imported at the very top of every ZhenGuo entry point
-(``zhenguo``, ``zhenguo-agent``, ``zhenguo-acp``, ``python -m gateway.run``,
+should be imported at the very top of every Songshu entry point
+(``songshu``, ``songshu-agent``, ``songshu-acp``, ``python -m gateway.run``,
 ``batch_runner.py``, ``cron/scheduler.py``) before any other imports
 that might do file I/O or print to stdout.
 

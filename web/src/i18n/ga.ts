@@ -266,7 +266,7 @@ export const ga: Translations = {
     enableRuntime: "Cumasaigh",
     forceReinstall: "Cuir iallach ar athshuiteáil (scrios an fillteán atá ann ar dtús)",
     headline:
-      "Faigh, suiteáil, cumasaigh agus nuashonraigh plugins ZhenGuo (paireacht le `zhenguo plugins`).",
+      "Faigh, suiteáil, cumasaigh agus nuashonraigh plugins ZhenGuo (paireacht le `songshu plugins`).",
     identifierLabel: "URL Git nó owner/repo",
     inactive: "neamhghníomhach",
     installBtn: "Suiteáil ó Git",

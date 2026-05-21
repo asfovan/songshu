@@ -46,7 +46,7 @@ def cron_list(show_all: bool = False):
 
     if not jobs:
         print(color("No scheduled jobs.", Colors.DIM))
-        print(color("Create one with 'zhenguo cron create ...' or the /cron command in chat.", Colors.DIM))
+        print(color("Create one with 'songshu cron create ...' or the /cron command in chat.", Colors.DIM))
         return
 
     print()
@@ -118,8 +118,8 @@ def cron_list(show_all: bool = False):
     from zhenguo_cli.gateway import find_gateway_pids
     if not find_gateway_pids():
         print(color("  ⚠  Gateway is not running — jobs won't fire automatically.", Colors.YELLOW))
-        print(color("     Start it with: zhenguo gateway install", Colors.DIM))
-        print(color("                    sudo zhenguo gateway install --system  # Linux servers", Colors.DIM))
+        print(color("     Start it with: songshu gateway install", Colors.DIM))
+        print(color("                    sudo songshu gateway install --system  # Linux servers", Colors.DIM))
         print()
 
 
@@ -144,9 +144,9 @@ def cron_status():
         print(color("✗ Gateway is not running — cron jobs will NOT fire", Colors.RED))
         print()
         print("  To enable automatic execution:")
-        print("    zhenguo gateway install    # Install as a user service")
-        print("    sudo zhenguo gateway install --system  # Linux servers: boot-time system service")
-        print("    zhenguo gateway            # Or run in foreground")
+        print("    songshu gateway install    # Install as a user service")
+        print("    sudo songshu gateway install --system  # Linux servers: boot-time system service")
+        print("    songshu gateway            # Or run in foreground")
 
     print()
 
@@ -309,5 +309,5 @@ def cron_command(args):
         return _job_action("remove", args.job_id, "Removed")
 
     print(f"Unknown cron command: {subcmd}")
-    print("Usage: zhenguo cron [list|create|edit|pause|resume|run|remove|status|tick]")
+    print("Usage: songshu cron [list|create|edit|pause|resume|run|remove|status|tick]")
     sys.exit(1)

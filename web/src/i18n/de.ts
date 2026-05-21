@@ -266,7 +266,7 @@ export const de: Translations = {
     enableRuntime: "Aktivieren",
     forceReinstall: "Neuinstallation erzwingen (bestehenden Ordner zuerst löschen)",
     headline:
-      "ZhenGuo-Plugins entdecken, installieren, aktivieren und aktualisieren (entspricht `zhenguo plugins`).",
+      "ZhenGuo-Plugins entdecken, installieren, aktivieren und aktualisieren (entspricht `songshu plugins`).",
     identifierLabel: "Git-URL oder owner/repo",
     inactive: "inaktiv",
     installBtn: "Aus Git installieren",

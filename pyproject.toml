@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "zhenguo"
+name = "songshu"
 version = "0.13.0"
-description = "ZhenGuo always-on LLM agent platform"
+description = "Songshu always-on LLM agent platform — a ZhenGuo.ai product"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Nous Research" }]
@@ -25,7 +25,7 @@ dependencies = [
   # `uv lock` so the transitive resolution stays consistent. Don't
   # introduce ranges back without a written justification.
   #
-  # Scope rule: only packages used by EVERY zhenguo session belong here.
+  # Scope rule: only packages used by EVERY songshu session belong here.
   # Anything that's provider-specific (`anthropic`, `firecrawl-py`,
   # `exa-py`, `fal-client`, `edge-tts`, `parallel-web`) belongs in an
   # extra and gets lazy-installed via `tools/lazy_deps.py` when the
@@ -67,7 +67,7 @@ dependencies = [
 # OpenRouter or other aggregators).
 anthropic = ["anthropic==0.86.0"]
 # Web search backends — each only loaded when the user picks it as their
-# search provider (configured via `zhenguo tools` or config.yaml).
+# search provider (configured via `songshu tools` or config.yaml).
 exa = ["exa-py==2.10.2"]
 firecrawl = ["firecrawl-py==4.17.0"]
 parallel-web = ["parallel-web==0.4.2"]
@@ -100,7 +100,7 @@ honcho = ["honcho-ai==2.0.1"]
 mcp = ["mcp==1.26.0"]
 homeassistant = ["aiohttp==3.13.3"]
 # Computer use — macOS background desktop control via cua-driver (MCP stdio).
-# The cua-driver binary itself is installed via `zhenguo tools` post-setup
+# The cua-driver binary itself is installed via `songshu tools` post-setup
 # (curl install script); this extra just pins the MCP client used to talk
 # to it, which is already provided by the `mcp` extra.
 computer-use = ["mcp==1.26.0"]
@@ -125,22 +125,22 @@ bedrock = ["boto3==1.42.89"]
 termux = [
   # Baseline Android / Termux path for reliable fresh installs.
   "python-telegram-bot[webhooks]==22.6",
-  "zhenguo[cron]",
-  "zhenguo[cli]",
-  "zhenguo[pty]",
-  "zhenguo[mcp]",
-  "zhenguo[honcho]",
-  "zhenguo[acp]",
+  "songshu[cron]",
+  "songshu[cli]",
+  "songshu[pty]",
+  "songshu[mcp]",
+  "songshu[honcho]",
+  "songshu[acp]",
 ]
 termux-all = [
   # Best-effort "install all" profile for Termux. Same policy as [all]:
   # only includes extras that aren't covered by `tools/lazy_deps.py`.
   # Backends like telegram/feishu/honcho lazy-install at
   # first use, so they're no longer eager-installed here.
-  "zhenguo[termux]",
-  "zhenguo[google]",
-  "zhenguo[homeassistant]",
-  "zhenguo[web]",
+  "songshu[termux]",
+  "songshu[google]",
+  "songshu[homeassistant]",
+  "songshu[web]",
 ]
 feishu = ["lark-oapi==1.5.3", "qrcode==7.4.2"]
 google = [
@@ -159,7 +159,7 @@ youtube = [
   # at first invocation with ModuleNotFoundError (issue #22243).
   "youtube-transcript-api==1.2.4",
 ]
-# `zhenguo dashboard` (localhost SPA + API).  Not in core to keep the default install lean.
+# `songshu dashboard` (localhost SPA + API).  Not in core to keep the default install lean.
 web = ["fastapi==0.133.1", "uvicorn[standard]==0.41.0"]
 all = [
   # Policy (2026-05-12): `[all]` includes only extras that genuinely
@@ -175,22 +175,22 @@ all = [
   #   anthropic, exa, firecrawl, parallel-web, fal, edge-tts,
   #   modal, daytona, vercel, messaging, honcho, voice (faster-whisper),
   #   feishu, bedrock, tts-premium (elevenlabs)
-  "zhenguo[cron]",
-  "zhenguo[cli]",
-  "zhenguo[dev]",
-  "zhenguo[pty]",
-  "zhenguo[mcp]",
-  "zhenguo[homeassistant]",
-  "zhenguo[acp]",
-  "zhenguo[google]",
-  "zhenguo[web]",
-  "zhenguo[youtube]",
+  "songshu[cron]",
+  "songshu[cli]",
+  "songshu[dev]",
+  "songshu[pty]",
+  "songshu[mcp]",
+  "songshu[homeassistant]",
+  "songshu[acp]",
+  "songshu[google]",
+  "songshu[web]",
+  "songshu[youtube]",
 ]
 
 [project.scripts]
-zhenguo = "zhenguo_cli.main:main"
-zhenguo-agent = "run_agent:main"
-zhenguo-acp = "acp_adapter.entry:main"
+songshu = "zhenguo_cli.main:main"
+songshu-agent = "run_agent:main"
+songshu-acp = "acp_adapter.entry:main"
 
 [tool.setuptools]
 py-modules = ["run_agent", "model_tools", "toolsets", "batch_runner", "trajectory_compressor", "toolset_distributions", "cli", "zhenguo_bootstrap", "zhenguo_constants", "zhenguo_state", "zhenguo_time", "zhenguo_logging", "utils"]

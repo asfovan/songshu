@@ -88,11 +88,11 @@ def _find_git_root(start: Path) -> Optional[Path]:
     return None
 
 
-_HERMES_MD_NAMES = (".zhenguo.md", "HERMES.md")
+_SONGSHU_MD_NAMES = (".songshu.md",)
 
 
-def _find_hermes_md(cwd: Path) -> Optional[Path]:
-    """Discover the nearest ``.zhenguo.md`` or ``HERMES.md``.
+def _find_songshu_md(cwd: Path) -> Optional[Path]:
+    """Discover the nearest ``.songshu.md``.
 
     Search order: *cwd* first, then each parent directory up to (and
     including) the git repository root.  Returns the first match, or
@@ -102,7 +102,7 @@ def _find_hermes_md(cwd: Path) -> Optional[Path]:
     current = cwd.resolve()
 
     for directory in [current, *current.parents]:
-        for name in _HERMES_MD_NAMES:
+        for name in _SONGSHU_MD_NAMES:
             candidate = directory / name
             if candidate.is_file():
                 return candidate
@@ -134,7 +134,7 @@ def _strip_yaml_frontmatter(content: str) -> str:
 # =========================================================================
 
 DEFAULT_AGENT_IDENTITY = (
-    "You are zhenguo, an intelligent always-on AI assistant. "
+    "You are Songshu, an intelligent always-on AI assistant by ZhenGuo.ai. "
     "You are helpful, knowledgeable, and direct. You assist users with a wide "
     "range of tasks including answering questions, writing and editing code, "
     "analyzing information, creative work, and executing actions via your tools. "
@@ -144,7 +144,7 @@ DEFAULT_AGENT_IDENTITY = (
 )
 
 ZHENGUO_AGENT_HELP_GUIDANCE = (
-    "If the user asks about configuring, setting up, or using zhenguo "
+    "If the user asks about configuring, setting up, or using songshu "
     "itself, load the `zhenguo-agent` skill with skill_view(name='zhenguo-agent') "
     "before answering. Docs: https://github.com/asfovan/zhenguo"
 )
@@ -1211,10 +1211,10 @@ def build_skills_system_prompt(
             "for tasks like code review, planning, and testing — load them even for tasks you "
             "already know how to do, because the skill defines how it should be done here.\n"
             "Whenever the user asks you to configure, set up, install, enable, disable, modify, "
-            "or troubleshoot zhenguo itself — its CLI, config, models, providers, tools, "
+            "or troubleshoot songshu itself — its CLI, config, models, providers, tools, "
             "skills, voice, gateway, plugins, or any feature — load the `zhenguo-agent` skill "
-            "first. It has the actual commands (e.g. `zhenguo config set ...`, `zhenguo tools`, "
-            "`zhenguo setup`) so you don't have to guess or invent workarounds.\n"
+            "first. It has the actual commands (e.g. `songshu config set ...`, `songshu tools`, "
+            "`songshu setup`) so you don't have to guess or invent workarounds.\n"
             "If a skill has issues, fix it with skill_manage(action='patch').\n"
             "After difficult/iterative tasks, offer to save as a skill. "
             "If a skill you loaded was missing steps, had wrong commands, or needed "
@@ -1281,8 +1281,8 @@ def load_soul_md() -> Optional[str]:
 
 
 def _load_hermes_md(cwd_path: Path) -> str:
-    """.zhenguo.md / HERMES.md — walk to git root."""
-    hermes_md_path = _find_hermes_md(cwd_path)
+    """.songshu.md — walk to git root."""
+    hermes_md_path = _find_songshu_md(cwd_path)
     if not hermes_md_path:
         return ""
     try:
@@ -1297,7 +1297,7 @@ def _load_hermes_md(cwd_path: Path) -> str:
             pass
         content = _scan_context_content(content, rel)
         result = f"## {rel}\n\n{content}"
-        return _truncate_content(result, ".zhenguo.md")
+        return _truncate_content(result, ".songshu.md")
     except Exception as e:
         logger.debug("Could not read %s: %s", hermes_md_path, e)
         return ""
@@ -1369,7 +1369,7 @@ def build_context_files_prompt(cwd: Optional[str] = None, skip_soul: bool = Fals
     """Discover and load context files for the system prompt.
 
     Priority (first found wins — only ONE project context type is loaded):
-      1. .zhenguo.md / HERMES.md  (walk to git root)
+      1. .songshu.md  (walk to git root)
       2. AGENTS.md / agents.md   (cwd only)
       3. CLAUDE.md / claude.md   (cwd only)
       4. .cursorrules / .cursor/rules/*.mdc  (cwd only)

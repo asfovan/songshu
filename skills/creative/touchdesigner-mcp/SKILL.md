@@ -25,7 +25,7 @@ metadata:
 ## Architecture
 
 ```
-zhenguo -> MCP (Streamable HTTP) -> twozero.tox (port 40404) -> TD Python
+songshu -> MCP (Streamable HTTP) -> twozero.tox (port 40404) -> TD Python
 ```
 
 36 native tools. Free plugin (no payment/license — confirmed April 2026).
@@ -43,7 +43,7 @@ bash "${ZHENGUO_HOME:-$HOME/.zhenguo}/skills/creative/touchdesigner-mcp/scripts/
 The script will:
 1. Check if TD is running
 2. Download twozero.tox if not already cached
-3. Add `twozero_td` MCP server to zhenguo config (if missing)
+3. Add `twozero_td` MCP server to songshu config (if missing)
 4. Test the MCP connection on port 40404
 5. Report what manual steps remain (drag .tox into TD, enable MCP toggle)
 

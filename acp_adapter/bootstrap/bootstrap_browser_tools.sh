@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
 # bootstrap_browser_tools.sh — install agent-browser + Playwright Chromium
-# into ~/.zhenguo/node/ for use by ZhenGuo's browser tools.
+# into ~/.zhenguo/node/ for use by Songshu's browser tools.
 #
-# Targets the registry-install path: users who got ZhenGuo via
-# `uvx --from 'zhenguo[acp]==X' zhenguo-acp` don't have a repo clone,
+# Targets the registry-install path: users who got Songshu via
+# `uvx --from 'songshu[acp]==X' songshu-acp` don't have a repo clone,
 # so the install.sh `npm install`-in-repo flow doesn't apply. This script
 # is a self-contained, idempotent slice of install.sh's browser block —
-# safe to run from `zhenguo-acp --setup-browser`, from a fresh terminal,
+# safe to run from `songshu-acp --setup-browser`, from a fresh terminal,
 # or from install.sh itself (it's a no-op when everything is already in place).
 #
 # Usage:

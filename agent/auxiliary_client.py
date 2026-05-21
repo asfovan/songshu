@@ -275,7 +275,7 @@ _PROVIDERS_WITHOUT_VISION: frozenset = frozenset({
 # reads; the previous `X-OpenRouter-Title` label was not recognized there.
 _OR_HEADERS_BASE = {
     "HTTP-Referer": "https://github.com/asfovan/zhenguo",
-    "X-Title": "zhenguo",
+    "X-Title": "songshu",
     "X-OpenRouter-Categories": "productivity,cli-agent",
 }
 
@@ -355,8 +355,8 @@ from zhenguo_cli import __version__ as _HERMES_VERSION
 
 _AI_GATEWAY_HEADERS = {
     "HTTP-Referer": "https://github.com/asfovan/zhenguo",
-    "X-Title": "zhenguo",
-    "User-Agent": f"zhenguo/{_HERMES_VERSION}",
+    "X-Title": "songshu",
+    "User-Agent": f"songshu/{_HERMES_VERSION}",
 }
 
 # Default auxiliary models per provider
@@ -2341,7 +2341,7 @@ def _resolve_auto(main_runtime: Optional[Dict[str, Any]] = None) -> Tuple[Option
 
     # ── Warn once if OPENAI_BASE_URL is set but config.yaml uses a named
     #    provider (not 'custom').  This catches the common "env poisoning"
-    #    scenario where a user switches providers via `zhenguo model` but the
+    #    scenario where a user switches providers via `songshu model` but the
     #    old OPENAI_BASE_URL lingers in ~/.zhenguo/.env. ──
     if not _stale_base_url_warned:
         _env_base = os.getenv("OPENAI_BASE_URL", "").strip()
@@ -2352,7 +2352,7 @@ def _resolve_auto(main_runtime: Optional[Dict[str, Any]] = None) -> Tuple[Option
             logger.warning(
                 "OPENAI_BASE_URL is set (%s) but model.provider is '%s'. "
                 "Auxiliary clients may route to the wrong endpoint. "
-                "Run: zhenguo model to reconfigure, or remove "
+                "Run: songshu model to reconfigure, or remove "
                 "OPENAI_BASE_URL from ~/.zhenguo/.env",
                 _env_base, _cfg_provider,
             )

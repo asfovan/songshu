@@ -1,4 +1,4 @@
-"""Tests for the ZhenGuo API gateway provider profile.
+"""Tests for the Songshu API gateway provider profile.
 
 The gateway is special because one ``ProviderProfile`` fronts two wire
 protocols (``anthropic_messages`` for claude-*, ``codex_responses`` for
@@ -15,7 +15,7 @@ import pytest
 
 @pytest.fixture
 def zhenguo_profile():
-    """Resolve the registered ZhenGuo API profile via the public registry."""
+    """Resolve the registered Songshu API profile via the public registry."""
     import model_tools  # noqa: F401 — triggers plugin discovery
     import providers
 
@@ -45,7 +45,7 @@ class TestZhenguoApiProfile:
 
     def test_env_var_and_base_url(self, zhenguo_profile):
         # Intentionally distinct from any other tool's "ZHENGUO_API_KEY" so
-        # users with multiple ZhenGuo-gateway clients (Codex CLI, lawyer-app,
+        # users with multiple Songshu-gateway clients (Codex CLI, lawyer-app,
         # etc.) can set independent agent-side credentials.
         assert zhenguo_profile.env_vars == ("ZHENGUO_AGENT_API_KEY",)
         assert zhenguo_profile.base_url == "https://api.zhenguo.ai"

@@ -29,9 +29,9 @@ Primary entry points:
 ```bash
 zhenguo
 zhenguo chat
-zhenguo gateway run
-zhenguo dashboard --port 9119
-zhenguo --version
+songshu gateway run
+songshu dashboard --port 9119
+songshu --version
 ```
 
 Core paths:
@@ -81,26 +81,26 @@ cd ..
 Useful smoke checks:
 
 ```bash
-uv run zhenguo --version
+uv run songshu --version
 uv run python -c "from agent.skill_utils import ALWAYS_ON_SKILLS; print(ALWAYS_ON_SKILLS)"
-uv run zhenguo dashboard --port 9119
-uv run zhenguo gateway run
+uv run songshu dashboard --port 9119
+uv run songshu gateway run
 ```
 
-For a dashboard smoke, start `zhenguo dashboard --port 9119` and request `http://127.0.0.1:9119/api/status`.
+For a dashboard smoke, start `songshu dashboard --port 9119` and request `http://127.0.0.1:9119/api/status`.
 
 ### Configuration
 
 Important commands:
 
 ```bash
-zhenguo setup
+songshu setup
 zhenguo model
-zhenguo config
-zhenguo config edit
-zhenguo config set KEY VALUE
-zhenguo config env-path
-zhenguo doctor
+songshu config
+songshu config edit
+songshu config set KEY VALUE
+songshu config env-path
+songshu doctor
 ```
 
 Configuration is stored in `~/.zhenguo/config.yaml`; secrets and environment overrides are stored in `~/.zhenguo/.env`.
@@ -112,10 +112,10 @@ When debugging configuration, prefer the code in `zhenguo_cli/config.py`, `zheng
 Common commands:
 
 ```bash
-zhenguo gateway setup
-zhenguo gateway run
-zhenguo gateway status
-zhenguo gateway restart
+songshu gateway setup
+songshu gateway run
+songshu gateway status
+songshu gateway restart
 ```
 
 The gateway is intended to run continuously and receive messages from the supported platforms listed above. Platform-specific behavior should be checked in the local adapter modules and tests because unsupported upstream adapters were removed.
@@ -125,7 +125,7 @@ The gateway is intended to run continuously and receive messages from the suppor
 The dashboard is a React/Vite frontend served by the Python web server. It is the preferred admin UI for local browser, mobile browser, and remote VPS workflows.
 
 ```bash
-zhenguo dashboard --host 127.0.0.1 --port 9119
+songshu dashboard --host 127.0.0.1 --port 9119
 ```
 
 For remote access, deployment hardening belongs to the Z8 deployment phase. Do not invent ad hoc public exposure guidance without checking the current deployment docs or code.
@@ -145,12 +145,12 @@ Behavioral rules:
 Useful commands:
 
 ```bash
-zhenguo skills list
-zhenguo skills search QUERY
-zhenguo skills install ID
-zhenguo skills inspect ID
-zhenguo skills config
-zhenguo skills update
+songshu skills list
+songshu skills search QUERY
+songshu skills install ID
+songshu skills inspect ID
+songshu skills config
+songshu skills update
 ```
 
 ## Development Notes
@@ -185,11 +185,11 @@ Testing convention for phase-level validation is the two-step pytest method desc
 
 | Need | Start Here |
 | --- | --- |
-| CLI entrypoint | `zhenguo --help` |
-| Config | `zhenguo config`, `zhenguo_cli/config.py` |
+| CLI entrypoint | `songshu --help` |
+| Config | `songshu config`, `zhenguo_cli/config.py` |
 | Provider/model selection | `zhenguo model`, `zhenguo_cli/model_switch.py` |
-| Gateway | `zhenguo gateway --help`, `gateway/`, `zhenguo_cli/gateway.py` |
-| Dashboard | `zhenguo dashboard --port 9119`, `web/`, `zhenguo_cli/web_server.py` |
-| Skills | `zhenguo skills --help`, `agent/skill_utils.py`, `tools/skills_tool.py` |
+| Gateway | `songshu gateway --help`, `gateway/`, `zhenguo_cli/gateway.py` |
+| Dashboard | `songshu dashboard --port 9119`, `web/`, `zhenguo_cli/web_server.py` |
+| Skills | `songshu skills --help`, `agent/skill_utils.py`, `tools/skills_tool.py` |
 | Data directory | `~/.zhenguo/`, `ZHENGUO_HOME`, `zhenguo_constants.py` |
 | Project status | `docs/development/zhenguo-立项大纲.md` |

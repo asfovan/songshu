@@ -2,14 +2,14 @@
 
 Official skills maintained by ZhenGuo.ai that are **not activated by default**.
 
-These skills ship with the zhenguo repository but are not copied to
+These skills ship with the songshu repository but are not copied to
 `~/.zhenguo/skills/` during setup. They are discoverable via the Skills Hub:
 
 ```bash
-zhenguo skills browse               # browse all skills, official shown first
-zhenguo skills browse --source official  # browse only official optional skills
-zhenguo skills search <query>       # finds optional skills labeled "official"
-zhenguo skills install <identifier> # copies to ~/.zhenguo/skills/ and activates
+songshu skills browse               # browse all skills, official shown first
+songshu skills browse --source official  # browse only official optional skills
+songshu skills search <query>       # finds optional skills labeled "official"
+songshu skills install <identifier> # copies to ~/.zhenguo/skills/ and activates
 ```
 
 ## Why optional?

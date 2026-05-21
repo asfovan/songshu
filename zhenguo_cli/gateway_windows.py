@@ -533,7 +533,7 @@ def _print_next_steps() -> None:
     hermes_home = Path(get_zhenguo_home()).resolve()
     print()
     print("Next steps:")
-    print("  zhenguo gateway status                      # Check status")
+    print("  songshu gateway status                      # Check status")
     print(f"  type {hermes_home}\\logs\\gateway.log       # View logs")
 
 
@@ -640,7 +640,7 @@ def status(deep: bool = False) -> None:
     if not task_installed and not startup_installed and not pids:
         print()
         print("To install:")
-        print("  zhenguo gateway install")
+        print("  songshu gateway install")
 
 
 def start() -> None:

@@ -17,7 +17,7 @@ Exposes an HTTP server with endpoints:
 - GET  /health/detailed            — rich status for cross-container dashboard probing
 
 Any OpenAI-compatible frontend (Open WebUI, LobeChat, LibreChat,
-AnythingLLM, NextChat, ChatBox, etc.) can connect to zhenguo
+AnythingLLM, NextChat, ChatBox, etc.) can connect to songshu
 through this adapter by pointing at http://localhost:8642/v1.
 
 Requires:
@@ -563,7 +563,7 @@ def _derive_chat_session_id(
     conversation history with every request.  The system prompt and first user
     message are constant across all turns of the same conversation, so hashing
     them produces a deterministic session ID that lets the API server reuse
-    the same zhenguo session and sandbox directory across turns.
+    the same songshu session and sandbox directory across turns.
     """
     seed = f"{system_prompt or ''}\n{first_user_message}"
     digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:16]
@@ -599,7 +599,7 @@ class APIServerAdapter(BasePlatformAdapter):
     OpenAI-compatible HTTP API server adapter.
 
     Runs an aiohttp web server that accepts OpenAI-format requests
-    and routes them through zhenguo's AIAgent.
+    and routes them through songshu's AIAgent.
     """
 
     def __init__(self, config: PlatformConfig):
@@ -1030,7 +1030,7 @@ class APIServerAdapter(BasePlatformAdapter):
                     "id": self._model_name,
                     "object": "model",
                     "created": int(time.time()),
-                    "owned_by": "zhenguo",
+                    "owned_by": "songshu",
                     "permission": [],
                     "root": self._model_name,
                     "parent": None,
@@ -1043,14 +1043,14 @@ class APIServerAdapter(BasePlatformAdapter):
 
         External UIs and orchestrators use this endpoint to discover the API
         server's plugin-safe contract without scraping docs or assuming that
-        every zhenguo version exposes the same endpoints.
+        every songshu version exposes the same endpoints.
         """
         auth_err = self._check_auth(request)
         if auth_err:
             return auth_err
 
         return web.json_response({
-            "object": "zhenguo.api_server.capabilities",
+            "object": "songshu.api_server.capabilities",
             "platform": "zhenguo-agent",
             "model": self._model_name,
             "auth": {
@@ -1062,7 +1062,7 @@ class APIServerAdapter(BasePlatformAdapter):
                 "tool_execution": "server",
                 "split_runtime": False,
                 "description": (
-                    "The API server creates a server-side zhenguo AIAgent; "
+                    "The API server creates a server-side songshu AIAgent; "
                     "tools execute on the API-server host unless a future "
                     "explicit split-runtime mode is enabled."
                 ),
@@ -1202,7 +1202,7 @@ class APIServerAdapter(BasePlatformAdapter):
         else:
             # Derive a stable session ID from the conversation fingerprint so
             # that consecutive messages from the same Open WebUI (or similar)
-            # conversation map to the same zhenguo session.  The first user
+            # conversation map to the same songshu session.  The first user
             # message + system prompt are constant across all turns.
             first_user = ""
             for cm in conversation_messages:
@@ -1446,7 +1446,7 @@ class APIServerAdapter(BasePlatformAdapter):
                 err_type="server_error",
                 code="agent_incomplete",
             )
-            err_body["error"]["zhenguo"] = {
+            err_body["error"]["songshu"] = {
                 "completed": completed,
                 "partial": is_partial,
                 "failed": is_failed,
@@ -1481,7 +1481,7 @@ class APIServerAdapter(BasePlatformAdapter):
             },
         }
         if is_partial or is_failed or not completed:
-            response_data["zhenguo"] = {
+            response_data["songshu"] = {
                 "completed": completed,
                 "partial": is_partial,
                 "failed": is_failed,

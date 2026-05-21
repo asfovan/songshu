@@ -43,7 +43,7 @@ def test_dashboard_service_mode_requires_token(monkeypatch):
     allowed = client.get(f"/?token={web_server._SESSION_TOKEN}")
     assert allowed.status_code == 200
     assert "window.__ZHENGUO_SESSION_TOKEN__" in allowed.text
-    assert "zhenguo_dashboard_token" in allowed.headers.get("set-cookie", "")
+    assert "songshu_dashboard_token" in allowed.headers.get("set-cookie", "")
 
     cookie_only = client.get("/")
     assert cookie_only.status_code == 200

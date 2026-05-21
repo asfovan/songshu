@@ -1,5 +1,5 @@
 /**
- * ChatPage — embeds `zhenguo --tui` inside the dashboard.
+ * ChatPage — embeds `songshu --tui` inside the dashboard.
  *
  *   <div host> (dashboard chrome)                                         .
  *     └─ <div wrapper> (rounded, dark bg, padded — the "terminal window"  .
@@ -117,7 +117,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
   // body doesn't have to setState (React 19's set-state-in-effect rule).
   const [banner, setBanner] = useState<string | null>(() =>
     typeof window !== "undefined" && !window.__ZHENGUO_SESSION_TOKEN__
-      ? "Session token unavailable. Open this page through `zhenguo dashboard`, not directly."
+      ? "Session token unavailable. Open this page through `songshu dashboard`, not directly."
       : null,
   );
   const [copyState, setCopyState] = useState<"idle" | "copied">("idle");
@@ -303,7 +303,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
     //      terminal has a selection, then emits an OSC 52 escape.  Our
     //      OSC 52 handler below decodes that escape and writes to the
     //      browser clipboard — so the flow works just like it does in
-    //      `zhenguo --tui`.
+    //      `songshu --tui`.
     //
     //   2. **Ctrl/Cmd+Shift+C.**  Belt-and-suspenders shortcut that
     //      operates directly on xterm's selection, useful if the TUI

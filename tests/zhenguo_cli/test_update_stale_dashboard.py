@@ -110,7 +110,7 @@ class TestFindStaleDashboardPids:
                 returncode=0,
                 stdout="\n".join([
                     _ps_line(12345, "python3 -m zhenguo_cli.main dashboard --port 9119"),
-                    _ps_line(12346, "zhenguo dashboard --port 9120 --no-open"),
+                    _ps_line(12346, "songshu dashboard --port 9120 --no-open"),
                     _ps_line(12347, "python /home/x/zhenguo_cli/main.py dashboard"),
                 ]) + "\n",
                 stderr="",
@@ -123,7 +123,7 @@ class TestFindStaleDashboardPids:
                 returncode=0,
                 stdout="\n".join([
                     _ps_line(os.getpid(), "python3 -m zhenguo_cli.main dashboard"),
-                    _ps_line(12345, "zhenguo dashboard --port 9119"),
+                    _ps_line(12345, "songshu dashboard --port 9119"),
                 ]) + "\n",
                 stderr="",
             )
@@ -163,7 +163,7 @@ class TestFindStaleDashboardPids:
                 returncode=0,
                 stdout="\n".join([
                     _ps_line(99999, "grep hermes dashboard"),
-                    _ps_line(12345, "zhenguo dashboard --port 9119"),
+                    _ps_line(12345, "songshu dashboard --port 9119"),
                 ]) + "\n",
                 stderr="",
             )
@@ -177,7 +177,7 @@ class TestFindStaleDashboardPids:
                 returncode=0,
                 stdout="\n".join([
                     "notapid hermes dashboard --bad",
-                    _ps_line(12345, "zhenguo dashboard --port 9119"),
+                    _ps_line(12345, "songshu dashboard --port 9119"),
                     "   ",
                 ]) + "\n",
                 stderr="",

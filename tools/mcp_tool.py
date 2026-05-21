@@ -3,7 +3,7 @@
 MCP (Model Context Protocol) Client Support
 
 Connects to external MCP servers via stdio, HTTP/StreamableHTTP, or SSE
-transport, discovers their tools, and registers them into the zhenguo
+transport, discovers their tools, and registers them into the songshu
 tool registry so the agent can call them like any built-in tool.
 
 Configuration is read from ~/.zhenguo/config.yaml under the ``mcp_servers`` key.

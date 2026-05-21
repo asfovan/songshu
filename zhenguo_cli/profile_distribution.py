@@ -7,16 +7,16 @@ credentials untouched.
 
 Where this fits relative to the existing pieces:
 
-* ``zhenguo profile export/import`` — local backup / restore for a profile
+* ``songshu profile export/import`` — local backup / restore for a profile
   on your own machine. NOT a distribution format. Stays as-is.
-* ``zhenguo skills install <url>`` — the URL install pattern we're mirroring,
+* ``songshu skills install <url>`` — the URL install pattern we're mirroring,
   but at the profile granularity.
 
-Subcommands (all live under ``zhenguo profile``, not a parallel tree):
+Subcommands (all live under ``songshu profile``, not a parallel tree):
 
-    zhenguo profile install <source> [--name N] [--alias] [--force] [--yes]
-    zhenguo profile update  <name>  [--force-config] [--yes]
-    zhenguo profile info    <name>
+    songshu profile install <source> [--name N] [--alias] [--force] [--yes]
+    songshu profile update  <name>  [--force-config] [--yes]
+    songshu profile info    <name>
 
 ``<source>`` is one of:
 
@@ -391,7 +391,7 @@ def _stage_source(source: str, workdir: Path) -> Tuple[Path, str]:
     """Resolve *source* to a local directory containing distribution.yaml.
 
     Returns ``(staged_dir, provenance)`` where ``provenance`` is stored in the
-    installed manifest's ``source:`` field so ``zhenguo profile update`` can
+    installed manifest's ``source:`` field so ``songshu profile update`` can
     re-pull from the same place.
 
     Accepts:
@@ -601,7 +601,7 @@ def install_distribution(
         if plan.existing and not force:
             raise DistributionError(
                 f"Profile '{plan.manifest.name}' already exists at {plan.target_dir}. "
-                "Use `zhenguo profile update` to upgrade in place, "
+                "Use `songshu profile update` to upgrade in place, "
                 "or pass --force to overwrite."
             )
 
@@ -649,12 +649,12 @@ def update_distribution(
     if existing_manifest is None:
         raise DistributionError(
             f"Profile '{canon}' is not a distribution (no {MANIFEST_FILENAME}). "
-            "Only profiles installed via `zhenguo profile install` can be updated."
+            "Only profiles installed via `songshu profile install` can be updated."
         )
     if not existing_manifest.source:
         raise DistributionError(
             f"Profile '{canon}' has no recorded source.  Re-install with "
-            "`zhenguo profile install <source> --name {canon} --force`."
+            "`songshu profile install <source> --name {canon} --force`."
         )
 
     with tempfile.TemporaryDirectory(prefix="hermes_dist_update_") as tmp:

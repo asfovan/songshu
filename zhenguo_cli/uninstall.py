@@ -1,5 +1,5 @@
 """
-ZhenGuo Uninstaller.
+Songshu Uninstaller.
 
 Provides options for:
 - Full uninstall: Remove everything including configs and data
@@ -50,7 +50,7 @@ def find_shell_configs() -> list:
 
 
 def remove_path_from_shell_configs():
-    """Remove ZhenGuo PATH entries from shell configuration files."""
+    """Remove Songshu PATH entries from shell configuration files."""
     configs = find_shell_configs()
     removed_from = []
     
@@ -59,13 +59,13 @@ def remove_path_from_shell_configs():
             content = config_path.read_text()
             original_content = content
             
-            # Remove lines containing zhenguo PATH entries
+            # Remove lines containing songshu PATH entries
             new_lines = []
             skip_next = False
             
             for line in content.split('\n'):
-                # Skip the "# ZhenGuo" comment and following line
-                if '# ZhenGuo' in line or '# zhenguo' in line:
+                # Skip the "# Songshu" comment and following line
+                if '# Songshu' in line or '# zhenguo' in line:
                     skip_next = True
                     continue
                 if skip_next and ('zhenguo' in line.lower() and 'PATH' in line):
@@ -96,10 +96,10 @@ def remove_path_from_shell_configs():
 
 
 def remove_wrapper_script():
-    """Remove the zhenguo wrapper script if it exists."""
+    """Remove the songshu wrapper script if it exists."""
     wrapper_paths = [
-        Path.home() / ".local" / "bin" / "zhenguo",
-        Path("/usr/local/bin/zhenguo"),
+        Path.home() / ".local" / "bin" / "songshu",
+        Path("/usr/local/bin/songshu"),
     ]
     
     removed = []
@@ -125,7 +125,7 @@ def uninstall_gateway_service():
     - Linux: user + system systemd services (with proper DBUS env setup)
     - macOS: launchd plists
     - Windows: Scheduled Task + Startup-folder fallback, via ``gateway_windows``
-    - All platforms: standalone ``zhenguo gateway run`` processes
+    - All platforms: standalone ``songshu gateway run`` processes
     - Termux/Android: skips systemd (no systemd on Android), still kills standalone processes
     """
     import platform
@@ -247,7 +247,7 @@ def uninstall_gateway_service():
 #   3. Downloads PortableGit to ``%LOCALAPPDATA%\hermes\git\`` and Node to
 #      ``%LOCALAPPDATA%\hermes\node\`` as user-scoped, isolated copies.
 #      These are ~200MB combined and serve no purpose after uninstall.
-#   4. On the ``zhenguo dashboard`` + gateway paths, drops files into
+#   4. On the ``songshu dashboard`` + gateway paths, drops files into
 #      ``%LOCALAPPDATA%\hermes\gateway-service\`` and sometimes
 #      ``%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\`` — the
 #      latter is handled by ``gateway_windows.uninstall()`` already.
@@ -261,10 +261,10 @@ def uninstall_gateway_service():
 
 
 def _hermes_path_markers(hermes_home: Path) -> list[str]:
-    """Path-entry substrings that identify ZhenGuo-owned User-PATH entries."""
+    """Path-entry substrings that identify Songshu-owned User-PATH entries."""
     root = str(hermes_home).rstrip("\\/")
     # Match on prefix so sub-entries (git\cmd, git\bin, git\usr\bin, node, etc.)
-    # all get swept.  Also match the default zhenguo install dir.
+    # all get swept.  Also match the default songshu install dir.
     markers = [root + "\\zhenguo", root + "\\git", root + "\\node", root + "\\venv"]
     # Also match if ZHENGUO_HOME was customised to somewhere else — find-and-nuke
     # any entry whose path component contains "hermes".  We don't want to catch
@@ -274,7 +274,7 @@ def _hermes_path_markers(hermes_home: Path) -> list[str]:
 
 
 def remove_path_from_windows_registry(hermes_home: Path) -> list[str]:
-    """Strip ZhenGuo-owned entries from User-scope PATH in the registry.
+    """Strip Songshu-owned entries from User-scope PATH in the registry.
 
     Returns the list of removed path entries.  Operates on HKCU\\Environment,
     same key the installer wrote to via ``[Environment]::SetEnvironmentVariable``.
@@ -387,7 +387,7 @@ def _uninstall_profile(profile) -> None:
     """Fully uninstall a single named profile: stop its gateway service,
     remove its alias wrapper, and wipe its ZHENGUO_HOME directory.
 
-    We shell out to ``zhenguo -p <name> gateway stop|uninstall`` because
+    We shell out to ``songshu -p <name> gateway stop|uninstall`` because
     service names, unit paths, and plist paths are all derived from the
     current ZHENGUO_HOME and can't be easily switched in-process.
     """
@@ -452,7 +452,7 @@ def run_uninstall(args):
 
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.MAGENTA, Colors.BOLD))
-    print(color("│            🐿️ ZhenGuo Uninstaller                       │", Colors.MAGENTA, Colors.BOLD))
+    print(color("│            🐿️ Songshu Uninstaller                       │", Colors.MAGENTA, Colors.BOLD))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.MAGENTA, Colors.BOLD))
     print()
     
@@ -522,7 +522,7 @@ def run_uninstall(args):
     # Final confirmation
     print()
     if full_uninstall:
-        print(color("⚠️  WARNING: This will permanently delete ALL zhenguo data!", Colors.RED, Colors.BOLD))
+        print(color("⚠️  WARNING: This will permanently delete ALL songshu data!", Colors.RED, Colors.BOLD))
         print(color("   Including: configs, API keys, sessions, scheduled jobs, logs", Colors.RED))
         if remove_profiles:
             print(color(
@@ -531,7 +531,7 @@ def run_uninstall(args):
                 Colors.RED
             ))
     else:
-        print("This will remove the zhenguo code but keep your configuration and data.")
+        print("This will remove the songshu code but keep your configuration and data.")
     
     print()
     try:
@@ -576,7 +576,7 @@ def run_uninstall(args):
             for entry in removed_path_entries:
                 log_success(f"Removed from User PATH: {entry}")
         else:
-            log_info("No ZhenGuo-owned PATH entries in User environment")
+            log_info("No Songshu-owned PATH entries in User environment")
 
         log_info("Removing ZHENGUO_HOME / HERMES_GIT_BASH_PATH User env vars...")
         removed_env = remove_hermes_env_vars_windows()
@@ -587,7 +587,7 @@ def run_uninstall(args):
             log_info("No zhenguo-set User env vars to remove")
     
     # 3. Remove wrapper script
-    log_info("Removing zhenguo command...")
+    log_info("Removing songshu command...")
     removed_wrappers = remove_wrapper_script()
     if removed_wrappers:
         for wrapper in removed_wrappers:
@@ -602,7 +602,7 @@ def run_uninstall(args):
     # We need to be careful here
     try:
         if project_root.exists():
-            # If the install is inside ~/.zhenguo/, just remove the zhenguo subdir
+            # If the install is inside ~/.zhenguo/, just remove the songshu subdir
             if hermes_home in project_root.parents or project_root.parent == hermes_home:
                 shutil.rmtree(project_root)
                 log_success(f"Removed {project_root}")
@@ -676,5 +676,5 @@ def run_uninstall(args):
         print(color("Reload your shell to complete the process:", Colors.YELLOW))
         print("  source ~/.bashrc  # or ~/.zshrc")
     print()
-    print("Thank you for using ZhenGuo!")
+    print("Thank you for using Songshu!")
     print()

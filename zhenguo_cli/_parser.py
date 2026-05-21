@@ -1,5 +1,5 @@
 """
-Top-level argparse construction for the zhenguo CLI.
+Top-level argparse construction for the songshu CLI.
 
 Lives in its own module so other modules (e.g. ``relaunch.py``) can
 introspect the parser to discover which flags exist without running the
@@ -39,43 +39,43 @@ def _inherited_flag(parser, *args, **kwargs):
 
 _EPILOGUE = """
 Examples:
-    zhenguo                        Start interactive chat
-    zhenguo chat -q "Hello"        Single query mode
-    zhenguo -c                     Resume the most recent session
-    zhenguo -c "my project"        Resume a session by name (latest in lineage)
-    zhenguo --resume <session_id>  Resume a specific session by ID
-    zhenguo setup                  Run setup wizard
-    zhenguo logout                 Clear stored authentication
-    zhenguo auth add <provider>    Add a pooled credential
-    zhenguo auth list              List pooled credentials
-    zhenguo auth remove <p> <t>    Remove pooled credential by index, id, or label
-    zhenguo auth reset <provider>  Clear exhaustion status for a provider
-    zhenguo model                  Select default model
-    zhenguo fallback [list]        Show fallback provider chain
-    zhenguo fallback add           Add a fallback provider (same picker as `zhenguo model`)
-    zhenguo fallback remove        Remove a fallback provider from the chain
-    zhenguo config                 View configuration
-    zhenguo config edit            Edit config in $EDITOR
-    zhenguo config set model gpt-4 Set a config value
-    zhenguo gateway                Run messaging gateway
-    zhenguo -s zhenguo-agent-dev,github-auth
-    zhenguo -w                     Start in isolated git worktree
-    zhenguo gateway install        Install gateway background service
-    zhenguo sessions list          List past sessions
-    zhenguo sessions browse        Interactive session picker
-    zhenguo sessions rename ID T   Rename/title a session
-    zhenguo logs                   View agent.log (last 50 lines)
-    zhenguo logs -f                Follow agent.log in real time
-    zhenguo logs errors            View errors.log
-    zhenguo logs --since 1h        Lines from the last hour
-    zhenguo debug share            Upload debug report for support
-    zhenguo update                 Update to latest version
-    zhenguo dashboard              Start web UI dashboard (port 9119)
-    zhenguo dashboard --stop       Stop running dashboard processes
-    zhenguo dashboard --status     List running dashboard processes
+    songshu                        Start interactive chat
+    songshu chat -q "Hello"        Single query mode
+    songshu -c                     Resume the most recent session
+    songshu -c "my project"        Resume a session by name (latest in lineage)
+    songshu --resume <session_id>  Resume a specific session by ID
+    songshu setup                  Run setup wizard
+    songshu logout                 Clear stored authentication
+    songshu auth add <provider>    Add a pooled credential
+    songshu auth list              List pooled credentials
+    songshu auth remove <p> <t>    Remove pooled credential by index, id, or label
+    songshu auth reset <provider>  Clear exhaustion status for a provider
+    songshu model                  Select default model
+    songshu fallback [list]        Show fallback provider chain
+    songshu fallback add           Add a fallback provider (same picker as `songshu model`)
+    songshu fallback remove        Remove a fallback provider from the chain
+    songshu config                 View configuration
+    songshu config edit            Edit config in $EDITOR
+    songshu config set model gpt-4 Set a config value
+    songshu gateway                Run messaging gateway
+    songshu -s zhenguo-agent-dev,github-auth
+    songshu -w                     Start in isolated git worktree
+    songshu gateway install        Install gateway background service
+    songshu sessions list          List past sessions
+    songshu sessions browse        Interactive session picker
+    songshu sessions rename ID T   Rename/title a session
+    songshu logs                   View agent.log (last 50 lines)
+    songshu logs -f                Follow agent.log in real time
+    songshu logs errors            View errors.log
+    songshu logs --since 1h        Lines from the last hour
+    songshu debug share            Upload debug report for support
+    songshu update                 Update to latest version
+    songshu dashboard              Start web UI dashboard (port 9119)
+    songshu dashboard --stop       Stop running dashboard processes
+    songshu dashboard --status     List running dashboard processes
 
 For more help on a command:
-    zhenguo <command> --help
+    songshu <command> --help
 """
 
 
@@ -87,8 +87,8 @@ def build_top_level_parser():
     other subparsers via ``subparsers.add_parser(...)``.
     """
     parser = argparse.ArgumentParser(
-        prog="zhenguo",
-        description="ZhenGuo - AI assistant with tool-calling capabilities",
+        prog="songshu",
+        description="Songshu - AI assistant with tool-calling capabilities",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=_EPILOGUE,
     )
@@ -112,7 +112,7 @@ def build_top_level_parser():
     # --model / --provider are accepted at the top level so they can pair
     # with -z without needing the `chat` subcommand.  If neither -z nor a
     # subcommand consumes them, they fall through harmlessly as None.
-    # Mirrors `zhenguo chat --model ... --provider ...` semantics.
+    # Mirrors `songshu chat --model ... --provider ...` semantics.
     _inherited_flag(
         parser,
         "-m",
@@ -234,7 +234,7 @@ def build_top_level_parser():
     chat_parser = subparsers.add_parser(
         "chat",
         help="Interactive chat with the agent",
-        description="Start an interactive chat session with ZhenGuo",
+        description="Start an interactive chat session with Songshu",
     )
     chat_parser.add_argument(
         "-q", "--query", help="Single query (non-interactive mode)"

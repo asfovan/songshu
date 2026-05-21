@@ -10,7 +10,7 @@ from typing import Dict, Type
 from zhenguo_cli.proxy.adapters.base import UpstreamAdapter
 
 # Registry of available adapter classes keyed by provider name as used on
-# the ``zhenguo proxy start --provider <name>`` CLI flag.
+# the ``songshu proxy start --provider <name>`` CLI flag.
 ADAPTERS: Dict[str, Type[UpstreamAdapter]] = {}
 
 

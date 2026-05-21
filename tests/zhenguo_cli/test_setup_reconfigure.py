@@ -1,9 +1,9 @@
 """Tests for the setup wizard's returning-user behavior.
 
-- Bare `zhenguo setup` drops straight into the full reconfigure wizard
+- Bare `songshu setup` drops straight into the full reconfigure wizard
   (every prompt shows the current value as its default).
-- `zhenguo setup --quick` runs the narrower "fill in missing items" flow.
-- `zhenguo setup --reconfigure` is a backwards-compat alias for the
+- `songshu setup --quick` runs the narrower "fill in missing items" flow.
+- `songshu setup --reconfigure` is a backwards-compat alias for the
   bare-setup default.
 
 On a fresh install, all three are no-ops — fall through to first-time setup.
@@ -97,7 +97,7 @@ def _enter_fresh_install_patches(stack, **extra):
 
 
 class TestExistingInstallDefault:
-    """Bare `zhenguo setup` on an existing install = full reconfigure wizard."""
+    """Bare `songshu setup` on an existing install = full reconfigure wizard."""
 
     def test_bare_setup_runs_full_reconfigure_without_menu(self, existing_install):
         """No menu, no prompt_choice — just run every section in sequence."""
@@ -131,7 +131,7 @@ class TestExistingInstallDefault:
         m["tools"].assert_called_once()
 
     def test_reconfigure_flag_is_backwards_compat_noop(self, existing_install):
-        """`zhenguo setup --reconfigure` behaves the same as bare `zhenguo setup`."""
+        """`songshu setup --reconfigure` behaves the same as bare `songshu setup`."""
         args = _make_setup_args(reconfigure=True)
 
         with ExitStack() as stack:

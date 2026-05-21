@@ -1,1 +1,1 @@
-"""ACP (Agent Communication Protocol) adapter for zhenguo."""
+"""ACP (Agent Communication Protocol) adapter for songshu."""

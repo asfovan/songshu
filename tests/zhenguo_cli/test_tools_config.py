@@ -402,7 +402,7 @@ def test_save_platform_tools_does_not_preserve_platform_default_toolsets():
     (like MCP server names), causing them to be kept unconditionally.
 
     Regression test: user unchecks image_gen and homeassistant via
-    ``zhenguo tools``, but zhenguo-cli stays in the config and re-enables
+    ``songshu tools``, but zhenguo-cli stays in the config and re-enables
     everything on the next read.
     """
     config = {

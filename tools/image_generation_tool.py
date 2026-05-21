@@ -3,7 +3,7 @@
 Image Generation Tools Module
 
 Provides image generation via FAL.ai. Multiple FAL models are supported and
-selectable via ``zhenguo tools`` → Image Generation; the active model is
+selectable via ``songshu tools`` → Image Generation; the active model is
 persisted to ``image_gen.model`` in ``config.yaml``.
 
 Architecture:
@@ -651,8 +651,8 @@ def _build_no_backend_setup_message() -> str:
         "FAL_KEY=<your-key> (then restart the session)"
     )
     lines.append(
-        "  2. Configure a different image_gen provider via `zhenguo tools` "
-        "→ Image Generation (run `zhenguo plugins list` to see installed "
+        "  2. Configure a different image_gen provider via `songshu tools` "
+        "→ Image Generation (run `songshu plugins list` to see installed "
         "backends)"
     )
     return "\n".join(lines)
@@ -850,7 +850,7 @@ def _dispatch_to_plugin_provider(prompt: str, aspect_ratio: str):
             "image": None,
             "error": (
                 f"image_gen.provider='{configured}' is set but no plugin "
-                f"registered that name. Run `zhenguo plugins list` to see "
+                f"registered that name. Run `songshu plugins list` to see "
                 f"available image gen backends."
             ),
             "error_type": "provider_not_registered",

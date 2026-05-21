@@ -2116,11 +2116,11 @@ The main pipeline above targets empirical ML papers. Other paper types require d
 
 ## zhenguo Integration
 
-This skill is designed for the zhenguo agent. It uses zhenguo tools, delegation, scheduling, and memory for the full research lifecycle.
+This skill is designed for the zhenguo agent. It uses songshu tools, delegation, scheduling, and memory for the full research lifecycle.
 
 ### Related Skills
 
-Compose this skill with other zhenguo skills for specific phases:
+Compose this skill with other songshu skills for specific phases:
 
 | Skill | When to Use | How to Load |
 |-------|-------------|-------------|

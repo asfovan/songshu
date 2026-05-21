@@ -1,4 +1,4 @@
-# Catalogo dei messaggi statici di ZhenGuo -- Italiano
+# Catalogo dei messaggi statici di Songshu -- Italiano
 # See locales/en.yaml for the source of truth; keep keys in sync.
 
 approval:
@@ -98,7 +98,7 @@ gateway:
     header:                "**Report di debug caricato:**"
     auto_delete:           "⏱ I paste verranno eliminati automaticamente tra 6 ore."
     full_logs_hint:        "Per il caricamento dei log completi, usa `hermes debug share` dalla CLI."
-    share_hint:            "Condividi questi link con il team ZhenGuo per ricevere supporto."
+    share_hint:            "Condividi questi link con il team Songshu per ricevere supporto."
 
   deny:
     stale:                 "❌ Comando negato (l'approvazione era obsoleta)."
@@ -135,7 +135,7 @@ gateway:
     set:                   "⊙ Obiettivo impostato (budget di {budget} turni): {goal}\nContinuerò a lavorare finché l'obiettivo non sarà completato, lo metterai in pausa/lo cancellerai, oppure il budget sarà esaurito.\nControlli: /goal status · /goal pause · /goal resume · /goal clear"
 
   help:
-    header:                "📖 **Comandi ZhenGuo**\n"
+    header:                "📖 **Comandi Songshu**\n"
     skill_header:          "\n⚡ **Comandi skill** ({count} attivi):"
     more_use_commands:     "\n... e altri {count}. Usa `/commands` per la lista paginata completa."
 
@@ -246,7 +246,7 @@ gateway:
     success:               "✅ Canale home impostato su **{name}** (ID: {chat_id}).\nI cron job e i messaggi cross-platform verranno consegnati qui."
 
   status:
-    header:                "📊 **Stato del Gateway ZhenGuo**"
+    header:                "📊 **Stato del Gateway Songshu**"
     session_id:            "**ID sessione:** `{session_id}`"
     title:                 "**Titolo:** {title}"
     created:               "**Creata:** {timestamp}"
@@ -281,7 +281,7 @@ gateway:
     topics_user_disallowed:  "I topic Telegram sono abilitati, ma agli utenti non è permesso crearne.\n\nApri @BotFather → scegli il tuo bot → Bot Settings → Threads Settings, poi disattiva 'Disallow users to create new threads'.\n\nPoi invia di nuovo /topic."
     enable_failed:           "Abilitazione della modalità topic Telegram non riuscita: {error}"
     bound_status:            "Questo topic è collegato a:\nSessione: {label}\nID: {session_id}\n\nUsa /new per sostituire questo topic con una nuova sessione.\nPer lavorare in parallelo, apri All Messages e invia un messaggio lì per creare un altro topic."
-    thread_ready:            "I topic multi-sessione di Telegram sono abilitati.\n\nQuesto topic verrà usato come una sessione ZhenGuo indipendente. Usa /new per sostituire la sessione corrente di questo topic. Per lavorare in parallelo, apri All Messages e invia un messaggio lì per creare un altro topic."
+    thread_ready:            "I topic multi-sessione di Telegram sono abilitati.\n\nQuesto topic verrà usato come una sessione Songshu indipendente. Usa /new per sostituire la sessione corrente di questo topic. Per lavorare in parallelo, apri All Messages e invia un messaggio lì per creare un altro topic."
     untitled_session:        "Sessione senza titolo"
 
   undo:
@@ -289,11 +289,11 @@ gateway:
     removed:               "↩️ Annullati {count} messaggio/i.\nRimosso: \"{preview}\""
 
   update:
-    platform_not_messaging:  "✗ /update è disponibile solo dalle piattaforme di messaggistica. Esegui `zhenguo update` dal terminale."
+    platform_not_messaging:  "✗ /update è disponibile solo dalle piattaforme di messaggistica. Esegui `songshu update` dal terminale."
     not_git_repo:            "✗ Non è un repository git — impossibile aggiornare."
-    zhenguo_cmd_not_found:    "✗ Impossibile localizzare il comando `zhenguo`. ZhenGuo è in esecuzione, ma il comando di aggiornamento non ha trovato l'eseguibile nel PATH o tramite l'interprete Python attuale. Prova a eseguire `zhenguo update` manualmente nel terminale."
+    songshu_cmd_not_found:    "✗ Impossibile localizzare il comando `songshu`. Songshu è in esecuzione, ma il comando di aggiornamento non ha trovato l'eseguibile nel PATH o tramite l'interprete Python attuale. Prova a eseguire `songshu update` manualmente nel terminale."
     start_failed:            "✗ Avvio dell'aggiornamento non riuscito: {error}"
-    starting:                "⚕ Avvio dell'aggiornamento di ZhenGuo… mostrerò qui i progressi in streaming."
+    starting:                "⚕ Avvio dell'aggiornamento di Songshu… mostrerò qui i progressi in streaming."
 
   usage:
     rate_limits:              "⏱️ **Limiti di frequenza:** {state}"

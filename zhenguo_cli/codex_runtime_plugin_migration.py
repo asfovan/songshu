@@ -19,10 +19,10 @@ module:
      don't get an approval prompt on every write attempt.
 
 What translates (MCP servers):
-  zhenguo mcp_servers.<n>.command/args/env  -> codex stdio transport
-  zhenguo mcp_servers.<n>.url/headers       -> codex streamable_http transport
-  zhenguo mcp_servers.<n>.timeout           -> codex tool_timeout_sec
-  zhenguo mcp_servers.<n>.connect_timeout   -> codex startup_timeout_sec
+  songshu mcp_servers.<n>.command/args/env  -> codex stdio transport
+  songshu mcp_servers.<n>.url/headers       -> codex streamable_http transport
+  songshu mcp_servers.<n>.timeout           -> codex tool_timeout_sec
+  songshu mcp_servers.<n>.connect_timeout   -> codex startup_timeout_sec
 
 What does NOT translate (warned + skipped):
   zhenguo-specific keys (sampling, etc.) -- codex's MCP client has no
@@ -48,9 +48,9 @@ logger = logging.getLogger(__name__)
 # Marker comments wrapping the managed section so re-runs can detect
 # what's ours and what's user-edited. Both must appear or strip is a no-op.
 MIGRATION_MARKER = (
-    "# managed by zhenguo - `zhenguo codex-runtime migrate` regenerates this section"
+    "# managed by songshu - `songshu codex-runtime migrate` regenerates this section"
 )
-MIGRATION_END_MARKER = "# end zhenguo managed section"
+MIGRATION_END_MARKER = "# end songshu managed section"
 LEGACY_MIGRATION_MARKER = (
     "# managed by "
     + "hermes-"
@@ -88,7 +88,7 @@ class MigrationReport:
                 )
                 lines.append(f"  - {name}{note}")
         else:
-            lines.append("No MCP servers found in zhenguo config.")
+            lines.append("No MCP servers found in songshu config.")
         if self.migrated_plugins:
             lines.append(
                 f"Migrated {len(self.migrated_plugins)} native Codex plugin(s):"
@@ -107,7 +107,7 @@ class MigrationReport:
         return "\n".join(lines)
 
 
-# zhenguo keys that codex's MCP schema doesn't support -- dropped during
+# songshu keys that codex's MCP schema doesn't support -- dropped during
 # migration with a warning. Anything not on the keep list AND not the
 # transport keys is added to skipped.
 _KNOWN_HERMES_KEYS = {
@@ -131,7 +131,7 @@ _KEYS_DROPPED_WITH_WARNING = {
 def _translate_one_server(
     name: str, hermes_cfg: dict
 ) -> tuple[Optional[dict], list[str]]:
-    """Translate one zhenguo MCP server config to the codex inline-table dict
+    """Translate one songshu MCP server config to the codex inline-table dict
     representation. Returns (codex_entry, skipped_keys).
 
     codex_entry is a dict ready for TOML serialization, or None when the
@@ -195,7 +195,7 @@ def _translate_one_server(
         if key in _KEYS_DROPPED_WITH_WARNING:
             skipped.append(f"{key} (no codex equivalent)")
         elif key not in _KNOWN_HERMES_KEYS:
-            skipped.append(f"{key} (unknown zhenguo key)")
+            skipped.append(f"{key} (unknown songshu key)")
 
     return out, skipped
 
@@ -567,7 +567,7 @@ def _build_zhenguo_tools_mcp_entry() -> dict:
     this for browser/web/delegate_task/vision/memory/skills tools.
 
     The command runs the worktree's Python via the current sys.executable
-    so a zhenguo install under /opt/, /usr/local/, or a venv all work.
+    so a songshu install under /opt/, /usr/local/, or a venv all work.
     ZHENGUO_HOME and PYTHONPATH are passed through so the spawned process
     sees the same config + module layout the user is running."""
     import sys
@@ -591,7 +591,7 @@ def _build_zhenguo_tools_mcp_entry() -> dict:
         hermes_home = ""
     if hermes_home:
         env["ZHENGUO_HOME"] = hermes_home
-    # PYTHONPATH passes through so a worktree-launched zhenguo finds the
+    # PYTHONPATH passes through so a worktree-launched songshu finds the
     # branch's modules instead of the installed package.
     pythonpath = os.environ.get("PYTHONPATH")
     if pythonpath:
@@ -622,7 +622,7 @@ def migrate(
     default_permission_profile: Optional[str] = ":workspace",
     expose_hermes_tools: bool = True,
 ) -> MigrationReport:
-    """Translate zhenguo mcp_servers config + Codex curated plugins into
+    """Translate songshu mcp_servers config + Codex curated plugins into
     ~/.codex/config.toml.
 
     Args:
@@ -645,7 +645,7 @@ def migrate(
         expose_hermes_tools: when True (default), register zhenguo's own
             tool surface (web_search, browser_*, delegate_task, vision,
             memory, skills, etc.) as an MCP server in ~/.codex/config.toml
-            so the codex subprocess can call back into zhenguo for tools
+            so the codex subprocess can call back into songshu for tools
             codex doesn't have built in. Set False to opt out.
     """
     report = MigrationReport(dry_run=dry_run)
@@ -656,7 +656,7 @@ def migrate(
     hermes_servers = (hermes_config or {}).get("mcp_servers") or {}
     if not isinstance(hermes_servers, dict):
         report.errors.append(
-            "mcp_servers in zhenguo config is not a dict; cannot migrate."
+            "mcp_servers in songshu config is not a dict; cannot migrate."
         )
         return report
 
@@ -695,7 +695,7 @@ def migrate(
         report.wrote_permissions_default = default_permission_profile
 
     # Inject zhenguo's own tool surface as an MCP server so the spawned
-    # codex subprocess can call back into zhenguo for the tools codex
+    # codex subprocess can call back into songshu for the tools codex
     # doesn't ship with — web_search, browser_*, delegate_task, vision,
     # memory, skills, session_search, image_generate, text_to_speech.
     # The server itself is agent/transports/zhenguo_tools_mcp_server.py

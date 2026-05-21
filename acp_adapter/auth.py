@@ -1,4 +1,4 @@
-"""ACP auth helpers detect and advertise zhenguo authentication methods."""
+"""ACP auth helpers detect and advertise songshu authentication methods."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ TERMINAL_SETUP_AUTH_METHOD_ID = "zhenguo-setup"
 
 
 def detect_provider() -> Optional[str]:
-    """Resolve the active zhenguo runtime provider, or None if unavailable."""
+    """Resolve the active songshu runtime provider, or None if unavailable."""
     try:
         from zhenguo_cli.runtime_provider import resolve_runtime_provider
         runtime = resolve_runtime_provider()
@@ -23,16 +23,16 @@ def detect_provider() -> Optional[str]:
 
 
 def has_provider() -> bool:
-    """Return True if zhenguo can resolve any runtime provider credentials."""
+    """Return True if songshu can resolve any runtime provider credentials."""
     return detect_provider() is not None
 
 
 def build_auth_methods() -> list[Any]:
-    """Return registry-compatible ACP auth methods for zhenguo.
+    """Return registry-compatible ACP auth methods for songshu.
 
     The official ACP registry validates that agents advertise at least one
     usable auth method during the initial handshake. A fresh Zed install may
-    not have zhenguo provider credentials configured yet, so zhenguo always
+    not have songshu provider credentials configured yet, so songshu always
     advertises a terminal setup method. When credentials are already present,
     it also advertises the resolved provider as the default agent-managed
     runtime credential method.
@@ -47,7 +47,7 @@ def build_auth_methods() -> list[Any]:
                 id=provider,
                 name=f"{provider} runtime credentials",
                 description=(
-                    "Authenticate zhenguo using the currently configured "
+                    "Authenticate songshu using the currently configured "
                     f"{provider} runtime credentials."
                 ),
             )
@@ -56,10 +56,10 @@ def build_auth_methods() -> list[Any]:
     methods.append(
         TerminalAuthMethod(
             id=TERMINAL_SETUP_AUTH_METHOD_ID,
-            name="Configure zhenguo provider",
+            name="Configure songshu provider",
             description=(
-                "Open zhenguo's interactive model/provider setup in a terminal. "
-                "Use this when zhenguo has not been configured on this machine yet."
+                "Open songshu's interactive model/provider setup in a terminal. "
+                "Use this when songshu has not been configured on this machine yet."
             ),
             type="terminal",
             args=["--setup"],

@@ -100,7 +100,7 @@ def _xai_user_agent() -> str:
 
         return zhenguo_xai_user_agent()
     except Exception:
-        return "zhenguo/video_gen"
+        return "songshu/video_gen"
 
 
 def _xai_headers(api_key: str) -> Dict[str, str]:

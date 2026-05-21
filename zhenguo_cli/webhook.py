@@ -1,10 +1,10 @@
-"""zhenguo webhook — manage dynamic webhook subscriptions from the CLI.
+"""songshu webhook — manage dynamic webhook subscriptions from the CLI.
 
 Usage:
-    zhenguo webhook subscribe <name> [options]
-    zhenguo webhook list
-    zhenguo webhook remove <name>
-    zhenguo webhook test <name> [--payload '{"key": "value"}']
+    songshu webhook subscribe <name> [options]
+    songshu webhook list
+    songshu webhook remove <name>
+    songshu webhook test <name> [--payload '{"key": "value"}']
 
 Subscriptions persist to ~/.zhenguo/webhook_subscriptions.json and are
 hot-reloaded by the webhook adapter without a gateway restart.
@@ -84,7 +84,7 @@ def _setup_hint() -> str:
   Webhook platform is not enabled. To set it up:
 
   1. Run the gateway setup wizard:
-     zhenguo gateway setup
+     songshu gateway setup
 
   2. Or manually add to {_dhh}/config.yaml:
      platforms:
@@ -100,7 +100,7 @@ def _setup_hint() -> str:
      WEBHOOK_PORT=8644
      WEBHOOK_SECRET=your-global-secret
 
-  Then start the gateway: zhenguo gateway run
+  Then start the gateway: songshu gateway run
 """
 
 
@@ -113,12 +113,12 @@ def _require_webhook_enabled() -> bool:
 
 
 def webhook_command(args):
-    """Entry point for 'zhenguo webhook' subcommand."""
+    """Entry point for 'songshu webhook' subcommand."""
     sub = getattr(args, "webhook_action", None)
 
     if not sub:
-        print("Usage: zhenguo webhook {subscribe|list|remove|test}")
-        print("Run 'zhenguo webhook --help' for details.")
+        print("Usage: songshu webhook {subscribe|list|remove|test}")
+        print("Run 'songshu webhook --help' for details.")
         return
 
     if not _require_webhook_enabled():
@@ -190,14 +190,14 @@ def _cmd_subscribe(args):
         print(f"  {label}: {prompt_preview}")
     print(f"\n  Configure your service to POST to the URL above.")
     print(f"  Use the secret for HMAC-SHA256 signature validation.")
-    print(f"  The gateway must be running to receive events (zhenguo gateway run).\n")
+    print(f"  The gateway must be running to receive events (songshu gateway run).\n")
 
 
 def _cmd_list(args):
     subs = _load_subscriptions()
     if not subs:
         print("  No dynamic webhook subscriptions.")
-        print("  Create one with: zhenguo webhook subscribe <name>")
+        print("  Create one with: songshu webhook subscribe <name>")
         return
 
     base_url = _get_webhook_base_url()
@@ -245,7 +245,7 @@ def _cmd_test(args):
     base_url = _get_webhook_base_url()
     url = f"{base_url}/webhooks/{name}"
 
-    payload = args.payload or '{"test": true, "event_type": "test", "message": "Hello from zhenguo webhook test"}'
+    payload = args.payload or '{"test": true, "event_type": "test", "message": "Hello from songshu webhook test"}'
 
     import hmac
     import hashlib
@@ -271,4 +271,4 @@ def _cmd_test(args):
             print(f"  Response ({resp.status}): {body}")
     except Exception as e:
         print(f"  Error: {e}")
-        print("  Is the gateway running? (zhenguo gateway run)")
+        print("  Is the gateway running? (songshu gateway run)")

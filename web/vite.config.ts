@@ -10,7 +10,7 @@ const BACKEND =
 const DESIGN_SYSTEM_PACKAGE = "@no" + "us-research/ui";
 
 /**
- * In production the Python `zhenguo dashboard` server injects a one-shot
+ * In production the Python `songshu dashboard` server injects a one-shot
  * session token into `index.html` (see `zhenguo_cli/web_server.py`). The
  * Vite dev server serves its own `index.html`, so unless we forward that
  * token, every protected `/api/*` call 401s.
@@ -27,7 +27,7 @@ function zhenguoDevToken(): Plugin {
     /window\.__ZHENGUO_DASHBOARD_TUI__\s*=\s*(true|false)/;
 
   return {
-    name: "zhenguo:dev-session-token",
+    name: "songshu:dev-session-token",
     apply: "serve",
     async transformIndexHtml() {
       try {
@@ -36,8 +36,8 @@ function zhenguoDevToken(): Plugin {
         const match = html.match(TOKEN_RE);
         if (!match) {
           console.warn(
-            `[zhenguo] Could not find session token in ${BACKEND} — ` +
-              `is \`zhenguo dashboard\` running? /api calls will 401.`,
+            `[songshu] Could not find session token in ${BACKEND} — ` +
+              `is \`songshu dashboard\` running? /api calls will 401.`,
           );
           return;
         }
@@ -59,8 +59,8 @@ function zhenguoDevToken(): Plugin {
         ];
       } catch (err) {
         console.warn(
-          `[zhenguo] Dashboard at ${BACKEND} unreachable — ` +
-            `start it with \`zhenguo dashboard\` or set ZHENGUO_DASHBOARD_URL. ` +
+          `[songshu] Dashboard at ${BACKEND} unreachable — ` +
+            `start it with \`songshu dashboard\` or set ZHENGUO_DASHBOARD_URL. ` +
             `(${(err as Error).message})`,
         );
       }
@@ -73,7 +73,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "@zhenguo/ui": DESIGN_SYSTEM_PACKAGE,
+      "@songshu/ui": DESIGN_SYSTEM_PACKAGE,
     },
     // When the design-system package is symlinked via `file:../../design-language`,
     // Node's module resolution would pick up shared deps from
@@ -104,7 +104,7 @@ export default defineConfig({
         target: BACKEND,
         ws: true,
       },
-      // Same host as `zhenguo dashboard` must serve these; Vite has no
+      // Same host as `songshu dashboard` must serve these; Vite has no
       // dashboard-plugins/* files, so without this, plugin scripts 404
       // or receive index.html in dev.
       "/dashboard-plugins": BACKEND,

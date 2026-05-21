@@ -706,7 +706,7 @@ class TestNewEndpoints:
         resp = self.client.get("/api/profiles/default/setup-command")
 
         assert resp.status_code == 200
-        assert resp.json()["command"] == "zhenguo setup"
+        assert resp.json()["command"] == "songshu setup"
 
     def test_profiles_create_creates_wrapper_alias_when_safe(self, monkeypatch, tmp_path):
         import zhenguo_cli.profiles as profiles_mod
@@ -723,7 +723,7 @@ class TestNewEndpoints:
         assert resp.status_code == 200
         wrapper_path = wrapper_dir / "writer"
         assert wrapper_path.exists()
-        assert wrapper_path.read_text() == '#!/bin/sh\nexec zhenguo -p writer "$@"\n'
+        assert wrapper_path.read_text() == '#!/bin/sh\nexec songshu -p writer "$@"\n'
 
     def test_profiles_create_with_clone_from_default_copies_default_skills(self, monkeypatch):
         from zhenguo_constants import get_zhenguo_home

@@ -43,14 +43,14 @@ else
     fi
 fi
 
-# ── 3. Ensure zhenguo config has twozero_td MCP entry ──
+# ── 3. Ensure songshu config has twozero_td MCP entry ──
 if [[ ! -f "$HERMES_CFG" ]]; then
-    echo -e " ${FAIL} zhenguo config not found at ${HERMES_CFG}"
+    echo -e " ${FAIL} songshu config not found at ${HERMES_CFG}"
     manual_steps+=("Create ${HERMES_CFG} with twozero_td MCP server entry")
 elif grep -q 'twozero_td' "$HERMES_CFG" 2>/dev/null; then
-    echo -e " ${OK} twozero_td MCP entry exists in zhenguo config"
+    echo -e " ${OK} twozero_td MCP entry exists in songshu config"
 else
-    echo -e " ${WARN} Adding twozero_td MCP entry to zhenguo config..."
+    echo -e " ${WARN} Adding twozero_td MCP entry to songshu config..."
     python3 -c "
 import yaml, sys, copy
 
