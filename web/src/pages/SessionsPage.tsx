@@ -35,10 +35,10 @@ import { timeAgo } from "@/lib/utils";
 import { Markdown } from "@/components/Markdown";
 import { PlatformsCard } from "@/components/PlatformsCard";
 import { Toast } from "@/components/Toast";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { ListItem } from "@zhenguo/ui/ui/components/list-item";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
-import { Badge } from "@zhenguo/ui/ui/components/badge";
+import { Button } from "@songshu/ui/ui/components/button";
+import { ListItem } from "@songshu/ui/ui/components/list-item";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
+import { Badge } from "@songshu/ui/ui/components/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DeleteConfirmDialog } from "@/components/DeleteConfirmDialog";
 import { useConfirmDelete } from "@/hooks/useConfirmDelete";
@@ -680,7 +680,7 @@ export default function SessionsPage() {
               <span className="text-xs font-mondwest tracking-[0.12em] truncate">
                 {activeAction === "restart"
                   ? t.status.restartGateway
-                  : t.status.updateZhenguo}
+                  : t.status.updateSongshu}
               </span>
 
               <Badge

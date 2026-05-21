@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the ZhenGuo Model Catalog — a centralized JSON manifest of curated models.
+"""Build the Songshu Model Catalog — a centralized JSON manifest of curated models.
 
 This script reads the in-repo hardcoded OpenRouter curated list and writes it
-to a JSON manifest that the ZhenGuo CLI fetches at runtime. Publishing the
+to a JSON manifest that the Songshu CLI fetches at runtime. Publishing the
 catalog through the docs site lets maintainers update model lists without
-shipping a ZhenGuo release.
+shipping a Songshu release.
 
 The runtime fetcher falls back to the same in-repo hardcoded lists if the
 manifest is unreachable, so this script is a convenience for keeping the
@@ -17,7 +17,7 @@ Usage::
 Output: ``website/static/api/model-catalog.json``
 
 Live URL (after site deploy runs on merge to main):
-``https://asfovan.github.io/zhenguo/api/model-catalog.json``
+``https://asfovan.github.io/songshu/api/model-catalog.json``
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def build_catalog() -> dict:
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "metadata": {
             "source": "songshu repo",
-            "docs": "https://asfovan.github.io/zhenguo/reference/model-catalog",
+            "docs": "https://asfovan.github.io/songshu/reference/model-catalog",
         },
         "providers": {
             "openrouter": {

@@ -1,5 +1,5 @@
 {
-  description = "ZhenGuo - always-on LLM agent platform";
+  description = "Songshu - always-on LLM agent platform";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

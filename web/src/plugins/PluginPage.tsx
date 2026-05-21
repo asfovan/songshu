@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
 import {
   getPluginComponent,
   getPluginLoadError,

@@ -6,7 +6,7 @@ author: songshu
 license: MIT
 platforms: [macos]
 metadata:
-  zhenguo:
+  songshu:
     tags: [iMessage, SMS, messaging, macOS, Apple]
 prerequisites:
   commands: [imsg]

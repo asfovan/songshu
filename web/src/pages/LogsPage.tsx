@@ -7,11 +7,11 @@ import {
 } from "react";
 import { FileText, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api";
-import { Badge } from "@zhenguo/ui/ui/components/badge";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { FilterGroup, Segmented } from "@zhenguo/ui/ui/components/segmented";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
-import { Switch } from "@zhenguo/ui/ui/components/switch";
+import { Badge } from "@songshu/ui/ui/components/badge";
+import { Button } from "@songshu/ui/ui/components/button";
+import { FilterGroup, Segmented } from "@songshu/ui/ui/components/segmented";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
+import { Switch } from "@songshu/ui/ui/components/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/i18n";

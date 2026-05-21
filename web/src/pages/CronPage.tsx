@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Clock, Pause, Play, Plus, Trash2, X, Zap } from "lucide-react";
-import { Badge } from "@zhenguo/ui/ui/components/badge";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { Select, SelectOption } from "@zhenguo/ui/ui/components/select";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
+import { Badge } from "@songshu/ui/ui/components/badge";
+import { Button } from "@songshu/ui/ui/components/button";
+import { Select, SelectOption } from "@songshu/ui/ui/components/select";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
 import { H2 } from "@/components/NouiTypography";
 import { api } from "@/lib/api";
 import type { CronJob } from "@/lib/api";

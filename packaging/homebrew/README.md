@@ -1,6 +1,6 @@
-Homebrew packaging notes for ZhenGuo.
+Homebrew packaging notes for Songshu.
 
-Use `packaging/homebrew/zhenguo.rb` as a tap or `homebrew-core` starting point.
+Use `packaging/homebrew/songshu.rb` as a tap or `homebrew-core` starting point.
 
 Key choices:
 - Stable builds should target the semver-named sdist asset attached to each GitHub release, not the CalVer tag tarball.
@@ -9,6 +9,6 @@ Key choices:
 
 Typical update flow:
 1. Bump the formula `url`, `version`, and `sha256`.
-2. Refresh Python resources with `brew update-python-resources --print-only zhenguo`.
+2. Refresh Python resources with `brew update-python-resources --print-only songshu`.
 3. Keep `ignore_packages: %w[certifi cryptography pydantic]`.
-4. Verify `brew audit --new --strict zhenguo` and `brew test zhenguo`.
+4. Verify `brew audit --new --strict songshu` and `brew test songshu`.

@@ -29,7 +29,7 @@ import urllib.request
 # Constants
 # ---------------------------------------------------------------------------
 
-USER_AGENT = "zhenguoAgent/1.0 (contact: zhenguo@agent.ai)"
+USER_AGENT = "songshuAgent/1.0 (contact: songshu@agent.ai)"
 DATA_SOURCE = "OpenStreetMap/Nominatim"
 
 NOMINATIM_SEARCH  = "https://nominatim.openstreetmap.org/search"

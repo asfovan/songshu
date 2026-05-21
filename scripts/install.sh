@@ -6,7 +6,7 @@
 # Uses uv for desktop/server installs and Python's stdlib venv + pip on Termux.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/asfovan/songshu/main/scripts/install.sh | bash
 #
 # Or with options:
 #   curl -fsSL ... | bash -s -- --no-venv --skip-setup
@@ -43,8 +43,8 @@ NC='\033[0m' # No Color
 BOLD='\033[1m'
 
 # Configuration
-REPO_URL_SSH="git@github.com:asfovan/zhenguo.git"
-REPO_URL_HTTPS="https://github.com/asfovan/zhenguo.git"
+REPO_URL_SSH="git@github.com:asfovan/songshu.git"
+REPO_URL_HTTPS="https://github.com/asfovan/songshu.git"
 SONGSHU_HOME="${SONGSHU_HOME:-$HOME/.songshu}"
 # INSTALL_DIR is resolved AFTER arg parsing and OS detection so we can pick an
 # FHS-style layout for root installs.  Track whether the user gave us an
@@ -404,7 +404,7 @@ detect_os() {
             OS="windows"
             DISTRO="windows"
             log_error "Windows detected. Please use the PowerShell installer:"
-            log_info "  irm https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.ps1 | iex"
+            log_info "  irm https://raw.githubusercontent.com/asfovan/songshu/main/scripts/install.ps1 | iex"
             exit 1
             ;;
         *)
@@ -1367,16 +1367,16 @@ setup_path() {
     # --songshu-home, bake that path into the wrapper so future `songshu`
     # invocations honor the install-time choice instead of falling back to
     # ~/.songshu.  Uses ${VAR:=default} so a runtime override still wins.
-    local zhenguo_home_block=""
+    local songshu_home_block=""
     if [ "$SONGSHU_HOME_EXPLICIT" = true ]; then
-        zhenguo_home_block=$': "${SONGSHU_HOME:='"$SONGSHU_HOME"$'}"\nexport SONGSHU_HOME\n'
+        songshu_home_block=$': "${SONGSHU_HOME:='"$SONGSHU_HOME"$'}"\nexport SONGSHU_HOME\n'
     fi
 
     cat > "$command_link_dir/songshu" <<EOF
 #!/usr/bin/env bash
 unset PYTHONPATH
 unset PYTHONHOME
-${zhenguo_home_block}exec "$SONGSHU_BIN" "\$@"
+${songshu_home_block}exec "$SONGSHU_BIN" "\$@"
 EOF
     chmod +x "$command_link_dir/songshu"
     log_success "Installed songshu launcher → $command_link_display_dir/songshu"

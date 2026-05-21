@@ -23,7 +23,7 @@ export function SidebarFooter() {
       </Typography>
 
       <a
-        href="https://github.com/asfovan/zhenguo"
+        href="https://github.com/asfovan/songshu"
         target="_blank"
         rel="noopener noreferrer"
         className={cn(

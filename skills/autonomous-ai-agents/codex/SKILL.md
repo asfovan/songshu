@@ -2,18 +2,18 @@
 name: codex
 description: "Delegate coding to OpenAI Codex CLI (features, PRs)."
 version: 1.0.0
-author: zhenguo
+author: songshu
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  zhenguo:
+  songshu:
     tags: [Coding-Agent, Codex, OpenAI, Code-Review, Refactoring]
-    related_skills: [claude-code, zhenguo-agent]
+    related_skills: [claude-code, songshu-agent]
 ---
 
 # Codex CLI
 
-Delegate coding tasks to [Codex](https://github.com/openai/codex) via the zhenguo terminal. Codex is OpenAI's autonomous coding agent CLI.
+Delegate coding tasks to [Codex](https://github.com/openai/codex) via the songshu terminal. Codex is OpenAI's autonomous coding agent CLI.
 
 ## When to use
 
@@ -32,8 +32,8 @@ Requires the codex CLI and a git repository.
 - **Must run inside a git repository** — Codex refuses to run outside one
 - Use `pty=true` in terminal calls — Codex is an interactive terminal app
 
-For zhenguo itself, `model.provider: openai-codex` uses zhenguo-managed Codex
-OAuth from `~/.songshu/auth.json` after `zhenguo auth add openai-codex`. For the
+For songshu itself, `model.provider: openai-codex` uses songshu-managed Codex
+OAuth from `~/.songshu/auth.json` after `songshu auth add openai-codex`. For the
 standalone Codex CLI, a valid CLI OAuth session may live under
 `~/.codex/auth.json`; do not treat a missing `OPENAI_API_KEY` alone as proof
 that Codex auth is missing.

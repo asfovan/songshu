@@ -6,7 +6,7 @@ author: songshu
 license: MIT
 platforms: [macos]
 metadata:
-  zhenguo:
+  songshu:
     tags: [Reminders, tasks, todo, macOS, Apple]
 prerequisites:
   commands: [remindctl]

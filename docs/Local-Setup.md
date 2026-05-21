@@ -1,6 +1,6 @@
 # Songshu 本机启动指南
 
-> 适用于当前这台 Windows + WSL2 机器。日常使用方式是：在 Windows 上用 WindTerm 连接 WSL，进入 `/home/asfos/zhenguo` 后启动 songshu 服务，再在 Windows 浏览器打开 dashboard。
+> 适用于当前这台 Windows + WSL2 机器。日常使用方式是：在 Windows 上用 WindTerm 连接 WSL，进入 `/home/asfos/songshu` 后启动 songshu 服务，再在 Windows 浏览器打开 dashboard。
 >
 > 与上游 `hermes` baseline（`/home/asfos/hermes`）是两套独立环境，互不影响。本指南只覆盖 songshu（agent 产品名,父品牌 ZhenGuo.ai）。
 
@@ -59,10 +59,10 @@ sudo systemctl restart ssh
 ### 3. 进入 songshu 工作目录
 
 ```bash
-cd /home/asfos/zhenguo
+cd /home/asfos/songshu
 ```
 
-`songshu` 命令当前装在项目 venv 里（`/home/asfos/zhenguo/.venv/bin/songshu`），全局 PATH 上没有同名命令，所以日常用 `uv run songshu ...` 调起，或先 `source .venv/bin/activate` 再直接敲 `songshu ...`。
+`songshu` 命令当前装在项目 venv 里（`/home/asfos/songshu/.venv/bin/songshu`），全局 PATH 上没有同名命令，所以日常用 `uv run songshu ...` 调起，或先 `source .venv/bin/activate` 再直接敲 `songshu ...`。
 
 ### 4. 启动 dashboard
 
@@ -79,7 +79,7 @@ uv run songshu dashboard --no-open --host 127.0.0.1 --port 9119
 新开一个 WindTerm 终端，进入 songshu 工作目录：
 
 ```bash
-cd /home/asfos/zhenguo
+cd /home/asfos/songshu
 ```
 
 最小启动（只开 gateway，不开 API server，仅供 dashboard 内部使用与 IM 联通）：
@@ -102,26 +102,26 @@ API_SERVER_ENABLED=true API_SERVER_HOST=127.0.0.1 API_SERVER_PORT=8642 \
 如果希望关闭 WindTerm 后 gateway 仍留在 WSL 会话里，可以用 tmux 启动：
 
 ```bash
-tmux new-session -d -s zhenguo-gateway -c /home/asfos/zhenguo \
-    'API_SERVER_ENABLED=true API_SERVER_HOST=127.0.0.1 API_SERVER_PORT=8642 uv run songshu gateway run --replace -v > /tmp/zhenguo-gateway.log 2>&1'
+tmux new-session -d -s songshu-gateway -c /home/asfos/songshu \
+    'API_SERVER_ENABLED=true API_SERVER_HOST=127.0.0.1 API_SERVER_PORT=8642 uv run songshu gateway run --replace -v > /tmp/songshu-gateway.log 2>&1'
 ```
 
 查看 gateway 日志：
 
 ```bash
-tail -n 100 /tmp/zhenguo-gateway.log
+tail -n 100 /tmp/songshu-gateway.log
 ```
 
 进入 tmux 会话：
 
 ```bash
-tmux attach -t zhenguo-gateway
+tmux attach -t songshu-gateway
 ```
 
 停止 tmux 会话：
 
 ```bash
-tmux kill-session -t zhenguo-gateway
+tmux kill-session -t songshu-gateway
 ```
 
 更进一步把 gateway 装成 systemd user service（开机自启、崩溃自重启）见 §"让 dashboard / gateway 常驻"。
@@ -145,7 +145,7 @@ Phase Z8 起，dashboard 与 gateway 都可以装成 systemd user service。终�
 安装：
 
 ```bash
-cd /home/asfos/zhenguo
+cd /home/asfos/songshu
 uv run songshu gateway install
 uv run songshu dashboard install
 uv run songshu gateway start
@@ -168,9 +168,9 @@ uv run songshu dashboard uninstall
 systemd 直查：
 
 ```bash
-systemctl --user list-units 'zhenguo-*'
-journalctl --user -u zhenguo-dashboard -n 100 --no-pager
-journalctl --user -u zhenguo-gateway -n 100 --no-pager
+systemctl --user list-units 'songshu-*'
+journalctl --user -u songshu-dashboard -n 100 --no-pager
+journalctl --user -u songshu-gateway -n 100 --no-pager
 ```
 
 ### service 模式下的 token 鉴权
@@ -190,7 +190,7 @@ cat ~/.songshu/dashboard_token
 或从 service 日志里捞：
 
 ```bash
-journalctl --user -u zhenguo-dashboard | grep -i token
+journalctl --user -u songshu-dashboard | grep -i token
 ```
 
 如果 token 丢了 / 想换：
@@ -263,7 +263,7 @@ uv run songshu dashboard --stop
 停止 tmux 里的 gateway：
 
 ```bash
-tmux kill-session -t zhenguo-gateway
+tmux kill-session -t songshu-gateway
 ```
 
 songshu 自检：
@@ -291,10 +291,10 @@ uv run songshu doctor
 
 | 项 | 值 |
 |---|---|
-| songshu 工作目录 | `/home/asfos/zhenguo`（本机仓库路径,GH rename 在 S4） |
-| `songshu` 命令 | `/home/asfos/zhenguo/.venv/bin/songshu`（日常用 `uv run songshu ...` 调起） |
+| songshu 工作目录 | `/home/asfos/songshu`（本机仓库路径,GH rename 在 S4） |
+| `songshu` 命令 | `/home/asfos/songshu/.venv/bin/songshu`（日常用 `uv run songshu ...` 调起） |
 | Python 依赖管理 | `uv`（`uv sync` 安装 / 更新依赖） |
-| 前端目录 | `/home/asfos/zhenguo/web/`（`npm install` 后会被 `songshu dashboard` 自动构建） |
+| 前端目录 | `/home/asfos/songshu/web/`（`npm install` 后会被 `songshu dashboard` 自动构建） |
 | 数据目录 | `~/.songshu/`（profile、token、`.env`、日志等） |
 | dashboard 默认端口 | `9119`（host `127.0.0.1`） |
 | gateway API 默认端口 | `8642`（host `127.0.0.1`，需 `API_SERVER_ENABLED=true` 才监听） |

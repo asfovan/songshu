@@ -6,9 +6,9 @@ author: kshitijk4poor
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  zhenguo:
+  songshu:
     tags: [TouchDesigner, MCP, twozero, creative-coding, real-time-visuals, generative-art, audio-reactive, VJ, installation, GLSL]
-    related_skills: [native-mcp, ascii-video, manim-video, zhenguo-video]
+    related_skills: [native-mcp, ascii-video, manim-video, songshu-video]
 
 ---
 
@@ -51,7 +51,7 @@ The script will:
 
 1. **Drag `~/Downloads/twozero.tox` into the TD network editor** → click Install
 2. **Enable MCP:** click twozero icon → Settings → mcp → "auto start MCP" → Yes
-3. **Restart zhenguo session** to pick up the new MCP server
+3. **Restart songshu session** to pick up the new MCP server
 
 After setup, verify:
 ```bash

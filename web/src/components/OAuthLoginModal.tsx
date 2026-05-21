@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, X, Check } from "lucide-react";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { CopyButton } from "@zhenguo/ui/ui/components/command-block";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
+import { Button } from "@songshu/ui/ui/components/button";
+import { CopyButton } from "@songshu/ui/ui/components/command-block";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
 import { H2 } from "@/components/NouiTypography";
 import { api, type OAuthProvider, type OAuthStartResponse } from "@/lib/api";
 import { Input } from "@/components/ui/input";

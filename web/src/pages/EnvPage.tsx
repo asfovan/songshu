@@ -21,9 +21,9 @@ import { Toast } from "@/components/Toast";
 import { useConfirmDelete } from "@/hooks/useConfirmDelete";
 import { useToast } from "@/hooks/useToast";
 import { OAuthProvidersCard } from "@/components/OAuthProvidersCard";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { ListItem } from "@zhenguo/ui/ui/components/list-item";
-import { Spinner } from "@zhenguo/ui/ui/components/spinner";
+import { Button } from "@songshu/ui/ui/components/button";
+import { ListItem } from "@songshu/ui/ui/components/list-item";
+import { Spinner } from "@songshu/ui/ui/components/spinner";
 import {
   Card,
   CardContent,
@@ -31,7 +31,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@zhenguo/ui/ui/components/badge";
+import { Badge } from "@songshu/ui/ui/components/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/i18n";
@@ -45,7 +45,7 @@ import { PluginSlot } from "@/plugins";
 /** Map env-var key prefixes to a human-friendly provider name + ordering. */
 const PROVIDER_GROUPS: { prefix: string; name: string; priority: number }[] = [
   { prefix: "ANTHROPIC_", name: "Anthropic", priority: 1 },
-  { prefix: "ZHENGUO_", name: "ZhenGuo (榛果)", priority: 2 },
+  { prefix: "SONGSHU_", name: "Songshu (榛果)", priority: 2 },
   { prefix: "DEEPSEEK_", name: "DeepSeek", priority: 3 },
   { prefix: "GLM_", name: "GLM / Z.AI", priority: 5 },
   { prefix: "ZAI_", name: "GLM / Z.AI", priority: 5 },

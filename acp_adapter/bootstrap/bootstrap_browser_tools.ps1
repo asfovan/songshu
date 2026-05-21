@@ -35,11 +35,11 @@ function Write-Err     { param([string]$msg) Write-Host "[x] $msg" -ForegroundCo
 # Paths
 # ─────────────────────────────────────────────────────────────────────────
 
-$ZhenGuoHome = $env:SONGSHU_HOME
-if (-not $ZhenGuoHome) {
-    $ZhenGuoHome = Join-Path $env:USERPROFILE ".songshu"
+$SongshuHome = $env:SONGSHU_HOME
+if (-not $SongshuHome) {
+    $SongshuHome = Join-Path $env:USERPROFILE ".songshu"
 }
-$NodePrefix = Join-Path $ZhenGuoHome "node"
+$NodePrefix = Join-Path $SongshuHome "node"
 
 # ─────────────────────────────────────────────────────────────────────────
 # Step 1: Node.js
@@ -86,11 +86,11 @@ function Ensure-Node {
         }
     }
 
-    # ZhenGuo-managed Node?
+    # Songshu-managed Node?
     $managedNode = Join-Path $NodePrefix "node.exe"
     if (Test-Path $managedNode) {
         $v = & $managedNode --version
-        Write-Success "Node.js $v found (ZhenGuo-managed at $NodePrefix)"
+        Write-Success "Node.js $v found (Songshu-managed at $NodePrefix)"
         # Prepend to current-process PATH so subsequent npm/npx calls find it.
         $env:PATH = "$NodePrefix;$env:PATH"
         return
@@ -124,7 +124,7 @@ function Ensure-Node {
         if (-not $extracted) { Write-Err "Node.js extraction failed"; throw "extract" }
 
         if (Test-Path $NodePrefix) { Remove-Item -Recurse -Force $NodePrefix }
-        New-Item -ItemType Directory -Force -Path $ZhenGuoHome | Out-Null
+        New-Item -ItemType Directory -Force -Path $SongshuHome | Out-Null
         Move-Item -Path $extracted.FullName -Destination $NodePrefix
 
         Remove-Item -Recurse -Force $tmpDir -ErrorAction SilentlyContinue
@@ -159,7 +159,7 @@ function Ensure-AgentBrowser {
 
     # When the user has system Node (winget / installer-based), `npm install
     # -g` writes to a directory that may require admin rights. Force the
-    # prefix to the user-writable ZhenGuo-managed Node directory so we never
+    # prefix to the user-writable Songshu-managed Node directory so we never
     # need elevation and the agent can always find the result. Mirrors the
     # bash bootstrap's `--prefix $NODE_PREFIX` strategy.
     New-Item -ItemType Directory -Force -Path $NodePrefix | Out-Null
@@ -206,8 +206,8 @@ function Find-SystemBrowser {
 
 function Write-BrowserEnv {
     param([string]$BrowserPath)
-    $envFile = Join-Path $ZhenGuoHome ".env"
-    New-Item -ItemType Directory -Force -Path $ZhenGuoHome | Out-Null
+    $envFile = Join-Path $SongshuHome ".env"
+    New-Item -ItemType Directory -Force -Path $SongshuHome | Out-Null
     if (Test-Path $envFile) {
         $existing = Get-Content $envFile -Raw -ErrorAction SilentlyContinue
         if ($existing -and ($existing -match "(?m)^AGENT_BROWSER_EXECUTABLE_PATH=")) {
@@ -215,7 +215,7 @@ function Write-BrowserEnv {
         }
     }
     Add-Content -Path $envFile -Value ""
-    Add-Content -Path $envFile -Value "# ZhenGuo browser tools — use the system Chrome/Chromium/Edge binary."
+    Add-Content -Path $envFile -Value "# Songshu browser tools — use the system Chrome/Chromium/Edge binary."
     Add-Content -Path $envFile -Value "AGENT_BROWSER_EXECUTABLE_PATH=$BrowserPath"
     Write-Success "Configured browser tools to use $BrowserPath"
 }
@@ -276,8 +276,8 @@ function Ensure-Chromium {
 # Main
 # ─────────────────────────────────────────────────────────────────────────
 
-Write-Info "ZhenGuo: bootstrapping browser tools"
-Write-Info "  SONGSHU_HOME = $ZhenGuoHome"
+Write-Info "Songshu: bootstrapping browser tools"
+Write-Info "  SONGSHU_HOME = $SongshuHome"
 Write-Info "  OS          = Windows"
 
 Ensure-Node
@@ -285,4 +285,4 @@ Ensure-AgentBrowser
 Ensure-Chromium
 
 Write-Success "Browser tools setup complete."
-Write-Info "ZhenGuo will pick up agent-browser from $NodePrefix on next launch."
+Write-Info "Songshu will pick up agent-browser from $NodePrefix on next launch."

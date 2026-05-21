@@ -151,8 +151,8 @@ export interface Translations {
     starting: string;
     startedInBackground: string;
     stopped: string;
-    updateZhenguo: string;
-    updatingZhenguo: string;
+    updateSongshu: string;
+    updatingSongshu: string;
     waitingForOutput: string;
   };
 
@@ -465,7 +465,7 @@ export interface Translations {
     switchTheme: string;
   };
 
-  // ── Achievements plugin (plugins/zhenguo-achievements) ──
+  // ── Achievements plugin (plugins/songshu-achievements) ──
   achievements: {
     hero: {
       kicker: string;

@@ -1,6 +1,6 @@
-# zhenguo 立项大纲
+# songshu 立项大纲
 
-> **本文档是 zhenguo 项目当前唯一权威开发大纲**。
+> **本文档是 songshu 项目当前长期开发大纲**。
 > 立项日:2026-05-16。
 > 最近更新:2026-05-19。当前 `main` 最新进度仍为 `a2b2eb780`
 > (`merge: phase h3 root hermes_*.py module rename`),Z0 ~ Z6 与 H0 ~ H3 已完成并合并；
@@ -46,7 +46,7 @@
 迁移规则:
 - 把 `E:\zhenguo` 下以下文件复制到 `/home/asfos/zhenguo/`:
   - `CLAUDE.md` / `AGENTS.md` / `rules/`(若存在)
-  - 本文件 `docs/development/zhenguo-立项大纲.md`
+  - 本文件 `docs/development/songshu-立项大纲.md`
 - 其余文件(`app/`、`source/`、旧 `docs/development/phase-1` ~ `phase-18.md`、`zhenguo修复开发大纲.md` 等)**不迁移**,Tauri 路线相关产物全部废弃
 - 迁移完成后,用户手动删除整个 `E:\zhenguo` 目录
 - 同时把 `~/.claude/projects/-mnt-e-zhenguo/memory/` 复制到 `~/.claude/projects/-home-asfos-zhenguo/memory/`(Claude Code project key 跟随 cwd 变化)
@@ -58,7 +58,7 @@
 
 ## 1. 项目目标
 
-打造 **zhenguo**:一个可以部署在远程 VPS 或本地 NAS 上的 always-on LLM agent 平台,核心特性:
+打造 **songshu**:一个可以部署在远程 VPS 或本地 NAS 上的 always-on LLM agent 平台,核心特性:
 
 - **始终在线**:基于 hermes 的 asyncio gateway,常驻进程接收 IM 消息触发 agent
 - **多 IM 接入**:Telegram + 飞书 + 企业微信 + Webhook + Email + OpenAI 兼容 API server
@@ -233,14 +233,14 @@ profile 等历史遗留 failure。这些不属于当前 Phase 引入,记录在 n
 
 **步骤**:
 1. `mkdir -p /home/asfos/zhenguo`
-2. 把 `E:\zhenguo` 下 `CLAUDE.md`、`AGENTS.md`、`rules/`(若存在)、本文件 `docs/development/zhenguo-立项大纲.md` 复制到 `/home/asfos/zhenguo/`
+2. 把 `E:\zhenguo` 下 `CLAUDE.md`、`AGENTS.md`、`rules/`(若存在)、本文件 `docs/development/songshu-立项大纲.md` 复制到 `/home/asfos/zhenguo/`
 3. 在 `/home/asfos/zhenguo/` 初始化 git:`git init && git add . && git commit -m "chore: import rules from former E:\\zhenguo"`
 4. 复制 memory 目录:`cp -r ~/.claude/projects/-mnt-e-zhenguo/memory ~/.claude/projects/-home-asfos-zhenguo/memory`(注意 project key 跟随 cwd 自动变化)
 5. 用户手动 `rm -rf E:\zhenguo` 清理 Windows 侧
 6. 用户下次开 Claude Code / Codex 会话时,把 working directory 切到 `/home/asfos/zhenguo`
 
 **验收**:
-- `ls /home/asfos/zhenguo/` 看到 `CLAUDE.md`、`AGENTS.md`、`docs/development/zhenguo-立项大纲.md`
+- `ls /home/asfos/zhenguo/` 看到 `CLAUDE.md`、`AGENTS.md`、`docs/development/songshu-立项大纲.md`
 - `cat /home/asfos/zhenguo/AGENTS.md` 无任何 `E:\` / Tauri / Windows 构建残留
 - 新会话能正常读到 `project_zhenguo.md` memory
 

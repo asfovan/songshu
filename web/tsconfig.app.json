@@ -21,7 +21,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@songshu/ui": ["./node_modules/@nous-research/ui/dist/index"],
-      "@zhenguo/ui/*": ["./node_modules/@nous-research/ui/dist/*"]
+      "@songshu/ui/*": ["./node_modules/@nous-research/ui/dist/*"]
     },
 
     /* Linting */

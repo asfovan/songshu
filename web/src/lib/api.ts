@@ -1,6 +1,6 @@
 // The dashboard can be served either at the root of its host (e.g.
 // https://kanban.tilos.com/) or under a URL prefix when reverse-proxied
-// (e.g. https://mission-control.example.com/zhenguo/). The Python backend
+// (e.g. https://mission-control.example.com/songshu/). The Python backend
 // injects ``window.__SONGSHU_BASE_PATH__`` into index.html based on the
 // incoming ``X-Forwarded-Prefix`` header so the SPA can address its own
 // ``/api/...`` and ``/dashboard-plugins/...`` URLs correctly without a
@@ -58,7 +58,7 @@ async function getSessionToken(): Promise<string> {
     _sessionToken = injected;
     return _sessionToken;
   }
-  throw new Error("Session token not available; page must be served by the ZhenGuo dashboard server");
+  throw new Error("Session token not available; page must be served by the Songshu dashboard server");
 }
 
 export const api = {
@@ -268,8 +268,8 @@ export const api = {
   // Gateway / update actions
   restartGateway: () =>
     fetchJSON<ActionResponse>("/api/gateway/restart", { method: "POST" }),
-  updateZhenguo: () =>
-    fetchJSON<ActionResponse>("/api/zhenguo/update", { method: "POST" }),
+  updateSongshu: () =>
+    fetchJSON<ActionResponse>("/api/songshu/update", { method: "POST" }),
   getActionStatus: (name: string, lines = 200) =>
     fetchJSON<ActionStatusResponse>(
       `/api/actions/${encodeURIComponent(name)}/status?lines=${lines}`,
@@ -408,7 +408,7 @@ export interface StatusResponse {
   gateway_running: boolean;
   gateway_state: string | null;
   gateway_updated_at: string | null;
-  zhenguo_home: string;
+  songshu_home: string;
   latest_config_version: number;
   latency?: LatencyStatus;
   release_date: string;

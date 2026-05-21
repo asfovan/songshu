@@ -19,14 +19,14 @@ import React, {
 } from "react";
 import { api, fetchJSON } from "@/lib/api";
 import { cn, timeAgo, isoTimeAgo } from "@/lib/utils";
-import { Badge } from "@zhenguo/ui/ui/components/badge";
-import { Button } from "@zhenguo/ui/ui/components/button";
-import { Select, SelectOption } from "@zhenguo/ui/ui/components/select";
+import { Badge } from "@songshu/ui/ui/components/badge";
+import { Button } from "@songshu/ui/ui/components/button";
+import { Select, SelectOption } from "@songshu/ui/ui/components/select";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsList, TabsTrigger } from "@zhenguo/ui/ui/components/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@songshu/ui/ui/components/tabs";
 import { useI18n } from "@/i18n";
 import { registerSlot, PluginSlot } from "./slots";
 
@@ -116,7 +116,7 @@ export function exposePluginSDK() {
       createContext,
     },
 
-    // ZhenGuo API client
+    // Songshu API client
     api,
     // Raw fetchJSON for plugin-specific endpoints
     fetchJSON,

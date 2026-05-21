@@ -4,16 +4,16 @@
 > 改动安装流程、端口、token 路径或服务名时，需要同时更新这三处。
 
 > **BREAKING CHANGE (Phase S2, 2026-05-21)**:本仓库不再读取旧
-> `ZHENGUO` 前缀环境变量或旧 dotdir 兼容路径。
+> `SONGSHU` 前缀环境变量或旧 dotdir 兼容路径。
 >
-> - 若你 `.bashrc` / `.zshrc` / systemd unit / 镜像里设置了旧 `ZHENGUO` 前缀变量:
+> - 若你 `.bashrc` / `.zshrc` / systemd unit / 镜像里设置了旧 `SONGSHU` 前缀变量:
 >   全部改成 `SONGSHU_*`,或删除(`SONGSHU_HOME` 缺省即 `~/.songshu/`)。
 > - 若旧 dotdir 下有真实运行数据(config / sessions / kanban / logs / .env):
 >   手动迁移到 `~/.songshu`,本仓库不再自动搬迁。
 > - install.sh / install.ps1 的旧 home flag 已删除,改用 `--songshu-home`。
 > - 前端 dashboard 通过 `window.__SONGSHU_*__` global 接收 session token / base path,若有第三方脚本读旧 dunder global 需同步切。
 >
-> 同上一次 H 系列 `HERMES_*` → `ZHENGUO_*` 切换(Z1 / H2),本次也无兼容窗口。
+> 同上一次 H 系列 `HERMES_*` → `SONGSHU_*` 切换(Z1 / H2),本次也无兼容窗口。
 
 ## 1. 目标读者与前置条件
 
@@ -55,7 +55,7 @@ cat ~/.ssh/id_ed25519.pub
 | 方式 | 适用 | 操作 |
 |---|---|---|
 | **个人 SSH key** | 你自己的 VPS、长期使用 | https://github.com/settings/keys → New SSH key，粘贴公钥 |
-| **仓库 deploy key**（推荐） | 多 VPS 部署、只授权这个仓库 | https://github.com/asfovan/zhenguo/settings/keys → Add deploy key，粘贴公钥；`Allow write access` **不要勾**（部署机只需读） |
+| **仓库 deploy key**（推荐） | 多 VPS 部署、只授权这个仓库 | https://github.com/asfovan/songshu/settings/keys → Add deploy key，粘贴公钥；`Allow write access` **不要勾**（部署机只需读） |
 
 #### 1.1.3 写 SSH config 并验证
 
@@ -87,7 +87,7 @@ Hi asfovan! You've successfully authenticated, but GitHub does not provide shell
 或者（如果用的是 deploy key）：
 
 ```
-Hi asfovan/zhenguo! You've successfully authenticated, but GitHub does not provide shell access.
+Hi asfovan/songshu! You've successfully authenticated, but GitHub does not provide shell access.
 ```
 
 只有看到这一行，才能继续 §2。
@@ -119,7 +119,7 @@ Songshu 仓库私有，不支持 `curl ... | bash` 一行流（GitHub 对未认�
 
 ```bash
 # 1. clone（用 §1.1 配好的 SSH key）
-git clone git@github.com:asfovan/zhenguo.git /tmp/songshu-bootstrap
+git clone git@github.com:asfovan/songshu.git /tmp/songshu-bootstrap
 
 # 2. 跑 install.sh
 bash /tmp/songshu-bootstrap/scripts/install.sh
@@ -158,8 +158,8 @@ songshu dashboard install
 默认服务名：
 
 ```bash
-systemctl --user status zhenguo-gateway
-systemctl --user status zhenguo-dashboard
+systemctl --user status songshu-gateway
+systemctl --user status songshu-dashboard
 ```
 
 如果要安装为开机级 system service：
@@ -194,7 +194,7 @@ cat ~/.songshu/dashboard_token
 systemd 日志也会打印 token 与 token 文件路径：
 
 ```bash
-journalctl --user -u zhenguo-dashboard -n 50 --no-pager | grep -i token
+journalctl --user -u songshu-dashboard -n 50 --no-pager | grep -i token
 ```
 
 浏览器第一次远程访问时，把 token 放到 URL 查询参数：
@@ -267,8 +267,8 @@ songshu setup
 在 IM 平台里选择 Telegram 并粘贴 bot token。完成后重启 gateway：
 
 ```bash
-systemctl --user restart zhenguo-gateway
-systemctl --user status zhenguo-gateway --no-pager
+systemctl --user restart songshu-gateway
+systemctl --user status songshu-gateway --no-pager
 ```
 
 手机 Telegram 给 bot 发消息，dashboard 的 sessions 页面应能看到新会话。
@@ -334,10 +334,10 @@ https://songshu.example.com/?token=PASTE_TOKEN_HERE
 验证顺序：
 
 ```bash
-systemctl --user status zhenguo-dashboard --no-pager
-systemctl --user status zhenguo-gateway --no-pager
-journalctl --user -u zhenguo-dashboard -n 50 --no-pager
-journalctl --user -u zhenguo-gateway -n 50 --no-pager
+systemctl --user status songshu-dashboard --no-pager
+systemctl --user status songshu-gateway --no-pager
+journalctl --user -u songshu-dashboard -n 50 --no-pager
+journalctl --user -u songshu-gateway -n 50 --no-pager
 ```
 
 页面能打开后，给 Telegram bot 发一条消息，dashboard sessions 应实时出现对话，并返回 LLM 回复。
@@ -348,7 +348,7 @@ journalctl --user -u zhenguo-gateway -n 50 --no-pager
 
 ```bash
 songshu update
-systemctl --user restart zhenguo-gateway zhenguo-dashboard
+systemctl --user restart songshu-gateway songshu-dashboard
 ```
 
 回滚到上一个 tag：
@@ -359,7 +359,7 @@ git fetch --tags
 git tag --sort=-creatordate | head
 git checkout TAG_NAME
 uv sync
-systemctl --user restart zhenguo-gateway zhenguo-dashboard
+systemctl --user restart songshu-gateway songshu-dashboard
 ```
 
 如果是 root FHS 安装，代码目录通常是：
@@ -395,14 +395,14 @@ if [ -d ~/.hermes ] && [ ! -e ~/.songshu ]; then mv ~/.hermes ~/.songshu; fi
 
 ```bash
 rm ~/.songshu/dashboard_token
-systemctl --user restart zhenguo-dashboard
+systemctl --user restart songshu-dashboard
 cat ~/.songshu/dashboard_token
 ```
 
 ### gateway 起不来
 
 ```bash
-journalctl --user -u zhenguo-gateway -n 100 --no-pager
+journalctl --user -u songshu-gateway -n 100 --no-pager
 songshu gateway status --deep
 ```
 
@@ -411,7 +411,7 @@ songshu gateway status --deep
 ### dashboard 起不来
 
 ```bash
-journalctl --user -u zhenguo-dashboard -n 100 --no-pager
+journalctl --user -u songshu-dashboard -n 100 --no-pager
 songshu dashboard status --deep
 ```
 
@@ -426,17 +426,17 @@ songshu dashboard --port 9119 --host 127.0.0.1
 
 ## 10. 端到端验收 Checklist
 
-- `ssh -T git@github.com` 返回 `Hi asfovan!` 或 `Hi asfovan/zhenguo!`
+- `ssh -T git@github.com` 返回 `Hi asfovan!` 或 `Hi asfovan/songshu!`
 - `songshu --version` 可执行
 - `~/.songshu/config.yaml` 存在
 - `~/.songshu/.env` 存在
 - `~/.songshu/dashboard_token` 存在且权限不宽于用户可读写
-- `systemctl --user status zhenguo-gateway` 为 active
-- `systemctl --user status zhenguo-dashboard` 为 active
+- `systemctl --user status songshu-gateway` 为 active
+- `systemctl --user status songshu-dashboard` 为 active
 - 国内 VPS：`songshu config show | grep -i proxy` 能看到持久化的 HTTPS_PROXY
 - `https://songshu.example.com/` 可在桌面浏览器打开
 - 手机浏览器可打开同一 HTTPS 地址
 - Telegram bot 发消息后 dashboard sessions 出现新会话
 - LLM 回复能回到 Telegram
-- `journalctl --user -u zhenguo-gateway` 无持续重启循环
-- `journalctl --user -u zhenguo-dashboard` 无持续重启循环
+- `journalctl --user -u songshu-gateway` 无持续重启循环
+- `journalctl --user -u songshu-dashboard` 无持续重启循环
