@@ -1214,7 +1214,7 @@ class TestDetectVenvDir:
         assert result is None
 
 
-class TestSystemUnitZhenGuoHome:
+class TestSystemUnitSongshuHome:
     """SONGSHU_HOME in system units must reference the target user, not root."""
 
     def test_system_unit_uses_target_user_home_not_calling_user(self, monkeypatch):
@@ -1281,7 +1281,7 @@ class TestSystemUnitZhenGuoHome:
         assert f'SONGSHU_HOME={hermes_home}' in unit
 
 
-class TestZhenGuoHomeForTargetUser:
+class TestSongshuHomeForTargetUser:
     """Unit tests for _hermes_home_for_target_user()."""
 
     def test_remaps_default_home(self, monkeypatch):

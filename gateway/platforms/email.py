@@ -75,14 +75,14 @@ def _send_imap_id(imap: "imaplib.IMAP4") -> None:
     """
     try:
         try:
-            from songshu_cli import __version__ as _zhenguo_version
+            from songshu_cli import __version__ as _songshu_version
         except Exception:  # noqa: BLE001 — keep ID best-effort if import fails
-            _zhenguo_version = "0"
+            _songshu_version = "0"
         imap.xatom(
             "ID",
-            f'("name" "zhenguo-agent" "version" "{_zhenguo_version}" '
+            f'("name" "songshu-agent" "version" "{_songshu_version}" '
             '"vendor" "songshu" '
-            '"support-url" "https://github.com/asfovan/zhenguo")',
+            '"support-url" "https://github.com/asfovan/songshu")',
         )
     except Exception as e:  # noqa: BLE001 — best-effort, never fatal
         logger.debug("[Email] IMAP ID command not accepted: %s", e)

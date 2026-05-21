@@ -473,13 +473,13 @@ def remap_path_for_user(path: str, target_home_dir: str) -> str:
         return str(p)
 
 
-def zhenguo_home_for_target_user(
+def songshu_home_for_target_user(
     *,
-    current_zhenguo_home: Path,
+    current_songshu_home: Path,
     default_home: Path,
     target_home_dir: str,
 ) -> str:
-    current = current_zhenguo_home.resolve()
+    current = current_songshu_home.resolve()
     default = default_home.resolve()
 
     if current == default:
@@ -524,7 +524,7 @@ def get_python_path(project_root: Path = PROJECT_ROOT) -> str:
 def build_service_path_dirs(
     *,
     project_root: Path = PROJECT_ROOT,
-    zhenguo_home: Path | None = None,
+    songshu_home: Path | None = None,
 ) -> list[str]:
     def safe_is_dir(p: Path) -> bool:
         try:
@@ -544,11 +544,11 @@ def build_service_path_dirs(
     if safe_is_dir(node_bin):
         candidates.append(str(node_bin))
 
-    if zhenguo_home is not None:
-        home_node = zhenguo_home / "node" / "bin"
+    if songshu_home is not None:
+        home_node = songshu_home / "node" / "bin"
         if safe_is_dir(home_node):
             candidates.append(str(home_node))
-        home_nm = zhenguo_home / "node_modules" / ".bin"
+        home_nm = songshu_home / "node_modules" / ".bin"
         if safe_is_dir(home_nm):
             candidates.append(str(home_nm))
 

@@ -51,7 +51,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from songshu_cli import __version__ as _ZHENGUO_VERSION
+from songshu_cli import __version__ as _SONGSHU_VERSION
 from utils import atomic_replace
 
 logger = logging.getLogger(__name__)
@@ -60,12 +60,12 @@ logger = logging.getLogger(__name__)
 # Constants
 # ---------------------------------------------------------------------------
 
-DEFAULT_CATALOG_URL = "https://asfovan.github.io/zhenguo/api/model-catalog.json"
+DEFAULT_CATALOG_URL = "https://asfovan.github.io/songshu/api/model-catalog.json"
 DEFAULT_TTL_HOURS = 24
 DEFAULT_FETCH_TIMEOUT = 8.0
 SUPPORTED_SCHEMA_VERSION = 1
 
-_ZHENGUO_USER_AGENT = f"zhenguo-cli/{_ZHENGUO_VERSION}"
+_SONGSHU_USER_AGENT = f"songshu-cli/{_SONGSHU_VERSION}"
 
 # In-process cache to avoid repeated disk + parse work across multiple
 # calls within the same session. Invalidated by TTL against the disk file's
@@ -117,7 +117,7 @@ def _fetch_manifest(url: str, timeout: float) -> dict[str, Any] | None:
             url,
             headers={
                 "Accept": "application/json",
-                "User-Agent": _ZHENGUO_USER_AGENT,
+                "User-Agent": _SONGSHU_USER_AGENT,
             },
         )
         with urllib.request.urlopen(req, timeout=timeout) as resp:

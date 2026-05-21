@@ -974,7 +974,7 @@ def _resolve_gateway_model(config: dict | None = None) -> str:
     return ""
 
 
-def _resolve_zhenguo_bin() -> Optional[list[str]]:
+def _resolve_songshu_bin() -> Optional[list[str]]:
     """Resolve the songshu update command as argv parts.
 
     Tries in order:
@@ -986,9 +986,9 @@ def _resolve_zhenguo_bin() -> Optional[list[str]]:
     """
     import shutil
 
-    zhenguo_bin = shutil.which("songshu")
-    if zhenguo_bin:
-        return [zhenguo_bin]
+    songshu_bin = shutil.which("songshu")
+    if songshu_bin:
+        return [songshu_bin]
 
     try:
         import importlib.util
@@ -1376,10 +1376,10 @@ class GatewayRunner:
     # -- Setup skill availability ----------------------------------------
 
     def _has_setup_skill(self) -> bool:
-        """Check if the zhenguo-agent skill is installed."""
+        """Check if the songshu-agent skill is installed."""
         try:
             from tools.skill_manager_tool import _find_skill
-            return _find_skill("zhenguo-agent") is not None
+            return _find_skill("songshu-agent") is not None
         except Exception:
             return False
 
@@ -3035,8 +3035,8 @@ class GatewayRunner:
         import shutil
         import subprocess
 
-        zhenguo_cmd = _resolve_zhenguo_bin()
-        if not zhenguo_cmd:
+        songshu_cmd = _resolve_songshu_bin()
+        if not songshu_cmd:
             logger.error("Could not locate songshu binary for detached /restart")
             return
 
@@ -3051,7 +3051,7 @@ class GatewayRunner:
             import textwrap
             from songshu_cli._subprocess_compat import windows_detach_popen_kwargs
 
-            cmd_argv = [*zhenguo_cmd, "gateway", "restart"]
+            cmd_argv = [*songshu_cmd, "gateway", "restart"]
             watcher = textwrap.dedent(
                 """
                 import os, subprocess, sys, time
@@ -3109,7 +3109,7 @@ class GatewayRunner:
             )
             return
 
-        cmd = " ".join(shlex.quote(part) for part in zhenguo_cmd)
+        cmd = " ".join(shlex.quote(part) for part in songshu_cmd)
         shell_cmd = (
             f"while kill -0 {current_pid} 2>/dev/null; do sleep 0.2; done; "
             f"{cmd} gateway restart"
@@ -6749,7 +6749,7 @@ class GatewayRunner:
                                 "then /restart the gateway."
                             )
                             if self._has_setup_skill():
-                                _stt_msg += "\n\nFor full setup instructions, type: `/skill zhenguo-agent`"
+                                _stt_msg += "\n\nFor full setup instructions, type: `/skill songshu-agent`"
                             await _stt_adapter.send(
                                 source.chat_id,
                                 _stt_msg,
@@ -12505,8 +12505,8 @@ class GatewayRunner:
         if not git_dir.exists():
             return t("gateway.update.not_git_repo")
 
-        zhenguo_cmd = _resolve_zhenguo_bin()
-        if not zhenguo_cmd:
+        songshu_cmd = _resolve_songshu_bin()
+        if not songshu_cmd:
             return t("gateway.update.songshu_cmd_not_found")
 
         pending_path = _hermes_home / ".update_pending.json"
@@ -12556,7 +12556,7 @@ class GatewayRunner:
                 import textwrap
                 from songshu_cli._subprocess_compat import windows_detach_popen_kwargs
 
-                # zhenguo_cmd is a list of argv parts we can pass directly
+                # songshu_cmd is a list of argv parts we can pass directly
                 # (no shell-quoting needed).
                 helper = textwrap.dedent(
                     """
@@ -12577,16 +12577,16 @@ class GatewayRunner:
                     [
                         sys.executable, "-c", helper,
                         str(output_path), str(exit_code_path),
-                        *zhenguo_cmd, "update", "--gateway",
+                        *songshu_cmd, "update", "--gateway",
                     ],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                     **windows_detach_popen_kwargs(),
                 )
             else:
-                zhenguo_cmd_str = " ".join(shlex.quote(part) for part in zhenguo_cmd)
+                songshu_cmd_str = " ".join(shlex.quote(part) for part in songshu_cmd)
                 update_cmd = (
-                    f"PYTHONUNBUFFERED=1 {zhenguo_cmd_str} update --gateway"
+                    f"PYTHONUNBUFFERED=1 {songshu_cmd_str} update --gateway"
                     f" > {shlex.quote(str(output_path))} 2>&1; "
                     f"status=$?; printf '%s' \"$status\" > {shlex.quote(str(exit_code_path))}"
                 )
@@ -13194,7 +13194,7 @@ class GatewayRunner:
             disabled_note = "[The user sent voice message(s), but transcription is disabled in config."
             if self._has_setup_skill():
                 disabled_note += (
-                    " You have a skill called zhenguo-agent that can help "
+                    " You have a skill called songshu-agent that can help "
                     "users configure songshu features including voice, tools, and more."
                 )
             disabled_note += "]"
@@ -13229,7 +13229,7 @@ class GatewayRunner:
                         )
                         if self._has_setup_skill():
                             _no_stt_note += (
-                                " You have a skill called zhenguo-agent "
+                                " You have a skill called songshu-agent "
                                 "that can help users configure songshu features "
                                 "including voice, tools, and more."
                             )
@@ -14090,7 +14090,7 @@ class GatewayRunner:
             headers["X-Hermes-Session-Id"] = session_id
 
         body = {
-            "model": "zhenguo-agent",
+            "model": "songshu-agent",
             "messages": api_messages,
             "stream": True,
         }
@@ -14543,7 +14543,7 @@ class GatewayRunner:
         # Accumulates tool lines into a single message that gets edited.
         #
         # Threading metadata is platform-specific:
-        # - Telegram forum topics use message_thread_id; zhenguo-created private
+        # - Telegram forum topics use message_thread_id; songshu-created private
         #   DM topic lanes require both thread metadata and a reply anchor
         # - Feishu only honors reply_in_thread when sending a reply, so topic
         #   progress uses the triggering event message as the reply target
@@ -16569,7 +16569,7 @@ async def start_gateway(config: Optional[GatewayConfig] = None, replace: bool = 
     # and gateway.log (INFO+, gateway-component records only).
     # Idempotent, so repeated calls from AIAgent.__init__ won't duplicate.
     from songshu_logging import setup_logging
-    setup_logging(zhenguo_home=_hermes_home, mode="gateway")
+    setup_logging(songshu_home=_hermes_home, mode="gateway")
 
     # Optional stderr handler — level driven by -v/-q flags on the CLI.
     # verbosity=None (-q/--quiet): no stderr output

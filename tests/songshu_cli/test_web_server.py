@@ -122,7 +122,7 @@ class TestWebServerEndpoints:
         assert resp.status_code == 200
         data = resp.json()
         assert "version" in data
-        assert "zhenguo_home" in data
+        assert "songshu_home" in data
         assert "hermes_home" not in data
         assert "active_sessions" in data
         assert "active_agents" in data
@@ -698,7 +698,7 @@ class TestNewEndpoints:
         assert resp.status_code == 200
         assert resp.json()["command"] == "coder setup"
 
-    def test_profile_setup_command_uses_zhenguo_for_default_profile(self):
+    def test_profile_setup_command_uses_songshu_for_default_profile(self):
         from songshu_constants import get_songshu_home
 
         get_songshu_home().mkdir(parents=True, exist_ok=True)

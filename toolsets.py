@@ -287,13 +287,13 @@ TOOLSETS = {
     },
     
     # ==========================================================================
-    # Full ZhenGuo toolsets (CLI + messaging platforms)
+    # Full Songshu toolsets (CLI + messaging platforms)
     #
     # All platforms share the same core tools (including send_message,
     # which is gated on gateway running via its check_fn).
     # ==========================================================================
 
-    "zhenguo-acp": {
+    "songshu-acp": {
         "description": "Editor integration (VS Code, Zed, JetBrains) — coding-focused tools without messaging, audio, or clarify UI",
         "tools": [
             "web_search", "web_extract",
@@ -312,7 +312,7 @@ TOOLSETS = {
         "includes": []
     },
 
-    "zhenguo-api-server": {
+    "songshu-api-server": {
         "description": "OpenAI-compatible API server — full agent tools accessible via HTTP (no interactive UI tools like clarify or send_message)",
         "tools": [
             # Web
@@ -345,36 +345,36 @@ TOOLSETS = {
         "includes": []
     },
     
-    "zhenguo-cli": {
+    "songshu-cli": {
         "description": "Full interactive CLI toolset - all default tools plus cronjob management",
         "tools": _HERMES_CORE_TOOLS,
         "includes": []
     },
 
-    "zhenguo-cron": {
-        # Mirrors zhenguo-cli so cron's "default" toolset is the same set of
+    "songshu-cron": {
+        # Mirrors songshu-cli so cron's "default" toolset is the same set of
         # core tools users see interactively — then `songshu tools` filters
         # them down per the platform config. _DEFAULT_OFF_TOOLSETS (moa,
         # homeassistant) are excluded by _get_platform_tools() unless
         # the user explicitly enables them.
-        "description": "Default cron toolset - same core tools as zhenguo-cli; gated by `songshu tools`",
+        "description": "Default cron toolset - same core tools as songshu-cli; gated by `songshu tools`",
         "tools": _HERMES_CORE_TOOLS,
         "includes": []
     },
 
-    "zhenguo-telegram": {
+    "songshu-telegram": {
         "description": "Telegram bot toolset - full access for personal use (terminal has safety checks)",
         "tools": _HERMES_CORE_TOOLS,
         "includes": []
     },
     
-    "zhenguo-email": {
-        "description": "Email bot toolset - interact with ZhenGuo via email (IMAP/SMTP)",
+    "songshu-email": {
+        "description": "Email bot toolset - interact with Songshu via email (IMAP/SMTP)",
         "tools": _HERMES_CORE_TOOLS,
         "includes": []
     },
 
-    "zhenguo-feishu": {
+    "songshu-feishu": {
         "description": "Feishu/Lark bot toolset - enterprise messaging via Feishu/Lark (full access)",
         "tools": _HERMES_CORE_TOOLS + [
             "feishu_doc_read",
@@ -386,28 +386,28 @@ TOOLSETS = {
         "includes": []
     },
 
-    "zhenguo-wecom": {
+    "songshu-wecom": {
         "description": "WeCom bot toolset - enterprise WeChat messaging (full access)",
         "tools": _HERMES_CORE_TOOLS,
         "includes": []
     },
 
-    "zhenguo-wecom-callback": {
+    "songshu-wecom-callback": {
         "description": "WeCom callback toolset - enterprise self-built app messaging (full access)",
         "tools": _HERMES_CORE_TOOLS,
         "includes": []
     },
 
-    "zhenguo-webhook": {
+    "songshu-webhook": {
         "description": "Webhook toolset - receive and process external webhook events",
         "tools": _HERMES_CORE_TOOLS,
         "includes": []
     },
 
-    "zhenguo-gateway": {
+    "songshu-gateway": {
         "description": "Gateway toolset - union of all messaging platform tools",
         "tools": [],
-        "includes": ["zhenguo-telegram", "zhenguo-email", "zhenguo-feishu", "zhenguo-wecom", "zhenguo-wecom-callback", "zhenguo-webhook"]
+        "includes": ["songshu-telegram", "songshu-email", "songshu-feishu", "songshu-wecom", "songshu-wecom-callback", "songshu-webhook"]
     }
 }
 
@@ -502,11 +502,11 @@ def resolve_toolset(name: str, visited: Set[str] = None) -> List[str]:
     # Get toolset definition
     toolset = get_toolset(name)
     if not toolset:
-        # Auto-generate a toolset for plugin platforms (zhenguo-<name>).
+        # Auto-generate a toolset for plugin platforms (songshu-<name>).
         # Gives them _HERMES_CORE_TOOLS plus any tools the plugin registered
         # into a toolset matching the platform name.
-        if name.startswith("zhenguo-"):
-            platform_name = name[len("zhenguo-"):]
+        if name.startswith("songshu-"):
+            platform_name = name[len("songshu-"):]
             try:
                 from gateway.platform_registry import platform_registry
                 if platform_registry.is_registered(platform_name):

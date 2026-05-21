@@ -6,7 +6,7 @@ Exposes an HTTP server with endpoints:
 - POST /v1/responses               — OpenAI Responses API format (stateful via previous_response_id; X-Hermes-Session-Key supported)
 - GET  /v1/responses/{response_id} — Retrieve a stored response
 - DELETE /v1/responses/{response_id} — Delete a stored response
-- GET  /v1/models                  — lists zhenguo-agent as an available model
+- GET  /v1/models                  — lists songshu-agent as an available model
 - GET  /v1/capabilities            — machine-readable API capabilities for external UIs
 - POST /v1/runs                    — start a run, returns run_id immediately (202)
 - GET  /v1/runs/{run_id}           — retrieve current run status
@@ -686,7 +686,7 @@ class APIServerAdapter(BasePlatformAdapter):
         Priority:
         1. Explicit override (config extra or API_SERVER_MODEL_NAME env var)
         2. Active profile name (so each profile advertises a distinct model)
-        3. Fallback: "zhenguo-agent"
+        3. Fallback: "songshu-agent"
         """
         if explicit and explicit.strip():
             return explicit.strip()
@@ -697,7 +697,7 @@ class APIServerAdapter(BasePlatformAdapter):
                 return profile
         except Exception:
             pass
-        return "zhenguo-agent"
+        return "songshu-agent"
 
     def _cors_headers_for_origin(self, origin: str) -> Optional[Dict[str, str]]:
         """Return CORS headers for an allowed browser origin."""
@@ -858,7 +858,7 @@ class APIServerAdapter(BasePlatformAdapter):
         Uses _resolve_runtime_agent_kwargs() to pick up model, api_key,
         base_url, etc. from config.yaml / env vars.  Toolsets are resolved
         from config.yaml platform_toolsets.api_server (same as all other
-        gateway platforms), falling back to the zhenguo-api-server default.
+        gateway platforms), falling back to the songshu-api-server default.
 
         ``gateway_session_key`` is a stable per-channel identifier supplied
         by the client (via ``X-Hermes-Session-Key``).  Unlike ``session_id``
@@ -983,7 +983,7 @@ class APIServerAdapter(BasePlatformAdapter):
 
     async def _handle_health(self, request: "web.Request") -> "web.Response":
         """GET /health — simple health check."""
-        return web.json_response({"status": "ok", "platform": "zhenguo-agent"})
+        return web.json_response({"status": "ok", "platform": "songshu-agent"})
 
     async def _handle_health_detailed(self, request: "web.Request") -> "web.Response":
         """GET /health/detailed — rich status for cross-container dashboard probing.
@@ -1005,7 +1005,7 @@ class APIServerAdapter(BasePlatformAdapter):
             latency = {}
         return web.json_response({
             "status": "ok",
-            "platform": "zhenguo-agent",
+            "platform": "songshu-agent",
             "gateway_state": runtime.get("gateway_state"),
             "platforms": runtime.get("platforms", {}),
             "active_agents": runtime.get("active_agents", 0),
@@ -1018,7 +1018,7 @@ class APIServerAdapter(BasePlatformAdapter):
         })
 
     async def _handle_models(self, request: "web.Request") -> "web.Response":
-        """GET /v1/models — return zhenguo-agent as an available model."""
+        """GET /v1/models — return songshu-agent as an available model."""
         auth_err = self._check_auth(request)
         if auth_err:
             return auth_err
@@ -1051,7 +1051,7 @@ class APIServerAdapter(BasePlatformAdapter):
 
         return web.json_response({
             "object": "songshu.api_server.capabilities",
-            "platform": "zhenguo-agent",
+            "platform": "songshu-agent",
             "model": self._model_name,
             "auth": {
                 "type": "bearer",
@@ -1458,7 +1458,7 @@ class APIServerAdapter(BasePlatformAdapter):
 
         # Soft-partial path: we have *some* text but the run did not complete
         # (e.g. truncation with partial buffered output). Still 200 but signal
-        # truncation via finish_reason="length" + zhenguo-specific extras.
+        # truncation via finish_reason="length" + songshu-specific extras.
         response_data = {
             "id": completion_id,
             "object": "chat.completion",

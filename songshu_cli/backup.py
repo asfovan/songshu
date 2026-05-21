@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from songshu_constants import get_default_zhenguo_root, get_songshu_home, display_songshu_home
+from songshu_constants import get_default_songshu_root, get_songshu_home, display_songshu_home
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 # Directory names to skip entirely (matched against each path component)
 _EXCLUDED_DIRS = {
-    "zhenguo",          # the codebase repo — re-clone instead
+    "songshu",          # the codebase repo — re-clone instead
     "__pycache__",      # bytecode caches — regenerated on import
     ".git",             # nested git dirs (profiles shouldn't have these, but safety)
     "node_modules",     # js deps if website/ somehow leaks in
@@ -127,7 +127,7 @@ def _format_size(nbytes: int) -> str:
 
 def run_backup(args) -> None:
     """Create a zip backup of the Songshu home directory."""
-    hermes_root = get_default_zhenguo_root()
+    hermes_root = get_default_songshu_root()
 
     if not hermes_root.is_dir():
         print(f"Error: Songshu home directory not found at {hermes_root}")
@@ -139,10 +139,10 @@ def run_backup(args) -> None:
         # If user gave a directory, put the zip inside it
         if out_path.is_dir():
             stamp = datetime.now().strftime("%Y-%m-%d-%H%M%S")
-            out_path = out_path / f"zhenguo-backup-{stamp}.zip"
+            out_path = out_path / f"songshu-backup-{stamp}.zip"
     else:
         stamp = datetime.now().strftime("%Y-%m-%d-%H%M%S")
-        out_path = Path.home() / f"zhenguo-backup-{stamp}.zip"
+        out_path = Path.home() / f"songshu-backup-{stamp}.zip"
 
     # Ensure the suffix is .zip
     if out_path.suffix.lower() != ".zip":
@@ -298,7 +298,7 @@ def _detect_prefix(zf: zipfile.ZipFile) -> str:
     if len(first_parts) == 1:
         prefix = first_parts.pop()
         # Only strip if it looks like a songshu dir name
-        if prefix in {".songshu", "zhenguo"}:
+        if prefix in {".songshu", "songshu"}:
             return prefix + "/"
 
     return ""
@@ -316,7 +316,7 @@ def run_import(args) -> None:
         print(f"Error: Not a valid zip file: {zip_path}")
         sys.exit(1)
 
-    hermes_root = get_default_zhenguo_root()
+    hermes_root = get_default_songshu_root()
 
     with zipfile.ZipFile(zip_path, "r") as zf:
         # Validate
@@ -446,11 +446,11 @@ def run_import(args) -> None:
                 # songshu_cli.profiles might not be available (fresh install)
                 if any(profiles_dir.iterdir()):
                     print(f"\n  Profiles detected but aliases could not be created.")
-                    print(f"  Run: songshu profile list  (after installing zhenguo)")
+                    print(f"  Run: songshu profile list  (after installing songshu)")
 
         # Guidance
         print()
-        if not (hermes_root / "zhenguo").is_dir():
+        if not (hermes_root / "songshu").is_dir():
             print("Note: The songshu codebase was not included in the backup.")
             print("  If this is a fresh install, run: songshu update")
 
@@ -838,7 +838,7 @@ def create_pre_update_backup(
     found or the backup could not be created.  Never raises — the caller
     (``songshu update``) should continue even if the backup fails.
     """
-    hermes_root = hermes_home or get_default_zhenguo_root()
+    hermes_root = hermes_home or get_default_songshu_root()
     if not hermes_root.is_dir():
         return None
 
@@ -913,7 +913,7 @@ def create_pre_migration_backup(
     to back up (fresh install) or the write failed.  Never raises — the
     caller decides whether to abort or proceed.
     """
-    hermes_root = hermes_home or get_default_zhenguo_root()
+    hermes_root = hermes_home or get_default_songshu_root()
     if not hermes_root.is_dir():
         return None
 

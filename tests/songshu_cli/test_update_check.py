@@ -11,7 +11,7 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _isolate_zhenguo_home(monkeypatch):
+def _isolate_songshu_home(monkeypatch):
     monkeypatch.delenv("SONGSHU_HOME", raising=False)
 
 

@@ -200,10 +200,10 @@ def apply(
         try:
             from songshu_cli.codex_runtime_plugin_migration import migrate
             mig_report = migrate(config)
-            # Tools/MCP servers (excluding the zhenguo-tools callback,
+            # Tools/MCP servers (excluding the songshu-tools callback,
             # which is internal plumbing — surface separately).
             user_servers = [
-                s for s in mig_report.migrated if s != "zhenguo-tools"
+                s for s in mig_report.migrated if s != "songshu-tools"
             ]
             if user_servers:
                 msg_lines.append(
@@ -228,7 +228,7 @@ def apply(
                     f"Default sandbox: {mig_report.wrote_permissions_default} "
                     f"(no approval prompt on every write)"
                 )
-            if "zhenguo-tools" in mig_report.migrated:
+            if "songshu-tools" in mig_report.migrated:
                 msg_lines.append(
                     "songshu tool callback registered: codex can now use "
                     "web_search, web_extract, browser_*, vision_analyze, "

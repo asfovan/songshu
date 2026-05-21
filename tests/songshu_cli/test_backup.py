@@ -50,10 +50,10 @@ def _make_hermes_tree(root: Path) -> None:
     (root / "profiles" / "coder" / ".env").write_text("ANTHROPIC_API_KEY=sk-ant-123\n")
 
     # songshu repo (should be EXCLUDED)
-    (root / "zhenguo").mkdir(exist_ok=True)
-    (root / "zhenguo" / "run_agent.py").write_text("# big file\n")
-    (root / "zhenguo" / ".git").mkdir()
-    (root / "zhenguo" / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    (root / "songshu").mkdir(exist_ok=True)
+    (root / "songshu" / "run_agent.py").write_text("# big file\n")
+    (root / "songshu" / ".git").mkdir()
+    (root / "songshu" / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
 
     # __pycache__ (should be EXCLUDED)
     (root / "plugins").mkdir(exist_ok=True)
@@ -75,8 +75,8 @@ def _make_hermes_tree(root: Path) -> None:
 class TestShouldExclude:
     def test_excludes_hermes_agent(self):
         from songshu_cli.backup import _should_exclude
-        assert _should_exclude(Path("zhenguo/run_agent.py"))
-        assert _should_exclude(Path("zhenguo/.git/HEAD"))
+        assert _should_exclude(Path("songshu/run_agent.py"))
+        assert _should_exclude(Path("songshu/.git/HEAD"))
 
     def test_excludes_pycache(self):
         from songshu_cli.backup import _should_exclude
@@ -152,7 +152,7 @@ class TestBackup:
         _make_hermes_tree(hermes_home)
 
         monkeypatch.setenv("SONGSHU_HOME", str(hermes_home))
-        # get_default_zhenguo_root needs this
+        # get_default_songshu_root needs this
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
         out_zip = tmp_path / "backup.zip"
@@ -180,7 +180,7 @@ class TestBackup:
             assert "skins/cyber.yaml" in names
 
     def test_excludes_hermes_agent(self, tmp_path, monkeypatch):
-        """Backup does NOT include zhenguo/ directory."""
+        """Backup does NOT include songshu/ directory."""
         hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         _make_hermes_tree(hermes_home)
@@ -196,7 +196,7 @@ class TestBackup:
 
         with zipfile.ZipFile(out_zip, "r") as zf:
             names = zf.namelist()
-            agent_files = [n for n in names if n.startswith("zhenguo/")]
+            agent_files = [n for n in names if n.startswith("songshu/")]
             assert agent_files == [], f"songshu files leaked into backup: {agent_files}"
 
     def test_excludes_pycache(self, tmp_path, monkeypatch):
@@ -240,7 +240,7 @@ class TestBackup:
             assert pid_files == []
 
     def test_default_output_path(self, tmp_path, monkeypatch):
-        """When no output path given, zip goes to ~/zhenguo-backup-*.zip."""
+        """When no output path given, zip goes to ~/songshu-backup-*.zip."""
         hermes_home = tmp_path / ".songshu"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text("model: test\n")
@@ -254,7 +254,7 @@ class TestBackup:
         run_backup(args)
 
         # Should exist in home dir
-        zips = list(tmp_path.glob("zhenguo-backup-*.zip"))
+        zips = list(tmp_path.glob("songshu-backup-*.zip"))
         assert len(zips) == 1
 
 
@@ -537,7 +537,7 @@ class TestRoundTrip:
         assert (dst_home / "logs" / "agent.log").exists()
 
         # songshu should NOT be present
-        assert not (dst_home / "zhenguo").exists()
+        assert not (dst_home / "songshu").exists()
         # __pycache__ should NOT be present
         assert not (dst_home / "plugins" / "__pycache__").exists()
         # PID files should NOT be present
@@ -685,7 +685,7 @@ class TestBackupEdgeCases:
         from songshu_cli.backup import run_backup
         run_backup(args)
 
-        zips = list(out_dir.glob("zhenguo-backup-*.zip"))
+        zips = list(out_dir.glob("songshu-backup-*.zip"))
         assert len(zips) == 1
 
     def test_output_without_zip_suffix(self, tmp_path, monkeypatch):
@@ -1308,7 +1308,7 @@ class TestPreUpdateBackup:
         assert "skills/my-skill/SKILL.md" in names
         assert "profiles/coder/config.yaml" in names
         # songshu repo excluded
-        assert not any(n.startswith("zhenguo/") for n in names)
+        assert not any(n.startswith("songshu/") for n in names)
         # __pycache__ excluded
         assert not any("__pycache__" in n for n in names)
         # pid files excluded
@@ -1576,7 +1576,7 @@ class TestPreMigrationBackup:
         assert ".env" in names
         assert "skills/my-skill/SKILL.md" in names
         # Same exclusions as the shared helper
-        assert not any(n.startswith("zhenguo/") for n in names)
+        assert not any(n.startswith("songshu/") for n in names)
         assert not any("__pycache__" in n for n in names)
         assert "gateway.pid" not in names
 

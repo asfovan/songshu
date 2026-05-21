@@ -1,4 +1,4 @@
-"""zhenguo-tools-as-MCP server for the codex_app_server runtime.
+"""songshu-tools-as-MCP server for the codex_app_server runtime.
 
 When the user runs `openai/*` turns through the codex app-server, codex
 owns the loop and builds its own tool list. By default, that means
@@ -8,7 +8,7 @@ cross-session search, image generation, TTS — is unreachable.
 
 This module exposes a curated subset of those songshu tools to the
 spawned codex subprocess via stdio MCP. Codex registers it as a normal
-MCP server (per `~/.codex/config.toml [mcp_servers.zhenguo-tools]`) and
+MCP server (per `~/.codex/config.toml [mcp_servers.songshu-tools]`) and
 the user gets full songshu capability inside a Codex turn.
 
 Scope (what we expose):
@@ -29,7 +29,7 @@ What we DO NOT expose:
   - read_file / write_file / patch       — codex's apply_patch + shell
   - search_files / process               — codex's shell
   - clarify                              — codex's own UX
-  - delegate_task / memory /             — `_AGENT_LOOP_TOOLS` in zhenguo
+  - delegate_task / memory /             — `_AGENT_LOOP_TOOLS` in songshu
     session_search / todo                  (model_tools.py). They require
                                            the running AIAgent context to
                                            dispatch (mid-loop state), so a
@@ -113,7 +113,7 @@ def _build_server() -> Any:
         from mcp.server.fastmcp import FastMCP
     except ImportError as exc:  # pragma: no cover - install hint
         raise ImportError(
-            f"zhenguo-tools MCP server requires the 'mcp' package: {exc}"
+            f"songshu-tools MCP server requires the 'mcp' package: {exc}"
         ) from exc
 
     # Discover songshu tools so dispatch works.
@@ -123,7 +123,7 @@ def _build_server() -> Any:
     )
 
     mcp = FastMCP(
-        "zhenguo-tools",
+        "songshu-tools",
         instructions=(
             "songshu's tool surface, exposed for use inside a Codex "
             "session. Use these for capabilities Codex's built-in toolset "
@@ -187,7 +187,7 @@ def _build_server() -> Any:
         exposed_count += 1
 
     logger.info(
-        "zhenguo-tools MCP server registered %d/%d tools",
+        "songshu-tools MCP server registered %d/%d tools",
         exposed_count,
         len(EXPOSED_TOOLS),
     )
@@ -213,7 +213,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     try:
         server = _build_server()
     except ImportError as exc:
-        sys.stderr.write(f"zhenguo-tools MCP server cannot start: {exc}\n")
+        sys.stderr.write(f"songshu-tools MCP server cannot start: {exc}\n")
         return 2
 
     # FastMCP runs with stdio transport by default when launched as a
@@ -223,8 +223,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     except KeyboardInterrupt:
         return 0
     except Exception as exc:
-        logger.exception("zhenguo-tools MCP server crashed")
-        sys.stderr.write(f"zhenguo-tools MCP server error: {exc}\n")
+        logger.exception("songshu-tools MCP server crashed")
+        sys.stderr.write(f"songshu-tools MCP server error: {exc}\n")
         return 1
     return 0
 

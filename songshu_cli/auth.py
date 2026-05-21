@@ -97,12 +97,12 @@ QWEN_ACCESS_TOKEN_REFRESH_SKEW_SECONDS = 120
 DEFAULT_SPOTIFY_ACCOUNTS_BASE_URL = "https://accounts.spotify.com"
 DEFAULT_SPOTIFY_API_BASE_URL = "https://api.spotify.com/v1"
 DEFAULT_SPOTIFY_REDIRECT_URI = "http://127.0.0.1:43827/spotify/callback"
-SPOTIFY_DOCS_URL = "https://github.com/asfovan/zhenguo"
+SPOTIFY_DOCS_URL = "https://github.com/asfovan/songshu"
 SPOTIFY_DASHBOARD_URL = "https://developer.spotify.com/dashboard"
 SPOTIFY_ACCESS_TOKEN_REFRESH_SKEW_SECONDS = 120
 
-XAI_OAUTH_DOCS_URL = "https://github.com/asfovan/zhenguo"
-OAUTH_OVER_SSH_DOCS_URL = "https://github.com/asfovan/zhenguo"
+XAI_OAUTH_DOCS_URL = "https://github.com/asfovan/songshu"
+OAUTH_OVER_SSH_DOCS_URL = "https://github.com/asfovan/songshu"
 DEFAULT_SPOTIFY_SCOPE = " ".join((
     "user-modify-playback-state",
     "user-read-playback-state",
@@ -553,8 +553,8 @@ def _global_auth_file_path() -> Optional[Path]:
     See issue #18594 follow-up (credential_pool shadowing).
     """
     try:
-        from songshu_constants import get_default_zhenguo_root
-        global_root = get_default_zhenguo_root()
+        from songshu_constants import get_default_songshu_root
+        global_root = get_default_songshu_root()
     except Exception:
         return None
     profile_home = get_songshu_home()
@@ -582,7 +582,7 @@ def _load_global_auth_store() -> Dict[str, Any]:
     Seat belt: under pytest, refuses to read the real user's
     ``~/.songshu/auth.json`` even when SONGSHU_HOME is set to a profile
     path. The hermetic conftest does not redirect ``HOME``, so
-    ``get_default_zhenguo_root()`` for a profile-shaped SONGSHU_HOME can
+    ``get_default_songshu_root()`` for a profile-shaped SONGSHU_HOME can
     still resolve to the real user's home on a dev machine. That would
     leak real credentials into tests. This guard uses the unmodified
     ``HOME`` env var (what ``os.path.expanduser('~')`` would resolve to),
@@ -2142,7 +2142,7 @@ def _spotify_interactive_setup(redirect_uri_hint: str) -> str:
     print("Steps:")
     print(f"  1. Opening {SPOTIFY_DASHBOARD_URL} in your browser...")
     print("  2. Click 'Create app' and fill in:")
-    print("       App name:     anything (e.g. zhenguo)")
+    print("       App name:     anything (e.g. songshu)")
     print("       Description:  anything")
     print(f"       Redirect URI: {redirect_uri_hint}")
     print("       API/SDK:      Web API")
@@ -2220,7 +2220,7 @@ def login_spotify_command(args) -> None:
     print(f"Redirect URI: {redirect_uri}")
     print("Make sure this redirect URI is allow-listed in your Spotify app settings.")
     print()
-    print("Open this URL to authorize zhenguo:")
+    print("Open this URL to authorize songshu:")
     print(authorize_url)
     print()
     print(f"Full setup guide: {SPOTIFY_DOCS_URL}")
@@ -3809,7 +3809,7 @@ def _xai_oauth_build_authorize_url(
     # `plan=generic` opts the consent screen into xAI's generic OAuth plan
     # tier instead of falling back to the per-account default. Without it,
     # accounts.x.ai rejects loopback OAuth from non-allowlisted clients.
-    # `referrer=zhenguo` lets xAI attribute zhenguo-originated logins
+    # `referrer=songshu` lets xAI attribute songshu-originated logins
     # in their OAuth server logs (we still impersonate the upstream Grok-CLI
     # client_id; this is best-effort attribution until xAI mints us our own).
     authorize_params = {
@@ -3822,7 +3822,7 @@ def _xai_oauth_build_authorize_url(
         "state": state,
         "nonce": nonce,
         "plan": "generic",
-        "referrer": "zhenguo",
+        "referrer": "songshu",
     }
     return f"{authorization_endpoint}?{urlencode(authorize_params)}"
 

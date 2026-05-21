@@ -8,7 +8,7 @@ import songshu_cli.gateway as gateway_cli
 
 
 def test_gateway_template_matches_runtime_fallback(monkeypatch, tmp_path):
-    assert systemd_utils.deploy_template_path("zhenguo-gateway.service.template").exists()
+    assert systemd_utils.deploy_template_path("songshu-gateway.service.template").exists()
 
     with_template = gateway_cli.generate_systemd_unit(system=False)
     monkeypatch.setattr(
@@ -24,7 +24,7 @@ def test_gateway_template_matches_runtime_fallback(monkeypatch, tmp_path):
 
 
 def test_dashboard_template_matches_runtime_fallback(monkeypatch, tmp_path):
-    assert systemd_utils.deploy_template_path("zhenguo-dashboard.service.template").exists()
+    assert systemd_utils.deploy_template_path("songshu-dashboard.service.template").exists()
 
     with_template = dashboard_service.generate_systemd_unit(system=False)
     monkeypatch.setattr(
@@ -40,7 +40,7 @@ def test_dashboard_template_matches_runtime_fallback(monkeypatch, tmp_path):
 
 
 def test_templates_keep_dashboard_loopback_only():
-    template = Path("deploy/zhenguo-dashboard.service.template").read_text(encoding="utf-8")
+    template = Path("deploy/songshu-dashboard.service.template").read_text(encoding="utf-8")
     assert "--host @HOST@" in template
 
     unit = dashboard_service.generate_systemd_unit(system=False)

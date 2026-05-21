@@ -2,7 +2,7 @@
 Canonical model catalogs and lightweight validation helpers.
 
 Add, remove, or reorder entries here — both `songshu setup` and
-`zhenguo` provider-selection will pick up the change automatically.
+`songshu` provider-selection will pick up the change automatically.
 """
 
 from __future__ import annotations
@@ -16,11 +16,11 @@ from difflib import get_close_matches
 from pathlib import Path
 from typing import Any, NamedTuple, Optional
 
-from songshu_cli import __version__ as _ZHENGUO_VERSION
+from songshu_cli import __version__ as _SONGSHU_VERSION
 
 # Identify ourselves so endpoints fronted by Cloudflare's Browser Integrity
 # Check (error 1010) don't reject the default ``Python-urllib/*`` signature.
-_ZHENGUO_USER_AGENT = f"zhenguo-cli/{_ZHENGUO_VERSION}"
+_SONGSHU_USER_AGENT = f"songshu-cli/{_SONGSHU_VERSION}"
 
 COPILOT_BASE_URL = "https://api.githubcopilot.com"
 COPILOT_MODELS_URL = f"{COPILOT_BASE_URL}/models"
@@ -202,7 +202,7 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "deepseek-chat",
         "deepseek-reasoner",
     ],
-    "zhenguo-api": [
+    "songshu-api": [
         "claude-opus-4-7",
         "gpt-5.5",
     ],
@@ -382,7 +382,7 @@ def fetch_openrouter_models(
         live_item = live_by_id.get(preferred_id)
         if live_item is None:
             continue
-        # Hide models that don't advertise tool-calling support -- zhenguo
+        # Hide models that don't advertise tool-calling support -- songshu
         # requires it and surfacing them leads to immediate runtime failures
         # when the user selects them. Ported from Kilo-Org/kilocode#9068.
         if not _openrouter_model_supports_tools(live_item):
@@ -606,7 +606,7 @@ def fetch_models_with_pricing(
     url = cache_key.rstrip("/") + "/v1/models"
     headers: dict[str, str] = {
         "Accept": "application/json",
-        "User-Agent": _ZHENGUO_USER_AGENT,
+        "User-Agent": _SONGSHU_USER_AGENT,
     }
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -737,7 +737,7 @@ def _fetch_novita_pricing(
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Accept": "application/json",
-        "User-Agent": _ZHENGUO_USER_AGENT,
+        "User-Agent": _SONGSHU_USER_AGENT,
     }
 
     try:
@@ -1452,7 +1452,7 @@ def copilot_default_headers() -> dict[str, str]:
     except ImportError:
         return {
             "Editor-Version": COPILOT_EDITOR_VERSION,
-            "User-Agent": "zhenguo/1.0",
+            "User-Agent": "songshu/1.0",
             "Openai-Intent": "conversation-edits",
             "x-initiator": "agent",
         }
@@ -1588,7 +1588,7 @@ def _lmstudio_server_root(base_url: Optional[str]) -> Optional[str]:
 
 def _lmstudio_request_headers(api_key: Optional[str] = None) -> dict:
     """Build HTTP headers for LM Studio native API requests."""
-    headers = {"User-Agent": _ZHENGUO_USER_AGENT}
+    headers = {"User-Agent": _SONGSHU_USER_AGENT}
     token = str(api_key or "").strip()
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -2013,7 +2013,7 @@ def azure_foundry_model_api_mode(model_name: Optional[str]) -> Optional[str]:
     return None
 
 
-def zhenguo_api_model_api_mode(model_name: Optional[str]) -> Optional[str]:
+def songshu_api_model_api_mode(model_name: Optional[str]) -> Optional[str]:
     """Map a Songshu gateway model name → api_mode.
 
     The Songshu gateway (https://api.songshu.ai) multiplexes two wire
@@ -2169,7 +2169,7 @@ def probe_api_models(
         candidates.append((alternate_base, True))
 
     tried: list[str] = []
-    headers: dict[str, str] = {"User-Agent": _ZHENGUO_USER_AGENT}
+    headers: dict[str, str] = {"User-Agent": _SONGSHU_USER_AGENT}
     if api_key and api_mode == "anthropic_messages":
         headers["x-api-key"] = api_key
         headers["anthropic-version"] = "2023-06-01"
@@ -2217,7 +2217,7 @@ def _fetch_ai_gateway_models(timeout: float = 5.0) -> Optional[list[str]]:
     url = base_url.rstrip("/") + "/models"
     headers: dict[str, str] = {
         "Authorization": f"Bearer {api_key}",
-        "User-Agent": _ZHENGUO_USER_AGENT,
+        "User-Agent": _SONGSHU_USER_AGENT,
     }
     req = urllib.request.Request(url, headers=headers)
     try:

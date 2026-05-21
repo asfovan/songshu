@@ -9,7 +9,7 @@ import songshu_cli.dashboard_service as dashboard_service
 
 class TestDashboardSystemdUnit:
     def test_user_unit_binds_loopback_and_sets_dashboard_env(self, monkeypatch, tmp_path):
-        monkeypatch.setattr(dashboard_service, "get_python_path", lambda: "/opt/zhenguo/.venv/bin/python")
+        monkeypatch.setattr(dashboard_service, "get_python_path", lambda: "/opt/songshu/.venv/bin/python")
         monkeypatch.setattr(dashboard_service, "_detect_venv_dir", lambda: tmp_path / ".venv")
         monkeypatch.setattr(dashboard_service, "_build_service_path_dirs", lambda: [])
         monkeypatch.setattr(dashboard_service.shutil, "which", lambda cmd: None)
@@ -24,7 +24,7 @@ class TestDashboardSystemdUnit:
         unit = dashboard_service.generate_systemd_unit(system=False)
 
         assert "Description=Songshu Dashboard - Web UI" in unit
-        assert "ExecStart=/opt/zhenguo/.venv/bin/python -m songshu_cli.main dashboard --port 9119 --host 127.0.0.1 --no-open --skip-build" in unit
+        assert "ExecStart=/opt/songshu/.venv/bin/python -m songshu_cli.main dashboard --port 9119 --host 127.0.0.1 --no-open --skip-build" in unit
         assert "Environment=\"SONGSHU_HOME=" in unit
         assert "Environment=\"UV_NO_CONFIG=1\"" in unit
         assert "Environment=\"SONGSHU_DASHBOARD_REQUIRE_TOKEN=1\"" in unit
@@ -47,7 +47,7 @@ class TestDashboardSystemdUnit:
         )
         monkeypatch.setattr(
             dashboard_service,
-            "_zhenguo_home_for_target_user",
+            "_songshu_home_for_target_user",
             lambda home: "/home/alice/.songshu",
         )
         monkeypatch.setattr(
@@ -71,7 +71,7 @@ class TestDashboardSystemdUnit:
 
 class TestDashboardSystemdInstall:
     def test_install_writes_unit_and_enables_service(self, monkeypatch, tmp_path, capsys):
-        unit_path = tmp_path / "systemd" / "user" / "zhenguo-dashboard.service"
+        unit_path = tmp_path / "systemd" / "user" / "songshu-dashboard.service"
         calls = []
 
         monkeypatch.setattr(
@@ -104,7 +104,7 @@ class TestDashboardSystemdInstall:
         assert "dashboard service installed and enabled" in capsys.readouterr().out
 
     def test_start_refreshes_before_systemctl_start(self, monkeypatch, tmp_path):
-        unit_path = tmp_path / "zhenguo-dashboard.service"
+        unit_path = tmp_path / "songshu-dashboard.service"
         unit_path.write_text("unit\n", encoding="utf-8")
         calls = []
 

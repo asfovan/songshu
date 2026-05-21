@@ -3,8 +3,8 @@
   "name": "Songshu",
   "version": "0.13.0",
   "description": "Self-improving open-source AI agent by ZhenGuo.ai with ACP editor integration, persistent memory, skills, and rich tool support.",
-  "repository": "https://github.com/<your-org>/zhenguo",
-  "website": "https://github.com/<your-org>/zhenguo",
+  "repository": "https://github.com/<your-org>/songshu",
+  "website": "https://github.com/<your-org>/songshu",
   "authors": ["ZhenGuo.ai"],
   "license": "MIT",
   "distribution": {

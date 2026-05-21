@@ -121,7 +121,7 @@ DEFAULT_BOARD = "default"
 
 # Slug validator: lowercase alphanumerics, digits, hyphens; 1–64 chars.
 # Strict enough to stop traversal (`..`) and embedded path separators, loose
-# enough that kebab-case names like ``atm10-server`` or ``zhenguo-agent``
+# enough that kebab-case names like ``atm10-server`` or ``songshu-agent``
 # pass without fuss. Board names with display formatting (spaces, emoji)
 # live in ``board.json``; the slug is just the directory name.
 _BOARD_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9\-_]{0,63}$")
@@ -149,7 +149,7 @@ def kanban_home() -> Path:
 
     1. ``HERMES_KANBAN_HOME`` env var when set and non-empty (explicit
        override for tests and unusual deployments).
-    2. ``get_default_zhenguo_root()``, which already returns ``<root>``
+    2. ``get_default_songshu_root()``, which already returns ``<root>``
        when ``SONGSHU_HOME`` is ``<root>/profiles/<name>``, and returns
        ``SONGSHU_HOME`` directly for custom deployments.
 
@@ -161,8 +161,8 @@ def kanban_home() -> Path:
     override = os.environ.get("HERMES_KANBAN_HOME", "").strip()
     if override:
         return Path(override).expanduser()
-    from songshu_constants import get_default_zhenguo_root
-    return get_default_zhenguo_root()
+    from songshu_constants import get_default_songshu_root
+    return get_default_songshu_root()
 
 
 def boards_root() -> Path:
@@ -3873,7 +3873,7 @@ def _rotate_worker_log(log_path: Path, max_bytes: int) -> None:
         pass
 
 
-def _resolve_zhenguo_argv() -> list[str]:
+def _resolve_songshu_argv() -> list[str]:
     """Resolve the ``songshu`` invocation as argv parts for ``Popen``.
 
     Tries in order:
@@ -3887,18 +3887,18 @@ def _resolve_zhenguo_argv() -> list[str]:
        launchd jobs, detached processes, etc.). Goes through the running
        interpreter so the result is independent of ``$PATH``.
 
-    Mirrors ``gateway.run._resolve_zhenguo_bin`` for the same reason. Kept
+    Mirrors ``gateway.run._resolve_songshu_bin`` for the same reason. Kept
     local (not imported from gateway) because ``songshu_cli`` sits below
     ``gateway`` in the dependency order.
     """
     import shutil
 
-    zhenguo_bin = shutil.which("songshu")
-    if zhenguo_bin:
-        return [zhenguo_bin]
+    songshu_bin = shutil.which("songshu")
+    if songshu_bin:
+        return [songshu_bin]
     # Fallback to the module form. ``songshu_cli.main`` is the actual
     # console-script target declared in pyproject.toml, NOT a top-level
-    # ``zhenguo`` package — there is no ``zhenguo`` package to import.
+    # ``songshu`` package — there is no ``songshu`` package to import.
     return [sys.executable, "-m", "songshu_cli.main"]
 
 
@@ -3960,7 +3960,7 @@ def _default_spawn(
     # Pin the shared board + workspaces root the dispatcher resolved, so
     # that even when the worker activates a profile (`songshu -p <name>`
     # rewrites SONGSHU_HOME), its kanban paths still match the
-    # dispatcher's. Belt-and-braces with the `get_default_zhenguo_root()`
+    # dispatcher's. Belt-and-braces with the `get_default_songshu_root()`
     # resolution in `kanban_home()` — symmetric resolution is the norm,
     # but unusual symlink / custom layouts are caught here too.
     env["HERMES_KANBAN_DB"] = str(kanban_db_path(board=board))
@@ -3977,7 +3977,7 @@ def _default_spawn(
     env["HERMES_PROFILE"] = profile_arg
 
     cmd = [
-        *_resolve_zhenguo_argv(),
+        *_resolve_songshu_argv(),
         "-p", profile_arg,
         # Auto-load the kanban-worker skill so every dispatched worker
         # has the pattern library (good summary/metadata shapes, retry
@@ -4028,7 +4028,7 @@ def _default_spawn(
     except FileNotFoundError:
         log_f.close()
         raise RuntimeError(
-            "`zhenguo` executable not found on PATH. "
+            "`songshu` executable not found on PATH. "
             "Install Hermes Agent or activate its venv before running the kanban dispatcher."
         )
     # NOTE: we intentionally do NOT close log_f here — we want Popen's
@@ -4671,8 +4671,8 @@ def list_profiles_on_disk() -> list[str]:
     path).
     """
     try:
-        from songshu_constants import get_default_zhenguo_root
-        default_root = get_default_zhenguo_root()
+        from songshu_constants import get_default_songshu_root
+        default_root = get_default_songshu_root()
         profiles_dir = default_root / "profiles"
     except Exception:
         return []

@@ -40,7 +40,7 @@ def get_songshu_home() -> Path:
     global _profile_fallback_warned
     if not _profile_fallback_warned:
         try:
-            # Inline the default-root resolution from get_default_zhenguo_root()
+            # Inline the default-root resolution from get_default_songshu_root()
             # to stay import-safe (this function is called from module scope
             # in 30+ files; we cannot afford to trigger logging setup here).
             active_path = home / "active_profile"
@@ -71,7 +71,7 @@ def get_songshu_home() -> Path:
     return home
 
 
-def get_default_zhenguo_root() -> Path:
+def get_default_songshu_root() -> Path:
     """Return the root Songshu directory for profile-level operations.
 
     In standard deployments this is ``~/.songshu``.
@@ -120,7 +120,7 @@ def get_optional_skills_dir(default: Path | None = None) -> Path:
     return get_songshu_home() / "optional-skills"
 
 
-def get_zhenguo_dir(new_subpath: str, old_name: str) -> Path:
+def get_songshu_dir(new_subpath: str, old_name: str) -> Path:
     """Resolve a Songshu subdirectory with backward compatibility.
 
     New installs get the consolidated layout (e.g. ``cache/images``).
@@ -148,7 +148,7 @@ def display_songshu_home() -> str:
 
         default:  ``~/.songshu``
         profile:  ``~/.songshu/profiles/coder``
-        custom:   ``/opt/zhenguo-custom``
+        custom:   ``/opt/songshu-custom``
 
     Use this in **user-facing** print/log messages instead of hardcoding
     ``~/.songshu``.  For code that needs a real ``Path``, use
@@ -286,7 +286,7 @@ def apply_ipv4_preference(force: bool = False) -> None:
     import socket
 
     # Guard against double-patching
-    if getattr(socket.getaddrinfo, "_zhenguo_ipv4_patched", False):
+    if getattr(socket.getaddrinfo, "_songshu_ipv4_patched", False):
         return
 
     _original_getaddrinfo = socket.getaddrinfo
@@ -302,7 +302,7 @@ def apply_ipv4_preference(force: bool = False) -> None:
                 return _original_getaddrinfo(host, port, family, type, proto, flags)
         return _original_getaddrinfo(host, port, family, type, proto, flags)
 
-    _ipv4_getaddrinfo._zhenguo_ipv4_patched = True  # type: ignore[attr-defined]
+    _ipv4_getaddrinfo._songshu_ipv4_patched = True  # type: ignore[attr-defined]
     socket.getaddrinfo = _ipv4_getaddrinfo  # type: ignore[assignment]
 
 

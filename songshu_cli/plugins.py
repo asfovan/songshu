@@ -4,7 +4,7 @@ Hermes Plugin System
 
 Discovers, loads, and manages plugins from four sources:
 
-1. **Bundled plugins** – ``<repo>/plugins/<name>/`` (shipped with zhenguo;
+1. **Bundled plugins** – ``<repo>/plugins/<name>/`` (shipped with songshu;
    ``memory/`` and ``context_engine/`` subdirs are excluded — they have their
    own discovery paths)
 2. **User plugins**   – ``~/.songshu/plugins/<name>/``
@@ -421,7 +421,7 @@ class PluginContext:
         The handler signature is ``fn(raw_args: str) -> str | None``.
         It may also be an async callable — the gateway dispatch handles both.
 
-        Unlike ``register_cli_command()`` (which creates ``zhenguo <subcommand>``
+        Unlike ``register_cli_command()`` (which creates ``songshu <subcommand>``
         terminal commands), this registers in-session slash commands that users
         invoke during a conversation.
 

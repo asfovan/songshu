@@ -13,7 +13,7 @@ from songshu_cli.config import get_songshu_home
 
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 
-SERVICE_NAME = "zhenguo-dashboard"
+SERVICE_NAME = "songshu-dashboard"
 SERVICE_DESCRIPTION = "Songshu Dashboard - Web UI"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 9119
@@ -96,7 +96,7 @@ def get_python_path() -> str:
 def _build_service_path_dirs() -> list[str]:
     return systemd_utils.build_service_path_dirs(
         project_root=PROJECT_ROOT,
-        zhenguo_home=get_songshu_home(),
+        songshu_home=get_songshu_home(),
     )
 
 
@@ -112,9 +112,9 @@ def _remap_path_for_user(path: str, target_home_dir: str) -> str:
     return systemd_utils.remap_path_for_user(path, target_home_dir)
 
 
-def _zhenguo_home_for_target_user(target_home_dir: str) -> str:
+def _songshu_home_for_target_user(target_home_dir: str) -> str:
     return systemd_utils.songshu_home_for_target_user(
-        current_zhenguo_home=get_songshu_home(),
+        current_songshu_home=get_songshu_home(),
         default_home=Path.home() / ".songshu",
         target_home_dir=target_home_dir,
     )
@@ -133,7 +133,7 @@ def _render_dashboard_systemd_unit(
     python_path: str,
     working_dir: str,
     venv_dir: str,
-    zhenguo_home: str,
+    songshu_home: str,
     path: str,
     wanted_by: str,
     username: str | None = None,
@@ -153,7 +153,7 @@ def _render_dashboard_systemd_unit(
         )
 
     return systemd_utils.render_unit_template(
-        "zhenguo-dashboard.service.template",
+        "songshu-dashboard.service.template",
         {
             "DESCRIPTION": SERVICE_DESCRIPTION,
             "IDENTITY_BLOCK": identity_block,
@@ -164,7 +164,7 @@ def _render_dashboard_systemd_unit(
             "SYSTEM_ENV_BLOCK": system_env_block,
             "PATH": path,
             "VIRTUAL_ENV": venv_dir,
-            "SONGSHU_HOME": zhenguo_home,
+            "SONGSHU_HOME": songshu_home,
             "WANTED_BY": wanted_by,
         },
         fallback_template=_DASHBOARD_SYSTEMD_TEMPLATE,
@@ -197,7 +197,7 @@ def generate_systemd_unit(
 
     if system:
         username, group_name, home_dir = _system_service_identity(run_as_user)
-        zhenguo_home = _zhenguo_home_for_target_user(home_dir)
+        songshu_home = _songshu_home_for_target_user(home_dir)
         python_path = _remap_path_for_user(python_path, home_dir)
         working_dir = _remap_path_for_user(working_dir, home_dir)
         venv_dir = _remap_path_for_user(venv_dir, home_dir)
@@ -209,7 +209,7 @@ def generate_systemd_unit(
             python_path=python_path,
             working_dir=working_dir,
             venv_dir=venv_dir,
-            zhenguo_home=zhenguo_home,
+            songshu_home=songshu_home,
             path=":".join(path_entries),
             wanted_by="multi-user.target",
             username=username,
@@ -219,7 +219,7 @@ def generate_systemd_unit(
             port=port,
         )
 
-    zhenguo_home = str(get_songshu_home().resolve())
+    songshu_home = str(get_songshu_home().resolve())
     path_entries.extend(_build_user_local_paths(Path.home(), path_entries))
     path_entries.extend(_build_wsl_interop_paths(path_entries))
     path_entries.extend(common_bin_paths)
@@ -227,7 +227,7 @@ def generate_systemd_unit(
         python_path=python_path,
         working_dir=working_dir,
         venv_dir=venv_dir,
-        zhenguo_home=zhenguo_home,
+        songshu_home=songshu_home,
         path=":".join(path_entries),
         wanted_by="default.target",
         host=host,

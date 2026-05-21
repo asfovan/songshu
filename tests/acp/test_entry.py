@@ -192,5 +192,5 @@ def test_bootstrap_scripts_ship_with_package():
     # Sanity: scripts know how to find the Hermes-managed Node prefix.
     assert "SONGSHU_HOME" in sh_text
     assert "agent-browser" in sh_text
-    assert "ZhenGuoHome" in ps1_text
+    assert "SongshuHome" in ps1_text
     assert "agent-browser" in ps1_text

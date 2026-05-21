@@ -2,7 +2,7 @@
 Songshu CLI - Unified command-line interface for Songshu.
 
 Provides subcommands for:
-- songshu chat          - Interactive chat (same as ./zhenguo)
+- songshu chat          - Interactive chat (same as ./songshu)
 - songshu gateway       - Run gateway in foreground
 - songshu gateway start - Start gateway service
 - songshu gateway stop  - Stop gateway service

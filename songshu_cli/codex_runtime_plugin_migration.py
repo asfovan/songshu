@@ -1,4 +1,4 @@
-"""Migrate zhenguo's MCP server config and Codex's installed curated plugins
+"""Migrate songshu's MCP server config and Codex's installed curated plugins
 to the format Codex expects in ~/.codex/config.toml.
 
 When the user enables the codex_app_server runtime, the codex subprocess
@@ -7,7 +7,7 @@ Asana, plus per-account ChatGPT apps via app/list). For both of those to
 be useful, the user's choices need to be visible to codex too. This
 module:
 
-  1. Reads zhenguo's YAML and writes equivalent [mcp_servers.<name>]
+  1. Reads songshu's YAML and writes equivalent [mcp_servers.<name>]
      entries to ~/.codex/config.toml.
   2. Queries codex's `plugin/list` for the openai-curated marketplace
      and writes [plugins."<name>@<marketplace>"] entries for any plugin
@@ -25,11 +25,11 @@ What translates (MCP servers):
   songshu mcp_servers.<n>.connect_timeout   -> codex startup_timeout_sec
 
 What does NOT translate (warned + skipped):
-  zhenguo-specific keys (sampling, etc.) -- codex's MCP client has no
+  songshu-specific keys (sampling, etc.) -- codex's MCP client has no
   equivalent. Listed in the per-server skipped[] field of the report.
 
 What's NOT migrated (intentional):
-  AGENTS.md -- codex respects this file natively in its cwd. zhenguo's own
+  AGENTS.md -- codex respects this file natively in its cwd. songshu's own
   AGENTS.md (project-level) is already in the worktree, so codex picks
   it up without translation. No code needed.
 """
@@ -123,7 +123,7 @@ _KNOWN_HERMES_KEYS = {
 
 # Subset that have a direct codex equivalent.
 _KEYS_DROPPED_WITH_WARNING = {
-    # zhenguo's sampling subsection -- codex MCP has no equivalent
+    # songshu's sampling subsection -- codex MCP has no equivalent
     "sampling",
 }
 
@@ -168,7 +168,7 @@ def _translate_one_server(
         headers = hermes_cfg.get("headers") or {}
         if headers:
             out["http_headers"] = {str(k): str(v) for k, v in headers.items()}
-        # zhenguo's transport: sse hint is informational; codex auto-negotiates
+        # songshu's transport: sse hint is informational; codex auto-negotiates
         if hermes_cfg.get("transport") == "sse":
             skipped.append("transport=sse (codex auto-negotiates)")
     else:
@@ -267,7 +267,7 @@ def render_codex_toml_section(
     """
     out = [MIGRATION_MARKER]
     if not servers and not plugins and not default_permission_profile:
-        out.append("# (no MCP servers, plugins, or permissions configured by zhenguo)")
+        out.append("# (no MCP servers, plugins, or permissions configured by songshu)")
         out.append(MIGRATION_END_MARKER)
         return "\n".join(out) + "\n"
 
@@ -309,7 +309,7 @@ def render_codex_toml_section(
 
 
 def _insert_managed_block_at_top_level(user_text: str, managed_block: str) -> str:
-    """Insert zhenguo's managed Codex TOML block while keeping root keys root-scoped.
+    """Insert songshu's managed Codex TOML block while keeping root keys root-scoped.
 
     TOML has no syntax to return to the document root after a table header.
     Therefore appending a root key like `default_permissions = ...` after a
@@ -344,7 +344,7 @@ def _strip_unmanaged_plugin_tables(toml_text: str) -> str:
     managed block.
 
     Codex itself writes these tables when the user runs ``codex plugins enable``
-    directly (i.e. before zhenguo's migrate has ever touched the file). When we
+    directly (i.e. before songshu's migrate has ever touched the file). When we
     later run migrate, ``_query_codex_plugins()`` reports the same plugins via
     the live ``plugin/list`` RPC and we re-emit them inside the managed block.
     The result without this strip is duplicate ``[plugins."X@Y"]`` table
@@ -416,7 +416,7 @@ def _strip_existing_managed_block(toml_text: str) -> str:
     follows, we fall back to the heuristic that swallows lines until we
     hit a section that's not [mcp_servers.*]/[plugins.*]/[permissions]/
     a `default_permissions =` key. This matches what older versions of
-    this code wrote so re-runs don't break configs from prior zhenguo
+    this code wrote so re-runs don't break configs from prior songshu
     versions."""
     lines = toml_text.splitlines(keepends=True)
     out: list[str] = []
@@ -478,7 +478,7 @@ def _query_codex_plugins(
         with CodexAppServerClient(
             codex_home=str(codex_home) if codex_home else None
         ) as client:
-            client.initialize(client_name="zhenguo-migration")
+            client.initialize(client_name="songshu-migration")
             resp = client.request("plugin/list", {}, timeout=timeout)
     except Exception as exc:
         return [], f"plugin/list query failed: {exc}"
@@ -543,7 +543,7 @@ def _looks_like_test_tempdir(path: str) -> bool:
     macOS routes ``/tmp`` through ``/private/var/folders/<…>/T`` which is
     what pytest's tempdir factory uses by default. If a SONGSHU_HOME pointing
     at one of those paths is burned into ``~/.codex/config.toml``, every
-    codex-routed zhenguo-tools call fails silently once the directory is GC'd.
+    codex-routed songshu-tools call fails silently once the directory is GC'd.
 
     We err on the side of refusing — losing a (very unlikely) real
     ``~/.songshu`` symlink that happens to live under ``/private/var/folders``
@@ -561,8 +561,8 @@ def _looks_like_test_tempdir(path: str) -> bool:
     return any(needle in normalized for needle in needles)
 
 
-def _build_zhenguo_tools_mcp_entry() -> dict:
-    """Build the codex stdio-transport entry that launches zhenguo's own
+def _build_songshu_tools_mcp_entry() -> dict:
+    """Build the codex stdio-transport entry that launches songshu's own
     tool surface as an MCP server. Codex's subprocess will call back into
     this for browser/web/delegate_task/vision/memory/skills tools.
 
@@ -642,7 +642,7 @@ def migrate(
             configured in their own [permissions.<name>] table. Set None
             to leave permissions unset and let codex use its compiled-in
             default (which is read-only).
-        expose_hermes_tools: when True (default), register zhenguo's own
+        expose_hermes_tools: when True (default), register songshu's own
             tool surface (web_search, browser_*, delegate_task, vision,
             memory, skills, etc.) as an MCP server in ~/.codex/config.toml
             so the codex subprocess can call back into songshu for tools
@@ -694,16 +694,16 @@ def migrate(
     if default_permission_profile:
         report.wrote_permissions_default = default_permission_profile
 
-    # Inject zhenguo's own tool surface as an MCP server so the spawned
+    # Inject songshu's own tool surface as an MCP server so the spawned
     # codex subprocess can call back into songshu for the tools codex
     # doesn't ship with — web_search, browser_*, delegate_task, vision,
     # memory, skills, session_search, image_generate, text_to_speech.
     # The server itself is agent/transports/songshu_tools_mcp_server.py
     # and is launched on demand by codex (stdio MCP).
     if expose_hermes_tools:
-        translated["zhenguo-tools"] = _build_zhenguo_tools_mcp_entry()
-        if "zhenguo-tools" not in report.migrated:
-            report.migrated.append("zhenguo-tools")
+        translated["songshu-tools"] = _build_songshu_tools_mcp_entry()
+        if "songshu-tools" not in report.migrated:
+            report.migrated.append("songshu-tools")
 
     # Build the new managed block
     managed_block = render_codex_toml_section(

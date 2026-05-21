@@ -15,7 +15,7 @@ from pathlib import Path
 
 
 @pytest.fixture(autouse=True)
-def _isolate_zhenguo_home_env(monkeypatch):
+def _isolate_songshu_home_env(monkeypatch):
     monkeypatch.delenv("SONGSHU_HOME", raising=False)
 
 

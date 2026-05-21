@@ -156,17 +156,17 @@ def _apply_profile_override() -> None:
     # still read active_profile — the user may have switched profiles via
     # `songshu profile use` and the gateway should honour that choice.
     # See issue #22502.
-    zhenguo_home_env = os.environ.get("SONGSHU_HOME", "")
-    if profile_name is None and zhenguo_home_env:
-        if Path(zhenguo_home_env).parent.name == "profiles":
+    songshu_home_env = os.environ.get("SONGSHU_HOME", "")
+    if profile_name is None and songshu_home_env:
+        if Path(songshu_home_env).parent.name == "profiles":
             return
 
     # 2. If no flag, check active_profile in the songshu root
     if profile_name is None:
         try:
-            from songshu_constants import get_default_zhenguo_root
+            from songshu_constants import get_default_songshu_root
 
-            active_path = get_default_zhenguo_root() / "active_profile"
+            active_path = get_default_songshu_root() / "active_profile"
             if active_path.exists():
                 name = active_path.read_text().strip()
                 if name and name != "default":
@@ -180,7 +180,7 @@ def _apply_profile_override() -> None:
         try:
             from songshu_cli.profiles import resolve_profile_env
 
-            zhenguo_home = resolve_profile_env(profile_name)
+            songshu_home = resolve_profile_env(profile_name)
         except (ValueError, FileNotFoundError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             sys.exit(1)
@@ -191,7 +191,7 @@ def _apply_profile_override() -> None:
                 file=sys.stderr,
             )
             return
-        os.environ["SONGSHU_HOME"] = zhenguo_home
+        os.environ["SONGSHU_HOME"] = songshu_home
         # Strip the flag from argv so argparse doesn't choke
         if consume > 0:
             for i, arg in enumerate(argv):
@@ -246,7 +246,7 @@ try:
 except Exception:
     pass  # best-effort — redaction stays at default (enabled) on config errors
 
-# Initialize centralized file logging early — all `zhenguo` subcommands
+# Initialize centralized file logging early — all `songshu` subcommands
 # (chat, setup, gateway, config, etc.) write to agent.log + errors.log.
 try:
     from songshu_logging import setup_logging as _setup_logging
@@ -5217,7 +5217,7 @@ def _print_curator_first_run_notice() -> None:
     print("  Preview now:  songshu curator run --dry-run")
     print("  Pause it:     songshu curator pause")
     print(
-        "  Docs:         https://github.com/asfovan/zhenguo"
+        "  Docs:         https://github.com/asfovan/songshu"
     )
 
 
@@ -5423,12 +5423,12 @@ def _update_via_zip(args):
 
     branch = "main"
     # TODO(Z8): replace placeholder origin before enabling ZIP updates.
-    zip_url = f"https://github.com/asfovan/zhenguo/archive/refs/heads/{branch}.zip"
+    zip_url = f"https://github.com/asfovan/songshu/archive/refs/heads/{branch}.zip"
 
     print("→ Downloading latest version...")
     try:
-        tmp_dir = tempfile.mkdtemp(prefix="zhenguo-update-")
-        zip_path = os.path.join(tmp_dir, f"zhenguo-{branch}.zip")
+        tmp_dir = tempfile.mkdtemp(prefix="songshu-update-")
+        zip_path = os.path.join(tmp_dir, f"songshu-{branch}.zip")
         urlretrieve(zip_url, zip_path)
 
         print("→ Extracting...")
@@ -5446,8 +5446,8 @@ def _update_via_zip(args):
                     )
             zf.extractall(tmp_dir)
 
-        # GitHub ZIPs extract to zhenguo-<branch>/
-        extracted = os.path.join(tmp_dir, f"zhenguo-{branch}")
+        # GitHub ZIPs extract to songshu-<branch>/
+        extracted = os.path.join(tmp_dir, f"songshu-{branch}")
         if not os.path.isdir(extracted):
             # Try to find it
             for d in os.listdir(tmp_dir):
@@ -5586,7 +5586,7 @@ def _stash_local_changes_if_needed(git_cmd: list[str], cwd: Path) -> Optional[st
     from datetime import datetime, timezone
 
     stash_name = datetime.now(timezone.utc).strftime(
-        "zhenguo-update-autostash-%Y%m%d-%H%M%S"
+        "songshu-update-autostash-%Y%m%d-%H%M%S"
     )
     print("→ Local changes detected — stashing before update...")
     subprocess.run(
@@ -5749,12 +5749,12 @@ def _restore_stashed_changes(
 # =========================================================================
 
 OFFICIAL_REPO_URLS = {
-    "https://github.com/asfovan/zhenguo.git",
-    "git@github.com:asfovan/zhenguo.git",
-    "https://github.com/asfovan/zhenguo",
-    "git@github.com:asfovan/zhenguo",
+    "https://github.com/asfovan/songshu.git",
+    "git@github.com:asfovan/songshu.git",
+    "https://github.com/asfovan/songshu",
+    "git@github.com:asfovan/songshu",
 }
-OFFICIAL_REPO_URL = "https://github.com/asfovan/zhenguo.git"
+OFFICIAL_REPO_URL = "https://github.com/asfovan/songshu.git"
 SKIP_UPSTREAM_PROMPT_FILE = ".skip_upstream_prompt"
 
 
@@ -5902,7 +5902,7 @@ def _sync_with_upstream_if_needed(git_cmd: list[str], cwd: Path) -> None:
             print("→ Adding upstream remote...")
             if _add_upstream_remote(git_cmd, cwd):
                 print(
-                    "  ✓ Added upstream: https://github.com/asfovan/zhenguo.git"
+                    "  ✓ Added upstream: https://github.com/asfovan/songshu.git"
                 )
                 has_upstream = True
             else:
@@ -5910,7 +5910,7 @@ def _sync_with_upstream_if_needed(git_cmd: list[str], cwd: Path) -> None:
                 return
         else:
             print(
-                "  Skipped. Run 'git remote add upstream https://github.com/asfovan/zhenguo.git' to add later."
+                "  Skipped. Run 'git remote add upstream https://github.com/asfovan/songshu.git' to add later."
             )
             _mark_skip_upstream_prompt()
             return
@@ -5992,9 +5992,9 @@ def _invalidate_update_cache():
     """
     homes = []
     # Default profile home
-    from songshu_constants import get_default_zhenguo_root
+    from songshu_constants import get_default_songshu_root
 
-    default_home = get_default_zhenguo_root()
+    default_home = get_default_songshu_root()
     homes.append(default_home)
     # Named profiles under <root>/profiles/
     profiles_root = default_home / "profiles"
@@ -6690,7 +6690,7 @@ def _ensure_fhs_path_guard() -> None:
     standard shell breaks on those distros in non-login interactive shells
     (su, sudo -s, tmux panes, some web terminals): /etc/bashrc doesn't
     add /usr/local/bin and /root/.bash_profile doesn't either.  Symptom:
-    ``zhenguo`` prints ``command not found`` even though the symlink lives
+    ``songshu`` prints ``command not found`` even though the symlink lives
     at /usr/local/bin/hermes.
 
     Silent no-op on: non-Linux, non-root, non-FHS installs, and any system
@@ -6903,9 +6903,9 @@ def _cmd_update_pip(args):
 
     uv = shutil.which("uv")
     if uv:
-        cmd = [uv, "pip", "install", "--upgrade", "zhenguo"]
+        cmd = [uv, "pip", "install", "--upgrade", "songshu"]
     else:
-        cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "zhenguo"]
+        cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "songshu"]
 
     print(f"→ Running: {' '.join(cmd)}")
     result = subprocess.run(cmd)
@@ -6950,7 +6950,7 @@ def _cmd_update_impl(args, gateway_mode: bool):
                 return
             print("✗ Not a git repository. Please reinstall:")
             print(
-                "  curl -fsSL https://raw.githubusercontent.com/asfovan/zhenguo/main/scripts/install.sh | bash"
+                "  curl -fsSL https://raw.githubusercontent.com/asfovan/songshu/main/scripts/install.sh | bash"
             )
             sys.exit(1)
 
@@ -8839,7 +8839,7 @@ def _plugin_cli_discovery_needed() -> bool:
     """
     first = _first_positional_argv()
     if first is None:
-        # Bare ``zhenguo`` or only flags → defaults to ``chat``.
+        # Bare ``songshu`` or only flags → defaults to ``chat``.
         return False
     if first in _BUILTIN_SUBCOMMANDS:
         return False
@@ -8895,7 +8895,7 @@ def main():
             "Manage the fallback provider chain.  Fallback providers are tried "
             "in order when the primary model fails with rate-limit, overload, or "
             "connection errors.  See: "
-            "https://github.com/asfovan/zhenguo"
+            "https://github.com/asfovan/songshu"
         ),
     )
     fallback_subparsers = fallback_parser.add_subparsers(dest="fallback_command")
@@ -9714,7 +9714,7 @@ Examples:
     backup_parser.add_argument(
         "-o",
         "--output",
-        help="Output path for the zip file (default: ~/zhenguo-backup-<timestamp>.zip)",
+        help="Output path for the zip file (default: ~/songshu-backup-<timestamp>.zip)",
     )
     backup_parser.add_argument(
         "-q",

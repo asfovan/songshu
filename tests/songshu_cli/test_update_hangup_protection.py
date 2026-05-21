@@ -187,8 +187,8 @@ class TestInstallHangupProtection:
         monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         # Clear cached get_songshu_home if present
         import songshu_cli.config as _cfg
-        if hasattr(_cfg, "_ZHENGUO_HOME_CACHE"):
-            _cfg._ZHENGUO_HOME_CACHE = None  # type: ignore[attr-defined]
+        if hasattr(_cfg, "_SONGSHU_HOME_CACHE"):
+            _cfg._SONGSHU_HOME_CACHE = None  # type: ignore[attr-defined]
 
         original_handler = signal.getsignal(signal.SIGHUP)
         state = _install_hangup_protection(gateway_mode=False)
@@ -204,8 +204,8 @@ class TestInstallHangupProtection:
         monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         # Nuke any cached home path
         import songshu_cli.config as _cfg
-        if hasattr(_cfg, "_ZHENGUO_HOME_CACHE"):
-            _cfg._ZHENGUO_HOME_CACHE = None  # type: ignore[attr-defined]
+        if hasattr(_cfg, "_SONGSHU_HOME_CACHE"):
+            _cfg._SONGSHU_HOME_CACHE = None  # type: ignore[attr-defined]
 
         prev_out, prev_err = sys.stdout, sys.stderr
         state = _install_hangup_protection(gateway_mode=False)
@@ -235,8 +235,8 @@ class TestInstallHangupProtection:
     def test_logs_dir_created_if_missing(self, tmp_path, monkeypatch):
         monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         import songshu_cli.config as _cfg
-        if hasattr(_cfg, "_ZHENGUO_HOME_CACHE"):
-            _cfg._ZHENGUO_HOME_CACHE = None  # type: ignore[attr-defined]
+        if hasattr(_cfg, "_SONGSHU_HOME_CACHE"):
+            _cfg._SONGSHU_HOME_CACHE = None  # type: ignore[attr-defined]
 
         # No logs/ dir yet.
         assert not (tmp_path / "logs").exists()
@@ -291,8 +291,8 @@ class TestFinalizeUpdateOutput:
     def test_restores_streams_and_closes_log(self, tmp_path, monkeypatch):
         monkeypatch.setenv("SONGSHU_HOME", str(tmp_path))
         import songshu_cli.config as _cfg
-        if hasattr(_cfg, "_ZHENGUO_HOME_CACHE"):
-            _cfg._ZHENGUO_HOME_CACHE = None  # type: ignore[attr-defined]
+        if hasattr(_cfg, "_SONGSHU_HOME_CACHE"):
+            _cfg._SONGSHU_HOME_CACHE = None  # type: ignore[attr-defined]
 
         prev_out = sys.stdout
         state = _install_hangup_protection(gateway_mode=False)

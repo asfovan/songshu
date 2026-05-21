@@ -124,7 +124,7 @@ class TestNonInteractiveSetup:
         assert "Configuration reset to defaults." in out
 
     def test_chat_first_run_headless_skips_setup_prompt(self, capsys):
-        """Bare `zhenguo` should not prompt for input when no provider exists and stdin is headless."""
+        """Bare `songshu` should not prompt for input when no provider exists and stdin is headless."""
         from songshu_cli.main import cmd_chat
 
         args = _make_chat_args()
@@ -154,7 +154,7 @@ class TestNonInteractiveSetup:
             received["section"] = args.section
 
         monkeypatch.setattr(main_mod, "cmd_setup", fake_cmd_setup)
-        monkeypatch.setattr("sys.argv", ["zhenguo", "setup", "tts"])
+        monkeypatch.setattr("sys.argv", ["songshu", "setup", "tts"])
 
         main_mod.main()
 

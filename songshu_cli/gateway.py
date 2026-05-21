@@ -80,11 +80,11 @@ def _get_service_pids() -> set:
 
     # --- systemd (Linux): user and system scopes ---
     if supports_systemd_services():
-        # Match both the current zhenguo-gateway* unit name and the legacy
+        # Match both the current songshu-gateway* unit name and the legacy
         # hermes-gateway* unit name so stale-process sweeps after a restart
         # never kill the actively managed PID, regardless of install age.
         for scope_args in [["systemctl", "--user"], ["systemctl"]]:
-            for glob in ("zhenguo-gateway*", "hermes-gateway*"):
+            for glob in ("songshu-gateway*", "hermes-gateway*"):
                 try:
                     result = subprocess.run(
                         scope_args + ["list-units", glob,
@@ -265,7 +265,7 @@ def _get_ancestor_pids() -> set[int]:
 
     Walks from the current PID up to PID 1 (init) so that process-table scans
     never match the calling CLI process or any of its parents.  This prevents
-    ``songshu gateway status`` from falsely counting the ``zhenguo`` CLI that
+    ``songshu gateway status`` from falsely counting the ``songshu`` CLI that
     invoked it as a running gateway instance (see #13242).
     """
     ancestors: set[int] = set()
@@ -1238,7 +1238,7 @@ def _windows_gateway_should_absorb_console_controls() -> bool:
 # Service Configuration
 # =============================================================================
 
-_SERVICE_BASE = "zhenguo-gateway"
+_SERVICE_BASE = "songshu-gateway"
 SERVICE_DESCRIPTION = "Songshu Gateway - Messaging Platform Integration"
 
 
@@ -1251,9 +1251,9 @@ def _profile_suffix() -> str:
     """
     import hashlib
     import re
-    from songshu_constants import get_default_zhenguo_root
+    from songshu_constants import get_default_songshu_root
     home = get_songshu_home().resolve()
-    default = get_default_zhenguo_root().resolve()
+    default = get_default_songshu_root().resolve()
     if home == default:
         return ""
     # Detect <root>/profiles/<name> pattern → use the profile name
@@ -1281,9 +1281,9 @@ def _profile_arg(hermes_home: str | None = None) -> str:
             service definition for a different user (e.g. system service).
     """
     import re
-    from songshu_constants import get_default_zhenguo_root
+    from songshu_constants import get_default_songshu_root
     home = Path(hermes_home or str(get_songshu_home())).resolve()
-    default = get_default_zhenguo_root().resolve()
+    default = get_default_songshu_root().resolve()
     if home == default:
         return ""
     profiles_root = (default / "profiles").resolve()
@@ -1300,8 +1300,8 @@ def _profile_arg(hermes_home: str | None = None) -> str:
 def get_service_name() -> str:
     """Derive a systemd service name scoped to this SONGSHU_HOME.
 
-    Default ``~/.songshu`` returns ``zhenguo-gateway``.
-    Profile ``~/.songshu/profiles/coder`` returns ``zhenguo-gateway-coder``.
+    Default ``~/.songshu`` returns ``songshu-gateway``.
+    Profile ``~/.songshu/profiles/coder`` returns ``songshu-gateway-coder``.
     Any other SONGSHU_HOME appends a short hash for uniqueness.
     """
     suffix = _profile_suffix()
@@ -1792,7 +1792,7 @@ def _remap_path_for_user(path: str, target_home_dir: str) -> str:
     If *path* lives under ``Path.home()`` the corresponding prefix is swapped
     to *target_home_dir*; otherwise the path is returned unchanged.
 
-      /root/.songshu/zhenguo  -> /home/alice/.songshu/zhenguo
+      /root/.songshu/songshu  -> /home/alice/.songshu/songshu
       /opt/hermes                 -> /opt/hermes  (kept as-is)
 
     Note: this function intentionally does NOT resolve symlinks. A venv's
@@ -1910,7 +1910,7 @@ def _render_gateway_systemd_unit(
     profile_arg: str,
     working_dir: str,
     venv_dir: str,
-    zhenguo_home: str,
+    songshu_home: str,
     path: str,
     restart_timeout: int,
     wanted_by: str,
@@ -1929,7 +1929,7 @@ def _render_gateway_systemd_unit(
         )
 
     return systemd_utils.render_unit_template(
-        "zhenguo-gateway.service.template",
+        "songshu-gateway.service.template",
         {
             "DESCRIPTION": SERVICE_DESCRIPTION,
             "IDENTITY_BLOCK": identity_block,
@@ -1939,7 +1939,7 @@ def _render_gateway_systemd_unit(
             "SYSTEM_ENV_BLOCK": system_env_block,
             "PATH": path,
             "VIRTUAL_ENV": venv_dir,
-            "SONGSHU_HOME": zhenguo_home,
+            "SONGSHU_HOME": songshu_home,
             "RESTART_FORCE_EXIT_STATUS": str(GATEWAY_SERVICE_RESTART_EXIT_CODE),
             "TIMEOUT_STOP_SEC": str(restart_timeout),
             "WANTED_BY": wanted_by,
@@ -1991,7 +1991,7 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
             profile_arg=profile_arg,
             working_dir=working_dir,
             venv_dir=venv_dir,
-            zhenguo_home=hermes_home,
+            songshu_home=hermes_home,
             path=sane_path,
             restart_timeout=restart_timeout,
             wanted_by="multi-user.target",
@@ -2011,7 +2011,7 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
         profile_arg=profile_arg,
         working_dir=working_dir,
         venv_dir=venv_dir,
-        zhenguo_home=hermes_home,
+        songshu_home=hermes_home,
         path=sane_path,
         restart_timeout=restart_timeout,
         wanted_by="default.target",

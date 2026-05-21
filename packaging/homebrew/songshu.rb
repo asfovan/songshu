@@ -1,12 +1,12 @@
-class Zhenguo < Formula
+class Songshu < Formula
   include Language::Python::Virtualenv
 
   desc "Always-on LLM agent platform"
-  homepage "https://github.com/<your-org>/zhenguo"
+  homepage "https://github.com/<your-org>/songshu"
   # Stable source should point at the semver-named sdist asset attached by
   # scripts/release.py, not the CalVer tag tarball.
   # TODO(Z8): replace placeholder origin before publishing packages.
-  url "https://github.com/<your-org>/zhenguo/releases/download/v0.13.0/zhenguo-0.13.0.tar.gz"
+  url "https://github.com/<your-org>/songshu/releases/download/v0.13.0/songshu-0.13.0.tar.gz"
   sha256 "<replace-with-release-asset-sha256>"
   license "MIT"
 
@@ -18,7 +18,7 @@ class Zhenguo < Formula
   pypi_packages ignore_packages: %w[certifi cryptography pydantic]
 
   # Refresh resource stanzas after bumping the source url/version:
-  #   brew update-python-resources --print-only zhenguo
+  #   brew update-python-resources --print-only songshu
 
   def install
     venv = virtualenv_create(libexec, "python3.14")
@@ -27,7 +27,7 @@ class Zhenguo < Formula
 
     pkgshare.install "skills", "optional-skills"
 
-    %w[zhenguo zhenguo-agent zhenguo-acp hermes hermes-agent hermes-acp].each do |exe|
+    %w[songshu songshu-agent songshu-acp hermes hermes-agent hermes-acp].each do |exe|
       next unless (libexec/"bin"/exe).exist?
 
       (bin/exe).write_env_script(
@@ -43,10 +43,10 @@ class Zhenguo < Formula
   end
 
   test do
-    assert_match "ZhenGuo v#{version}", shell_output("#{bin}/zhenguo version")
+    assert_match "Songshu v#{version}", shell_output("#{bin}/songshu version")
 
-    managed = shell_output("#{bin}/zhenguo update 2>&1")
+    managed = shell_output("#{bin}/songshu update 2>&1")
     assert_match "managed by Homebrew", managed
-    assert_match "brew upgrade zhenguo", managed
+    assert_match "brew upgrade songshu", managed
   end
 end

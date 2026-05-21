@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 def _print_aiohttp_missing() -> None:
     print(
         "songshu proxy requires aiohttp. Install one of:\n"
-        "  pip install 'zhenguo[messaging]'\n"
+        "  pip install 'songshu[messaging]'\n"
         "  pip install aiohttp",
         file=sys.stderr,
     )

@@ -72,7 +72,7 @@ def generate_bash(parser: argparse.ArgumentParser) -> str:
                 f"                    return\n"
                 f"                    ;;\n"
                 f"                {profile_actions.replace(' ', '|')})\n"
-                f"                    COMPREPLY=($(compgen -W \"$(_zhenguo_profiles)\" -- \"$cur\"))\n"
+                f"                    COMPREPLY=($(compgen -W \"$(_songshu_profiles)\" -- \"$cur\"))\n"
                 f"                    return\n"
                 f"                    ;;\n"
                 f"            esac\n"
@@ -101,7 +101,7 @@ def generate_bash(parser: argparse.ArgumentParser) -> str:
 # Add to ~/.bashrc:
 #   eval "$(songshu completion bash)"
 
-_zhenguo_profiles() {{
+_songshu_profiles() {{
     local profiles_dir="$HOME/.songshu/profiles"
     local profiles="default"
     if [ -d "$profiles_dir" ]; then
@@ -110,7 +110,7 @@ _zhenguo_profiles() {{
     echo "$profiles"
 }}
 
-_zhenguo_completion() {{
+_songshu_completion() {{
     local cur prev
     COMPREPLY=()
     cur="${{COMP_WORDS[COMP_CWORD]}}"
@@ -118,7 +118,7 @@ _zhenguo_completion() {{
 
     # Complete profile names after -p / --profile
     if [[ "$prev" == "-p" || "$prev" == "--profile" ]]; then
-        COMPREPLY=($(compgen -W "$(_zhenguo_profiles)" -- "$cur"))
+        COMPREPLY=($(compgen -W "$(_songshu_profiles)" -- "$cur"))
         return
     fi
 
@@ -133,7 +133,7 @@ _zhenguo_completion() {{
     fi
 }}
 
-complete -F _zhenguo_completion zhenguo
+complete -F _songshu_completion songshu
 """
 
 
@@ -167,7 +167,7 @@ def generate_zsh(parser: argparse.ArgumentParser) -> str:
                 f"                profile)\n"
                 f"                    case ${{line[2]}} in\n"
                 f"                        use|delete|show|alias|rename|export)\n"
-                f"                            _zhenguo_profiles\n"
+                f"                            _songshu_profiles\n"
                 f"                            ;;\n"
                 f"                        *)\n"
                 f"                            local -a profile_cmds\n"
@@ -197,12 +197,12 @@ def generate_zsh(parser: argparse.ArgumentParser) -> str:
             )
     sub_cases_str = "\n".join(sub_cases)
 
-    return f"""#compdef zhenguo
+    return f"""#compdef songshu
 # Songshu zsh completion
 # Add to ~/.zshrc:
 #   eval "$(songshu completion zsh)"
 
-_zhenguo_profiles() {{
+_songshu_profiles() {{
     local -a profiles
     profiles=(default)
     if [[ -d "$HOME/.songshu/profiles" ]]; then
@@ -211,14 +211,14 @@ _zhenguo_profiles() {{
     _describe 'profile' profiles
 }}
 
-_zhenguo() {{
+_songshu() {{
     local context state line
     typeset -A opt_args
 
     _arguments -C \\
         '(-)'{{-h,--help}}'[Show help and exit]' \\
         '(-)'{{-V,--version}}'[Show version and exit]' \\
-        '(-)'{{-p,--profile}}'[Profile name]:profile:_zhenguo_profiles' \\
+        '(-)'{{-p,--profile}}'[Profile name]:profile:_songshu_profiles' \\
         '1:command:->commands' \\
         '*::arg:->args'
 
@@ -238,7 +238,7 @@ _zhenguo() {{
     esac
 }}
 
-compdef _zhenguo zhenguo
+compdef _songshu songshu
 """
 
 
@@ -257,7 +257,7 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
         "#   songshu completion fish | source",
         "",
         "# Helper: list available profiles",
-        "function __zhenguo_profiles",
+        "function __songshu_profiles",
         "    echo default",
         "    if test -d $HOME/.songshu/profiles",
         "        ls $HOME/.songshu/profiles 2>/dev/null",
@@ -269,7 +269,7 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
         "",
         "# Complete profile names after -p / --profile",
         "complete -c songshu -f -s p -l profile"
-        " -d 'Profile name' -xa '(__zhenguo_profiles)'",
+        " -d 'Profile name' -xa '(__songshu_profiles)'",
         "",
         "# Top-level subcommands",
     ]
@@ -308,7 +308,7 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
                     f"complete -c songshu -f "
                     f"-n '__fish_seen_subcommand_from {action}; "
                     f"and __fish_seen_subcommand_from profile' "
-                    f"-a '(__zhenguo_profiles)' -d 'Profile name'"
+                    f"-a '(__songshu_profiles)' -d 'Profile name'"
                 )
 
     lines.append("")

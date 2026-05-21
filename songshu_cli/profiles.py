@@ -79,7 +79,7 @@ _CLONE_ALL_STRIP: list[str] = [
 # user data from a named-profile source.
 #
 # Rationale per item:
-#   zhenguo       — git repo checkout (~84 MB source + ~3 GB venv)
+#   songshu       — git repo checkout (~84 MB source + ~3 GB venv)
 #   .worktrees    — git worktrees
 #   profiles      — sibling named profiles (recursive copy never intended)
 #   bin           — installed binaries (tirith etc., ~10 MB) shared per-host
@@ -90,7 +90,7 @@ _CLONE_ALL_STRIP: list[str] = [
 # archive is a portable snapshot; clone-all keeps those because the cloned
 # profile is meant to keep working immediately).
 _CLONE_ALL_DEFAULT_EXCLUDE_ROOT: frozenset[str] = frozenset({
-    "zhenguo",
+    "songshu",
     ".worktrees",
     "profiles",
     "bin",
@@ -167,7 +167,7 @@ def _clone_all_copytree_ignore(source_dir: Path):
 # export is a portable, reasonable-size archive of actual profile data.
 _DEFAULT_EXPORT_EXCLUDE_ROOT = frozenset({
     # Infrastructure
-    "zhenguo",              # repo checkout (multi-GB)
+    "songshu",              # repo checkout (multi-GB)
     ".worktrees",           # git worktrees
     "profiles",             # other profiles — never recursive-export
     "bin",                  # installed binaries (tirith, etc.)
@@ -225,8 +225,8 @@ def _get_default_hermes_home() -> Path:
 
     In standard songshu deployments this is the default root.
     """
-    from songshu_constants import get_default_zhenguo_root
-    return get_default_zhenguo_root()
+    from songshu_constants import get_default_songshu_root
+    return get_default_songshu_root()
 
 
 def _get_active_profile_path() -> Path:
@@ -270,9 +270,9 @@ def validate_profile_name(name: str) -> None:
     honest about what the on-disk directory name must look like, while
     ingress-point normalization handles UX flexibility (see #18498).
 
-    Also rejects names in :data:`_RESERVED_NAMES` (``zhenguo``, ``test``,
+    Also rejects names in :data:`_RESERVED_NAMES` (``songshu``, ``test``,
     ``tmp``, ``root``, ``sudo``) that would create confusing on-disk
-    collisions (a ``zhenguo`` profile inside ``~/.songshu/``) or get refused
+    collisions (a ``songshu`` profile inside ``~/.songshu/``) or get refused
     at alias-creation time anyway. ``default`` is a special pass-through —
     it's a valid alias for the built-in root profile.
     """

@@ -1,4 +1,4 @@
-"""ZhenGuo API (榛果) provider profile.
+"""Songshu API (榛果) provider profile.
 
 Unified gateway at ``https://api.songshu.ai`` that multiplexes two wire
 protocols under one base URL + one API key:
@@ -16,15 +16,15 @@ same pattern as Azure Foundry / Copilot / OpenCode.
 
 ``fetch_models`` is intentionally a no-op: the gateway is not guaranteed
 to expose ``/v1/models``, so the picker falls back to the static
-``_PROVIDER_MODELS["zhenguo-api"]`` entry.
+``_PROVIDER_MODELS["songshu-api"]`` entry.
 """
 
 from providers import register_provider
 from providers.base import ProviderProfile
 
 
-class ZhenguoApiProfile(ProviderProfile):
-    """ZhenGuo gateway — Claude + GPT under one key."""
+class SongshuApiProfile(ProviderProfile):
+    """Songshu gateway — Claude + GPT under one key."""
 
     def fetch_models(
         self,
@@ -35,13 +35,13 @@ class ZhenguoApiProfile(ProviderProfile):
         return None
 
 
-zhenguo_api = ZhenguoApiProfile(
-    name="zhenguo-api",
-    aliases=("zhenguo", "榛果"),
+songshu_api = SongshuApiProfile(
+    name="songshu-api",
+    aliases=("songshu", "榛果"),
     api_mode="chat_completions",  # placeholder; real dispatch is per-model
     env_vars=("SONGSHU_AGENT_API_KEY",),
-    display_name="ZhenGuo API (榛果)",
-    description="ZhenGuo unified gateway — Claude + GPT under one key",
+    display_name="Songshu API (榛果)",
+    description="Songshu unified gateway — Claude + GPT under one key",
     signup_url="https://api.songshu.ai",
     base_url="https://api.songshu.ai",
     fallback_models=(
@@ -52,4 +52,4 @@ zhenguo_api = ZhenguoApiProfile(
     supports_health_check=False,
 )
 
-register_provider(zhenguo_api)
+register_provider(songshu_api)

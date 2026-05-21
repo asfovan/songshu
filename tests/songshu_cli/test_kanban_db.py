@@ -903,7 +903,7 @@ class TestSharedBoardPaths:
         self, tmp_path, monkeypatch
     ):
         # Custom deployment: SONGSHU_HOME points outside ~/.songshu.
-        # `get_default_zhenguo_root()` returns env_home directly when it
+        # `get_default_songshu_root()` returns env_home directly when it
         # is not a `<root>/profiles/<name>` shape and not under
         # `Path.home() / ".songshu"`.
         custom_root = tmp_path / "opt" / "hermes"
@@ -917,7 +917,7 @@ class TestSharedBoardPaths:
         self, tmp_path, monkeypatch
     ):
         # Custom profile shape: SONGSHU_HOME=<root>/profiles/coder;
-        # `get_default_zhenguo_root()` walks up to /opt/hermes because
+        # `get_default_songshu_root()` walks up to /opt/hermes because
         # the immediate parent dir is named "profiles".
         custom_root = tmp_path / "opt" / "hermes"
         profile = custom_root / "profiles" / "coder"
@@ -984,7 +984,7 @@ class TestSharedBoardPaths:
         self, tmp_path, monkeypatch
     ):
         # HERMES_KANBAN_DB pins the file path directly and beats both
-        # HERMES_KANBAN_HOME and the `get_default_zhenguo_root()` path.
+        # HERMES_KANBAN_HOME and the `get_default_songshu_root()` path.
         # This is the env the dispatcher injects into workers.
         default_home = tmp_path / ".songshu"
         default_home.mkdir()
@@ -1333,34 +1333,34 @@ def test_migrate_add_optional_columns_tolerates_concurrent_migration(kanban_home
 
 
 # ---------------------------------------------------------------------------
-# Dispatcher spawn invocation — _resolve_zhenguo_argv()
+# Dispatcher spawn invocation — _resolve_songshu_argv()
 #
-# Workers spawned by the dispatcher must use a `zhenguo` invocation that does
+# Workers spawned by the dispatcher must use a `songshu` invocation that does
 # not depend on PATH being set up correctly. cron jobs, systemd User= services,
 # launchd jobs, and other detached processes routinely run with a stripped
-# $PATH that doesn't include the venv's bin/, so a bare `["zhenguo", ...]`
+# $PATH that doesn't include the venv's bin/, so a bare `["songshu", ...]`
 # spawn fails with FileNotFoundError and the task gets stuck. The resolver
 # prefers the PATH shim (familiar `ps` output) but falls back to the module
 # form so the spawn keeps working when PATH is missing the shim.
 # ---------------------------------------------------------------------------
 
 
-def test_resolve_zhenguo_argv_prefers_path_shim(monkeypatch):
+def test_resolve_songshu_argv_prefers_path_shim(monkeypatch):
     """When `songshu` is on PATH, use the shim — preserves familiar ps output."""
     import shutil
     import songshu_cli.kanban_db as kb
 
     monkeypatch.setattr(shutil, "which", lambda name: "/usr/local/bin/songshu")
-    argv = kb._resolve_zhenguo_argv()
+    argv = kb._resolve_songshu_argv()
     assert argv == ["/usr/local/bin/songshu"]
 
 
-def test_resolve_zhenguo_argv_falls_back_to_module_form_when_no_path_shim(monkeypatch):
+def test_resolve_songshu_argv_falls_back_to_module_form_when_no_path_shim(monkeypatch):
     """When the shim is not on PATH, fall back to `python -m songshu_cli.main`.
 
-    Pins the correct module name (NOT `zhenguo` — there is no top-level
-    `zhenguo` package). Regression for #23198: the original PR shipped
-    `python -m zhenguo` which fails with `No module named zhenguo` on every
+    Pins the correct module name (NOT `songshu` — there is no top-level
+    `songshu` package). Regression for #23198: the original PR shipped
+    `python -m songshu` which fails with `No module named songshu` on every
     invocation.
     """
     import shutil
@@ -1368,11 +1368,11 @@ def test_resolve_zhenguo_argv_falls_back_to_module_form_when_no_path_shim(monkey
     import songshu_cli.kanban_db as kb
 
     monkeypatch.setattr(shutil, "which", lambda name: None)
-    argv = kb._resolve_zhenguo_argv()
+    argv = kb._resolve_songshu_argv()
     assert argv == [sys.executable, "-m", "songshu_cli.main"]
 
 
-def test_resolve_zhenguo_argv_module_actually_runs():
+def test_resolve_songshu_argv_module_actually_runs():
     """The fallback module name must be importable + runnable.
 
     A unit test that pins the literal string is necessary but not
@@ -1388,7 +1388,7 @@ def test_resolve_zhenguo_argv_module_actually_runs():
     import unittest.mock as mock
 
     with mock.patch.object(shutil, "which", return_value=None):
-        argv = kb._resolve_zhenguo_argv()
+        argv = kb._resolve_songshu_argv()
     r = subprocess.run(argv + ["--version"], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, (
         f"`{' '.join(argv)} --version` failed (rc={r.returncode}); "

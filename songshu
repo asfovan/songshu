@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ZhenGuo CLI launcher.
+Songshu CLI launcher.
 """
 
 if __name__ == "__main__":

@@ -142,9 +142,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _print_version() -> None:
-    from songshu_cli import __version__ as zhenguo_version
+    from songshu_cli import __version__ as songshu_version
 
-    print(zhenguo_version)
+    print(songshu_version)
 
 
 def _run_check() -> None:
@@ -155,12 +155,12 @@ def _run_check() -> None:
 
 
 def _run_setup() -> None:
-    from songshu_cli.main import main as zhenguo_main
+    from songshu_cli.main import main as songshu_main
 
     old_argv = sys.argv[:]
     try:
         sys.argv = [old_argv[0] if old_argv else "songshu", "model"]
-        zhenguo_main()
+        songshu_main()
     finally:
         sys.argv = old_argv
 

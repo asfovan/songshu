@@ -1069,7 +1069,7 @@ class TestDiskFailureMarker:
 # SONGSHU_HOME isolation
 # ---------------------------------------------------------------------------
 
-class TestZhenGuoHomeIsolation:
+class TestSongshuHomeIsolation:
     def test_hermes_bin_dir_respects_hermes_home(self):
         """_hermes_bin_dir must use SONGSHU_HOME, not hardcoded ~/.songshu."""
         from tools.tirith_security import _hermes_bin_dir
