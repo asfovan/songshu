@@ -145,8 +145,8 @@ DEFAULT_AGENT_IDENTITY = (
 
 SONGSHU_AGENT_HELP_GUIDANCE = (
     "If the user asks about configuring, setting up, or using songshu "
-    "itself, load the `zhenguo-agent` skill with skill_view(name='zhenguo-agent') "
-    "before answering. Docs: https://github.com/asfovan/zhenguo"
+    "itself, load the `songshu-agent` skill with skill_view(name='songshu-agent') "
+    "before answering. Docs: https://github.com/asfovan/songshu"
 )
 
 MEMORY_GUIDANCE = (
@@ -1212,7 +1212,7 @@ def build_skills_system_prompt(
             "already know how to do, because the skill defines how it should be done here.\n"
             "Whenever the user asks you to configure, set up, install, enable, disable, modify, "
             "or troubleshoot songshu itself — its CLI, config, models, providers, tools, "
-            "skills, voice, gateway, plugins, or any feature — load the `zhenguo-agent` skill "
+            "skills, voice, gateway, plugins, or any feature — load the `songshu-agent` skill "
             "first. It has the actual commands (e.g. `songshu config set ...`, `songshu tools`, "
             "`songshu setup`) so you don't have to guess or invent workarounds.\n"
             "If a skill has issues, fix it with skill_manage(action='patch').\n"

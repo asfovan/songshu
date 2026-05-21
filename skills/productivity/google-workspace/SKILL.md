@@ -11,9 +11,9 @@ required_credential_files:
   - path: google_client_secret.json
     description: Google OAuth2 client credentials (downloaded from Google Cloud Console)
 metadata:
-  zhenguo:
+  songshu:
     tags: [Google, Gmail, Calendar, Drive, Sheets, Docs, Contacts, Email, OAuth]
-    homepage: https://github.com/asfovan/zhenguo
+    homepage: https://github.com/asfovan/songshu
     related_skills: [himalaya]
 ---
 

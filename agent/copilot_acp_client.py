@@ -521,7 +521,7 @@ class CopilotACPClient:
                         }
                     },
                     "clientInfo": {
-                        "name": "zhenguo-agent",
+                        "name": "songshu-agent",
                         "title": "songshu",
                         "version": "0.0.0",
                     },

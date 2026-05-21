@@ -1,6 +1,6 @@
 """Resolve SONGSHU_HOME for standalone skill scripts.
 
-Skill scripts may run outside the zhenguo process (e.g. system Python,
+Skill scripts may run outside the songshu process (e.g. system Python,
 nix env, CI) where ``songshu_constants`` is not importable.  This module
 provides the same ``get_songshu_home()`` and ``display_songshu_home()``
 contracts as ``songshu_constants`` without requiring it on ``sys.path``.
@@ -25,7 +25,7 @@ try:
 except (ModuleNotFoundError, ImportError):
 
     def get_songshu_home() -> Path:
-        """Return the zhenguo home directory (default: ~/.songshu).
+        """Return the songshu home directory (default: ~/.songshu).
 
         Mirrors ``songshu_constants.get_songshu_home()``."""
         val = os.environ.get("SONGSHU_HOME", "").strip()

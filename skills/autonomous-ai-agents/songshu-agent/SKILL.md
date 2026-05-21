@@ -1,34 +1,34 @@
 ---
-name: zhenguo-agent
-description: "Use when configuring, operating, debugging, or extending zhenguo itself: CLI, gateway, dashboard, model providers, tools, skills, API server, profiles, memory, cron, or deployment."
+name: songshu-agent
+description: "Use when configuring, operating, debugging, or extending songshu itself: CLI, gateway, dashboard, model providers, tools, skills, API server, profiles, memory, cron, or deployment."
 version: 1.0.0
-author: zhenguo
+author: songshu
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  zhenguo:
-    tags: [zhenguo, setup, configuration, cli, gateway, dashboard, skills, providers, development]
-    homepage: https://github.com/asfovan/zhenguo
+  songshu:
+    tags: [songshu, setup, configuration, cli, gateway, dashboard, skills, providers, development]
+    homepage: https://github.com/asfovan/songshu
     related_skills: [claude-code, codex, opencode]
 ---
 
-# zhenguo Agent
+# songshu Agent
 
 ## Overview
 
-zhenguo is an always-on LLM agent platform for Linux, WSL, VPS, and browser/mobile administration. It started from an upstream agent baseline, but the active product surface is deliberately smaller: fewer messaging adapters, fewer provider paths, opt-in skills, a renamed data directory, and latency work focused on first-token response time.
+songshu is an always-on LLM agent platform for Linux, WSL, VPS, and browser/mobile administration. It started from an upstream agent baseline, but the active product surface is deliberately smaller: fewer messaging adapters, fewer provider paths, opt-in skills, a renamed data directory, and latency work focused on first-token response time.
 
-Use this skill as the current reference when a user asks about zhenguo itself. Do not assume upstream commands, directories, providers, adapters, or docs still apply unless the local code confirms them.
+Use this skill as the current reference when a user asks about songshu itself. Do not assume upstream commands, directories, providers, adapters, or docs still apply unless the local code confirms them.
 
-Repository: https://github.com/asfovan/zhenguo
+Repository: https://github.com/asfovan/songshu
 
 ## Current Scope
 
 Primary entry points:
 
 ```bash
-zhenguo
-zhenguo chat
+songshu
+songshu chat
 songshu gateway run
 songshu dashboard --port 9119
 songshu --version
@@ -36,7 +36,7 @@ songshu --version
 
 Core paths:
 
-- Package and CLI modules live in `zhenguo_cli/`.
+- Package and CLI modules live in `songshu_cli/`.
 - The web dashboard lives in `web/`.
 - User data lives under `~/.songshu/`.
 - `SONGSHU_HOME` is the supported override for the data directory.
@@ -62,16 +62,16 @@ Supported model provider families after provider pruning:
 - GLM
 - Custom OpenAI-compatible endpoints
 
-Skills are opt-in by default. The always-on kernel skill is `zhenguo-agent`; other shipped skills are only injected when explicitly enabled or requested.
+Skills are opt-in by default. The always-on kernel skill is `songshu-agent`; other shipped skills are only injected when explicitly enabled or requested.
 
-## Operating zhenguo
+## Operating songshu
 
 ### Setup and Health
 
 Use `uv` for Python dependencies and `npm` inside `web/` for the dashboard:
 
 ```bash
-cd /home/asfos/zhenguo
+cd /home/asfos/songshu
 uv sync
 cd web
 npm install
@@ -95,7 +95,7 @@ Important commands:
 
 ```bash
 songshu setup
-zhenguo model
+songshu model
 songshu config
 songshu config edit
 songshu config set KEY VALUE
@@ -105,7 +105,7 @@ songshu doctor
 
 Configuration is stored in `~/.songshu/config.yaml`; secrets and environment overrides are stored in `~/.songshu/.env`.
 
-When debugging configuration, prefer the code in `zhenguo_cli/config.py`, `zhenguo_cli/model_switch.py`, and `zhenguo_constants.py` over upstream documentation. The project is mid-fork and docs URLs may still be placeholders until deployment docs are published.
+When debugging configuration, prefer the code in `songshu_cli/config.py`, `songshu_cli/model_switch.py`, and `songshu_constants.py` over upstream documentation. The project is mid-fork and docs URLs may still be placeholders until deployment docs are published.
 
 ### Gateway
 
@@ -132,15 +132,15 @@ For remote access, deployment hardening belongs to the Z8 deployment phase. Do n
 
 ## Skills
 
-zhenguo keeps the Anthropic-style `SKILL.md` convention with YAML frontmatter. Shipped skills live under `skills/`.
+songshu keeps the Anthropic-style `SKILL.md` convention with YAML frontmatter. Shipped skills live under `skills/`.
 
 Behavioral rules:
 
-- `zhenguo-agent` is always on and cannot be disabled.
+- `songshu-agent` is always on and cannot be disabled.
 - Other skills are opt-in and must be explicitly enabled or requested.
 - When adding an in-repo skill, place it under `skills/<category>/<skill-name>/SKILL.md`.
 - Keep frontmatter names lowercase with hyphens.
-- Use `metadata.songshu` for zhenguo-owned metadata in new or renamed skills.
+- Use `metadata.songshu` for songshu-owned metadata in new or renamed skills.
 
 Useful commands:
 
@@ -155,41 +155,41 @@ songshu skills update
 
 ## Development Notes
 
-The active development outline is `docs/development/zhenguo-立项大纲.md`. Treat it as a project plan snapshot, not as a replacement for code inspection.
+The active development outline is `docs/development/songshu-立项大纲.md`. Treat it as a project plan snapshot, not as a replacement for code inspection.
 
 Phase status relevant to this skill:
 
-- Z2 reduced IM adapters from the broad upstream set to the supported zhenguo surfaces.
+- Z2 reduced IM adapters from the broad upstream set to the supported songshu surfaces.
 - Z3 reduced provider support to the selected families listed above.
 - Z4 made skills opt-in by default.
 - Z5 improved first-token latency; recorded benchmark wins include custom `gpt-5.5` p50 first token down 52.0 percent and `deepseek-chat` down 39.7 percent in the documented warm real-conversation scenarios.
 - H2 made `~/.songshu/` the only default data directory and removed legacy upstream home fallback behavior.
-- H3 renamed root upstream-prefixed modules to `zhenguo_*.py`.
-- H4 renamed this always-on kernel skill to `zhenguo-agent`.
+- H3 renamed root upstream-prefixed modules to `songshu_*.py`.
+- H4 renamed this always-on kernel skill to `songshu-agent`.
 
 Testing convention for phase-level validation is the two-step pytest method described in the project outline. For focused edits, run the smallest relevant sub-suite first, then run the phase validation commands before declaring the phase complete.
 
 ## Common Pitfalls
 
-1. Do not reuse upstream CLI examples for zhenguo workflows. Use `zhenguo`.
+1. Do not reuse upstream CLI examples for songshu workflows. Use `songshu`.
 
 2. Do not write new guidance that points users to the upstream dot-dir. Use `~/.songshu`.
 
 3. Do not assume every upstream provider or IM adapter still exists. Check local modules and config schema before answering.
 
-4. Do not enable all skills by default. zhenguo's current behavior is opt-in except for `zhenguo-agent`.
+4. Do not enable all skills by default. songshu's current behavior is opt-in except for `songshu-agent`.
 
-5. Do not rely on upstream public docs as authoritative for this fork. Use the local code, README, and current development notes; treat upstream docs links as placeholders until zhenguo deployment docs exist.
+5. Do not rely on upstream public docs as authoritative for this fork. Use the local code, README, and current development notes; treat upstream docs links as placeholders until songshu deployment docs exist.
 
 ## Quick Reference
 
 | Need | Start Here |
 | --- | --- |
 | CLI entrypoint | `songshu --help` |
-| Config | `songshu config`, `zhenguo_cli/config.py` |
-| Provider/model selection | `zhenguo model`, `zhenguo_cli/model_switch.py` |
-| Gateway | `songshu gateway --help`, `gateway/`, `zhenguo_cli/gateway.py` |
-| Dashboard | `songshu dashboard --port 9119`, `web/`, `zhenguo_cli/web_server.py` |
+| Config | `songshu config`, `songshu_cli/config.py` |
+| Provider/model selection | `songshu model`, `songshu_cli/model_switch.py` |
+| Gateway | `songshu gateway --help`, `gateway/`, `songshu_cli/gateway.py` |
+| Dashboard | `songshu dashboard --port 9119`, `web/`, `songshu_cli/web_server.py` |
 | Skills | `songshu skills --help`, `agent/skill_utils.py`, `tools/skills_tool.py` |
-| Data directory | `~/.songshu/`, `SONGSHU_HOME`, `zhenguo_constants.py` |
-| Project status | `docs/development/zhenguo-立项大纲.md` |
+| Data directory | `~/.songshu/`, `SONGSHU_HOME`, `songshu_constants.py` |
+| Project status | `docs/development/songshu-立项大纲.md` |
