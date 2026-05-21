@@ -1654,9 +1654,9 @@ OPTIONAL_ENV_VARS = {
         "password": False,
         "category": "provider",
     },
-    "SONGSHU_AGENT_API_KEY": {
+    "FENGNIAO_API_KEY": {
         "description": "Fengniao API gateway (蜂鸟) — multiplexes Claude + GPT under one key",
-        "prompt": "Songshu gateway API key",
+        "prompt": "Fengniao gateway API key",
         "url": "https://api.zhenguo.ai",
         "password": True,
         "category": "provider",

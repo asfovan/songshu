@@ -202,7 +202,7 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "deepseek-chat",
         "deepseek-reasoner",
     ],
-    "songshu-api": [
+    "fengniao": [
         "claude-opus-4-7",
         "gpt-5.5",
     ],
@@ -2013,10 +2013,10 @@ def azure_foundry_model_api_mode(model_name: Optional[str]) -> Optional[str]:
     return None
 
 
-def songshu_api_model_api_mode(model_name: Optional[str]) -> Optional[str]:
-    """Map a Songshu gateway model name → api_mode.
+def fengniao_model_api_mode(model_name: Optional[str]) -> Optional[str]:
+    """Map a Fengniao gateway model name → api_mode.
 
-    The Songshu gateway (https://api.zhenguo.ai) multiplexes two wire
+    The Fengniao gateway (https://api.zhenguo.ai) multiplexes two wire
     protocols under one base URL + one API key:
 
       - ``claude-*`` → ``anthropic_messages`` (POST /v1/messages, x-api-key)

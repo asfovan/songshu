@@ -1,4 +1,4 @@
-name: songshu-api-provider
+name: fengniao-provider
 kind: model-provider
 version: 1.0.0
 description: Fengniao API (蜂鸟) — unified gateway for Anthropic + OpenAI Responses
