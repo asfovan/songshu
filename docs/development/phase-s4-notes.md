@@ -95,7 +95,16 @@ uv run --all-extras pytest \
 
 ### 2.4 Full pytest
 
-记录在 `docs/benchmarks/pytest-s4-stepB.log`(`.gitignore` 排除)。结果如有 K_after \ K_base ≠ 0 的新失败,在本节追加。
+```text
+uv run --all-extras pytest --maxfail=0 -q -p no:cacheprovider
+→ 18924 passed, 94 skipped, 209 warnings in 1480.07s (0:24:40)
+pytest exit code: 0
+K_after \ K_base = ∅
+```
+
+对账 S3 step B(`phase-s3-notes.md` §2.4):S3 = 18859 passed / 159 skipped。S4 step B 多出 65 个 passed、少了 65 个 skipped(本机环境差异,不在 rebrand 影响范围)。无新失败。
+
+完整日志:`docs/benchmarks/pytest-s4-stepB.log`(`.gitignore` 排除)。
 
 ### 2.5 S4 边界核对(对应 phase-s3-notes.md §2.1 的反向)
 
