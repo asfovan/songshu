@@ -94,6 +94,11 @@ class TestDashboardSystemdInstall:
             "ensure_linger_enabled",
             lambda label: calls.append(("linger", label)),
         )
+        monkeypatch.setattr(
+            dashboard_service.systemd_utils,
+            "preflight_user_systemd",
+            lambda **kwargs: None,
+        )
 
         dashboard_service.systemd_install(force=False)
 
@@ -102,6 +107,57 @@ class TestDashboardSystemdInstall:
         assert calls[1][0] == ["enable", dashboard_service.get_service_name()]
         assert calls[2] == ("linger", "dashboard service")
         assert "dashboard service installed and enabled" in capsys.readouterr().out
+
+    def test_install_runs_preflight_before_systemctl_calls(self, monkeypatch, tmp_path):
+        """User-scope install must preflight the D-Bus session before running
+        ``systemctl --user enable``; otherwise a WSL2 shell in the wrong mount
+        namespace gets a raw CalledProcessError instead of actionable guidance.
+        """
+        unit_path = tmp_path / "songshu-dashboard.service"
+        ordering: list[str] = []
+
+        monkeypatch.setattr(dashboard_service, "get_systemd_unit_path", lambda system=False: unit_path)
+        monkeypatch.setattr(dashboard_service, "_ensure_web_dist_built", lambda: True)
+        monkeypatch.setattr(dashboard_service, "generate_systemd_unit", lambda system=False, run_as_user=None: "unit\n")
+        monkeypatch.setattr(
+            dashboard_service.systemd_utils,
+            "ensure_linger_enabled",
+            lambda label: None,
+        )
+
+        def fake_preflight(**kwargs):
+            ordering.append("preflight")
+            raise dashboard_service.UserSystemdUnavailableError("dbus unreachable")
+
+        def fake_run(args, **kwargs):
+            ordering.append(f"systemctl:{args[0]}")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        monkeypatch.setattr(dashboard_service.systemd_utils, "preflight_user_systemd", fake_preflight)
+        monkeypatch.setattr(dashboard_service, "_run_systemctl", fake_run)
+
+        with pytest.raises(dashboard_service.UserSystemdUnavailableError):
+            dashboard_service.systemd_install(force=False)
+
+        assert ordering == ["preflight"]
+        assert not unit_path.exists(), "Unit file should not be written when preflight fails"
+
+    def test_install_current_unit_does_not_require_user_bus(self, monkeypatch, tmp_path, capsys):
+        unit_path = tmp_path / "songshu-dashboard.service"
+        unit_path.write_text("current unit\n", encoding="utf-8")
+
+        monkeypatch.setattr(dashboard_service, "get_systemd_unit_path", lambda system=False: unit_path)
+        monkeypatch.setattr(dashboard_service, "systemd_unit_is_current", lambda system=False: True)
+        monkeypatch.setattr(
+            dashboard_service.systemd_utils,
+            "preflight_user_systemd",
+            lambda **kwargs: (_ for _ in ()).throw(dashboard_service.UserSystemdUnavailableError("dbus unreachable")),
+        )
+
+        dashboard_service.systemd_install(force=False)
+
+        out = capsys.readouterr().out
+        assert "Service already installed" in out
 
     def test_start_refreshes_before_systemctl_start(self, monkeypatch, tmp_path):
         unit_path = tmp_path / "songshu-dashboard.service"
@@ -131,3 +187,27 @@ class TestDashboardSystemdInstall:
         assert calls[0][0] == "preflight"
         assert calls[1] == ("refresh", False)
         assert calls[2][0] == ["start", dashboard_service.get_service_name()]
+
+    def test_status_preflights_before_systemctl_status(self, monkeypatch, tmp_path):
+        unit_path = tmp_path / "songshu-dashboard.service"
+        unit_path.write_text("unit\n", encoding="utf-8")
+        calls = []
+
+        monkeypatch.setattr(dashboard_service, "get_systemd_unit_path", lambda system=False: unit_path)
+        monkeypatch.setattr(dashboard_service, "systemd_unit_is_current", lambda system=False: True)
+
+        def fake_preflight(**kwargs):
+            calls.append("preflight")
+            raise dashboard_service.UserSystemdUnavailableError("dbus unreachable")
+
+        def fake_run(args, **kwargs):
+            calls.append(f"systemctl:{args[0]}")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        monkeypatch.setattr(dashboard_service.systemd_utils, "preflight_user_systemd", fake_preflight)
+        monkeypatch.setattr(dashboard_service, "_run_systemctl", fake_run)
+
+        with pytest.raises(dashboard_service.UserSystemdUnavailableError):
+            dashboard_service.systemd_status()
+
+        assert calls == ["preflight"]

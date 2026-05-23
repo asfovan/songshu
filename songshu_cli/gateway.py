@@ -2211,6 +2211,12 @@ def _get_restart_drain_timeout() -> float:
 def systemd_install(force: bool = False, system: bool = False, run_as_user: str | None = None):
     if system:
         _require_root_for_system_service("install")
+    else:
+        # Mirror systemd_start/systemd_restart: fail fast with actionable
+        # guidance when the user D-Bus session is unreachable (WSL2 mount-ns
+        # mismatch, missing linger, etc.). Without this, `systemctl --user
+        # enable` below would die with a raw CalledProcessError traceback.
+        _preflight_user_systemd()
 
     unit_path = get_systemd_unit_path(system=system)
     scope_flag = " --system" if system else ""

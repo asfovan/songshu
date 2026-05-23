@@ -89,9 +89,11 @@ def test_probe_skips_dead_bus_falls_back_to_live_private(fake_runtime_dir):
 
 def test_format_failure_emits_namespace_hint_on_wsl(monkeypatch):
     monkeypatch.setattr("songshu_constants.is_wsl", lambda: True)
+    monkeypatch.setattr(systemd_utils, "_find_user_systemd_pid", lambda: 4242)
     reason, fix_hint = systemd_utils._format_linger_enabled_failure("no-socket")
     assert "mount namespace" in fix_hint
     assert "nsenter" in fix_hint
+    assert "4242" in fix_hint
     # Must NOT recommend `systemctl start user@UID.service` — that's the wrong
     # advice for the WSL namespace case and was the original misleading hint.
     assert f"systemctl start user@{os.getuid()}.service" not in fix_hint

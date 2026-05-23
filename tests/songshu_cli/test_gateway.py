@@ -243,6 +243,7 @@ def test_systemd_install_checks_linger_status(monkeypatch, tmp_path, capsys):
 
     monkeypatch.setattr(gateway.subprocess, "run", fake_run)
     monkeypatch.setattr(gateway, "_ensure_linger_enabled", lambda: helper_calls.append(True))
+    monkeypatch.setattr(gateway, "_preflight_user_systemd", lambda: None)
 
     gateway.systemd_install(force=False)
 

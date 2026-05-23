@@ -297,6 +297,37 @@ def systemd_install(force: bool = False, system: bool = False, run_as_user: str 
     if system:
         _require_root_for_system_service("install")
 
+    unit_path = get_systemd_unit_path(system=system)
+    scope_flag = " --system" if system else ""
+
+    if unit_path.exists() and not force:
+        if not systemd_unit_is_current(system=system):
+            if not system:
+                systemd_utils.preflight_user_systemd(
+                    service_name=get_service_name(),
+                    service_command="songshu dashboard --port 9119 --host 127.0.0.1",
+                )
+            print(f"↻ Repairing outdated {_service_scope_label(system)} systemd service at: {unit_path}")
+            refresh_systemd_unit_if_needed(system=system)
+            _run_systemctl(["enable", get_service_name()], system=system, check=True, timeout=30)
+            print(f"✓ {_service_scope_label(system).capitalize()} dashboard service definition updated")
+            return
+        print(f"Service already installed at: {unit_path}")
+        print("Use --force to reinstall")
+        return
+
+    if not system:
+        # Without this preflight, a shell that can't reach the user D-Bus
+        # (common on WSL2 when the shell is in a different mount namespace
+        # than `systemd --user`) reaches `systemctl --user enable` and dies
+        # with a raw CalledProcessError traceback. The preflight raises
+        # UserSystemdUnavailableError instead, which the command dispatcher
+        # turns into the same actionable WSL2 guidance that `start` prints.
+        systemd_utils.preflight_user_systemd(
+            service_name=get_service_name(),
+            service_command="songshu dashboard --port 9119 --host 127.0.0.1",
+        )
+
     # The unit we are about to write uses --skip-build for fast restarts; that
     # only works if the dist already exists.  Build it now so the user sees a
     # build error here instead of an infinite restart loop later.
@@ -306,20 +337,6 @@ def systemd_install(force: bool = False, system: bool = False, run_as_user: str 
         print(f"✗ Cannot install dashboard service: web UI dist missing at {dist_dir}")
         print(f"  Build it manually:  cd {web_dir} && npm install && npm run build")
         sys.exit(1)
-
-    unit_path = get_systemd_unit_path(system=system)
-    scope_flag = " --system" if system else ""
-
-    if unit_path.exists() and not force:
-        if not systemd_unit_is_current(system=system):
-            print(f"↻ Repairing outdated {_service_scope_label(system)} systemd service at: {unit_path}")
-            refresh_systemd_unit_if_needed(system=system)
-            _run_systemctl(["enable", get_service_name()], system=system, check=True, timeout=30)
-            print(f"✓ {_service_scope_label(system).capitalize()} dashboard service definition updated")
-            return
-        print(f"Service already installed at: {unit_path}")
-        print("Use --force to reinstall")
-        return
 
     unit_path.parent.mkdir(parents=True, exist_ok=True)
     print(f"Installing {_service_scope_label(system)} systemd service to: {unit_path}")
@@ -352,6 +369,11 @@ def systemd_uninstall(system: bool = False) -> None:
     system = _select_systemd_scope(system)
     if system:
         _require_root_for_system_service("uninstall")
+    else:
+        systemd_utils.preflight_user_systemd(
+            service_name=get_service_name(),
+            service_command="songshu dashboard --port 9119 --host 127.0.0.1",
+        )
 
     _run_systemctl(["stop", get_service_name()], system=system, check=False, timeout=30)
     _run_systemctl(["disable", get_service_name()], system=system, check=False, timeout=30)
@@ -393,6 +415,11 @@ def systemd_stop(system: bool = False) -> None:
     system = _select_systemd_scope(system)
     if system:
         _require_root_for_system_service("stop")
+    else:
+        systemd_utils.preflight_user_systemd(
+            service_name=get_service_name(),
+            service_command="songshu dashboard --port 9119 --host 127.0.0.1",
+        )
     _require_service_installed("stop", system=system)
     _run_systemctl(["stop", get_service_name()], system=system, check=True, timeout=30)
     print(f"✓ {_service_scope_label(system).capitalize()} dashboard service stopped")
@@ -422,6 +449,12 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
         print("✗ Dashboard service is not installed")
         print(f"  Run: {'sudo ' if system else ''}songshu dashboard install{scope_flag}")
         return
+
+    if not system:
+        systemd_utils.preflight_user_systemd(
+            service_name=get_service_name(),
+            service_command="songshu dashboard --port 9119 --host 127.0.0.1",
+        )
 
     if not systemd_unit_is_current(system=system):
         print("⚠ Installed dashboard service definition is outdated")

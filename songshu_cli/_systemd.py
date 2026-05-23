@@ -311,8 +311,7 @@ def _format_linger_enabled_failure(probe_reason: str) -> tuple[str, str]:
     """Build (reason, fix_hint) for the linger-enabled-but-not-ready branch.
 
     WSL2 commonly fails here because shells launched by some terminals /
-    IDE plugins land in a different mount namespace than ``systemd --user``,
-    so the socket files exist in PID 1's ns but aren't visible to the shell.
+    IDE plugins land in a different mount namespace than ``systemd --user``.
     Calling ``systemctl start user@UID.service`` doesn't help in that case —
     the service is already active, the shell just can't see the socket.
     """
@@ -334,6 +333,16 @@ def _format_linger_enabled_failure(probe_reason: str) -> tuple[str, str]:
 
     # probe_reason == "no-socket" (or unknown)
     if on_wsl:
+        user_systemd_pid = _find_user_systemd_pid()
+        if user_systemd_pid is not None:
+            namespace_hint = (
+                f"        sudo nsenter -t {user_systemd_pid} -m -- sudo -u \"$USER\" -i"
+            )
+        else:
+            namespace_hint = (
+                "        pid=$(pgrep -u \"$USER\" -f 'systemd --user' | head -n1)\n"
+                "        sudo nsenter -t \"$pid\" -m -- sudo -u \"$USER\" -i"
+            )
         reason = (
             "User systemd control sockets are not visible to this shell "
             "(linger is enabled, so the service is likely already running)."
@@ -341,16 +350,17 @@ def _format_linger_enabled_failure(probe_reason: str) -> tuple[str, str]:
         fix_hint = (
             "  This shell appears to be in a different mount namespace than\n"
             "  systemd --user — common on WSL2 when terminals/IDE plugins\n"
-            "  spawn shells outside PID 1's namespace.\n"
+            "  spawn shells outside the user manager's namespace.\n"
             "\n"
             "  Quick checks (run in this shell):\n"
             f"    ls -la /run/user/{uid}/bus /run/user/{uid}/systemd/private\n"
-            "    readlink /proc/$$/ns/mnt /proc/1/ns/mnt   # numbers should match\n"
+            "    pgrep -u \"$USER\" -af 'systemd --user'\n"
+            "    readlink /proc/$$/ns/mnt /proc/<systemd-user-pid>/ns/mnt\n"
             "\n"
             "  Workarounds:\n"
             "    - Open a fresh Windows Terminal tab (plain `wsl`, no flags)\n"
-            "    - Or enter PID 1's namespace once:\n"
-            "        sudo nsenter -t 1 -m -p -- sudo -u \"$USER\" -i"
+            "    - Or enter the systemd --user mount namespace once:\n"
+            f"{namespace_hint}"
         )
         return reason, fix_hint
 
