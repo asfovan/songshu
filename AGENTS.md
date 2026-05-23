@@ -7,18 +7,12 @@
 
 ## 一、项目状态
 
-- **项目名**:Songshu(中文 **榛果**,hazelnut,🐿️)—— **不是"真果"**。LLM 在无中文锚点时容易猜错字,代码 / 文档 / persona 出现中文时一律用 `榛果`。
+- **项目名**:Songshu(中文 **松鼠**,🐿️)—— 是 **榛果 / ZhenGuo.ai** 旗下产品。代码 / 文档 / persona 出现产品中文名时一律用 `松鼠`;只有表达公司 / 平台 / 出品方时才用 `榛果`。
 - **来源**:fork from `hermes`,改名为 songshu,后端 + `web/` 前端**单仓库**。
 - **位置**:`/home/asfos/songshu/`(WSL,dev repo)。所有开发 / 构建 / 测试 / 部署都在 Linux 环境。Windows 仅作 IDE 编辑入口(VS Code Remote-WSL 推荐)。
 - **主大纲**:`docs/development/songshu-立项大纲.md`(Phase Z0 → Z8 + A0,工时预估见文件内)。
 - **改造目标**:做减法(IM 28→7、provider 29→~7、skill 默认禁用)+ 响应优化(4 个 hotspot)+ 全局改名。
 - **部署目标**:Linux VPS / 裸机;本地 WSL 与 prod 等价。
-
-### Hermes 参考环境(baseline,只读对照)
-
-- 源码:`/home/asfos/hermes/`(本地用户已授权直接访问,不必走 SSH)
-- 服务:dashboard 在 `127.0.0.1:9119`、OpenAI 兼容 API 在 `127.0.0.1:8642`
-- ⚠ songshu dashboard 默认端口**同样是 9119** —— 同时启动会冲突,跑 songshu dashboard 时需先停 hermes 的(或换端口 `--port`)
 
 ---
 
@@ -140,7 +134,7 @@ cat ~/.ssh/id_ed25519.pub   # 复制到 GitHub Settings → SSH keys
 ### 不造轮子(硬约束)
 
 1. 遇到需要新能力时,**先在 GitHub 上查找成熟开源仓库**,不从零实现
-2. 对候选仓库做对比(技术栈兼容性、维护活跃度、许可证、社区规模、与榛果需求匹配度),至少覆盖 2-3 个候选
+2. 对候选仓库做对比(技术栈兼容性、维护活跃度、许可证、社区规模、与松鼠产品需求匹配度),至少覆盖 2-3 个候选
 3. 确定后**基于仓库改造**,优先级:**改造 > 薄封装 > 重写**
 4. 记录上游版本与改造点(commit message / 文件 header)
 

@@ -53,7 +53,7 @@ export function Banner({ t }: { t: Theme }) {
         </Text>
       )}
 
-      <Text color={t.color.muted}>{t.brand.icon} Songshu · 榛果</Text>
+      <Text color={t.color.muted}>{t.brand.icon} Songshu · 松鼠 · ZhenGuo.ai</Text>
     </Box>
   )
 }

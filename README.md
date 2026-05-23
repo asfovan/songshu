@@ -2,7 +2,7 @@
 
 # songshu
 
-songshu is an always-on LLM agent platform for Linux/WSL/VPS deployments. It starts from the upstream hermes-agent baseline recorded in [UPSTREAM.md](./UPSTREAM.md), then narrows the surface area around the features this fork actually needs: messaging gateway, browser dashboard, OpenAI-compatible API server, selected model providers, selected skills, and response-latency work.
+songshu (Chinese name: 松鼠) is an always-on LLM agent platform for Linux/WSL/VPS deployments, and a ZhenGuo.ai product. It starts from the upstream hermes-agent baseline recorded in [UPSTREAM.md](./UPSTREAM.md), then narrows the surface area around the features this fork actually needs: messaging gateway, browser dashboard, OpenAI-compatible API server, selected model providers, selected skills, and response-latency work.
 
 The current repository has completed the core Z-series reduction work and is now adding the single-host deployment shape.
 

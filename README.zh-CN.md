@@ -2,7 +2,7 @@
 
 # Songshu
 
-Songshu 是面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基于 [UPSTREAM.md](./UPSTREAM.md) 记录的 upstream hermes-agent baseline 做减法和响应优化，保留消息网关、浏览器 dashboard、OpenAI 兼容 API server、精选模型 provider、精选 skills 等核心能力。
+Songshu（中文名：松鼠）是榛果 / ZhenGuo.ai 旗下、面向 Linux / WSL / VPS 的 always-on LLM agent 平台。当前基于 [UPSTREAM.md](./UPSTREAM.md) 记录的 upstream hermes-agent baseline 做减法和响应优化，保留消息网关、浏览器 dashboard、OpenAI 兼容 API server、精选模型 provider、精选 skills 等核心能力。
 
 当前仓库已完成 Z 系列核心减法与优化，正在补齐单机部署形态。
 
