@@ -13,6 +13,7 @@
 - **主大纲**:`docs/development/songshu-立项大纲.md`(Phase Z0 → Z8 + A0,工时预估见文件内)—— **本地文件,不在 git 中**。
 - **改造目标**:做减法(IM 28→7、provider 29→~7、skill 默认禁用)+ 响应优化(4 个 hotspot)+ 全局改名。
 - **部署目标**:Linux VPS / 裸机;本地 WSL 与 prod 等价。
+- **改名进度**:`zhenguo`/`ZHENGUO_*` → `songshu`/`SONGSHU_*` 已通过 Phase S1–S5 完成;**Phase S6**(2026-05-23)收尾 12 个残留 `HERMES_*` env vars:7 个第三方上游 namespace (Gemini/Qwen/Langfuse) 改成 `GEMINI_*`/`QWEN_*`/`LANGFUSE_*`,3 个内部 setting (MAX_ITERATIONS、PREFILL_MESSAGES_FILE、EPHEMERAL_SYSTEM_PROMPT) 改成 `SONGSHU_*`,2 个 deprecated (TOOL_PROGRESS、TOOL_PROGRESS_MODE) 删除(`config.yaml` 的 `display.tool_progress` 接管)。**其他 HERMES_\* 内部 env**(session 簿记、kanban、CLI flag 等)继续保留,不在 S6 范围。
 
 ---
 
