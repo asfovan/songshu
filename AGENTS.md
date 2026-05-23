@@ -119,28 +119,69 @@
 
 ---
 
-## 六、平台兼容性
+## 六、平台与运行时
+
+### 平台兼容性硬约束
 
 - 当前开发与验证可能在 WSL 中进行,但 **WSL 问题修复不得影响原生 macOS / 原生 Linux 的正常行为**。
-- WSL 专用 workaround 必须显式受 `is_wsl()` / WSL 环境判断约束,不能把 WSL 的 namespace、Windows PATH、ProxyCommand、`nsenter` 等假设泛化到 macOS、Linux VPS、裸机或容器。
-- 修改 service 管理逻辑时必须区分平台:
-  - macOS 保持 launchd / 前台运行路径,不得引入 systemd 依赖。
-  - 原生 Linux 保持标准 systemd / `systemctl --user` 语义,WSL 的 user-bus / mount-namespace 异常只能作为诊断或受限 fallback。
-  - Linux VPS / 裸机不应继承 WSL 侧的 SSH ProxyCommand、Windows PATH、`/mnt/c/...` 路径或 `nsenter` 登录 hack。
-- 如果只在 WSL 上验证了 systemd、PATH、SSH、service install/status/start 等修复,必须用单元测试覆盖非 WSL / macOS / 原生 Linux 不走 WSL 分支;无法实际运行对应平台时,在回复里说明验证边界。
-- 禁止为了修复 WSL 登录 / user systemd bus 问题,无保护地改 `.bashrc`、profile、systemd unit 或 sudoers。涉及 `exec sudo nsenter ...` 这类登录链路改动时,必须先验证 sudoers 免密可用且有失败旁路。
+- WSL 专用 workaround 必须显式受 `is_wsl()` / WSL 环境判断约束,不能把 WSL 的 namespace、Windows PATH、ProxyCommand、`nsenter`、`/mnt/c/...`、`/init` 等假设泛化到 macOS、Linux VPS、裸机或容器。
+- 只在 WSL 上验证过 systemd / PATH / SSH / service install/status/start 等修复时,必须用单元测试覆盖非 WSL / macOS / 原生 Linux 不走 WSL 分支;无法实际运行对应平台时在回复里说明验证边界。
+- 禁止为修复 WSL 登录 / user systemd bus 问题无保护地改 `.bashrc`、profile、systemd unit 或 sudoers。涉及 `exec sudo nsenter ...` 这类登录链路改动时,必须先验证 sudoers 免密可用且有失败旁路。
 
----
+### 服务管理路径
 
-## 七、服务与运行时配置
+- Linux:gateway / dashboard 默认使用 systemd **user** service,按需支持 system service;`systemctl --user` 语义不能为 WSL 让步。
+- macOS:不使用 systemd,保持 launchd / 前台运行路径;**不得引入 systemd 依赖**。
+- 状态查询 (`gateway status` / `dashboard status`) 是**只读**操作,绝不能因 D-Bus 不可达而 raise — 必须降级到读 PID 文件 / `/proc` / unit 文件后返回信息。
+- 启停类 (`start`/`stop`/`restart`/`install`/`uninstall`) 才允许预检 D-Bus 失败 abort,且失败提示要给具体可执行的修复指令,不要含糊的"换个 shell 试试"。
 
-- Linux 上 gateway / dashboard 默认使用 systemd user service;按需支持 system service。
-- macOS 不使用 systemd;保持 launchd / 前台运行路径。
-- `SONGSHU_HOME/.env` 是 daemon 读取的运行时配置入口。systemd unit 不继承交互 shell env,proxy / API key 等必须持久化到 `.env`。
-- Proxy 配置优先通过:
+### 运行时配置
+
+- `SONGSHU_HOME/.env` 是 daemon 读取的运行时配置入口。systemd unit 不继承交互 shell env,proxy / API key 等**必须持久化到 `.env`**。
+- Proxy 配置优先通过下面三个入口,不要让用户改 systemd unit:
   - `songshu setup network`
   - `songshu config set HTTPS_PROXY http://127.0.0.1:10808`
   - `songshu config unset HTTPS_PROXY`
+
+---
+
+## 七、WSL 已知陷阱
+
+### `/run/user/$UID` 被 WSLg stacked tmpfs 遮蔽 ⚠
+
+**症状**:`systemctl --user *` 全部报 `Failed to connect to bus: No such file or directory`,
+但 `ss -lx` 又显示 `/run/user/$UID/bus` 在 LISTEN,且 linger=yes、user@$UID.service active。
+
+**真因**:WSLg 在 systemd-logind 创建的 user runtime tmpfs (mode=700, uid=$UID) 之上,
+**再叠一层 tmpfs (mode=755)** 用来放 `wayland-0` / `vscode-ipc-*` 套接字。顶层那层是空的,把底下
+systemd 的 `bus`、`systemd/private` 全屏蔽。pid 1、systemd --user、shell 都在**同一个 mount
+namespace** — 这不是 namespace 分裂问题,看 `/proc/self/mountinfo` 会看到两条 `/run/user/$UID` 记录就是它。
+
+**正确的 workaround**:
+```bash
+sudo umount -l /run/user/$UID   # lazy umount,WSLg / VS Code 已开的句柄不受影响
+```
+
+**永久禁掉**(在 Windows 侧 `%USERPROFILE%\.wslconfig`):
+```ini
+[wsl2]
+guiApplications=false
+```
+
+**绝对不要给出的错误指引**:
+
+- ❌ `sudo nsenter -t <systemd-user-pid> -m -- sudo -u "$USER" -i` —— 实测无效,pid 1 和 systemd --user 同 ns,nsenter 不解决遮蔽。
+- ❌ `systemctl start user@$UID.service` —— linger=yes 时 service 已 active,start 是 no-op,不会重新 bind socket。
+- ❌ 建议用户 `wsl --shutdown` 再开 —— 重开后 WSLg 还是会叠回来,问题再出现。
+
+代码里需要给 D-Bus-not-reachable 提示时,先调 `songshu_cli._systemd.detect_user_runtime_stacked_overlay()`
+判一下,有 overlay 就走 `umount -l` 提示,没有再退到通用 `daemon-reexec` / `restart user@` 建议。
+
+### 其它 WSL 注意点
+
+- `XDG_RUNTIME_DIR` 在 WSL 可能带尾斜杠 (`/run/user/1000/`) — 用 `Path` 拼接而不是字符串拼接。
+- `pgrep -f 'systemd --user'` 在 WSL 可能误抓到正在 fork 中的子进程 (subprocess 已 fork 但还没 exec) — 进程检测要从 `/proc/$PID/cmdline` 直读,不要走 `ps`/`pgrep`。
+- WSL 下 `/run/user/$UID` 还有同样格式的镜像挂载在 `/mnt/wslg/run/user/$UID/`,排查时一并看。
 
 ---
 
