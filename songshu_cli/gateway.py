@@ -1384,86 +1384,14 @@ def _wait_for_user_dbus_socket(timeout: float = 3.0) -> bool:
 def _preflight_user_systemd(*, auto_enable_linger: bool = True) -> None:
     """Ensure ``systemctl --user`` will reach the user-scope systemd instance.
 
-    No-op when the user D-Bus socket or per-user systemd private socket is
-    already there (the common case on desktops and linger-enabled servers). On
-    fresh SSH sessions where both are missing:
-
-    * If linger is already enabled, wait briefly for user@.service to spawn
-      the socket.
-    * If linger is disabled and ``auto_enable_linger`` is True, try
-      ``loginctl enable-linger $USER`` (works as non-root when polkit permits
-      it, otherwise needs sudo).
-    * If the socket is still missing afterwards, raise
-      :class:`UserSystemdUnavailableError` with a precise remediation message.
-
-    Callers should treat the exception as a terminal condition for user-scope
-    systemd operations and surface the message to the user.
+    Kept as a gateway-local wrapper for older tests/callers, but the actual
+    probing and WSL namespace guidance live in ``songshu_cli._systemd`` so the
+    gateway and dashboard commands fail the same way.
     """
-    _ensure_user_systemd_env()
-    if _user_systemd_socket_ready():
-        return
-
-    import getpass
-
-    username = getpass.getuser()
-    linger_enabled, linger_detail = get_systemd_linger_status()
-
-    if linger_enabled is True:
-        if _wait_for_user_dbus_socket(timeout=3.0):
-            return
-        # Linger is on but socket still missing — unusual; fall through to error.
-        _raise_user_systemd_unavailable(
-            username,
-            reason="User systemd control sockets are missing even though linger is enabled.",
-            fix_hint=(
-                f"  systemctl start user@{os.getuid()}.service\n"  # windows-footgun: ok — POSIX systemd helper, never invoked on Windows
-                "  (may require sudo; try again after the command succeeds)"
-            ),
-        )
-
-    if auto_enable_linger and shutil.which("loginctl"):
-        try:
-            result = subprocess.run(
-                ["loginctl", "enable-linger", username],
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=30,
-            )
-        except Exception as exc:
-            _raise_user_systemd_unavailable(
-                username,
-                reason=f"loginctl enable-linger failed ({exc}).",
-                fix_hint=f"  sudo loginctl enable-linger {username}",
-            )
-        else:
-            if result.returncode == 0:
-                if _wait_for_user_dbus_socket(timeout=5.0):
-                    print(f"✓ Enabled linger for {username} — user D-Bus now available")
-                    return
-                # enable-linger succeeded but the socket never appeared.
-                _raise_user_systemd_unavailable(
-                    username,
-                    reason="Linger was enabled, but the user D-Bus socket did not appear.",
-                    fix_hint=(
-                        "  Log out and log back in, then re-run the command.\n"
-                        f"  Or reboot and run: systemctl --user start {get_service_name()}"
-                    ),
-                )
-            detail = (result.stderr or result.stdout or f"exit {result.returncode}").strip()
-            _raise_user_systemd_unavailable(
-                username,
-                reason=f"loginctl enable-linger was denied: {detail}",
-                fix_hint=f"  sudo loginctl enable-linger {username}",
-            )
-
-    _raise_user_systemd_unavailable(
-        username,
-        reason=(
-            "User D-Bus session is not available "
-            f"({linger_detail or 'linger disabled'})."
-        ),
-        fix_hint=f"  sudo loginctl enable-linger {username}",
+    systemd_utils.preflight_user_systemd(
+        service_name=get_service_name(),
+        service_command="songshu gateway run",
+        auto_enable_linger=auto_enable_linger,
     )
 
 
@@ -2211,18 +2139,14 @@ def _get_restart_drain_timeout() -> float:
 def systemd_install(force: bool = False, system: bool = False, run_as_user: str | None = None):
     if system:
         _require_root_for_system_service("install")
-    else:
-        # Mirror systemd_start/systemd_restart: fail fast with actionable
-        # guidance when the user D-Bus session is unreachable (WSL2 mount-ns
-        # mismatch, missing linger, etc.). Without this, `systemctl --user
-        # enable` below would die with a raw CalledProcessError traceback.
-        _preflight_user_systemd()
 
     unit_path = get_systemd_unit_path(system=system)
     scope_flag = " --system" if system else ""
 
     if unit_path.exists() and not force:
         if not systemd_unit_is_current(system=system):
+            if not system:
+                _preflight_user_systemd()
             print(f"↻ Repairing outdated {_service_scope_label(system)} systemd service at: {unit_path}")
             refresh_systemd_unit_if_needed(system=system)
             _run_systemctl(["enable", get_service_name()], system=system, check=True, timeout=30)
@@ -2231,6 +2155,13 @@ def systemd_install(force: bool = False, system: bool = False, run_as_user: str 
         print(f"Service already installed at: {unit_path}")
         print("Use --force to reinstall")
         return
+
+    if not system:
+        # Fail fast with actionable guidance when the user D-Bus session is
+        # unreachable. Keep this after the already-installed no-op branch so
+        # `songshu gateway install` can still report the existing unit even
+        # from a shell that cannot manage user services.
+        _preflight_user_systemd()
 
     unit_path.parent.mkdir(parents=True, exist_ok=True)
     print(f"Installing {_service_scope_label(system)} systemd service to: {unit_path}")
@@ -2262,6 +2193,8 @@ def systemd_uninstall(system: bool = False):
     system = _select_systemd_scope(system)
     if system:
         _require_root_for_system_service("uninstall")
+    else:
+        _preflight_user_systemd()
 
     _run_systemctl(["stop", get_service_name()], system=system, check=False, timeout=90)
     _run_systemctl(["disable", get_service_name()], system=system, check=False, timeout=30)
@@ -2304,6 +2237,8 @@ def systemd_stop(system: bool = False):
     system = _select_systemd_scope(system)
     if system:
         _require_root_for_system_service("stop")
+    else:
+        _preflight_user_systemd()
     _require_service_installed("stop", system=system)
     _sync_hermes_home_from_systemd_unit(system=system)
     try:
@@ -2432,6 +2367,9 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
         print("✗ Gateway service is not installed")
         print(f"  Run: {'sudo ' if system else ''}songshu gateway install{scope_flag}")
         return
+
+    if not system:
+        _preflight_user_systemd()
 
     _sync_hermes_home_from_systemd_unit(system=system)
 

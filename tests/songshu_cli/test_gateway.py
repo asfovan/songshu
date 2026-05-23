@@ -205,6 +205,7 @@ def test_systemd_status_warns_when_linger_disabled(monkeypatch, tmp_path, capsys
 
     monkeypatch.setattr(gateway, "get_systemd_unit_path", lambda system=False: unit_path)
     monkeypatch.setattr(gateway, "get_systemd_linger_status", lambda: (False, ""))
+    monkeypatch.setattr(gateway, "_preflight_user_systemd", lambda: None)
 
     def fake_run(cmd, capture_output=False, text=False, check=False, **kwargs):
         if cmd[:4] == ["systemctl", "--user", "status", gateway.get_service_name()]:
@@ -255,6 +256,51 @@ def test_systemd_install_checks_linger_status(monkeypatch, tmp_path, capsys):
     ]
     assert helper_calls == [True]
     assert "User service installed and enabled" in out
+
+
+def test_systemd_install_current_unit_does_not_require_user_bus(monkeypatch, tmp_path, capsys):
+    unit_path = tmp_path / "systemd" / "user" / "hermes-gateway.service"
+    unit_path.parent.mkdir(parents=True)
+    unit_path.write_text("current unit\n", encoding="utf-8")
+
+    monkeypatch.setattr(gateway, "get_systemd_unit_path", lambda system=False: unit_path)
+    monkeypatch.setattr(gateway, "systemd_unit_is_current", lambda system=False: True)
+    monkeypatch.setattr(
+        gateway,
+        "_preflight_user_systemd",
+        lambda: (_ for _ in ()).throw(gateway.UserSystemdUnavailableError("dbus unreachable")),
+    )
+
+    gateway.systemd_install(force=False)
+
+    out = capsys.readouterr().out
+    assert "Service already installed" in out
+
+
+def test_systemd_status_preflights_before_systemctl_status(monkeypatch, tmp_path):
+    unit_path = tmp_path / "systemd" / "user" / "hermes-gateway.service"
+    unit_path.parent.mkdir(parents=True)
+    unit_path.write_text("unit\n", encoding="utf-8")
+    calls = []
+
+    monkeypatch.setattr(gateway, "get_systemd_unit_path", lambda system=False: unit_path)
+    monkeypatch.setattr(gateway, "_select_systemd_scope", lambda system=False: False)
+
+    def fake_preflight():
+        calls.append("preflight")
+        raise gateway.UserSystemdUnavailableError("dbus unreachable")
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(gateway, "_preflight_user_systemd", fake_preflight)
+    monkeypatch.setattr(gateway.subprocess, "run", fake_run)
+
+    with pytest.raises(gateway.UserSystemdUnavailableError):
+        gateway.systemd_status()
+
+    assert calls == ["preflight"]
 
 
 def test_systemd_install_system_scope_skips_linger_and_uses_systemctl(monkeypatch, tmp_path, capsys):

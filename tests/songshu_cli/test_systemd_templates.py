@@ -39,6 +39,25 @@ def test_dashboard_template_matches_runtime_fallback(monkeypatch, tmp_path):
     )
 
 
+def test_systemd_unit_normalization_ignores_volatile_path():
+    first = """
+[Service]
+ExecStart=/opt/songshu/venv/bin/python -m songshu_cli.main gateway run --replace
+Environment="PATH=/opt/songshu/venv/bin:/usr/bin:/mnt/c/Windows/system32"
+Environment="SONGSHU_HOME=/home/alice/.songshu"
+"""
+    second = """
+[Service]
+ExecStart=/opt/songshu/venv/bin/python -m songshu_cli.main gateway run --replace
+Environment="PATH=/opt/songshu/venv/bin:/usr/bin:/mnt/c/WINDOWS/system32:/tmp/custom"
+Environment="SONGSHU_HOME=/home/alice/.songshu"
+"""
+
+    assert systemd_utils.normalize_service_definition(first) == (
+        systemd_utils.normalize_service_definition(second)
+    )
+
+
 def test_templates_keep_dashboard_loopback_only():
     template = Path("deploy/songshu-dashboard.service.template").read_text(encoding="utf-8")
     assert "--host @HOST@" in template

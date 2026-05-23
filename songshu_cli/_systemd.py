@@ -46,7 +46,20 @@ def get_systemd_unit_path(service_name: str, system: bool = False) -> Path:
 
 
 def normalize_service_definition(text: str) -> str:
-    return "\n".join(line.rstrip() for line in text.strip().splitlines())
+    normalized: list[str] = []
+    for line in text.strip().splitlines():
+        stripped = line.rstrip()
+        # The generated service PATH intentionally includes user-local bins and,
+        # on WSL, Windows interop paths. Those entries can vary across shells
+        # without changing the service's executable, working directory, venv, or
+        # SONGSHU_HOME. Treat PATH as volatile for staleness checks so
+        # `songshu gateway install` does not try to repair an otherwise current
+        # unit just because the caller opened a different terminal.
+        if stripped.startswith('Environment="PATH='):
+            normalized.append('Environment="PATH=__SONGSHU_SERVICE_PATH__"')
+        else:
+            normalized.append(stripped)
+    return "\n".join(normalized)
 
 
 def read_systemd_user_from_unit(unit_path: Path) -> str | None:
