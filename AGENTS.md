@@ -1,7 +1,7 @@
 # AGENTS.md
 
 本文件是仓库的**唯一权威规则源**。`CLAUDE.md` 只是入口指针。
-`rules/*.md` 承载跨目录细则,`docs/` 仅作可选笔记,均不构成硬性前置条件。
+`rules/*.md` 承载跨目录细则。`docs/` **不在 git 追踪范围**(已 gitignore),只作本地草稿 / 笔记 / 阶段计划,**不构成任何前置条件**。
 
 ---
 
@@ -10,7 +10,7 @@
 - **项目名**:Songshu(中文 **松鼠**,🐿️)—— 是 **榛果 / ZhenGuo.ai** 旗下产品。代码 / 文档 / persona 出现产品中文名时一律用 `松鼠`;只有表达公司 / 平台 / 出品方时才用 `榛果`。
 - **来源**:fork from `hermes`,改名为 songshu,后端 + `web/` 前端**单仓库**。
 - **位置**:`/home/asfos/songshu/`(WSL,dev repo)。所有开发 / 构建 / 测试 / 部署都在 Linux 环境。Windows 仅作 IDE 编辑入口(VS Code Remote-WSL 推荐)。
-- **主大纲**:`docs/development/songshu-立项大纲.md`(Phase Z0 → Z8 + A0,工时预估见文件内)。
+- **主大纲**:`docs/development/songshu-立项大纲.md`(Phase Z0 → Z8 + A0,工时预估见文件内)—— **本地文件,不在 git 中**。
 - **改造目标**:做减法(IM 28→7、provider 29→~7、skill 默认禁用)+ 响应优化(4 个 hotspot)+ 全局改名。
 - **部署目标**:Linux VPS / 裸机;本地 WSL 与 prod 等价。
 
@@ -127,9 +127,9 @@ cat ~/.ssh/id_ed25519.pub   # 复制到 GitHub Settings → SSH keys
 ### 执行依据
 
 - **唯一权威 = `AGENTS.md` + `rules/*.md` + 用户当前对话指令**
-- `docs/` 是可选笔记 / 评估记录 / 阶段说明,**不作权威**,可被清理、重建、重组
+- `docs/` 是**本地草稿区**(已 gitignore),笔记 / 评估记录 / 阶段说明都放这里,**不作权威**,可随时清理、重建、重组
 - Codex 开始实现前先检查当前代码,有歧义 / 需求冲突 / 明显超出任务边界时停下确认
-- 长期规则**只能**写入 `AGENTS.md` 或 `rules/*.md`,不要散落到临时 docs
+- 长期规则**只能**写入 `AGENTS.md` 或 `rules/*.md`,不要散落到 docs(docs 不进 git,写在那里等于丢)
 
 ### 不造轮子(硬约束)
 
@@ -141,7 +141,7 @@ cat ~/.ssh/id_ed25519.pub   # 复制到 GitHub Settings → SSH keys
 ### 文档落点
 
 - 规则新增 / 变更 / 废弃 → 改 `AGENTS.md` 或 `rules/*.md`
-- Claude Code plan 模式生成的计划文件,统一落到 `docs/development/`(命名 `phase-<id>-plan.md` 或 `<topic>-plan.md`),**不留在 `~/.claude/plans/`** —— 便于跟随仓库版本管理
+- Claude Code plan 模式生成的计划文件,统一落到 `docs/development/`(命名 `phase-<id>-plan.md` 或 `<topic>-plan.md`)—— **本地文件,不进 git**;比 `~/.claude/plans/` 更直观,也避免阶段计划污染仓库历史
 
 ---
 
@@ -154,7 +154,7 @@ cat ~/.ssh/id_ed25519.pub   # 复制到 GitHub Settings → SSH keys
 | `AGENTS.md` | 仓库级规则(本文件) |
 | `rules/` | 跨目录复用的维护规则 |
 | `skills/` | 便携工具包,按需引入 / 移除,非长期固定资产 |
-| `docs/` | 可选文档区,非权威 |
+| `docs/` | 本地草稿区(gitignored),非权威,不进版本 |
 | `source/` | 基座工程 / 参考仓库,**非必要禁止读取**(省 token) |
 
 ---

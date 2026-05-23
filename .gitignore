@@ -3,6 +3,11 @@
 .codex/
 .claude/
 
+# Documentation / phase plans / notes are intentionally local-only.
+# Rules live in AGENTS.md + rules/*.md; everything under docs/ is
+# scratch / ephemeral and must not be tracked.
+docs/
+
 # Personal / temp files
 resume.md
 *.tmp
