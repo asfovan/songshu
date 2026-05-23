@@ -70,8 +70,41 @@ def _user_systemd_private_socket_path() -> Path:
     return Path(xdg) / "systemd" / "private"
 
 
+def _probe_user_systemd_socket(timeout: float = 0.2) -> tuple[bool, str]:
+    """Probe the user D-Bus / systemd-private sockets.
+
+    Returns ``(ready, reason)`` where reason is one of:
+      - ``"ok"``: connect succeeded
+      - ``"no-socket"``: neither socket file exists (most common when
+        the user shell is in a different mount namespace than
+        ``systemd --user``, e.g. WSL2 shells that don't enter PID 1's ns)
+      - ``"connect-failed"``: socket file exists but ``connect()`` failed
+        (stale socket / systemd --user hung)
+    """
+    import socket
+
+    candidates = [
+        path for path in (_user_dbus_socket_path(), _user_systemd_private_socket_path()) if path.exists()
+    ]
+    if not candidates:
+        return False, "no-socket"
+
+    for path in candidates:
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            sock.settimeout(timeout)
+            sock.connect(str(path))
+            return True, "ok"
+        except OSError:
+            continue
+        finally:
+            sock.close()
+
+    return False, "connect-failed"
+
+
 def _user_systemd_socket_ready() -> bool:
-    return _user_dbus_socket_path().exists() or _user_systemd_private_socket_path().exists()
+    return _probe_user_systemd_socket()[0]
 
 
 def ensure_user_systemd_env() -> None:
@@ -197,6 +230,61 @@ def _wait_for_user_dbus_socket(timeout: float = 3.0) -> bool:
     return _user_systemd_socket_ready()
 
 
+def _format_linger_enabled_failure(probe_reason: str) -> tuple[str, str]:
+    """Build (reason, fix_hint) for the linger-enabled-but-not-ready branch.
+
+    WSL2 commonly fails here because shells launched by some terminals /
+    IDE plugins land in a different mount namespace than ``systemd --user``,
+    so the socket files exist in PID 1's ns but aren't visible to the shell.
+    Calling ``systemctl start user@UID.service`` doesn't help in that case —
+    the service is already active, the shell just can't see the socket.
+    """
+    from songshu_constants import is_wsl
+
+    uid = os.getuid()
+    on_wsl = is_wsl()
+
+    if probe_reason == "connect-failed":
+        reason = (
+            "User systemd socket exists but is not accepting connections "
+            "(systemd --user may be hung or stale)."
+        )
+        fix_hint = (
+            f"  systemctl --user daemon-reexec\n"
+            f"  systemctl restart user@{uid}.service   # may require sudo"
+        )
+        return reason, fix_hint
+
+    # probe_reason == "no-socket" (or unknown)
+    if on_wsl:
+        reason = (
+            "User systemd control sockets are not visible to this shell "
+            "(linger is enabled, so the service is likely already running)."
+        )
+        fix_hint = (
+            "  This shell appears to be in a different mount namespace than\n"
+            "  systemd --user — common on WSL2 when terminals/IDE plugins\n"
+            "  spawn shells outside PID 1's namespace.\n"
+            "\n"
+            "  Quick checks (run in this shell):\n"
+            f"    ls -la /run/user/{uid}/bus /run/user/{uid}/systemd/private\n"
+            "    readlink /proc/$$/ns/mnt /proc/1/ns/mnt   # numbers should match\n"
+            "\n"
+            "  Workarounds:\n"
+            "    - Open a fresh Windows Terminal tab (plain `wsl`, no flags)\n"
+            "    - Or enter PID 1's namespace once:\n"
+            "        sudo nsenter -t 1 -m -p -- sudo -u \"$USER\" -i"
+        )
+        return reason, fix_hint
+
+    reason = "User systemd control sockets are missing even though linger is enabled."
+    fix_hint = (
+        f"  systemctl start user@{uid}.service\n"
+        "  (may require sudo; try again after the command succeeds)"
+    )
+    return reason, fix_hint
+
+
 def _raise_user_systemd_unavailable(
     username: str,
     *,
@@ -235,14 +323,13 @@ def preflight_user_systemd(
     if linger_enabled is True:
         if _wait_for_user_dbus_socket(timeout=3.0):
             return
+        ready, probe_reason = _probe_user_systemd_socket()
+        reason, fix_hint = _format_linger_enabled_failure(probe_reason)
         _raise_user_systemd_unavailable(
             username,
             service_command=service_command,
-            reason="User systemd control sockets are missing even though linger is enabled.",
-            fix_hint=(
-                f"  systemctl start user@{os.getuid()}.service\n"
-                "  (may require sudo; try again after the command succeeds)"
-            ),
+            reason=reason,
+            fix_hint=fix_hint,
         )
 
     if auto_enable_linger and shutil.which("loginctl"):
