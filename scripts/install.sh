@@ -1961,6 +1961,86 @@ maybe_start_dashboard() {
     log_info "To stop: kill $DASHBOARD_PID"
 }
 
+verify_services_active() {
+    # Detect the WSL2 failure mode where install.sh wrote unit files +
+    # ran daemon-reload (now self-healing via SIGHUP) but `systemctl
+    # --user start` still couldn't reach D-Bus, so units are on disk
+    # but services aren't actually running. Try one SIGHUP + restart
+    # cycle; if that doesn't work, give the user actionable next steps.
+    if [ "$DISTRO" = "termux" ] || ! command -v systemctl &> /dev/null; then
+        return 0
+    fi
+
+    local dash_unit="$HOME/.config/systemd/user/songshu-dashboard.service"
+    local gw_unit="$HOME/.config/systemd/user/songshu-gateway.service"
+    local installed_units=()
+    [ -f "$dash_unit" ] && installed_units+=("songshu-dashboard.service")
+    [ -f "$gw_unit" ] && installed_units+=("songshu-gateway.service")
+    [ ${#installed_units[@]} -eq 0 ] && return 0
+
+    # Can this shell talk to user systemd at all?
+    local probe_out
+    probe_out="$(systemctl --user list-units --no-legend --no-pager 2>&1 || true)"
+    if echo "$probe_out" | grep -q "Failed to connect to bus"; then
+        echo ""
+        log_warn "Unit files installed but this shell can't reach user D-Bus."
+        log_warn "Common on WSL2 when terminals spawn shells outside PID 1's mount namespace."
+        log_info "Recovery options:"
+        log_info "  1) Open a fresh \`wsl\` tab (no flags) and run:"
+        log_info "       systemctl --user start ${installed_units[*]}"
+        log_info "  2) Or enter PID 1's namespace once:"
+        log_info "       sudo nsenter -t 1 -m -p -- sudo -u \"\$USER\" -i"
+        log_info "     then in that shell:"
+        log_info "       systemctl --user start ${installed_units[*]}"
+        return 1
+    fi
+
+    local need_recovery=false
+    for svc in "${installed_units[@]}"; do
+        if ! systemctl --user is-active --quiet "$svc"; then
+            need_recovery=true
+            break
+        fi
+    done
+
+    if [ "$need_recovery" = false ]; then
+        log_success "Services confirmed active: ${installed_units[*]}"
+        return 0
+    fi
+
+    # One SIGHUP + restart cycle. SIGHUP forces systemd to re-read unit
+    # files on disk (equivalent to daemon-reload but D-Bus-free); the
+    # subsequent restart triggers a fresh start using the newly-loaded
+    # ExecStart path.
+    local systemd_pid
+    systemd_pid="$(pgrep -u "$USER" -x systemd 2>/dev/null | head -1 || true)"
+    if [ -n "$systemd_pid" ]; then
+        log_info "Some services not active — sending SIGHUP to systemd --user (PID $systemd_pid) + restarting..."
+        kill -HUP "$systemd_pid" 2>/dev/null || true
+        sleep 2
+        for svc in "${installed_units[@]}"; do
+            systemctl --user restart "$svc" 2>/dev/null || true
+        done
+        sleep 2
+    fi
+
+    local still_failing=()
+    for svc in "${installed_units[@]}"; do
+        if ! systemctl --user is-active --quiet "$svc"; then
+            still_failing+=("$svc")
+        fi
+    done
+
+    if [ ${#still_failing[@]} -eq 0 ]; then
+        log_success "Services recovered after SIGHUP + restart cycle"
+        return 0
+    fi
+
+    log_warn "Services still not active: ${still_failing[*]}"
+    log_info "Inspect logs:  journalctl --user -u ${still_failing[0]} -n 30 --no-pager"
+    return 1
+}
+
 print_success() {
     echo ""
     echo -e "${GREEN}${BOLD}"
@@ -2155,6 +2235,7 @@ main() {
     run_setup_wizard
     maybe_start_gateway
     maybe_start_dashboard
+    verify_services_active || true
 
     print_success
 }
