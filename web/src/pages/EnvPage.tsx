@@ -47,14 +47,17 @@ const PROVIDER_GROUPS: { prefix: string; name: string; priority: number }[] = [
   { prefix: "ANTHROPIC_", name: "Anthropic", priority: 1 },
   { prefix: "FENGNIAO_", name: "Fengniao API (蜂鸟)", priority: 2 },
   { prefix: "DEEPSEEK_", name: "DeepSeek", priority: 3 },
+  { prefix: "GEMINI_", name: "Google Gemini", priority: 4 },
   { prefix: "GLM_", name: "GLM / Z.AI", priority: 5 },
   { prefix: "ZAI_", name: "GLM / Z.AI", priority: 5 },
   { prefix: "Z_AI_", name: "GLM / Z.AI", priority: 5 },
+  { prefix: "QWEN_", name: "Qwen (Alibaba)", priority: 6 },
   { prefix: "KIMI_", name: "Kimi / Moonshot", priority: 7 },
   { prefix: "MINIMAX_CN_", name: "MiniMax (China)", priority: 8 },
   { prefix: "MINIMAX_", name: "MiniMax (China)", priority: 8 },
   { prefix: "CUSTOM_", name: "Custom endpoint", priority: 9 },
   { prefix: "OPENAI_", name: "Custom endpoint", priority: 9 },
+  { prefix: "LANGFUSE_", name: "Langfuse (observability)", priority: 20 },
 ];
 
 function getProviderGroup(key: string): string {
