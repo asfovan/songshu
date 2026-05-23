@@ -205,7 +205,13 @@ def test_systemd_status_warns_when_linger_disabled(monkeypatch, tmp_path, capsys
 
     monkeypatch.setattr(gateway, "get_systemd_unit_path", lambda system=False: unit_path)
     monkeypatch.setattr(gateway, "get_systemd_linger_status", lambda: (False, ""))
-    monkeypatch.setattr(gateway, "_preflight_user_systemd", lambda: None)
+    # Force the healthy D-Bus branch so the test exercises the normal
+    # systemctl path (not the degraded fallback added in #songshu-status-fix).
+    monkeypatch.setattr(
+        gateway.systemd_utils,
+        "describe_user_systemd_unreachable",
+        lambda: None,
+    )
 
     def fake_run(cmd, capture_output=False, text=False, check=False, **kwargs):
         if cmd[:4] == ["systemctl", "--user", "status", gateway.get_service_name()]:
@@ -277,30 +283,49 @@ def test_systemd_install_current_unit_does_not_require_user_bus(monkeypatch, tmp
     assert "Service already installed" in out
 
 
-def test_systemd_status_preflights_before_systemctl_status(monkeypatch, tmp_path):
-    unit_path = tmp_path / "systemd" / "user" / "hermes-gateway.service"
+def test_systemd_status_degrades_when_user_dbus_unreachable(monkeypatch, tmp_path, capsys):
+    """`songshu gateway status` must NEVER raise on unreachable user D-Bus.
+
+    The previous behavior preflighted and aborted, which made the user's main
+    diagnostic command useless precisely when they needed it most (WSL2 shells
+    in a foreign mount namespace from `systemd --user`). Verify status now
+    falls back to on-disk state and prints actionable guidance instead.
+    """
+    unit_path = tmp_path / "systemd" / "user" / "songshu-gateway.service"
     unit_path.parent.mkdir(parents=True)
     unit_path.write_text("unit\n", encoding="utf-8")
-    calls = []
 
     monkeypatch.setattr(gateway, "get_systemd_unit_path", lambda system=False: unit_path)
     monkeypatch.setattr(gateway, "_select_systemd_scope", lambda system=False: False)
+    monkeypatch.setattr(
+        gateway.systemd_utils,
+        "describe_user_systemd_unreachable",
+        lambda: ("User D-Bus not reachable from this shell.", "  fix-this-shell"),
+    )
+    monkeypatch.setattr(gateway, "_sync_hermes_home_from_systemd_unit", lambda system=False: None)
+    monkeypatch.setattr(gateway, "_runtime_health_lines", lambda: [])
+    monkeypatch.setattr(gateway, "get_systemd_linger_status", lambda: (True, ""))
+    # Status must not invoke systemctl in the degraded path — every call would
+    # hit the same broken D-Bus and noise the output. The test asserts this.
+    monkeypatch.setattr(
+        gateway,
+        "_run_systemctl",
+        lambda *args, **kwargs: pytest.fail("systemctl must not be called in degraded status"),
+    )
+    monkeypatch.setattr(
+        "gateway.status.get_running_pid",
+        lambda *args, **kwargs: 4242,
+        raising=False,
+    )
 
-    def fake_preflight():
-        calls.append("preflight")
-        raise gateway.UserSystemdUnavailableError("dbus unreachable")
+    # Must NOT raise.
+    gateway.systemd_status()
 
-    def fake_run(cmd, **kwargs):
-        calls.append(cmd)
-        return SimpleNamespace(returncode=0, stdout="", stderr="")
-
-    monkeypatch.setattr(gateway, "_preflight_user_systemd", fake_preflight)
-    monkeypatch.setattr(gateway.subprocess, "run", fake_run)
-
-    with pytest.raises(gateway.UserSystemdUnavailableError):
-        gateway.systemd_status()
-
-    assert calls == ["preflight"]
+    out = capsys.readouterr().out
+    assert "User D-Bus not reachable from this shell." in out
+    assert "fix-this-shell" in out
+    assert "PID 4242" in out
+    assert "linger is enabled" in out
 
 
 def test_systemd_install_system_scope_skips_linger_and_uses_systemctl(monkeypatch, tmp_path, capsys):

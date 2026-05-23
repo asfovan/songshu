@@ -440,6 +440,95 @@ def systemd_restart(system: bool = False) -> None:
     print(f"✓ {_service_scope_label(system).capitalize()} dashboard service restarted")
 
 
+def _scan_dashboard_pids_via_proc() -> list[int]:
+    """Return PIDs of running dashboard processes by scanning ``/proc``.
+
+    Used by the degraded user-D-Bus status path. Reading ``/proc/PID/cmdline``
+    directly avoids the fork-race in ``_find_stale_dashboard_pids`` (where
+    ``ps`` can capture a forked-but-not-yet-exec'd child of the status command
+    itself and report it as a "stale dashboard"). ``/proc`` is always coherent:
+    once the child exec's into ``ps``, its cmdline no longer matches.
+    """
+    self_pid = os.getpid()
+    parent_pid = os.getppid()
+    patterns = (
+        b"songshu_cli.main\x00dashboard",
+        b"songshu_cli/main.py\x00dashboard",
+        b"songshu\x00dashboard",
+    )
+    found: list[int] = []
+    try:
+        entries = list(os.scandir("/proc"))
+    except OSError:
+        return []
+
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        if pid in (self_pid, parent_pid):
+            continue
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                cmdline = f.read()
+        except OSError:
+            continue
+        if any(pat in cmdline for pat in patterns):
+            found.append(pid)
+    return found
+
+
+def _print_degraded_user_dashboard_status(
+    unit_path: Path,
+    unreachable: tuple[str, str],
+    scope_flag: str,
+    *,
+    deep: bool,
+) -> None:
+    """Print user-scope dashboard status without contacting the user D-Bus session.
+
+    Mirror of the gateway degraded path: ``songshu dashboard status`` is a
+    diagnostic command and must not raise just because the calling shell sits
+    in a foreign mount namespace from ``systemd --user`` (WSL2). Fall back to
+    a process-table scan, which doesn't need D-Bus.
+    """
+    reason, fix_hint = unreachable
+
+    print(f"⚠ {reason}")
+    print("  Showing degraded status — start/stop/restart will not work")
+    print("  from this shell until the user D-Bus session is reachable.")
+    print()
+    print("  To restore full control:")
+    print(fix_hint)
+    print()
+    print(f"Service unit: {unit_path}")
+
+    pids = _scan_dashboard_pids_via_proc()
+    if pids:
+        joined = ", ".join(str(p) for p in pids)
+        print(f"✓ Dashboard process(es) detected via /proc scan: {joined}")
+    else:
+        print("✗ No running dashboard process detected")
+        print(f"  After fixing the shell, run: songshu dashboard start{scope_flag}")
+
+    print()
+    linger_enabled, _ = systemd_utils.get_systemd_linger_status()
+    if linger_enabled is True:
+        print("✓ Systemd linger is enabled (service survives logout)")
+    elif linger_enabled is False:
+        print("⚠ Systemd linger is disabled (dashboard may stop when you log out)")
+        print("  Run: sudo loginctl enable-linger $USER")
+
+    if deep:
+        print()
+        print("Recent logs (read-only, may be empty if journal is user-scoped):")
+        log_cmd = _journalctl_cmd(False) + ["-u", get_service_name(), "-n", "20", "--no-pager"]
+        try:
+            subprocess.run(log_cmd, timeout=10, check=False)
+        except (subprocess.TimeoutExpired, OSError):
+            pass
+
+
 def systemd_status(deep: bool = False, system: bool = False, full: bool = False) -> None:
     system = _select_systemd_scope(system)
     unit_path = get_systemd_unit_path(system=system)
@@ -451,10 +540,15 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
         return
 
     if not system:
-        systemd_utils.preflight_user_systemd(
-            service_name=get_service_name(),
-            service_command="songshu dashboard --port 9119 --host 127.0.0.1",
-        )
+        # status is read-only — never raise here. If user D-Bus is unreachable
+        # (common on WSL2 shells in a foreign mount namespace), degrade to an
+        # on-disk + /proc-based status instead of aborting.
+        unreachable = systemd_utils.describe_user_systemd_unreachable()
+        if unreachable is not None:
+            _print_degraded_user_dashboard_status(
+                unit_path, unreachable, scope_flag, deep=deep,
+            )
+            return
 
     if not systemd_unit_is_current(system=system):
         print("⚠ Installed dashboard service definition is outdated")

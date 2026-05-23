@@ -1,5 +1,7 @@
 """Tests for dashboard systemd service helpers."""
 
+import os
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -188,26 +190,89 @@ class TestDashboardSystemdInstall:
         assert calls[1] == ("refresh", False)
         assert calls[2][0] == ["start", dashboard_service.get_service_name()]
 
-    def test_status_preflights_before_systemctl_status(self, monkeypatch, tmp_path):
+    def test_status_degrades_when_user_dbus_unreachable(self, monkeypatch, tmp_path, capsys):
+        """`songshu dashboard status` must not abort when user D-Bus is unreachable.
+
+        Same contract as the gateway: status is a read-only diagnostic and
+        must always print something useful, even from a WSL2 shell that can't
+        reach `systemd --user`.
+        """
         unit_path = tmp_path / "songshu-dashboard.service"
         unit_path.write_text("unit\n", encoding="utf-8")
-        calls = []
 
         monkeypatch.setattr(dashboard_service, "get_systemd_unit_path", lambda system=False: unit_path)
-        monkeypatch.setattr(dashboard_service, "systemd_unit_is_current", lambda system=False: True)
+        monkeypatch.setattr(
+            dashboard_service.systemd_utils,
+            "describe_user_systemd_unreachable",
+            lambda: ("User D-Bus not reachable from this shell.", "  fix-this-shell"),
+        )
+        monkeypatch.setattr(dashboard_service, "_scan_dashboard_pids_via_proc", lambda: [9999])
+        monkeypatch.setattr(
+            dashboard_service.systemd_utils,
+            "get_systemd_linger_status",
+            lambda: (True, ""),
+        )
+        monkeypatch.setattr(
+            dashboard_service,
+            "_run_systemctl",
+            lambda *args, **kwargs: pytest.fail(
+                "systemctl must not be called in degraded status"
+            ),
+        )
 
-        def fake_preflight(**kwargs):
-            calls.append("preflight")
-            raise dashboard_service.UserSystemdUnavailableError("dbus unreachable")
+        dashboard_service.systemd_status()
 
-        def fake_run(args, **kwargs):
-            calls.append(f"systemctl:{args[0]}")
-            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        out = capsys.readouterr().out
+        assert "User D-Bus not reachable from this shell." in out
+        assert "fix-this-shell" in out
+        assert "9999" in out
+        assert "linger is enabled" in out
 
-        monkeypatch.setattr(dashboard_service.systemd_utils, "preflight_user_systemd", fake_preflight)
-        monkeypatch.setattr(dashboard_service, "_run_systemctl", fake_run)
+    def test_scan_dashboard_pids_skips_status_command_cmdline(self, monkeypatch, tmp_path):
+        """The /proc scanner must not race against its own subprocess fork.
 
-        with pytest.raises(dashboard_service.UserSystemdUnavailableError):
-            dashboard_service.systemd_status()
+        Reading `/proc/PID/cmdline` directly avoids the well-known race in the
+        ps-based `_find_stale_dashboard_pids`, where a subprocess forks (still
+        holding the parent's cmdline) before exec'ing into ps and gets reported
+        as a stale dashboard. This test stages /proc entries that simulate that
+        race and confirms only the genuine dashboard process is returned.
+        """
+        proc_root = tmp_path / "proc"
+        proc_root.mkdir()
+        self_pid = os.getpid()
+        parent_pid = os.getppid()
 
-        assert calls == ["preflight"]
+        def write_cmdline(pid: int, args: list[str]) -> None:
+            d = proc_root / str(pid)
+            d.mkdir()
+            (d / "cmdline").write_bytes(b"\x00".join(a.encode() for a in args) + b"\x00")
+
+        # Self and parent must be excluded even when their cmdline matches.
+        write_cmdline(self_pid, ["python", "-m", "songshu_cli.main", "dashboard", "status"])
+        write_cmdline(parent_pid, ["python", "-m", "songshu_cli.main", "dashboard", "status"])
+        # A genuine running dashboard.
+        write_cmdline(31337, ["python", "-m", "songshu_cli.main", "dashboard", "--port", "9119"])
+        # An unrelated process must not match.
+        write_cmdline(31338, ["bash", "-c", "echo dashboard"])
+
+        # Capture originals BEFORE patching to avoid the patched callables
+        # recursing into themselves.
+        real_scandir = os.scandir
+        real_open = open
+
+        def fake_scandir(path):
+            assert path == "/proc"
+            return real_scandir(proc_root)
+
+        def fake_open(path, mode="rb", *args, **kwargs):
+            path_str = str(path)
+            if path_str.startswith("/proc/"):
+                real = proc_root / Path(path_str).relative_to("/proc")
+                return real_open(real, mode, *args, **kwargs)
+            return real_open(path, mode, *args, **kwargs)
+
+        monkeypatch.setattr(dashboard_service.os, "scandir", fake_scandir)
+        monkeypatch.setattr("builtins.open", fake_open)
+
+        result = dashboard_service._scan_dashboard_pids_via_proc()
+        assert result == [31337]

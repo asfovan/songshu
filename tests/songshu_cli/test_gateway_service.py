@@ -964,6 +964,13 @@ class TestGatewaySystemServiceRouting:
         monkeypatch.setattr(gateway_cli, "systemd_unit_is_current", lambda system=False: True)
         monkeypatch.setattr(gateway_cli, "_runtime_health_lines", lambda: ["⚠ Last shutdown reason: Gateway restart requested"])
         monkeypatch.setattr(gateway_cli, "get_systemd_linger_status", lambda: (True, ""))
+        # Take the healthy D-Bus branch — the degraded fallback path is covered
+        # by test_gateway::test_systemd_status_degrades_when_user_dbus_unreachable.
+        monkeypatch.setattr(
+            gateway_cli.systemd_utils,
+            "describe_user_systemd_unreachable",
+            lambda: None,
+        )
         monkeypatch.setattr(gateway_cli, "_read_systemd_unit_properties", lambda system=False: {
             "ActiveState": "failed",
             "SubState": "failed",

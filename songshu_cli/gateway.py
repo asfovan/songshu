@@ -2358,6 +2358,66 @@ def systemd_restart(system: bool = False):
 
 
 
+def _print_degraded_user_gateway_status(
+    unit_path: Path,
+    unreachable: tuple[str, str],
+    scope_flag: str,
+    *,
+    deep: bool,
+) -> None:
+    """Print user-scope gateway status without contacting the user D-Bus session.
+
+    ``songshu gateway status`` is the user's main diagnostic tool — aborting it
+    with ``UserSystemdUnavailableError`` is exactly the wrong move when a WSL2
+    shell can't reach ``systemd --user``. Detect that situation and fall back
+    to the on-disk PID + runtime-state files, which don't need D-Bus.
+    """
+    from gateway.status import get_running_pid
+
+    reason, fix_hint = unreachable
+
+    print(f"⚠ {reason}")
+    print("  Showing degraded status — start/stop/restart will not work")
+    print("  from this shell until the user D-Bus session is reachable.")
+    print()
+    print("  To restore full control:")
+    print(fix_hint)
+    print()
+    print(f"Service unit: {unit_path}")
+
+    _sync_hermes_home_from_systemd_unit(system=False)
+    pid = get_running_pid(cleanup_stale=False)
+    if pid is not None:
+        print(f"✓ Gateway daemon is running (PID {pid})")
+    else:
+        print("✗ No running gateway daemon detected via PID/lock files")
+        print(f"  After fixing the shell, run: songshu gateway start{scope_flag}")
+
+    runtime_lines = _runtime_health_lines()
+    if runtime_lines:
+        print()
+        print("Recent gateway health:")
+        for line in runtime_lines:
+            print(f"  {line}")
+
+    print()
+    linger_enabled, _ = get_systemd_linger_status()
+    if linger_enabled is True:
+        print("✓ Systemd linger is enabled (service survives logout)")
+    elif linger_enabled is False:
+        print("⚠ Systemd linger is disabled (gateway may stop when you log out)")
+        print("  Run: sudo loginctl enable-linger $USER")
+
+    if deep:
+        print()
+        print("Recent logs (read-only, may be empty if journal is user-scoped):")
+        log_cmd = _journalctl_cmd(False) + ["-u", get_service_name(), "-n", "20", "--no-pager"]
+        try:
+            subprocess.run(log_cmd, timeout=10, check=False)
+        except (subprocess.TimeoutExpired, OSError):
+            pass
+
+
 def systemd_status(deep: bool = False, system: bool = False, full: bool = False):
     system = _select_systemd_scope(system)
     unit_path = get_systemd_unit_path(system=system)
@@ -2369,7 +2429,15 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
         return
 
     if not system:
-        _preflight_user_systemd()
+        # status is read-only — never raise UserSystemdUnavailableError here.
+        # When the user D-Bus session is unreachable from this shell (common
+        # on WSL2 in a foreign mount namespace), fall back to on-disk state.
+        unreachable = systemd_utils.describe_user_systemd_unreachable()
+        if unreachable is not None:
+            _print_degraded_user_gateway_status(
+                unit_path, unreachable, scope_flag, deep=deep,
+            )
+            return
 
     _sync_hermes_home_from_systemd_unit(system=system)
 

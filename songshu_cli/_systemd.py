@@ -120,6 +120,38 @@ def _user_systemd_socket_ready() -> bool:
     return _probe_user_systemd_socket()[0]
 
 
+def user_systemd_socket_reachable() -> bool:
+    """Read-only probe of the user D-Bus / systemd-private socket.
+
+    Suitable for ``*-status`` commands that must never abort just because
+    the calling shell can't reach the user manager (e.g. WSL2 shells in a
+    different mount namespace than ``systemd --user``).
+    """
+    ensure_user_systemd_env()
+    return _user_systemd_socket_ready()
+
+
+def describe_user_systemd_unreachable() -> tuple[str, str] | None:
+    """Return ``(reason, fix_hint)`` if user D-Bus is not reachable, else ``None``.
+
+    Both strings are pre-formatted (possibly multi-line) text. Callers should
+    print them and continue with a degraded code path — this helper itself
+    never raises and never invokes ``systemctl``.
+    """
+    if user_systemd_socket_reachable():
+        return None
+
+    linger_enabled, linger_detail = get_systemd_linger_status()
+    if linger_enabled is True:
+        _, probe_reason = _probe_user_systemd_socket()
+        return _format_linger_enabled_failure(probe_reason)
+
+    return (
+        f"User D-Bus session is not available ({linger_detail or 'linger disabled'}).",
+        "  sudo loginctl enable-linger $USER",
+    )
+
+
 def ensure_user_systemd_env() -> None:
     uid = os.getuid()
     if "XDG_RUNTIME_DIR" not in os.environ:
@@ -320,13 +352,99 @@ def _wait_for_user_dbus_socket(timeout: float = 3.0) -> bool:
     return _user_systemd_socket_ready()
 
 
+def _read_mountinfo() -> str:
+    """Return ``/proc/self/mountinfo`` content, or ``""`` if unreadable.
+
+    Extracted so tests can substitute a fixture without monkeypatching
+    ``Path.read_text`` globally.
+    """
+    try:
+        return Path("/proc/self/mountinfo").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def detect_user_runtime_stacked_overlay(uid: int | None = None) -> dict | None:
+    """Detect a tmpfs stacked on top of ``/run/user/$UID``.
+
+    On WSL2 with WSLg enabled, the WSL init scripts mount a separate tmpfs at
+    ``/run/user/$UID`` on top of the one ``systemd-logind`` already created
+    for the user session. The WSLg tmpfs holds wayland-0 / vscode-ipc sockets
+    but is empty of the systemd D-Bus socket. The underlying systemd tmpfs
+    (with ``bus`` and ``systemd/private``) becomes inaccessible by path, so
+    every ``systemctl --user`` from a normal shell fails — even though
+    ``ss -lx`` still shows the sockets as LISTEN.
+
+    Returns a dict with keys ``top_mount_id``, ``bottom_mount_id``,
+    ``top_devminor``, ``bottom_devminor`` when a stack is detected. Returns
+    ``None`` otherwise.
+
+    The detector reads ``/proc/self/mountinfo`` directly (no subprocess), so
+    it's cheap enough to call from preflight / status without measurable cost.
+    """
+    if uid is None:
+        uid = os.getuid()
+    target = f"/run/user/{uid}"
+    raw = _read_mountinfo()
+    if not raw:
+        return None
+
+    matches: list[tuple[int, int, str]] = []
+    for line in raw.splitlines():
+        fields = line.split()
+        if len(fields) < 5:
+            continue
+        try:
+            mount_id = int(fields[0])
+            parent_id = int(fields[1])
+            dev = fields[2]
+        except ValueError:
+            continue
+        mountpoint = fields[4]
+        if mountpoint != target:
+            continue
+        matches.append((mount_id, parent_id, dev))
+
+    if len(matches) < 2:
+        return None
+
+    # Find a pair where one mount sits on top of another at the same path.
+    # mountinfo lists parent_id of the stacked mount as the previous mount on
+    # the same point — that's the signature.
+    by_id = {m[0]: m for m in matches}
+    for mid, pid, dev in matches:
+        if pid in by_id:
+            bottom = by_id[pid]
+            return {
+                "top_mount_id": mid,
+                "bottom_mount_id": bottom[0],
+                "top_devminor": dev,
+                "bottom_devminor": bottom[2],
+            }
+
+    # Fallback: just report the highest-id mount as the top (best effort).
+    matches.sort(key=lambda m: m[0])
+    top = matches[-1]
+    bottom = matches[0]
+    return {
+        "top_mount_id": top[0],
+        "bottom_mount_id": bottom[0],
+        "top_devminor": top[2],
+        "bottom_devminor": bottom[2],
+    }
+
+
 def _format_linger_enabled_failure(probe_reason: str) -> tuple[str, str]:
     """Build (reason, fix_hint) for the linger-enabled-but-not-ready branch.
 
-    WSL2 commonly fails here because shells launched by some terminals /
-    IDE plugins land in a different mount namespace than ``systemd --user``.
-    Calling ``systemctl start user@UID.service`` doesn't help in that case —
-    the service is already active, the shell just can't see the socket.
+    The dominant WSL2 cause is WSLg stacking its own tmpfs on top of
+    ``/run/user/$UID``, hiding the systemd D-Bus / private sockets. Detect
+    that specific situation and recommend a lazy umount — the real fix.
+
+    The "different mount namespace" hint we used to print is wrong for this
+    case: WSL2 shells share the systemd-user mount namespace, they just
+    can't see through the stacked overlay. Falling back to ``nsenter`` did
+    nothing for the user, so the old hint is gone.
     """
     from songshu_constants import is_wsl
 
@@ -345,35 +463,50 @@ def _format_linger_enabled_failure(probe_reason: str) -> tuple[str, str]:
         return reason, fix_hint
 
     # probe_reason == "no-socket" (or unknown)
-    if on_wsl:
-        user_systemd_pid = _find_user_systemd_pid()
-        if user_systemd_pid is not None:
-            namespace_hint = (
-                f"        sudo nsenter -t {user_systemd_pid} -m -- sudo -u \"$USER\" -i"
-            )
-        else:
-            namespace_hint = (
-                "        pid=$(pgrep -u \"$USER\" -f 'systemd --user' | head -n1)\n"
-                "        sudo nsenter -t \"$pid\" -m -- sudo -u \"$USER\" -i"
-            )
+    overlay = detect_user_runtime_stacked_overlay(uid)
+
+    if overlay is not None:
         reason = (
-            "User systemd control sockets are not visible to this shell "
-            "(linger is enabled, so the service is likely already running)."
+            f"A second tmpfs is stacked on top of /run/user/{uid}, "
+            "hiding systemd's D-Bus socket from this shell."
+        )
+        wslg_note = (
+            "  This is the WSLg X11/Wayland runtime dir overlaying systemd's\n"
+            "  user runtime dir — a known WSL2 issue.\n"
+            if on_wsl
+            else "  (Two mounts are stacked at this mountpoint.)\n"
         )
         fix_hint = (
-            "  This shell appears to be in a different mount namespace than\n"
-            "  systemd --user — common on WSL2 when terminals/IDE plugins\n"
-            "  spawn shells outside the user manager's namespace.\n"
+            f"{wslg_note}"
             "\n"
-            "  Quick checks (run in this shell):\n"
-            f"    ls -la /run/user/{uid}/bus /run/user/{uid}/systemd/private\n"
-            "    pgrep -u \"$USER\" -af 'systemd --user'\n"
-            "    readlink /proc/$$/ns/mnt /proc/<systemd-user-pid>/ns/mnt\n"
+            "  Detach the overlay (lazy umount keeps existing WSLg / vscode\n"
+            "  socket handles alive — your editor stays connected):\n"
+            f"    sudo umount -l /run/user/{uid}\n"
             "\n"
-            "  Workarounds:\n"
-            "    - Open a fresh Windows Terminal tab (plain `wsl`, no flags)\n"
-            "    - Or enter the systemd --user mount namespace once:\n"
-            f"{namespace_hint}"
+            "  Verify the bus is now visible:\n"
+            f"    ls /run/user/{uid}/bus /run/user/{uid}/systemd/private\n"
+            "    systemctl --user is-system-running\n"
+            "\n"
+            "  If you want the WSLg overlay back later, restart WSL from\n"
+            "  PowerShell:  wsl --shutdown"
+        )
+        return reason, fix_hint
+
+    if on_wsl:
+        # Linger is on, no overlay, still no socket — rare. Likely user@.service
+        # hasn't completed startup yet, or systemd-logind hasn't created the
+        # runtime dir for this session.
+        reason = (
+            "User systemd control sockets are not visible to this shell "
+            "(linger is enabled, so the service should be running)."
+        )
+        fix_hint = (
+            "  Try the following, in order:\n"
+            "    systemctl --user daemon-reexec\n"
+            f"    sudo systemctl restart user@{uid}.service\n"
+            "\n"
+            "  If the problem persists, open a fresh Windows Terminal tab\n"
+            "  (plain `wsl`, no flags) and retry."
         )
         return reason, fix_hint
 
