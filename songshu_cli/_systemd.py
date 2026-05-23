@@ -131,6 +131,64 @@ def journalctl_cmd(system: bool = False) -> list[str]:
     return ["journalctl"] if system else ["journalctl", "--user"]
 
 
+def _find_user_systemd_pid() -> int | None:
+    """Return the PID of this user's ``systemd --user`` if running, else None.
+
+    Scans ``/proc`` for a ``systemd`` process owned by the current UID that
+    was invoked with the ``--user`` flag. ``/proc`` is visible across mount
+    namespaces, so this works even when the calling shell can't reach the
+    user D-Bus socket (the original symptom we're recovering from).
+    """
+    import signal  # noqa: F401  # imported to surface ImportError early in tests
+
+    uid = os.getuid()
+    try:
+        entries = list(os.scandir("/proc"))
+    except OSError:
+        return None
+
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        try:
+            if entry.stat().st_uid != uid:
+                continue
+            with open(f"/proc/{entry.name}/comm", "r", encoding="utf-8") as f:
+                if f.read().strip() != "systemd":
+                    continue
+            with open(f"/proc/{entry.name}/cmdline", "rb") as f:
+                cmdline = f.read().split(b"\x00")
+            if b"--user" not in cmdline:
+                continue
+        except OSError:
+            continue
+        return int(entry.name)
+    return None
+
+
+def _sighup_user_systemd() -> bool:
+    """Send SIGHUP to the user's ``systemd --user`` process.
+
+    Per ``systemd(1)``, SIGHUP causes systemd to reload its configuration —
+    equivalent to ``systemctl daemon-reload``. This works without D-Bus, so
+    it recovers the case where the calling shell is in the wrong mount
+    namespace (common on WSL2) and ``systemctl --user daemon-reload`` fails
+    with "Failed to connect to bus".
+
+    Returns True if the signal was delivered, False otherwise.
+    """
+    import signal
+
+    pid = _find_user_systemd_pid()
+    if pid is None:
+        return False
+    try:
+        os.kill(pid, signal.SIGHUP)
+        return True
+    except OSError:
+        return False
+
+
 def run_systemctl(
     args: list[str],
     *,
@@ -138,10 +196,29 @@ def run_systemctl(
     runner: Callable[..., subprocess.CompletedProcess] = subprocess.run,
     **kwargs,
 ) -> subprocess.CompletedProcess:
+    cmd = systemctl_cmd(system) + args
     try:
-        return runner(systemctl_cmd(system) + args, **kwargs)
+        return runner(cmd, **kwargs)
     except FileNotFoundError:
         raise RuntimeError("systemctl is not available on this system") from None
+    except subprocess.CalledProcessError as exc:
+        # WSL2 + systemd recovery: `daemon-reload` against user systemd can
+        # fail when this shell is in a different mount namespace than
+        # `systemd --user`, because /run/user/$UID/bus isn't visible. The
+        # rest of the install would then leave fresh unit files on disk
+        # that systemd never re-reads. Substitute SIGHUP, which is the
+        # documented D-Bus-free equivalent of daemon-reload, but ONLY for
+        # this one specific command + user scope — every other systemctl
+        # verb (start/stop/enable/disable/restart/...) genuinely needs
+        # D-Bus and can't be faked.
+        if not system and args == ["daemon-reload"] and _sighup_user_systemd():
+            return subprocess.CompletedProcess(
+                args=cmd,
+                returncode=0,
+                stdout=b"" if isinstance(exc.stdout, (bytes, bytearray)) else "",
+                stderr=b"" if isinstance(exc.stderr, (bytes, bytearray)) else "",
+            )
+        raise
 
 
 def systemd_operational(system: bool = False) -> bool:
