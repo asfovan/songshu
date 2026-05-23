@@ -6391,33 +6391,35 @@ def _update_node_dependencies() -> None:
         ("repo root", PROJECT_ROOT),
         ("ui-tui", PROJECT_ROOT / "ui-tui"),
     )
-    if not any((path / "package.json").exists() for _, path in paths):
-        return
 
-    print("→ Updating Node.js dependencies...")
-    for label, path in paths:
-        if not (path / "package.json").exists():
-            continue
+    if any((path / "package.json").exists() for _, path in paths):
+        print("→ Updating Node.js dependencies...")
+        for label, path in paths:
+            if not (path / "package.json").exists():
+                continue
 
-        result = _run_npm_install_deterministic(
-            npm,
-            path,
-            extra_args=("--silent", "--no-fund", "--no-audit", "--progress=false"),
-        )
-        if result.returncode == 0:
-            print(f"  ✓ {label}")
-            continue
+            result = _run_npm_install_deterministic(
+                npm,
+                path,
+                extra_args=("--silent", "--no-fund", "--no-audit", "--progress=false"),
+            )
+            if result.returncode == 0:
+                print(f"  ✓ {label}")
+                continue
 
-        print(f"  ⚠ npm install failed in {label}")
-        stderr = (result.stderr or "").strip()
-        if stderr:
-            print(f"    {stderr.splitlines()[-1]}")
+            print(f"  ⚠ npm install failed in {label}")
+            stderr = (result.stderr or "").strip()
+            if stderr:
+                print(f"    {stderr.splitlines()[-1]}")
 
     # Rebuild the dashboard web UI if web/ sources changed.  The systemd
     # dashboard unit runs with --skip-build, so a stale web_dist/ would be
     # served indefinitely after an update that touched the frontend — until
     # someone reinstalls or manually rebuilds.  _build_web_ui is idempotent
     # (no-op when dist is fresh) and emits its own progress lines.
+    #
+    # Always reached even when the root/ui-tui early-skip path fires, so
+    # web/ rebuilds aren't lost in slim installs.
     web_dir = PROJECT_ROOT / "web"
     if (web_dir / "package.json").exists() and _web_ui_build_needed(web_dir):
         _build_web_ui(web_dir, fatal=False)
@@ -7220,8 +7222,13 @@ def _cmd_update_impl(args, gateway_mode: bool):
 
         _refresh_active_lazy_features()
 
+        # Note: _update_node_dependencies handles both `npm ci` in
+        # root/ui-tui AND the conditional web/ rebuild (idempotent via
+        # _web_ui_build_needed). No need for a second unconditional
+        # _build_web_ui here — that previously caused a double-build
+        # whenever the dist mtime check couldn't see a freshly-built
+        # dist (e.g. in tests with mocked subprocess.run).
         _update_node_dependencies()
-        _build_web_ui(PROJECT_ROOT / "web")
 
         print()
         print("✓ Code updated!")
