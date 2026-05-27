@@ -7131,6 +7131,49 @@ class AIAgent:
     def _close_request_openai_client(self, client: Any, *, reason: str) -> None:
         self._close_openai_client(client, reason=reason, shared=False)
 
+    def _synthesize_codex_response_from_stream_parts(
+        self,
+        *,
+        collected_output_items: list,
+        text_parts: list,
+        has_tool_calls: bool = False,
+        source: str,
+    ) -> Any:
+        if collected_output_items:
+            logger.debug(
+                "%s: backfilled %d output items from stream events",
+                source,
+                len(collected_output_items),
+            )
+            return SimpleNamespace(
+                output=list(collected_output_items),
+                usage=None,
+                status="completed",
+                model=self.model,
+            )
+        if text_parts and not has_tool_calls:
+            assembled = "".join(text_parts)
+            logger.debug(
+                "%s: synthesized output from %d text deltas (%d chars)",
+                source,
+                len(text_parts),
+                len(assembled),
+            )
+            return SimpleNamespace(
+                output=[
+                    SimpleNamespace(
+                        type="message",
+                        role="assistant",
+                        status="completed",
+                        content=[SimpleNamespace(type="output_text", text=assembled)],
+                    )
+                ],
+                usage=None,
+                status="completed",
+                model=self.model,
+            )
+        return None
+
     def _run_codex_stream(self, api_kwargs: dict, client: Any = None, on_first_delta: callable = None):
         """Execute one streaming Responses API request and return the final response."""
         import httpx as _httpx
@@ -7201,25 +7244,15 @@ class AIAgent:
                     # but get_final_response() can return an empty output list.
                     # Backfill from collected items or synthesize from deltas.
                     _out = getattr(final_response, "output", None)
-                    if isinstance(_out, list) and not _out:
-                        if collected_output_items:
-                            final_response.output = list(collected_output_items)
-                            logger.debug(
-                                "Codex stream: backfilled %d output items from stream events",
-                                len(collected_output_items),
-                            )
-                        elif self._codex_streamed_text_parts and not has_tool_calls:
-                            assembled = "".join(self._codex_streamed_text_parts)
-                            final_response.output = [SimpleNamespace(
-                                type="message",
-                                role="assistant",
-                                status="completed",
-                                content=[SimpleNamespace(type="output_text", text=assembled)],
-                            )]
-                            logger.debug(
-                                "Codex stream: synthesized output from %d text deltas (%d chars)",
-                                len(self._codex_streamed_text_parts), len(assembled),
-                            )
+                    if not isinstance(_out, list) or not _out:
+                        synthesized = self._synthesize_codex_response_from_stream_parts(
+                            collected_output_items=collected_output_items,
+                            text_parts=self._codex_streamed_text_parts,
+                            has_tool_calls=has_tool_calls,
+                            source="Codex stream",
+                        )
+                        if synthesized is not None:
+                            final_response.output = synthesized.output
                     return final_response
             except (_httpx.RemoteProtocolError, _httpx.ReadTimeout, _httpx.ConnectError, ConnectionError) as exc:
                 if attempt < max_stream_retries:
@@ -7285,6 +7318,25 @@ class AIAgent:
                     )
                     return self._run_codex_create_stream_fallback(api_kwargs, client=active_client)
                 raise
+            except TypeError as exc:
+                # Some OpenAI-compatible Responses gateways stream valid text
+                # deltas, then send response.completed with response.output=null.
+                # openai-python 2.24.0 raises "'NoneType' object is not
+                # iterable" while parsing that terminal event, before callers
+                # can inspect the completed response. Recover from the stream
+                # parts we already received instead of treating it as a local
+                # programming error.
+                err_text = str(exc)
+                if "NoneType" in err_text and "iterable" in err_text:
+                    synthesized = self._synthesize_codex_response_from_stream_parts(
+                        collected_output_items=collected_output_items,
+                        text_parts=self._codex_streamed_text_parts,
+                        has_tool_calls=has_tool_calls,
+                        source="Codex stream TypeError recovery",
+                    )
+                    if synthesized is not None:
+                        return synthesized
+                raise
 
     def _run_codex_create_stream_fallback(self, api_kwargs: dict, client: Any = None):
         """Fallback path for stream completion edge cases on Codex-style Responses backends."""
@@ -7333,24 +7385,14 @@ class AIAgent:
                 if terminal_response is not None:
                     # Backfill empty output from collected stream events
                     _out = getattr(terminal_response, "output", None)
-                    if isinstance(_out, list) and not _out:
-                        if collected_output_items:
-                            terminal_response.output = list(collected_output_items)
-                            logger.debug(
-                                "Codex fallback stream: backfilled %d output items",
-                                len(collected_output_items),
-                            )
-                        elif collected_text_deltas:
-                            assembled = "".join(collected_text_deltas)
-                            terminal_response.output = [SimpleNamespace(
-                                type="message", role="assistant",
-                                status="completed",
-                                content=[SimpleNamespace(type="output_text", text=assembled)],
-                            )]
-                            logger.debug(
-                                "Codex fallback stream: synthesized from %d deltas (%d chars)",
-                                len(collected_text_deltas), len(assembled),
-                            )
+                    if not isinstance(_out, list) or not _out:
+                        synthesized = self._synthesize_codex_response_from_stream_parts(
+                            collected_output_items=collected_output_items,
+                            text_parts=collected_text_deltas,
+                            source="Codex fallback stream",
+                        )
+                        if synthesized is not None:
+                            terminal_response.output = synthesized.output
                     return terminal_response
         finally:
             close_fn = getattr(stream_or_response, "close", None)

@@ -157,9 +157,11 @@ def _codex_ack_message_response(text: str):
 
 
 class _FakeResponsesStream:
-    def __init__(self, *, final_response=None, final_error=None):
+    def __init__(self, *, final_response=None, final_error=None, events=None, iteration_error=None):
         self._final_response = final_response
         self._final_error = final_error
+        self._events = list(events or [])
+        self._iteration_error = iteration_error
 
     def __enter__(self):
         return self
@@ -168,7 +170,10 @@ class _FakeResponsesStream:
         return False
 
     def __iter__(self):
-        return iter(())
+        for event in self._events:
+            yield event
+        if self._iteration_error is not None:
+            raise self._iteration_error
 
     def get_final_response(self):
         if self._final_error is not None:
@@ -483,6 +488,63 @@ def test_run_codex_stream_fallback_parses_create_stream_events(monkeypatch):
     assert calls["create"] == 1
     assert create_stream.closed is True
     assert response.output[0].content[0].text == "streamed create ok"
+
+
+def test_run_codex_stream_recovers_when_completed_output_is_null(monkeypatch):
+    """Some compatible Responses gateways send valid text deltas and then
+    response.completed with response.output=null. openai-python raises
+    TypeError while parsing that terminal event; recover from streamed text."""
+    agent = _build_agent(monkeypatch)
+    calls = {"stream": 0}
+
+    def _fake_stream(**kwargs):
+        calls["stream"] += 1
+        return _FakeResponsesStream(
+            events=[
+                SimpleNamespace(type="response.output_text.delta", delta="hello "),
+                SimpleNamespace(type="response.output_text.delta", delta="world"),
+            ],
+            iteration_error=TypeError("'NoneType' object is not iterable"),
+        )
+
+    agent.client = SimpleNamespace(
+        responses=SimpleNamespace(
+            stream=_fake_stream,
+            create=lambda **kwargs: _codex_message_response("fallback"),
+        )
+    )
+
+    response = agent._run_codex_stream(_codex_request_kwargs())
+    assert calls["stream"] == 1
+    assert response.output[0].content[0].text == "hello world"
+
+
+def test_create_stream_fallback_backfills_null_completed_output(monkeypatch):
+    agent = _build_agent(monkeypatch)
+    terminal = SimpleNamespace(
+        output=None,
+        usage=None,
+        status="completed",
+        model="gpt-5-codex",
+    )
+    create_stream = _FakeCreateStream(
+        [
+            SimpleNamespace(type="response.output_text.delta", delta="fallback "),
+            SimpleNamespace(type="response.output_text.delta", delta="ok"),
+            SimpleNamespace(type="response.completed", response=terminal),
+        ]
+    )
+
+    client = SimpleNamespace(
+        responses=SimpleNamespace(create=lambda **kwargs: create_stream)
+    )
+
+    response = agent._run_codex_create_stream_fallback(
+        _codex_request_kwargs(),
+        client=client,
+    )
+    assert create_stream.closed is True
+    assert response.output[0].content[0].text == "fallback ok"
 
 
 def test_run_conversation_codex_plain_text(monkeypatch):
