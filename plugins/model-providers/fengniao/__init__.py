@@ -45,6 +45,7 @@ fengniao = FengniaoProfile(
     signup_url="https://api.zhenguo.ai",
     base_url="https://api.zhenguo.ai",
     fallback_models=(
+        "claude-opus-4-8",
         "claude-opus-4-7",
         "gpt-5.5",
     ),

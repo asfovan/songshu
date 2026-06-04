@@ -203,6 +203,7 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
         "deepseek-reasoner",
     ],
     "fengniao": [
+        "claude-opus-4-8",
         "claude-opus-4-7",
         "gpt-5.5",
     ],
