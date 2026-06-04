@@ -67,6 +67,26 @@ def test_resolve_provider_full_finds_named_custom_provider():
     assert resolved.source == "user-config"
 
 
+@pytest.mark.parametrize("name", ["fengniao", "蜂鸟", "fengniao-api"])
+def test_resolve_provider_full_finds_plugin_provider(name):
+    """Explicit /model --provider must resolve plugin providers not in models.dev.
+
+    Regression: the Fengniao gateway (api.zhenguo.ai) is registered only in
+    the plugin ``ProviderProfile`` registry, not the models.dev catalog. Before
+    the plugin-registry bridge in resolve_provider_full, ``--provider fengniao``
+    failed with "Unknown provider" even though setup/picker/runtime resolved it.
+    """
+    import model_tools  # noqa: F401 — trigger plugin discovery
+
+    resolved = resolve_provider_full(name, user_providers={}, custom_providers=[])
+
+    assert resolved is not None, f"{name!r} should resolve via the plugin registry"
+    assert resolved.id == "fengniao"
+    assert resolved.base_url == "https://api.zhenguo.ai"
+    assert "FENGNIAO_API_KEY" in resolved.api_key_env_vars
+    assert resolved.source == "plugin"
+
+
 def test_switch_model_accepts_explicit_named_custom_provider(monkeypatch):
     """Shared /model switch pipeline should accept --provider for custom_providers."""
     monkeypatch.setattr(

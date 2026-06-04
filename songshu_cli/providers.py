@@ -412,6 +412,47 @@ def resolve_custom_provider(
     return None
 
 
+# api_mode (ProviderProfile) → transport (ProviderDef). Reverse of
+# TRANSPORT_TO_API_MODE; unknown modes fall back to the OpenAI-compatible
+# chat transport.
+_API_MODE_TO_TRANSPORT: Dict[str, str] = {
+    mode: transport for transport, mode in TRANSPORT_TO_API_MODE.items()
+}
+
+
+def _resolve_plugin_provider(name: str, canonical: str) -> Optional[ProviderDef]:
+    """Resolve a provider from the plugin ``ProviderProfile`` registry.
+
+    Plugin providers under ``plugins/model-providers/<name>/`` register a
+    :class:`ProviderProfile` in the top-level ``providers`` package. They are
+    first-party but may be absent from the models.dev catalog (e.g. the
+    Fengniao gateway). Bridge a matching profile into the ``ProviderDef`` shape
+    so ``--provider`` / ``/model`` resolution finds it. Returns None when no
+    profile matches (the registry does its own alias resolution, so both the
+    raw and canonical names are tried).
+    """
+    try:
+        from providers import get_provider_profile
+    except Exception:
+        return None
+
+    profile = get_provider_profile(canonical)
+    if profile is None and name:
+        profile = get_provider_profile(name.strip().lower())
+    if profile is None:
+        return None
+
+    return ProviderDef(
+        id=profile.name,
+        name=profile.display_name or profile.name,
+        transport=_API_MODE_TO_TRANSPORT.get(profile.api_mode, "openai_chat"),
+        api_key_env_vars=tuple(profile.env_vars),
+        base_url=profile.base_url,
+        auth_type=profile.auth_type,
+        source="plugin",
+    )
+
+
 def resolve_provider_full(
     name: str,
     user_providers: Optional[Dict[str, Any]] = None,
@@ -451,6 +492,19 @@ def resolve_provider_full(
     custom_pdef = resolve_custom_provider(name, custom_providers)
     if custom_pdef is not None:
         return custom_pdef
+
+    # 2c. Plugin-registered provider profiles (plugins/model-providers/<name>/).
+    #     These are first-party providers that may not exist in the models.dev
+    #     catalog — e.g. the Fengniao gateway at api.zhenguo.ai. get_provider()
+    #     above only knows models.dev + overlays, so without this step an
+    #     explicit ``--provider fengniao`` / ``/model … --provider fengniao``
+    #     fails with "Unknown provider" even though the runtime, setup wizard,
+    #     and picker all resolve it via the plugin registry. Resolved after
+    #     user config so a ``providers:`` entry can still override, before the
+    #     generic models.dev-direct fallback.
+    plugin_pdef = _resolve_plugin_provider(name, canonical)
+    if plugin_pdef is not None:
+        return plugin_pdef
 
     # 3. Try models.dev directly (for providers not in our ALIASES)
     try:
