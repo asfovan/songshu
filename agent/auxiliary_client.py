@@ -1939,8 +1939,9 @@ def _is_unsupported_parameter_error(exc: Exception, param: str) -> bool:
     Different OpenAI-compatible endpoints phrase the same class of error a few
     ways: ``Unsupported parameter: X``, ``unsupported_parameter`` with a
     ``param`` field, ``X is not supported``, ``unknown parameter: X``,
-    ``unrecognized request argument: X``.  We match on both the parameter
-    name and a generic "unsupported/unknown/unrecognized parameter" marker so
+    ``unrecognized request argument: X``, ``X is deprecated for this model``.
+    We match on both the parameter name and a generic
+    "unsupported/unknown/unrecognized/deprecated-for-model parameter" marker so
     call sites can reactively retry without the offending key instead of
     surfacing a noisy auxiliary failure.
 
@@ -1964,6 +1965,7 @@ def _is_unsupported_parameter_error(exc: Exception, param: str) -> bool:
         "unrecognized request argument",
         "unrecognized parameter",
         "invalid parameter",
+        "deprecated for this model",
     ))
 
 

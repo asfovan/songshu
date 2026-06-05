@@ -46,6 +46,7 @@ class TestIsUnsupportedTemperatureError:
         # OpenRouter-style
         "Provider returned error: temperature is not supported for this model",
         "this model does not support temperature",
+        "HTTP 400: temperature is deprecated for this model",
         # Anthropic-style via OAI-compat
         "temperature: unknown parameter",
         # Some gateways
@@ -87,6 +88,7 @@ class TestCallLlmUnsupportedTemperatureRetry:
         "HTTP 400: Unsupported parameter: temperature",
         "Error code: 400 - {'error': {'code': 'unsupported_parameter', 'param': 'temperature'}}",
         "Provider error: this model does not support temperature",
+        "HTTP 400: temperature is deprecated for this model",
     ])
     def test_retries_once_without_temperature(self, error_message):
         client = self._setup(RuntimeError(error_message))
