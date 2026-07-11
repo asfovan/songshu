@@ -2303,31 +2303,32 @@ class ChatConsole:
         """
         yield self
 
-# ASCII Art - HERMES-AGENT logo (full width, single line - requires ~95 char terminal)
-HERMES_AGENT_LOGO = """[bold #FFD700]██╗  ██╗███████╗██████╗ ███╗   ███╗███████╗███████╗       █████╗  ██████╗ ███████╗███╗   ██╗████████╗[/]
-[bold #FFD700]██║  ██║██╔════╝██╔══██╗████╗ ████║██╔════╝██╔════╝      ██╔══██╗██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝[/]
-[#FFBF00]███████║█████╗  ██████╔╝██╔████╔██║█████╗  ███████╗█████╗███████║██║  ███╗█████╗  ██╔██╗ ██║   ██║[/]
-[#FFBF00]██╔══██║██╔══╝  ██╔══██╗██║╚██╔╝██║██╔══╝  ╚════██║╚════╝██╔══██║██║   ██║██╔══╝  ██║╚██╗██║   ██║[/]
-[#CD7F32]██║  ██║███████╗██║  ██║██║ ╚═╝ ██║███████╗███████║      ██║  ██║╚██████╔╝███████╗██║ ╚████║   ██║[/]
-[#CD7F32]╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚══════╝      ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝[/]"""
+# ASCII Art - ZHENGUO.AI wordmark (full width, requires ~95 char terminal)
+SONGSHU_AGENT_LOGO = """[bold #FFD700]███████╗██╗  ██╗███████╗███╗   ██╗ ██████╗ ██╗   ██╗ ██████╗         █████╗ ██╗[/]
+[bold #FFD700]╚══███╔╝██║  ██║██╔════╝████╗  ██║██╔════╝ ██║   ██║██╔═══██╗       ██╔══██╗██║[/]
+[#FFBF00]  ███╔╝ ███████║█████╗  ██╔██╗ ██║██║  ███╗██║   ██║██║   ██║       ███████║██║[/]
+[#FFBF00] ███╔╝  ██╔══██║██╔══╝  ██║╚██╗██║██║   ██║██║   ██║██║   ██║       ██╔══██║██║[/]
+[#CD7F32]███████╗██║  ██║███████╗██║ ╚████║╚██████╔╝╚██████╔╝╚██████╔╝ ██╗   ██║  ██║██║[/]
+[#CD7F32]╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝  ╚═════╝  ╚═╝   ╚═╝  ╚═╝╚═╝[/]
+[#B8860B]ZHENGUO.AI · always-on agent platform[/]"""
 
-# ASCII Art - Songshu squirrel hero with sienna gradient. Mirrors
+# ASCII Art - Songshu squirrel hero in a single neutral gray. Mirrors
 # songshu_cli/banner.py::SONGSHU_BANNER; kept here as a local copy so
 # cli.py stays import-light at this early module-load stage.
-SONGSHU_BANNER = r"""[bold #D4A574]            __                [/]
-[bold #D4A574]           .--.;_.'-.          [/]
-[bold #C19A6B]      _.,  \__.'  ;@ '.        [/]
-[bold #C19A6B]    .';  `.  ;   __..-"'o      [/]
-[bold #A0522D]   ;   ;' ;   ;_/   ._.-'      [/]
-[bold #A0522D]   '. }  :   /  `. _i/v\.      [/]
-[bold #A0522D]   ;  i',;  (  \_.' .(_)       [/]
-[bold #8B4513]  ;  ' /{ \/ '.   .r_.'        [/]
-[bold #8B4513] .'\  ;  .'  .''-';_           [/]
-[bold #8B4513] ; ''-. ;   /     '.`.         [/]
-[bold #6B3410]  \    ;    '.     ; '.        [/]
-[bold #6B3410]   '._.;   _ ;     ;  ;        [/]
-[bold #5C3317]        \.' '.__.-i   ;        [/]
-[bold #5C3317]         'wWw'    "wWw'        [/]"""
+SONGSHU_BANNER = r"""[bold #808080]            __                [/]
+[bold #808080]           .--.;_.'-.          [/]
+[bold #808080]      _.,  \__.'  ;@ '.        [/]
+[bold #808080]    .';  `.  ;   __..-"'o      [/]
+[bold #808080]   ;   ;' ;   ;_/   ._.-'      [/]
+[bold #808080]   '. }  :   /  `. _i/v\.      [/]
+[bold #808080]   ;  i',;  (  \_.' .(_)       [/]
+[bold #808080]  ;  ' /{ \/ '.   .r_.'        [/]
+[bold #808080] .'\  ;  .'  .''-';_           [/]
+[bold #808080] ; ''-. ;   /     '.`.         [/]
+[bold #808080]  \    ;    '.     ; '.        [/]
+[bold #808080]   '._.;   _ ;     ;  ;        [/]
+[bold #808080]        \.' '.__.-i   ;        [/]
+[bold #808080]         'wWw'    "wWw'        [/]"""
 
 
 
@@ -2356,7 +2357,7 @@ def _build_compact_banner() -> str:
 
     w = min(shutil.get_terminal_size().columns - 2, 88)
     if w < 30:
-        return f"\n[{title_color}]{tiny_line}[/] [dim {dim_color}]- ZhenGuo.ai[/]\n"
+        return f"\n[{title_color}]{tiny_line}[/] [dim {dim_color}]- ZHENGUO.AI[/]\n"
 
     inner = w - 2  # inside the box border
     bar = "═" * w

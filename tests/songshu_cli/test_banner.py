@@ -1,5 +1,6 @@
 """Tests for banner toolset name normalization and skin color usage."""
 
+import re
 from unittest.mock import patch
 
 from rich.console import Console
@@ -7,6 +8,16 @@ from rich.console import Console
 import songshu_cli.banner as banner
 import model_tools
 import tools.mcp_tool
+
+
+def test_default_wordmark_is_zhenguo_ai():
+    assert "ZHENGUO.AI" in banner.SONGSHU_AGENT_LOGO
+
+
+def test_default_squirrel_uses_one_gray_color():
+    colors = re.findall(r"#[0-9A-Fa-f]{6}", banner.SONGSHU_BANNER)
+    assert len(colors) == 14
+    assert set(colors) == {"#808080"}
 
 
 def test_display_toolset_name_strips_legacy_suffix():
@@ -62,6 +73,7 @@ def test_build_welcome_banner_uses_normalized_toolset_names():
         )
 
     output = console.export_text()
+    assert "ZHENGUO.AI" in output
     assert "homeassistant:" in output
     assert "honcho:" in output
     assert "web:" in output

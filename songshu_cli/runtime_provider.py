@@ -250,15 +250,15 @@ def _resolve_runtime_from_pool_entry(
             if detected:
                 api_mode = detected
 
-        # Fengniao gateway (api.zhenguo.ai) multiplexes two wire protocols
+        # 榛果API gateway (api.zhenguo.ai) multiplexes two wire protocols
         # behind one base URL + one key; dispatch by model name. Mirrors the
         # Azure Foundry pattern in _resolve_azure_foundry_runtime.
-        if provider == "fengniao":
+        if provider == "zhenguoapi":
             try:
-                from songshu_cli.models import fengniao_model_api_mode
+                from songshu_cli.models import zhenguoapi_model_api_mode
 
                 effective_model = str(target_model or model_cfg.get("default") or "").strip()
-                inferred = fengniao_model_api_mode(effective_model)
+                inferred = zhenguoapi_model_api_mode(effective_model)
                 if inferred:
                     api_mode = inferred
             except Exception:

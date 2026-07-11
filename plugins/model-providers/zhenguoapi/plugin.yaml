@@ -1,0 +1,4 @@
+name: zhenguoapi-provider
+kind: model-provider
+version: 1.0.0
+description: 榛果API — unified gateway for Anthropic + OpenAI Responses

@@ -39,7 +39,7 @@ def test_bundled_plugins_discovered():
     assert plugins_dir.is_dir(), f"Missing {plugins_dir}"
 
     child_dirs = [c for c in plugins_dir.iterdir() if c.is_dir() and c.name != "__pycache__"]
-    # Z3 baseline 7 + fengniao gateway = 8.
+    # Z3 baseline 7 + 榛果API gateway = 8.
     assert len(child_dirs) == 8, f"Expected 8 provider plugins, found {len(child_dirs)}: {[c.name for c in child_dirs]}"
 
     for child in child_dirs:
@@ -56,10 +56,10 @@ def test_all_retained_profiles_register():
     names = sorted(p.name for p in profiles)
 
     # Spot-check retained providers (Z3: anthropic / openai-codex / deepseek /
-    # kimi-coding / minimax-cn / zai / custom).
+    # kimi-coding / minimax-cn / zai / zhenguoapi / custom).
     for required in (
         "anthropic", "openai-codex", "deepseek",
-        "kimi-coding", "minimax-cn", "zai", "custom",
+        "kimi-coding", "minimax-cn", "zai", "zhenguoapi", "custom",
     ):
         assert required in names, f"Missing retained profile: {required}"
 

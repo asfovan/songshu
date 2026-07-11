@@ -27,6 +27,7 @@ PROVIDER_ENV_VARS = (
     "MINIMAX_API_KEY",
     "MINIMAX_CN_API_KEY",
     "DEEPSEEK_API_KEY",
+    "ZHENGUO_API_KEY",
     "OPENAI_BASE_URL",
     "ANTHROPIC_BASE_URL",
     "GLM_BASE_URL",
@@ -45,8 +46,7 @@ def _clear_provider_env(monkeypatch):
 
 def test_provider_registry_is_pruned_to_retained_auth_providers():
     # Auto-extension at auth.py:203-235 injects plugin-discovered api_key
-    # providers AND their aliases into PROVIDER_REGISTRY so resolve_provider()
-    # accepts both forms — hence ``蜂鸟`` / ``fengniao-api`` alongside ``fengniao``.
+    # providers into PROVIDER_REGISTRY so resolve_provider() accepts them.
     assert set(PROVIDER_REGISTRY) == {
         "openai-codex",
         "zai",
@@ -54,9 +54,7 @@ def test_provider_registry_is_pruned_to_retained_auth_providers():
         "anthropic",
         "minimax-cn",
         "deepseek",
-        "fengniao",
-        "蜂鸟",
-        "fengniao-api",
+        "zhenguoapi",
     }
 
 

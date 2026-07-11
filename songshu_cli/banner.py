@@ -67,32 +67,29 @@ def _skin_branding(key: str, fallback: str) -> str:
 
 from songshu_cli import __version__ as VERSION, __release_date__ as RELEASE_DATE
 
-HERMES_AGENT_LOGO = """[bold #FFD700]███████╗██╗  ██╗███████╗███╗   ██╗ ██████╗ ██╗   ██╗ ██████╗ [/]
-[bold #FFD700]╚══███╔╝██║  ██║██╔════╝████╗  ██║██╔════╝ ██║   ██║██╔═══██╗[/]
-[#FFBF00]  ███╔╝ ███████║█████╗  ██╔██╗ ██║██║  ███╗██║   ██║██║   ██║[/]
-[#FFBF00] ███╔╝  ██╔══██║██╔══╝  ██║╚██╗██║██║   ██║██║   ██║██║   ██║[/]
-[#CD7F32]███████╗██║  ██║███████╗██║ ╚████║╚██████╔╝╚██████╔╝╚██████╔╝[/]
-[#CD7F32]╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝  ╚═════╝ [/]
-[#B8860B]always-on agent platform[/]"""
+SONGSHU_AGENT_LOGO = """[bold #FFD700]███████╗██╗  ██╗███████╗███╗   ██╗ ██████╗ ██╗   ██╗ ██████╗         █████╗ ██╗[/]
+[bold #FFD700]╚══███╔╝██║  ██║██╔════╝████╗  ██║██╔════╝ ██║   ██║██╔═══██╗       ██╔══██╗██║[/]
+[#FFBF00]  ███╔╝ ███████║█████╗  ██╔██╗ ██║██║  ███╗██║   ██║██║   ██║       ███████║██║[/]
+[#FFBF00] ███╔╝  ██╔══██║██╔══╝  ██║╚██╗██║██║   ██║██║   ██║██║   ██║       ██╔══██║██║[/]
+[#CD7F32]███████╗██║  ██║███████╗██║ ╚████║╚██████╔╝╚██████╔╝╚██████╔╝ ██╗   ██║  ██║██║[/]
+[#CD7F32]╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝  ╚═════╝  ╚═╝   ╚═╝  ╚═╝╚═╝[/]
+[#B8860B]ZHENGUO.AI · always-on agent platform[/]"""
 
-# SONGSHU_BANNER — line-art squirrel hero with sienna gradient (light tan
-# #D4A574 → dark brown #5C3317, 6 stops top→bottom). Fourteen rows of
-# punctuation-based ASCII art, sized to sit inside the same hero band the
-# previous ZG wordmark used.
-SONGSHU_BANNER = r"""[bold #D4A574]            __                [/]
-[bold #D4A574]           .--.;_.'-.          [/]
-[bold #C19A6B]      _.,  \__.'  ;@ '.        [/]
-[bold #C19A6B]    .';  `.  ;   __..-"'o      [/]
-[bold #A0522D]   ;   ;' ;   ;_/   ._.-'      [/]
-[bold #A0522D]   '. }  :   /  `. _i/v\.      [/]
-[bold #A0522D]   ;  i',;  (  \_.' .(_)       [/]
-[bold #8B4513]  ;  ' /{ \/ '.   .r_.'        [/]
-[bold #8B4513] .'\  ;  .'  .''-';_           [/]
-[bold #8B4513] ; ''-. ;   /     '.`.         [/]
-[bold #6B3410]  \    ;    '.     ; '.        [/]
-[bold #6B3410]   '._.;   _ ;     ;  ;        [/]
-[bold #5C3317]        \.' '.__.-i   ;        [/]
-[bold #5C3317]         'wWw'    "wWw'        [/]"""
+# SONGSHU_BANNER — line-art squirrel hero in a single neutral gray.
+SONGSHU_BANNER = r"""[bold #808080]            __                [/]
+[bold #808080]           .--.;_.'-.          [/]
+[bold #808080]      _.,  \__.'  ;@ '.        [/]
+[bold #808080]    .';  `.  ;   __..-"'o      [/]
+[bold #808080]   ;   ;' ;   ;_/   ._.-'      [/]
+[bold #808080]   '. }  :   /  `. _i/v\.      [/]
+[bold #808080]   ;  i',;  (  \_.' .(_)       [/]
+[bold #808080]  ;  ' /{ \/ '.   .r_.'        [/]
+[bold #808080] .'\  ;  .'  .''-';_           [/]
+[bold #808080] ; ''-. ;   /     '.`.         [/]
+[bold #808080]  \    ;    '.     ; '.        [/]
+[bold #808080]   '._.;   _ ;     ;  ;        [/]
+[bold #808080]        \.' '.__.-i   ;        [/]
+[bold #808080]         'wWw'    "wWw'        [/]"""
 
 
 
@@ -527,7 +524,7 @@ def build_welcome_banner(console: Console, model: str, cwd: str,
     if len(model_short) > 28:
         model_short = model_short[:25] + "..."
     ctx_str = f" [dim {dim}]·[/] [dim {dim}]{_format_context_length(context_length)} context[/]" if context_length else ""
-    left_lines.append(f"[{accent}]{model_short}[/]{ctx_str} [dim {dim}]·[/] [dim {dim}]ZhenGuo.ai[/]")
+    left_lines.append(f"[{accent}]{model_short}[/]{ctx_str} [dim {dim}]·[/] [dim {dim}]ZHENGUO.AI[/]")
 
     if os.getenv("HERMES_YOLO_MODE"):
         left_lines.append(f"[bold red]⚠ YOLO mode[/] [dim {dim}]— all approval prompts bypassed[/]")
@@ -720,7 +717,7 @@ def build_welcome_banner(console: Console, model: str, cwd: str,
     console.print()
     term_width = shutil.get_terminal_size().columns
     if term_width >= 95:
-        _logo = _bskin.banner_logo if _bskin and hasattr(_bskin, 'banner_logo') and _bskin.banner_logo else HERMES_AGENT_LOGO
+        _logo = _bskin.banner_logo if _bskin and hasattr(_bskin, 'banner_logo') and _bskin.banner_logo else SONGSHU_AGENT_LOGO
         console.print(_logo)
         console.print()
     console.print(outer_panel)

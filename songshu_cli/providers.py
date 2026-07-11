@@ -495,9 +495,9 @@ def resolve_provider_full(
 
     # 2c. Plugin-registered provider profiles (plugins/model-providers/<name>/).
     #     These are first-party providers that may not exist in the models.dev
-    #     catalog — e.g. the Fengniao gateway at api.zhenguo.ai. get_provider()
+    #     catalog — e.g. the 榛果API gateway at api.zhenguo.ai. get_provider()
     #     above only knows models.dev + overlays, so without this step an
-    #     explicit ``--provider fengniao`` / ``/model … --provider fengniao``
+    #     explicit ``--provider zhenguoapi`` / ``/model … --provider zhenguoapi``
     #     fails with "Unknown provider" even though the runtime, setup wizard,
     #     and picker all resolve it via the plugin registry. Resolved after
     #     user config so a ``providers:`` entry can still override, before the
