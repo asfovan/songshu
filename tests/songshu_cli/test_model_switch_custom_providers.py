@@ -86,6 +86,36 @@ def test_resolve_provider_full_finds_zhenguoapi_plugin_provider():
     assert resolved.source == "plugin"
 
 
+@pytest.mark.parametrize("model", ["gpt-5.5", "gpt-5.6-sol"])
+def test_switch_model_accepts_zhenguoapi_curated_gpt_model(monkeypatch, model):
+    """Interactive /model must match setup model for 榛果API's static catalog."""
+    monkeypatch.setattr(
+        "songshu_cli.runtime_provider.resolve_runtime_provider",
+        lambda **kwargs: {
+            "provider": "zhenguoapi",
+            "api_key": "test-key",
+            "base_url": "https://api.zhenguo.ai",
+            "api_mode": "codex_responses",
+        },
+    )
+    monkeypatch.setattr("songshu_cli.model_switch.get_model_info", lambda *a, **k: None)
+    monkeypatch.setattr("songshu_cli.model_switch.get_model_capabilities", lambda *a, **k: None)
+
+    result = switch_model(
+        raw_input=model,
+        current_provider="zhenguoapi",
+        current_model="claude-fable-5",
+        current_base_url="https://api.zhenguo.ai",
+        current_api_key="test-key",
+    )
+
+    assert result.success is True
+    assert result.new_model == model
+    assert result.target_provider == "zhenguoapi"
+    assert result.api_mode == "codex_responses"
+    assert result.warning_message == ""
+
+
 def test_switch_model_accepts_explicit_named_custom_provider(monkeypatch):
     """Shared /model switch pipeline should accept --provider for custom_providers."""
     monkeypatch.setattr(

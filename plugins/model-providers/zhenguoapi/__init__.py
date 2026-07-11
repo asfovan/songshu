@@ -45,7 +45,8 @@ zhenguoapi = ZhenGuoAPIProfile(
     base_url="https://api.zhenguo.ai",
     fallback_models=(
         "claude-opus-4-8",
-        "claude-opus-4-7",
+        "claude-fable-5",
+        "gpt-5.6-sol",
         "gpt-5.5",
     ),
     default_aux_model="",

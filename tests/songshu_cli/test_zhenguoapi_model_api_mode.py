@@ -4,7 +4,7 @@ The 榛果API gateway (https://api.zhenguo.ai) multiplexes two wire protocols
 behind one base URL + one API key. The dispatcher decides which protocol a
 given model uses purely from the model-name prefix, so the rule needs to be
 pinned: a regression that routes ``gpt-5.5`` to ``/v1/messages`` (or
-``claude-opus-4-7`` to ``/v1/responses``) would silently 404 every call.
+``claude-fable-5`` to ``/v1/responses``) would silently 404 every call.
 """
 
 from songshu_cli.models import zhenguoapi_model_api_mode
@@ -16,17 +16,18 @@ class TestZhenGuoAPIModelApiMode:
     """Model-name → api_mode mapping for the 榛果API gateway."""
 
     def test_claude_models_use_anthropic_messages(self):
-        assert zhenguoapi_model_api_mode("claude-opus-4-7") == "anthropic_messages"
+        assert zhenguoapi_model_api_mode("claude-fable-5") == "anthropic_messages"
         assert zhenguoapi_model_api_mode("claude-sonnet-4-6") == "anthropic_messages"
         assert zhenguoapi_model_api_mode("claude-haiku-4-5-20251001") == "anthropic_messages"
 
     def test_gpt_models_use_codex_responses(self):
+        assert zhenguoapi_model_api_mode("gpt-5.6-sol") == "codex_responses"
         assert zhenguoapi_model_api_mode("gpt-5.5") == "codex_responses"
         assert zhenguoapi_model_api_mode("gpt-5.4") == "codex_responses"
         assert zhenguoapi_model_api_mode("gpt-4o") == "codex_responses"
 
     def test_case_insensitive(self):
-        assert zhenguoapi_model_api_mode("CLAUDE-OPUS-4-7") == "anthropic_messages"
+        assert zhenguoapi_model_api_mode("CLAUDE-FABLE-5") == "anthropic_messages"
         assert zhenguoapi_model_api_mode("GPT-5.5") == "codex_responses"
 
     def test_empty_returns_none(self):
@@ -54,14 +55,14 @@ class TestZhenGuoAPIModelApiMode:
             entry=entry,
             requested_provider="zhenguoapi",
             model_cfg={},
-            target_model="claude-opus-4-7",
+            target_model="claude-fable-5",
         )
         gpt_runtime = _resolve_runtime_from_pool_entry(
             provider="zhenguoapi",
             entry=entry,
             requested_provider="zhenguoapi",
             model_cfg={},
-            target_model="gpt-5.5",
+            target_model="gpt-5.6-sol",
         )
 
         assert claude_runtime["api_mode"] == "anthropic_messages"

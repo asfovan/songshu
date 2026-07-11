@@ -533,6 +533,25 @@ class TestValidateApiFallback:
         assert result["persist"] is True
         assert result["recognized"] is True
 
+    def test_zhenguoapi_uses_curated_catalog_instead_of_partial_live_listing(self):
+        """榛果API does not guarantee that /v1/models lists every model."""
+        with patch("songshu_cli.models.fetch_api_models") as live_fetch:
+            result = validate_requested_model(
+                "gpt-5.5",
+                "zhenguoapi",
+                api_key="test-key",
+                base_url="https://api.zhenguo.ai",
+                api_mode="codex_responses",
+            )
+
+        assert result == {
+            "accepted": True,
+            "persist": True,
+            "recognized": True,
+            "message": None,
+        }
+        live_fetch.assert_not_called()
+
     def test_unknown_provider_soft_accepted_when_api_down(self):
         # No catalog for unknown providers — soft-accept with a Note.
         with patch("songshu_cli.models.provider_model_ids", return_value=[]):

@@ -204,7 +204,8 @@ _PROVIDER_MODELS: dict[str, list[str]] = {
     ],
     "zhenguoapi": [
         "claude-opus-4-8",
-        "claude-opus-4-7",
+        "claude-fable-5",
+        "gpt-5.6-sol",
         "gpt-5.5",
     ],
 }
@@ -2616,6 +2617,72 @@ def validate_requested_model(
                     "\n  The model may still work if it exists on the server."
                 ),
             }
+
+    # Provider profiles can explicitly declare that their model-listing
+    # endpoint is unavailable or unreliable. In that case, do not call the
+    # generic OpenAI-style /models probe: a partial listing must not override
+    # the provider's curated fallback catalog. 榛果API is one such gateway —
+    # it routes both Anthropic Messages and OpenAI Responses models but does
+    # not guarantee that /v1/models enumerates every supported model.
+    try:
+        from providers import get_provider_profile
+
+        provider_profile = get_provider_profile(normalized)
+    except Exception:
+        provider_profile = None
+
+    if provider_profile is not None and not provider_profile.supports_health_check:
+        try:
+            catalog_models = provider_model_ids(normalized)
+        except Exception:
+            catalog_models = []
+
+        provider_label = (
+            provider_profile.display_name
+            or _PROVIDER_LABELS.get(normalized, normalized)
+        )
+        catalog_lower = {m.lower(): m for m in catalog_models}
+        requested_lower = requested_for_lookup.lower()
+        if requested_lower in catalog_lower:
+            return {
+                "accepted": True,
+                "persist": True,
+                "recognized": True,
+                "message": None,
+            }
+
+        auto = get_close_matches(requested_lower, list(catalog_lower), n=1, cutoff=0.9)
+        if auto:
+            corrected = catalog_lower[auto[0]]
+            return {
+                "accepted": True,
+                "persist": True,
+                "recognized": True,
+                "corrected_model": corrected,
+                "message": f"Auto-corrected `{requested}` → `{corrected}`",
+            }
+
+        suggestions = get_close_matches(
+            requested_lower,
+            list(catalog_lower),
+            n=3,
+            cutoff=0.5,
+        )
+        suggestion_text = ""
+        if suggestions:
+            suggestion_text = "\n  Similar models: " + ", ".join(
+                f"`{catalog_lower[s]}`" for s in suggestions
+            )
+        return {
+            "accepted": True,
+            "persist": True,
+            "recognized": False,
+            "message": (
+                f"Note: `{requested}` was not found in the {provider_label} curated catalog. "
+                "This provider does not expose a reliable model listing, so the model name "
+                f"has been accepted without online verification.{suggestion_text}"
+            ),
+        }
 
     # Native Anthropic provider: /v1/models requires x-api-key (or Bearer for
     # OAuth) plus anthropic-version headers.  The generic OpenAI-style probe

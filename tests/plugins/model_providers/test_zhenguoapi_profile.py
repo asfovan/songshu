@@ -36,8 +36,12 @@ class TestZhenGuoAPIProfile:
 
     def test_fallback_models(self, zhenguoapi_profile):
         """Static picker fallback covers both gateway transports."""
-        assert "claude-opus-4-7" in zhenguoapi_profile.fallback_models
-        assert "gpt-5.5" in zhenguoapi_profile.fallback_models
+        assert zhenguoapi_profile.fallback_models == (
+            "claude-opus-4-8",
+            "claude-fable-5",
+            "gpt-5.6-sol",
+            "gpt-5.5",
+        )
 
     def test_fetch_models_is_noop(self, zhenguoapi_profile):
         """The gateway is not guaranteed to expose /v1/models; do not probe.
@@ -59,5 +63,9 @@ class TestZhenGuoAPIProfile:
 
         assert "zhenguoapi" in _PROVIDER_MODELS
         models = _PROVIDER_MODELS["zhenguoapi"]
-        assert "claude-opus-4-7" in models
-        assert "gpt-5.5" in models
+        assert models == [
+            "claude-opus-4-8",
+            "claude-fable-5",
+            "gpt-5.6-sol",
+            "gpt-5.5",
+        ]
