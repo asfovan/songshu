@@ -200,6 +200,39 @@ def test_runtime_resolution_rebuilds_agent_on_routing_change(monkeypatch):
     assert shell.api_mode == "codex_responses"
 
 
+def test_runtime_reresolution_uses_current_session_model(monkeypatch):
+    """A session-only /model switch must not route using config's old model."""
+    cli = _import_cli()
+    captured = {}
+
+    def _runtime_resolve(**kwargs):
+        captured.update(kwargs)
+        return {
+            "provider": "zhenguoapi",
+            "api_mode": "codex_responses",
+            "base_url": "https://api.zhenguo.ai",
+            "api_key": "test-key",
+            "source": "explicit",
+        }
+
+    monkeypatch.setattr("songshu_cli.runtime_provider.resolve_runtime_provider", _runtime_resolve)
+    monkeypatch.setattr("songshu_cli.runtime_provider.format_runtime_provider_error", lambda exc: str(exc))
+
+    shell = cli.HermesCLI(model="gpt-5.6-sol", compact=True, max_turns=1)
+    shell.requested_provider = "zhenguoapi"
+    shell.provider = "zhenguoapi"
+    shell.api_mode = "chat_completions"
+    shell.api_key = "test-key"
+    shell.base_url = "https://api.zhenguo.ai"
+    shell._explicit_api_key = "test-key"
+    shell._explicit_base_url = "https://api.zhenguo.ai"
+    shell.agent = None
+
+    assert shell._ensure_runtime_credentials() is True
+    assert captured["target_model"] == "gpt-5.6-sol"
+    assert shell.api_mode == "codex_responses"
+
+
 def test_cli_turn_routing_uses_primary_when_disabled(monkeypatch):
     cli = _import_cli()
     shell = cli.HermesCLI(model="gpt-5", compact=True, max_turns=1)

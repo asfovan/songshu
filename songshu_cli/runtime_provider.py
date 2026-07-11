@@ -204,6 +204,18 @@ def _maybe_apply_codex_app_server_runtime(
     return api_mode
 
 
+def _model_specific_api_mode(provider: str, model_name: Optional[str]) -> Optional[str]:
+    """Return a provider's per-model transport override, when one exists."""
+    if provider == "zhenguoapi":
+        try:
+            from songshu_cli.models import zhenguoapi_model_api_mode
+
+            return zhenguoapi_model_api_mode(model_name)
+        except Exception:
+            return None
+    return None
+
+
 def _resolve_runtime_from_pool_entry(
     *,
     provider: str,
@@ -253,16 +265,10 @@ def _resolve_runtime_from_pool_entry(
         # 榛果API gateway (api.zhenguo.ai) multiplexes two wire protocols
         # behind one base URL + one key; dispatch by model name. Mirrors the
         # Azure Foundry pattern in _resolve_azure_foundry_runtime.
-        if provider == "zhenguoapi":
-            try:
-                from songshu_cli.models import zhenguoapi_model_api_mode
-
-                effective_model = str(target_model or model_cfg.get("default") or "").strip()
-                inferred = zhenguoapi_model_api_mode(effective_model)
-                if inferred:
-                    api_mode = inferred
-            except Exception:
-                pass
+        effective_model = str(target_model or model_cfg.get("default") or "").strip()
+        inferred = _model_specific_api_mode(provider, effective_model)
+        if inferred:
+            api_mode = inferred
 
     # Optional opt-in: route OpenAI/Codex turns through `codex app-server`.
     # Inert when `model.openai_runtime` is unset or "auto".
@@ -713,6 +719,7 @@ def _resolve_explicit_runtime(
     model_cfg: Dict[str, Any],
     explicit_api_key: Optional[str] = None,
     explicit_base_url: Optional[str] = None,
+    target_model: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
     explicit_api_key = str(explicit_api_key or "").strip()
     explicit_base_url = str(explicit_base_url or "").strip().rstrip("/")
@@ -801,6 +808,11 @@ def _resolve_explicit_runtime(
                 if detected:
                     api_mode = detected
 
+        effective_model = str(target_model or model_cfg.get("default") or "").strip()
+        inferred = _model_specific_api_mode(provider, effective_model)
+        if inferred:
+            api_mode = inferred
+
         return {
             "provider": provider,
             "api_mode": api_mode,
@@ -869,6 +881,7 @@ def resolve_runtime_provider(
         model_cfg=model_cfg,
         explicit_api_key=explicit_api_key,
         explicit_base_url=explicit_base_url,
+        target_model=target_model,
     )
     if explicit_runtime:
         return explicit_runtime
@@ -1006,6 +1019,10 @@ def resolve_runtime_provider(
             detected = _detect_api_mode_for_url(base_url)
             if detected:
                 api_mode = detected
+        effective_model = str(target_model or model_cfg.get("default") or "").strip()
+        inferred = _model_specific_api_mode(provider, effective_model)
+        if inferred:
+            api_mode = inferred
         return {
             "provider": provider,
             "api_mode": api_mode,

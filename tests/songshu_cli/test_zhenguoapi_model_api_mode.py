@@ -8,7 +8,10 @@ pinned: a regression that routes ``gpt-5.5`` to ``/v1/messages`` (or
 """
 
 from songshu_cli.models import zhenguoapi_model_api_mode
-from songshu_cli.runtime_provider import _resolve_runtime_from_pool_entry
+from songshu_cli.runtime_provider import (
+    _resolve_explicit_runtime,
+    _resolve_runtime_from_pool_entry,
+)
 from agent.credential_pool import PooledCredential
 
 
@@ -65,5 +68,29 @@ class TestZhenGuoAPIModelApiMode:
             target_model="gpt-5.6-sol",
         )
 
+        assert claude_runtime["api_mode"] == "anthropic_messages"
+        assert gpt_runtime["api_mode"] == "codex_responses"
+
+    def test_explicit_runtime_keeps_model_specific_transport(self):
+        """In-session /model switches pass explicit credentials back in."""
+        common = {
+            "provider": "zhenguoapi",
+            "requested_provider": "zhenguoapi",
+            "model_cfg": {},
+            "explicit_api_key": "test-key",
+            "explicit_base_url": "https://api.zhenguo.ai",
+        }
+
+        claude_runtime = _resolve_explicit_runtime(
+            **common,
+            target_model="claude-fable-5",
+        )
+        gpt_runtime = _resolve_explicit_runtime(
+            **common,
+            target_model="gpt-5.6-sol",
+        )
+
+        assert claude_runtime is not None
+        assert gpt_runtime is not None
         assert claude_runtime["api_mode"] == "anthropic_messages"
         assert gpt_runtime["api_mode"] == "codex_responses"
