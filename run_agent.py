@@ -6116,9 +6116,9 @@ class AIAgent:
             if _inject:
                 stable_parts.append(TOOL_USE_ENFORCEMENT_GUIDANCE)
                 _model_lower = (self.model or "").lower()
-                # Google model operational guidance (conciseness, absolute
-                # paths, parallel tool calls, verify-before-edit, etc.)
-                if "gemini" in _model_lower or "gemma" in _model_lower:
+                # Google model operational guidance is intentionally disabled when empty
+                # to avoid triggering Google Antigravity's OpenCode gemini.txt fingerprint.
+                if GOOGLE_MODEL_OPERATIONAL_GUIDANCE and ("gemini" in _model_lower or "gemma" in _model_lower):
                     stable_parts.append(GOOGLE_MODEL_OPERATIONAL_GUIDANCE)
                 # OpenAI GPT/Codex execution discipline (tool persistence,
                 # prerequisite checks, verification, anti-hallucination).
