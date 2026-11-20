@@ -142,3 +142,20 @@ class TestApplyProfileOverrideSongshuHomeGuard:
         _apply_profile_override()
 
         assert os.environ.get("SONGSHU_HOME") is None
+
+    def test_explicit_default_profile_flag_ignores_active_profile(self, tmp_path, monkeypatch):
+        """Explicit --profile default must stay on ~/.songshu even when active_profile
+        points to a named profile (prevents songshu-gateway.service hijacking)."""
+        hermes_root = tmp_path / ".songshu"
+        hermes_root.mkdir(parents=True, exist_ok=True)
+
+        result = _run_apply_profile_override(
+            tmp_path,
+            monkeypatch,
+            hermes_home=str(hermes_root),
+            active_profile="vpnbot",
+            argv=["songshu", "--profile", "default", "gateway", "run", "--replace"],
+        )
+
+        assert result == str(hermes_root)
+        assert sys.argv == ["songshu", "gateway", "run", "--replace"]

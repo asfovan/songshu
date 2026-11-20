@@ -249,14 +249,14 @@ def _write_task_script() -> Path:
     from songshu_cli.config import get_songshu_home
     from songshu_cli.gateway import (
         PROJECT_ROOT,
-        _profile_arg,
+        _service_profile_arg,
         get_python_path,
     )
 
     python_path = get_python_path()
     working_dir = str(PROJECT_ROOT)
     hermes_home = str(Path(get_songshu_home()).resolve())
-    profile_arg = _profile_arg(hermes_home)
+    profile_arg = _service_profile_arg(hermes_home)
 
     content = _build_gateway_cmd_script(python_path, working_dir, hermes_home, profile_arg)
     script_path = get_task_script_path()
@@ -355,14 +355,14 @@ def _build_gateway_argv() -> tuple[list[str], str, dict[str, str]]:
     from songshu_cli.config import get_songshu_home
     from songshu_cli.gateway import (
         PROJECT_ROOT,
-        _profile_arg,
+        _service_profile_arg,
         get_python_path,
     )
 
     python_exe = _derive_venv_pythonw(get_python_path())
     working_dir = str(PROJECT_ROOT)
     hermes_home = str(Path(get_songshu_home()).resolve())
-    profile_arg = _profile_arg(hermes_home)
+    profile_arg = _service_profile_arg(hermes_home)
 
     argv = [python_exe, "-m", "songshu_cli.main"]
     if profile_arg:

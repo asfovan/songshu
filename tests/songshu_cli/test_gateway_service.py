@@ -1578,6 +1578,43 @@ class TestProfileArg:
         assert "--profile mybot" in unit
         assert "gateway run --replace" in unit
 
+    def test_systemd_unit_pins_default_profile(self, tmp_path, monkeypatch):
+        """generate_systemd_unit should pin --profile default for the default profile
+        so active_profile cannot hijack songshu-gateway.service into another profile."""
+        default_home = tmp_path / ".songshu"
+        default_home.mkdir(parents=True)
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        monkeypatch.setenv("SONGSHU_HOME", str(default_home))
+        monkeypatch.setattr(gateway_cli, "get_songshu_home", lambda: default_home)
+        unit = gateway_cli.generate_systemd_unit(system=False)
+        assert "-m songshu_cli.main --profile default gateway run --replace" in unit
+
+    def test_system_unit_pins_default_and_named_profile_for_target_user(self, monkeypatch):
+        """generate_systemd_unit(system=True) should resolve profile flags against target user home."""
+        monkeypatch.setattr(Path, "home", staticmethod(lambda: Path("/root")))
+        monkeypatch.setattr(
+            gateway_cli,
+            "_system_service_identity",
+            lambda run_as_user=None: ("alice", "alice", "/home/alice"),
+        )
+        monkeypatch.setattr(
+            gateway_cli,
+            "_build_user_local_paths",
+            lambda home, existing: [],
+        )
+
+        monkeypatch.setenv("SONGSHU_HOME", "/root/.songshu")
+        default_unit = gateway_cli.generate_systemd_unit(system=True, run_as_user="alice")
+        assert "-m songshu_cli.main --profile default gateway run --replace" in default_unit
+
+        monkeypatch.setenv("SONGSHU_HOME", "/root/.songshu/profiles/coder")
+        named_unit = gateway_cli.generate_systemd_unit(system=True, run_as_user="alice")
+        assert "-m songshu_cli.main --profile coder gateway run --replace" in named_unit
+
+        monkeypatch.setenv("SONGSHU_HOME", "/opt/hermes-shared")
+        custom_unit = gateway_cli.generate_systemd_unit(system=True, run_as_user="alice")
+        assert "--profile" not in custom_unit
+
     def test_launchd_plist_includes_profile(self, tmp_path, monkeypatch):
         """generate_launchd_plist should include --profile in ProgramArguments for named profiles."""
         profile_dir = tmp_path / ".songshu" / "profiles" / "mybot"
@@ -1588,6 +1625,41 @@ class TestProfileArg:
         plist = gateway_cli.generate_launchd_plist()
         assert "<string>--profile</string>" in plist
         assert "<string>mybot</string>" in plist
+
+    def test_launchd_plist_pins_default_profile(self, tmp_path, monkeypatch):
+        """generate_launchd_plist should pin --profile default for the default profile."""
+        default_home = tmp_path / ".songshu"
+        default_home.mkdir(parents=True)
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        monkeypatch.setenv("SONGSHU_HOME", str(default_home))
+        monkeypatch.setattr(gateway_cli, "get_songshu_home", lambda: default_home)
+        plist = gateway_cli.generate_launchd_plist()
+        assert "<string>--profile</string>" in plist
+        assert "<string>default</string>" in plist
+
+    def test_scan_gateway_pids_default_profile_matches_explicit_default_flag(self, tmp_path, monkeypatch):
+        """Default-profile PID scan must match --profile default while ignoring named profiles."""
+        default_home = tmp_path / ".songshu"
+        default_home.mkdir(parents=True)
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        monkeypatch.setenv("SONGSHU_HOME", str(default_home))
+        monkeypatch.setattr(gateway_cli, "get_songshu_home", lambda: default_home)
+        monkeypatch.setattr(gateway_cli, "is_windows", lambda: False)
+        monkeypatch.setattr(gateway_cli.os.path, "isdir", lambda p: False if p == "/proc" else True)
+
+        ps_stdout = (
+            "101 /usr/local/lib/songshu/venv/bin/python -m songshu_cli.main --profile default gateway run --replace\n"
+            "102 /usr/local/lib/songshu/venv/bin/python -m songshu_cli.main --profile vpnbot gateway run --replace\n"
+            "103 /usr/local/lib/songshu/venv/bin/python -m songshu_cli.main gateway run --replace\n"
+        )
+        monkeypatch.setattr(
+            gateway_cli.subprocess,
+            "run",
+            lambda *a, **kw: SimpleNamespace(returncode=0, stdout=ps_stdout),
+        )
+
+        pids = gateway_cli._scan_gateway_pids(set(), all_profiles=False)
+        assert sorted(pids) == [101, 103]
 
     def test_launchd_plist_path_uses_real_user_home_not_profile_home(self, tmp_path, monkeypatch):
         profile_dir = tmp_path / ".songshu" / "profiles" / "orcha"

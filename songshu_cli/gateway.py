@@ -315,19 +315,24 @@ def _scan_gateway_pids(exclude_pids: set[int], all_profiles: bool = False) -> li
     current_profile_name = current_profile_arg.split()[-1] if current_profile_arg else ""
 
     def _matches_current_profile(command: str) -> bool:
+        import re as _re
+
         if current_profile_name:
             return (
                 f"--profile {current_profile_name}" in command
+                or f"--profile={current_profile_name}" in command
                 or f"-p {current_profile_name}" in command
                 or f"SONGSHU_HOME={current_home}" in command
             )
 
-        # Default-profile case: no profile flag in argv. Accept as long as
-        # the command doesn't advertise *some other* profile. SONGSHU_HOME
-        # may be passed via env (not visible in wmic/CIM command line) so
-        # its absence is NOT disqualifying — only a non-matching explicit
-        # SONGSHU_HOME= in argv is.
-        if "--profile " in command or " -p " in command:
+        # Default-profile case: accept commands with no profile flag OR an
+        # explicit ``--profile default`` / ``-p default`` flag (embedded by
+        # generated default-profile service units to avoid active_profile
+        # hijacking). Reject commands that advertise any other profile.
+        profile_match = _re.search(
+            r"(?:^|\s)(?:--profile(?:=|\s+)|-p\s+)(\S+)", command
+        )
+        if profile_match and profile_match.group(1).lower() != "default":
             return False
         if "SONGSHU_HOME=" in command and f"SONGSHU_HOME={current_home}" not in command:
             return False
@@ -1297,6 +1302,47 @@ def _profile_arg(hermes_home: str | None = None) -> str:
     return ""
 
 
+def _service_profile_arg(
+    hermes_home: str | None = None,
+    *,
+    home_dir: str | None = None,
+) -> str:
+    """Return the explicit ``--profile`` CLI flag to embed in a service definition.
+
+    Unlike :func:`_profile_arg` (which returns ``""`` for the default profile),
+    service definitions pin the default profile with ``--profile default`` so
+    that ``songshu-gateway.service`` stays bound to ``~/.songshu`` even when
+    ``~/.songshu/active_profile`` points to a named profile.  Without this,
+    ``_apply_profile_override()`` redirects the default service into the active
+    named profile, causing ``songshu-gateway.service`` and
+    ``songshu-gateway-<name>.service`` to fight over the same ``gateway.lock``
+    in an endless ``--replace`` restart loop.
+
+    Named profiles return ``"--profile <name>"``.  Custom ``SONGSHU_HOME`` paths
+    unrelated to the target user's default root return ``""``.
+    """
+    import re
+    from songshu_constants import get_default_songshu_root
+
+    home = Path(hermes_home or str(get_songshu_home())).resolve()
+    default = (
+        (Path(home_dir) / ".songshu").resolve()
+        if home_dir
+        else get_default_songshu_root().resolve()
+    )
+    if home == default:
+        return "--profile default"
+    profiles_root = (default / "profiles").resolve()
+    try:
+        rel = home.relative_to(profiles_root)
+        parts = rel.parts
+        if len(parts) == 1 and re.match(r"^[a-z0-9][a-z0-9_-]{0,63}$", parts[0]):
+            return f"--profile {parts[0]}"
+    except ValueError:
+        pass
+    return ""
+
+
 def get_service_name() -> str:
     """Derive a systemd service name scoped to this SONGSHU_HOME.
 
@@ -1902,7 +1948,7 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
     if system:
         username, group_name, home_dir = _system_service_identity(run_as_user)
         hermes_home = _hermes_home_for_target_user(home_dir)
-        profile_arg = _profile_arg(hermes_home)
+        profile_arg = _service_profile_arg(hermes_home, home_dir=home_dir)
         # Remap all paths that may resolve under the calling user's home
         # (e.g. /root/) to the target user's home so the service can
         # actually access them.
@@ -1929,7 +1975,7 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
         )
 
     hermes_home = str(get_songshu_home().resolve())
-    profile_arg = _profile_arg(hermes_home)
+    profile_arg = _service_profile_arg(hermes_home)
     path_entries.extend(_build_user_local_paths(Path.home(), path_entries))
     path_entries.extend(_build_wsl_interop_paths(path_entries))
     path_entries.extend(common_bin_paths)
@@ -2547,7 +2593,7 @@ def generate_launchd_plist() -> str:
     log_dir = get_songshu_home() / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     label = get_launchd_label()
-    profile_arg = _profile_arg(hermes_home)
+    profile_arg = _service_profile_arg(hermes_home)
     # Build a sane PATH for the launchd plist.  launchd provides only a
     # minimal default (/usr/bin:/bin:/usr/sbin:/sbin) which misses Homebrew,
     # nvm, cargo, etc.  We prepend venv/bin and node_modules/.bin (matching
