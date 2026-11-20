@@ -15,7 +15,9 @@ import json
 import logging
 import os
 import platform
+import re
 import subprocess
+import urllib.parse
 from pathlib import Path
 
 from songshu_constants import get_songshu_home
@@ -519,6 +521,25 @@ def _common_betas_for_base_url(
     return betas
 
 
+def _strip_anthropic_v1_suffix(base_url: str) -> str:
+    """Strip a trailing /v1 path segment for the Anthropic Python SDK.
+
+    The Anthropic SDK always appends ``/v1/messages`` to ``base_url``. Passing
+    an OpenAI-style URL ending in ``/v1`` (e.g. ``https://api.example.com/v1``)
+    would otherwise request ``/v1/v1/messages`` and fail with HTTP 404.
+    """
+    if not base_url:
+        return ""
+    parsed = urllib.parse.urlsplit(base_url)
+    path = parsed.path or ""
+    if re.search(r"/v1/?$", path, flags=re.IGNORECASE):
+        new_path = re.sub(r"/v1/?$", "", path, flags=re.IGNORECASE)
+        return urllib.parse.urlunsplit(
+            (parsed.scheme, parsed.netloc, new_path, parsed.query, parsed.fragment)
+        )
+    return base_url
+
+
 def build_anthropic_client(
     api_key: str,
     base_url: str = None,
@@ -553,7 +574,7 @@ def build_anthropic_client(
 
     from httpx import Timeout
 
-    normalized_base_url = _normalize_base_url_text(base_url)
+    normalized_base_url = _strip_anthropic_v1_suffix(_normalize_base_url_text(base_url))
     _read_timeout = timeout if (isinstance(timeout, (int, float)) and timeout > 0) else 900.0
     kwargs = {
         "timeout": Timeout(timeout=float(_read_timeout), connect=10.0),

@@ -111,6 +111,17 @@ class TestBuildAnthropicClient:
                 "anthropic-beta": "interleaved-thinking-2025-05-14,fine-grained-tool-streaming-2025-05-14"
             }
 
+    def test_custom_base_url_strips_trailing_v1(self):
+        with patch("agent.anthropic_adapter._anthropic_sdk") as mock_sdk:
+            build_anthropic_client("sk-test-key", base_url="https://api.zhenguo.ai/v1")
+            assert mock_sdk.Anthropic.call_args[1]["base_url"] == "https://api.zhenguo.ai"
+
+            build_anthropic_client("sk-test-key", base_url="https://api.zhenguo.ai/v1/")
+            assert mock_sdk.Anthropic.call_args[1]["base_url"] == "https://api.zhenguo.ai"
+
+            build_anthropic_client("sk-test-key", base_url="https://proxy.example.com/antigravity/v1")
+            assert mock_sdk.Anthropic.call_args[1]["base_url"] == "https://proxy.example.com/antigravity"
+
     def test_azure_anthropic_endpoint_keeps_context_1m_beta(self):
         with patch("agent.anthropic_adapter._anthropic_sdk") as mock_sdk:
             build_anthropic_client(
